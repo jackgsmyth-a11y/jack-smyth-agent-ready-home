@@ -1,6 +1,46 @@
 {
-  "updatedAt": "2026-11-23T22:27:16.097Z",
+  "updatedAt": "2026-11-30T07:17:25.686Z",
   "runs": [
+    {
+      "week": "2026-W49",
+      "month": "2026-11",
+      "capturedAt": "2026-11-30T07:17:25.686Z",
+      "source": "https://jacksmyth.fyi",
+      "scorecard": {
+        "month": "2026-11",
+        "computedAt": "2026-11-30T07:17:14.141Z",
+        "totalPageViews": 0,
+        "paidLandingViews": 1,
+        "paidScroll50RatePct": 0,
+        "interactionRatePct": null,
+        "ttfbP75Ms": null,
+        "lcpP75Ms": null,
+        "agentSuccessRatePct": null,
+        "agentAvgLatencyMs": 0,
+        "compositeScore": 53,
+        "bottlenecks": []
+      },
+      "gate": {
+        "mode": "ops-only",
+        "allowUxCopyEdits": false,
+        "activeFlight": true,
+        "flightName": "Field Lab Cycle 01 - Benchmark vs Case Study",
+        "minViewsRequired": 50,
+        "currentViews": 0,
+        "reason": "Active A/B flight (\"Field Lab Cycle 01 - Benchmark vs Case Study\") — UX/copy edits locked to protect experiment validity; ops & performance fixes allowed."
+      },
+      "previousCycleGrade": {
+        "outcome": "inconclusive",
+        "deltaComposite": 11,
+        "newViewsSincePrev": 0,
+        "note": "Prior cycle (2026-W48) was snapshot/ops-only (no code patch). Composite fitness moved +11 pts (42 → 53)."
+      },
+      "tier": "tier-0-ops",
+      "patchApplied": false,
+      "patch": null,
+      "skipReason": "Site is in ops-only mode during an active A/B flight (0/50 views, 0 bottlenecks reported). Core caching headers, compression, and immediate mobile WebView telemetry beacons for page_view and UTM scroll milestones are already in place, so no code change is warranted right now.",
+      "reflectionSummary": null
+    },
     {
       "week": "2026-W48",
       "month": "2026-11",
