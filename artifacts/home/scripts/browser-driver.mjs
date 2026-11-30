@@ -3,8 +3,21 @@ import { existsSync } from "node:fs";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const CHROME_BIN = process.env.CHROME || (existsSync(MAC_CHROME) ? MAC_CHROME : "chromium");
+const CHROME_CANDIDATES = [
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+];
+export function resolveChromeBin() {
+  if (process.env.CHROME) return process.env.CHROME;
+  for (const candidate of CHROME_CANDIDATES) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return "chromium";
+}
+const CHROME_BIN = resolveChromeBin();
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 export async function browser() {
   const profile = await mkdtemp(join(tmpdir(), "jack-experiment-browser-"));

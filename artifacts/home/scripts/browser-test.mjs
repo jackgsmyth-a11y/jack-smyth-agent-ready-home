@@ -1,13 +1,12 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
+import { resolveChromeBin } from "./browser-driver.mjs";
 
 // Uses real Chromium/Chrome over CDP, with no mocked WebMCP object.
-const MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const CHROME_BIN = process.env.CHROME || (existsSync(MAC_CHROME) ? MAC_CHROME : "chromium");
+const CHROME_BIN = resolveChromeBin();
 const base = process.argv[2] || "http://127.0.0.1:5173";
 const profile = await mkdtemp(join(tmpdir(), "jack-browser-"));
 const chrome = spawn(CHROME_BIN, [
