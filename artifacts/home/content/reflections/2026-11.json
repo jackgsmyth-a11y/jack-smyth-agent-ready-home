@@ -1,20 +1,20 @@
 {
-  "week": "2026-W48",
+  "week": "2026-W49",
   "month": "2026-11",
-  "capturedAt": "2026-11-23T22:27:16.097Z",
+  "capturedAt": "2026-11-30T07:17:25.686Z",
   "source": "https://jacksmyth.fyi",
   "scorecard": {
     "month": "2026-11",
-    "computedAt": "2026-11-23T22:27:16.094Z",
-    "totalPageViews": 31,
-    "paidLandingViews": 21,
+    "computedAt": "2026-11-30T07:17:14.141Z",
+    "totalPageViews": 0,
+    "paidLandingViews": 1,
     "paidScroll50RatePct": 0,
-    "interactionRatePct": 12.9,
-    "ttfbP75Ms": 1879,
-    "lcpP75Ms": 1709,
-    "agentSuccessRatePct": 85.7,
-    "agentAvgLatencyMs": 3.6,
-    "compositeScore": 42,
+    "interactionRatePct": null,
+    "ttfbP75Ms": null,
+    "lcpP75Ms": null,
+    "agentSuccessRatePct": null,
+    "agentAvgLatencyMs": 0,
+    "compositeScore": 53,
     "bottlenecks": []
   },
   "gate": {
@@ -23,104 +23,60 @@
     "activeFlight": true,
     "flightName": "Field Lab Cycle 01 - Benchmark vs Case Study",
     "minViewsRequired": 50,
-    "currentViews": 31,
-    "reason": "Active Field Lab flight — ops-only mode."
+    "currentViews": 0,
+    "reason": "Active A/B flight (\"Field Lab Cycle 01 - Benchmark vs Case Study\") — UX/copy edits locked to protect experiment validity; ops & performance fixes allowed."
   },
   "previousCycleGrade": {
-    "outcome": "baseline",
-    "deltaComposite": 0,
-    "newViewsSincePrev": 31,
-    "note": "First recorded hillclimb cycle — establishing baseline fitness scorecard."
+    "outcome": "inconclusive",
+    "deltaComposite": 11,
+    "newViewsSincePrev": 0,
+    "note": "Prior cycle (2026-W48) was snapshot/ops-only (no code patch). Composite fitness moved +11 pts (42 → 53)."
   },
   "tier": "tier-0-ops",
   "patchApplied": false,
   "patch": null,
-  "skipReason": "GEMINI_API_KEY not set",
+  "skipReason": "Site is in ops-only mode during an active A/B flight (0/50 views, 0 bottlenecks reported). Core caching headers, compression, and immediate mobile WebView telemetry beacons for page_view and UTM scroll milestones are already in place, so no code change is warranted right now.",
   "reflectionSummary": null,
   "telemetry": {
     "month": "2026-11",
-    "updatedAt": "2026-11-23T22:15:17.387Z",
+    "updatedAt": "2026-11-30T07:15:16.175Z",
     "storage": "firestore",
     "human": {
-      "totalPageViews": 31,
-      "pageViews": {
-        "/experiments/field-lab": 24,
-        "/": 7
-      },
-      "events": {
-        "page_view": 31,
-        "cwv": 24,
-        "lens_switch": 2,
-        "scroll_depth": 10,
-        "experiment_click": 2
-      },
+      "totalPageViews": 0,
+      "pageViews": {},
+      "events": {},
       "lensSwitches": {
-        "human": 1,
-        "agent": 1
+        "human": 0,
+        "agent": 0
       },
-      "experimentClicks": {
-        "/experiments/field-lab": 2
-      },
+      "experimentClicks": {},
       "outboundClicks": {},
-      "scrollMilestones": {
-        "25%": 4,
-        "50%": 2,
-        "75%": 2,
-        "100%": 2
-      },
-      "referrers": {
-        "youtube.com": 8,
-        "aimanhunt.online": 1
-      },
+      "scrollMilestones": {},
+      "referrers": {},
       "campaignVariants": {
-        "cycle_2026_11:variant_a": {
-          "pageViews": 13,
-          "scroll50": 0,
-          "scroll75": 0,
-          "scroll100": 0
-        },
         "cycle_2026_11:variant_b": {
-          "pageViews": 8,
+          "pageViews": 0,
+          "serverLandingViews": 1,
+          "scroll25": 0,
           "scroll50": 0,
           "scroll75": 0,
           "scroll100": 0
         }
       },
       "cwvP75": {
-        "lcpMs": 1709,
-        "cls": 0,
-        "inpMs": 64,
-        "ttfbMs": 1879,
-        "sampleCount": 20
+        "lcpMs": null,
+        "cls": null,
+        "inpMs": null,
+        "ttfbMs": null,
+        "sampleCount": 0
       }
     },
     "agents": {
-      "totalRequests": 28,
-      "byAgent": {
-        "Agent-Client": 12,
-        "Applebot": 12,
-        "Bingbot": 4
-      },
-      "bySurface": {
-        "/.well-known/s1.php": 1,
-        "/.well-known/admin.php": 1,
-        "/.well-known/index.php": 1,
-        "/robots.txt": 4,
-        "/": 4,
-        "/webmcp.js": 2,
-        "/home-ui.js": 2,
-        "/telemetry.js": 2,
-        "/api/self-opt/summary": 2,
-        "/llms.txt": 2,
-        "/index.md": 2,
-        "/mcp": 1,
-        "/knowledge.json": 1,
-        "/.well-known/mcp.json": 1,
-        "/.well-known/poppy.json": 1,
-        "/.well-known/agent-card.json": 1
-      },
-      "errors4xx5xx": 4,
-      "avgLatencyMs": 3.6
+      "totalRequests": 0,
+      "byAgent": {},
+      "bySurface": {},
+      "errors4xx5xx": 0,
+      "avgLatencyMs": 0
     }
   },
   "reflection": null
