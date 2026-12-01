@@ -6,7 +6,7 @@ import { z } from "zod";
 import { page } from "./site.js";
 import { wetLabClientScript } from "./wet-lab-client.js";
 import { isFirestoreEnabled, loadWetLabSnapshot, saveWetLabSnapshot } from "./wet-lab-store.js";
-import { runAutonomousPitchSwarm } from "./wet-lab-swarm.js";
+import { buildSydneyCycleIdentity, runAutonomousPitchSwarm } from "./wet-lab-swarm.js";
 import {
   buildTelemetrySummary,
   getAtomicCampaignCounter,
@@ -1149,6 +1149,90 @@ async function fetchLiveGoogleAdsSnapshot(): Promise<Partial<CampaignSnapshot>> 
   };
 }
 
+const MONTH_NAMES = [
+  "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december",
+];
+
+export function buildFieldLabHealth() {
+  const live = getLiveCampaignTracker();
+  const idMatch = /^cycle-(\d{4})-(\d{2})$/.exec(activeCycle.id || "");
+  const expectedMonth =
+    idMatch && Number(idMatch[2]) >= 1 && Number(idMatch[2]) <= 12
+      ? `${MONTH_NAMES[Number(idMatch[2]) - 1]} ${idMatch[1]}`
+      : null;
+  const cycleIdMatchesMonth = Boolean(
+    expectedMonth && (activeCycle.month || "").trim().toLowerCase() === expectedMonth,
+  );
+
+  const isLiveStage = live.stage === "live";
+  const statusMatchesCampaignStage = !isLiveStage || (
+    activeCycle.status === "running" &&
+    activeCycle.mode === "live-google-ads" &&
+    activeCycle.id === live.cycleId
+  );
+
+  const winningPitch = activeCycle.pitches.find((p) => p.id === live.winningPitchId) ?? activeCycle.pitches[0];
+  const pitchVarA = (winningPitch?.variants?.[0]?.label || "").toLowerCase();
+  const pitchVarB = (winningPitch?.variants?.[1]?.label || "").toLowerCase();
+  const trackerVarA = (live.variants.variantA.label || "").toLowerCase();
+  const trackerVarB = (live.variants.variantB.label || "").toLowerCase();
+  const variantsInverted =
+    (trackerVarA.includes("benchmark") && pitchVarA.includes("case study")) ||
+    (trackerVarB.includes("case study") && pitchVarB.includes("benchmark"));
+  const variantsAligned = Boolean(winningPitch && winningPitch.variants.length === 2 && !variantsInverted);
+
+  const adsSyncFresh = !isLiveStage || live.syncStatus === "fresh";
+  const funnelHealthy = !live.funnelHealth.shouldHaltSpend;
+
+  const checks = {
+    cycleIdMatchesMonth: {
+      ok: cycleIdMatchesMonth,
+      detail: cycleIdMatchesMonth
+        ? `${activeCycle.id} matches "${activeCycle.month}"`
+        : `Cycle ID "${activeCycle.id}" does not match month "${activeCycle.month}"`,
+    },
+    statusMatchesCampaignStage: {
+      ok: statusMatchesCampaignStage,
+      detail: statusMatchesCampaignStage
+        ? `Cycle status "${activeCycle.status}" (${activeCycle.mode}) aligns with campaign stage "${live.stage}"`
+        : `Campaign stage is "${live.stage}" (${live.cycleId}) but active cycle is "${activeCycle.status}" (${activeCycle.mode}, ${activeCycle.id})`,
+    },
+    variantsAligned: {
+      ok: variantsAligned,
+      detail: variantsAligned
+        ? `Winning pitch variants align with live tracker (${live.variants.variantA.label} vs ${live.variants.variantB.label})`
+        : `Winning pitch Variant A/B labels conflict with live tracker ("${winningPitch?.variants?.[0]?.label}" vs "${live.variants.variantA.label}")`,
+    },
+    adsSyncFresh: {
+      ok: adsSyncFresh,
+      detail: adsSyncFresh
+        ? `Google Ads sync is fresh (${live.syncAgeHours}h old, threshold ${STALE_SYNC_THRESHOLD_HOURS}h)`
+        : `Google Ads sync is stale (${live.syncAgeHours}h old since ${live.lastSyncedAt}; threshold ${STALE_SYNC_THRESHOLD_HOURS}h)`,
+    },
+    funnelHealthy: {
+      ok: funnelHealthy,
+      detail: live.funnelHealth.message,
+    },
+  };
+
+  const failures = Object.entries(checks)
+    .filter(([, c]) => !c.ok)
+    .map(([name, c]) => ({ check: name, detail: c.detail }));
+
+  return {
+    ok: failures.length === 0,
+    checkedAt: new Date().toISOString(),
+    cycleId: activeCycle.id,
+    month: activeCycle.month,
+    stage: live.stage,
+    syncStatus: live.syncStatus,
+    syncAgeHours: live.syncAgeHours,
+    checks,
+    failures,
+  };
+}
+
 export function registerWetLab(app: Express, origin: (r: Request) => string) {
   // Hydrate latest cycle, campaign snapshot, and atomic counters from Cloud Firestore on startup
   if (isFirestoreEnabled()) {
@@ -1170,6 +1254,13 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     res.set("Cache-Control", "no-store");
     await refreshWetLabStateIfStale();
     res.json(getLiveCampaignTracker());
+  });
+
+  app.get(["/api/experiments/field-lab/health", "/api/experiments/wet-lab/health"], async (_req, res) => {
+    res.set("Cache-Control", "no-store");
+    await refreshWetLabStateIfStale();
+    const report = buildFieldLabHealth();
+    res.status(report.ok ? 200 : 503).json(report);
   });
 
   // Automated Cloud Scheduler target: pulls live GAQL from Google Ads API v20 and writes to Firestore.
@@ -1214,6 +1305,7 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     variantA: z.object({ impressions: z.number().int().min(0), clicks: z.number().int().min(0) }).optional(),
     variantB: z.object({ impressions: z.number().int().min(0), clicks: z.number().int().min(0) }).optional(),
     syncSource: z.string().min(1).max(120).optional(),
+    restoreBaselineCycle: z.boolean().optional(),
   });
 
   app.post(["/api/experiments/field-lab/campaign-snapshot", "/api/experiments/wet-lab/campaign-snapshot"], async (req, res) => {
@@ -1236,21 +1328,42 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
       res.status(400).json({ error: "Invalid campaign snapshot payload." });
       return;
     }
-    campaignSnapshot = {
-      ...campaignSnapshot,
-      ...parsed.data,
-      lastSyncedAt: new Date().toISOString(),
-    };
-    if (parsed.data.stage === "live") {
+    const { restoreBaselineCycle, ...snapshotFields } = parsed.data;
+    const hasSnapshotFields = Object.keys(snapshotFields).length > 0;
+    if (hasSnapshotFields) {
+      campaignSnapshot = {
+        ...campaignSnapshot,
+        ...snapshotFields,
+        lastSyncedAt: new Date().toISOString(),
+      };
+    }
+    let cyclePersistence: { persisted: boolean; backend: string } | undefined;
+    if (restoreBaselineCycle) {
+      await refreshWetLabStateIfStale(true);
+      if (activeCycle.month !== INITIAL_CYCLE.month) {
+        void saveWetLabSnapshot("next-cycle-draft", activeCycle).catch(() => {});
+      }
+      activeCycle = structuredClone(INITIAL_CYCLE);
+      cyclePersistence = await saveWetLabSnapshot("active-cycle", activeCycle).catch(() => ({
+        persisted: false,
+        backend: "in-memory-fallback",
+      }));
+      lastFirestoreReadAt = Date.now();
+    } else if (snapshotFields.stage === "live") {
       activeCycle.mode = "live-google-ads";
       activeCycle.status = "running";
-      void saveWetLabSnapshot("active-cycle", activeCycle).catch(() => {});
+      cyclePersistence = await saveWetLabSnapshot("active-cycle", activeCycle).catch(() => ({
+        persisted: false,
+        backend: "in-memory-fallback",
+      }));
     }
-    const persistence = await saveWetLabSnapshot("campaign-snapshot", campaignSnapshot).catch(() => ({
-      persisted: false,
-      backend: "in-memory-fallback",
-    }));
-    res.json({ ok: true, liveTracker: getLiveCampaignTracker(), persistence });
+    const persistence = hasSnapshotFields
+      ? await saveWetLabSnapshot("campaign-snapshot", campaignSnapshot).catch(() => ({
+          persisted: false,
+          backend: "in-memory-fallback",
+        }))
+      : { persisted: false, backend: "unchanged" };
+    res.json({ ok: true, liveTracker: getLiveCampaignTracker(), health: buildFieldLabHealth(), persistence, cyclePersistence });
   });
 
   app.get(["/api/experiments/field-lab/guardrails", "/api/experiments/wet-lab/guardrails"], (_req, res) => {
@@ -1301,12 +1414,26 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
       return;
     }
     try {
+      await refreshWetLabStateIfStale(true);
+      const { sydneyDate } = buildSydneyCycleIdentity();
+      const force = req.body?.force === true;
+      if (!force && campaignSnapshot.stage === "live" && sydneyDate <= campaignSnapshot.flightEnd) {
+        res.status(409).json({
+          ok: false,
+          error: `Active campaign flight (${campaignSnapshot.cycleId}) is live through ${campaignSnapshot.flightEnd}; refusing to overwrite active cycle on ${sydneyDate}. Pass force: true to override.`,
+          activeCycleId: activeCycle.id,
+          flightEnd: campaignSnapshot.flightEnd,
+          sydneyDate,
+        });
+        return;
+      }
       const monthLabel = typeof req.body?.monthLabel === "string" ? req.body.monthLabel.slice(0, 40) : undefined;
       const result = await runAutonomousPitchSwarm({
         monthLabel,
         communityQuestions: submittedQuestions,
       });
       activeCycle = result.cycle;
+      lastFirestoreReadAt = Date.now();
       const persistence = await saveWetLabSnapshot("active-cycle", activeCycle).catch(() => ({
         persisted: false,
         backend: "in-memory-fallback",
@@ -1334,7 +1461,9 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     res.status(405).set("Allow", "POST").json({ jsonrpc: "2.0", error: { code: -32000, message: "Stateless Streamable HTTP: use POST." }, id: null }),
   );
 
-  // Permanent 301 redirects from legacy Wet Lab document routes to canonical Field Lab routes
+  // Permanent 301 redirects from shorthand and legacy Wet Lab document routes to canonical Field Lab routes
+  app.get("/field-lab", (_req, res) => res.redirect(301, "/experiments/field-lab"));
+  app.get("/field-lab.md", (_req, res) => res.redirect(301, "/experiments/field-lab.md"));
   app.get("/experiments/wet-lab.md", (_req, res) => res.redirect(301, "/experiments/field-lab.md"));
   app.get("/experiments/wet-lab", (_req, res) => res.redirect(301, "/experiments/field-lab"));
 

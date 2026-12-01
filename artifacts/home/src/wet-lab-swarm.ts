@@ -246,6 +246,32 @@ export interface SwarmRunResult {
   };
 }
 
+export function buildSydneyCycleIdentity(now: Date = new Date()): {
+  cycleId: string;
+  monthLabel: string;
+  sydneyDate: string;
+} {
+  const parts = new Intl.DateTimeFormat("en-AU", {
+    timeZone: "Australia/Sydney",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const year = parts.find((p) => p.type === "year")?.value ?? String(now.getUTCFullYear());
+  const month = parts.find((p) => p.type === "month")?.value ?? String(now.getUTCMonth() + 1).padStart(2, "0");
+  const day = parts.find((p) => p.type === "day")?.value ?? String(now.getUTCDate()).padStart(2, "0");
+  const monthLabel = now.toLocaleDateString("en-AU", {
+    month: "long",
+    year: "numeric",
+    timeZone: "Australia/Sydney",
+  });
+  return {
+    cycleId: `cycle-${year}-${month}`,
+    monthLabel,
+    sydneyDate: `${year}-${month}-${day}`,
+  };
+}
+
 export async function runAutonomousPitchSwarm(options: {
   apiKey?: string;
   monthLabel?: string;
@@ -257,10 +283,9 @@ export async function runAutonomousPitchSwarm(options: {
   }
   const started = Date.now();
   const now = new Date();
-  const monthLabel =
-    options.monthLabel ||
-    now.toLocaleDateString("en-AU", { month: "long", year: "numeric", timeZone: "Australia/Sydney" });
-  const cycleId = `cycle-${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+  const identity = buildSydneyCycleIdentity(now);
+  const monthLabel = options.monthLabel || identity.monthLabel;
+  const cycleId = identity.cycleId;
 
   const ai = new GoogleGenAI({ apiKey });
   const aiBeta = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });

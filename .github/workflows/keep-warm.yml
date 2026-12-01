@@ -1,4 +1,4 @@
-name: Keep Cloud Run Warm (TTFB Guard)
+name: Keep Cloud Run Warm & Field Lab Canary
 
 on:
   schedule:
@@ -18,3 +18,15 @@ jobs:
             200*) exit 0 ;;
             *) exit 1 ;;
           esac
+
+      - name: Verify live Field Lab invariants (cycle coherence, variants, funnel, sync freshness)
+        run: |
+          BODY=$(curl -sS -w "\n%{http_code}" https://jacksmyth.fyi/api/experiments/field-lab/health)
+          CODE=$(echo "$BODY" | tail -n1)
+          JSON=$(echo "$BODY" | sed '$d')
+          echo "Field Lab health HTTP $CODE"
+          echo "$JSON" | python3 -m json.tool || echo "$JSON"
+          if [ "$CODE" != "200" ]; then
+            echo "::error::Field Lab live invariant check failed (HTTP $CODE). Inspect failures above."
+            exit 1
+          fi

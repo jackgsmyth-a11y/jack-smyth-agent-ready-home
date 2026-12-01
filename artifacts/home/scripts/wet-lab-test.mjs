@@ -31,11 +31,28 @@ check("Field Lab Markdown guide exposes pitches, compute analogy, and A$100 cap"
 const negotiated = await fetch(base + "/experiments/field-lab", { headers: { accept: "text/markdown" } });
 check("Field Lab supports text/markdown content negotiation", negotiated.headers.get("content-type")?.includes("text/markdown") && (await negotiated.text()) === md);
 
-// Permanent 301 redirects for legacy Wet Lab URLs (crawler/SEO hygiene)
+// Permanent 301 redirects for shorthand and legacy Wet Lab URLs (crawler/SEO hygiene)
+const shortHtml = await fetch(base + "/field-lab", { redirect: "manual" });
+check("Shorthand /field-lab returns 301 to /experiments/field-lab", shortHtml.status === 301 && shortHtml.headers.get("location") === "/experiments/field-lab");
+const shortMd = await fetch(base + "/field-lab.md", { redirect: "manual" });
+check("Shorthand /field-lab.md returns 301 to /experiments/field-lab.md", shortMd.status === 301 && shortMd.headers.get("location") === "/experiments/field-lab.md");
 const legacyHtml = await fetch(base + "/experiments/wet-lab", { redirect: "manual" });
 check("Legacy /experiments/wet-lab returns 301 to /experiments/field-lab", legacyHtml.status === 301 && legacyHtml.headers.get("location") === "/experiments/field-lab");
 const legacyMd = await fetch(base + "/experiments/wet-lab.md", { redirect: "manual" });
 check("Legacy /experiments/wet-lab.md returns 301 to /experiments/field-lab.md", legacyMd.status === 301 && legacyMd.headers.get("location") === "/experiments/field-lab.md");
+
+// Live invariant health endpoint (catches UTC/Sydney drift, clobbered flights, inverted variants, stale sync)
+const healthRes = await fetch(base + "/api/experiments/field-lab/health");
+const healthData = await healthRes.json();
+check(
+  "Field Lab health endpoint verifies structural coherence invariants",
+  (healthRes.status === 200 || healthRes.status === 503) &&
+    healthData.checks?.cycleIdMatchesMonth?.ok === true &&
+    healthData.checks?.statusMatchesCampaignStage?.ok === true &&
+    healthData.checks?.variantsAligned?.ok === true &&
+    typeof healthData.checks?.funnelHealthy?.ok === "boolean" &&
+    typeof healthData.checks?.adsSyncFresh?.ok === "boolean",
+);
 
 const cycleRes = await fetch(base + "/api/experiments/field-lab/cycle");
 const cycleData = await cycleRes.json();
