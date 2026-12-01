@@ -312,6 +312,16 @@ app.get(["/favicon.svg", "/favicon.ico"], (_req, res) => {
   res.type("image/svg+xml").send(FAVICON_SVG);
 });
 
+app.get("/privacy", (req, res) => {
+  res.set("Cache-Control", PUBLIC_CACHE);
+  res.type("html").send(page(origin(req), {
+    path: "/privacy",
+    title: "Privacy Policy · Jack Smyth",
+    description: "Zero-PII privacy policy for jacksmyth.fyi and the Agentic Field Lab.",
+    body: `<main id="main" class="wrap"><article class="prose"><h1>Privacy Policy</h1><p><strong>jacksmyth.fyi</strong> is Jack Smyth's personal site and open research lab. We do not use cookies, ad-tracking pixels, or third-party analytics, and we do not collect, store, or sell personally identifiable information (PII).</p><h2>First-party telemetry</h2><p>The Agentic Field Lab records aggregate, anonymous page-view and scroll-depth counts (keyed only by campaign UTM parameters) in Google Cloud Firestore to publish open experiment results.</p><h2>Google Ads API OAuth</h2><p>OAuth credentials associated with this domain are used exclusively by the site owner (Jack Smyth) to read aggregate campaign metrics (impressions, clicks, and spend) from his own Google Ads account for the Agentic Field Lab. No third-party user data is requested or stored.</p><h2>Contact</h2><p>Questions: <a href="mailto:jackgsmyth@gmail.com">jackgsmyth@gmail.com</a>.</p></article></main>`,
+  }, res.locals.nonce));
+});
+
 // ---- human site ----
 app.get("/", (req, res) => {
   res.vary("Accept");
