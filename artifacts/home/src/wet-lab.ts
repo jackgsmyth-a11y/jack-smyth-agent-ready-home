@@ -16,7 +16,7 @@ import {
 
 const FIELD_LAB_JS_VER = createHash("sha256").update(wetLabClientScript).digest("hex").slice(0, 8);
 const FIRESTORE_READ_TTL_MS = 60_000;
-const STALE_SYNC_THRESHOLD_HOURS = 6;
+const STALE_SYNC_THRESHOLD_HOURS = 26;
 let lastFirestoreReadAt = 0;
 let inflightRefresh: Promise<void> | null = null;
 
