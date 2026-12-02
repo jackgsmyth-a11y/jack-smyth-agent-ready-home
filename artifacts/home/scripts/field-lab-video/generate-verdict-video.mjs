@@ -54,6 +54,25 @@ execFileSync("gemini-api", [
   "--out", rawVo,
 ], { stdio: "inherit" });
 
+if (style.audio.pronunciationQaRequired) {
+  const qaOut = execFileSync("gemini-api", [
+    "analyze", "-i", rawVo,
+    "Listen ONLY to how 'Smythe' is pronounced at the end. Reply strictly PASS if pronounced with a long 'eye' sound rhyming with 'scythe', or FAIL if pronounced 'Smith'.",
+  ], { encoding: "utf8" }).trim();
+  if (!/PASS/i.test(qaOut)) {
+    console.warn(`Pronunciation QA flagged "${qaOut}" — regenerating with fallback "${style.audio.pronunciationFallback}"...`);
+    const safeScript = voScript.replaceAll(style.audio.pronunciationOverrides["jacksmyth.fyi"], style.audio.pronunciationFallback);
+    execFileSync("gemini-api", [
+      "tts",
+      safeScript,
+      "--language", style.audio.language,
+      "--voice", style.audio.voiceId,
+      "--style", style.audio.styleDirection,
+      "--out", rawVo,
+    ], { stdio: "inherit" });
+  }
+}
+
 execFileSync("gemini-api", [
   "transcribe", "-i", rawVo, "--format", "srt", "--out", srtPath,
 ], { stdio: "inherit" });

@@ -24,7 +24,7 @@ Never treat human design and agent design as a zero-sum trade-off on the visual 
 
 ## Field Lab Video Style (Locked)
 
-Post-flight verdict videos and Field Lab explainers follow the locked specification in `artifacts/home/scripts/field-lab-video/style.json` (`1920x1080 @ 30fps`, warm archival paper/charcoal/lemon/sage palette, cultured Australian narrator `voice_tein4x91i20l` with `"Jack Smythe"` pronunciation, subtle minimalist electronic music bed at `0.075` gain, mobile-safe burned-in captions at `bottom: 82px`, and solid-vs-dashed visual hierarchy for primary verdicts vs. directional signals). Run `node artifacts/home/scripts/field-lab-video/generate-verdict-video.mjs [cycleId]` whenever a cycle closes and publishes its verdict.
+Post-flight verdict videos and Field Lab explainers follow the locked specification in `artifacts/home/scripts/field-lab-video/style.json` (`1920x1080 @ 30fps`, warm archival paper/charcoal/lemon/sage palette, Ramp/Stripe 5-beat pacing with zero logo intro, cultured Australian narrator `voice_tein4x91i20l` with mandatory `"Smythe"` long-`eye` pronunciation QA + `"Jack's site"` fallback, subtle minimalist electronic-only synth music bed at `0.075` gain with zero harp/strings, mobile-safe burned-in captions at `bottom: 82px`, phone-legible stacked headline diffs, and solid-vs-dashed visual hierarchy for primary verdicts vs. directional signals). Run `node artifacts/home/scripts/field-lab-video/generate-verdict-video.mjs [cycleId]` whenever a cycle closes and publishes its verdict.
 
 ## Verification
 
