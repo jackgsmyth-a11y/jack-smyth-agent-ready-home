@@ -22,6 +22,10 @@ Never treat human design and agent design as a zero-sum trade-off on the visual 
    - Separate crisp human editorial copy (`Work.humanSummary`) from forensic provenance metadata (`Work.summary`, `Work.relationship`, `Work.provenanceNote`, `Work.access`) so the human UI reads naturally while agent endpoints retain full explicit provenance.
    - Keep voice consistent: natural first-person in the human CTA/framing, strict third-person + `notJackSpeaking: true` at the MCP/A2A boundary.
 
+## Field Lab Video Style (Locked)
+
+Post-flight verdict videos and Field Lab explainers follow the locked specification in `artifacts/home/scripts/field-lab-video/style.json` (`1920x1080 @ 30fps`, warm archival paper/charcoal/lemon/sage palette, cultured Australian narrator `voice_tein4x91i20l` with `"Jack Smythe"` pronunciation, subtle minimalist electronic music bed at `0.075` gain, mobile-safe burned-in captions at `bottom: 82px`, and solid-vs-dashed visual hierarchy for primary verdicts vs. directional signals). Run `node artifacts/home/scripts/field-lab-video/generate-verdict-video.mjs [cycleId]` whenever a cycle closes and publishes its verdict.
+
 ## Verification
 
 Always run before committing or deploying:

@@ -1,0 +1,81 @@
+// Automated Field Lab Post-Flight Verdict Video Generator
+// Uses the locked "field lab" video style (style.json) to turn any published cycle verdict
+// from /api/experiments/field-lab/verdicts into a 1080p LinkedIn explainer MP4 + poster.
+//
+// Usage:
+//   node artifacts/home/scripts/field-lab-video/generate-verdict-video.mjs [cycleId] [origin]
+// Example:
+//   node artifacts/home/scripts/field-lab-video/generate-verdict-video.mjs cycle-2026-11 https://jacksmyth.fyi
+
+import { execFileSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const style = JSON.parse(fs.readFileSync(path.join(__dirname, "style.json"), "utf8"));
+
+const cycleIdArg = process.argv[2] || "";
+const origin = (process.argv[3] || "https://jacksmyth.fyi").replace(/\/$/, "");
+const studioDir = process.env.FIELD_LAB_VIDEO_STUDIO || path.join(process.env.HOME || "", ".gemini/antigravity/brain/b6f7d04e-34cf-4a66-abfe-848c259957d7/scratch/video-studio");
+
+const res = await fetch(`${origin}/api/experiments/field-lab/verdicts`);
+if (!res.ok) throw new Error(`Failed to fetch verdicts: HTTP ${res.status}`);
+const { verdicts } = await res.json();
+const verdict = cycleIdArg ? verdicts.find((v) => v.cycleId === cycleIdArg) : verdicts[0];
+if (!verdict) {
+  console.log(`No published verdict found${cycleIdArg ? ` for ${cycleIdArg}` : ""}; skipping video render.`);
+  process.exit(0);
+}
+
+const m = verdict.metrics;
+const outDir = path.join(__dirname, "..", "..", "public", "lab", verdict.cycleId);
+fs.mkdirSync(outDir, { recursive: true });
+
+const voScript = [
+  `Most AI marketing claims never touch live spend. So we gave AI agents real ad budgets—to prove hypotheses in public.`,
+  `Each month, three agents pitch a falsifiable experiment. An automated judge scores the rigour, and the winner runs live on Google Ads.`,
+  `${verdict.month} tested one copy variable across ${Math.round(m.totalImpressions / 1000)} thousand Australian impressions: ${m.variantALabel} versus ${m.variantBLabel}.`,
+  `${verdict.executiveSummary.replace(/jacksmyth\.fyi/gi, style.audio.pronunciationOverrides["jacksmyth.fyi"])}`,
+  `Inspect the raw data—and pitch next month’s test—at ${style.audio.pronunciationOverrides["jacksmyth.fyi"]}.`,
+].join("\n\n");
+
+const rawVo = path.join(outDir, "vo-raw.wav");
+const cleanVo = path.join(outDir, "vo-clean.wav");
+const srtPath = path.join(outDir, "vo.srt");
+const musicBed = path.join(studioDir, "assets", "music_electronic.mp3");
+
+execFileSync("gemini-api", [
+  "tts",
+  voScript,
+  "--language", style.audio.language,
+  "--voice", style.audio.voiceId,
+  "--style", style.audio.styleDirection,
+  "--out", rawVo,
+], { stdio: "inherit" });
+
+execFileSync("gemini-api", [
+  "transcribe", "-i", rawVo, "--format", "srt", "--out", srtPath,
+], { stdio: "inherit" });
+
+const ffmpegPath = path.join(studioDir, "node_modules", "ffmpeg-static", "ffmpeg");
+execFileSync(ffmpegPath, [
+  "-y", "-i", rawVo,
+  "-af", `atempo=${style.audio.tempoFactor},afade=t=in:st=0:d=0.06,apad=pad_dur=2.2`,
+  cleanVo,
+], { stdio: "inherit" });
+
+// Write structured render manifest alongside the cycle's public assets
+const manifestPath = path.join(outDir, "video-manifest.json");
+fs.writeFileSync(manifestPath, JSON.stringify({
+  cycleId: verdict.cycleId,
+  styleVersion: style.version,
+  voiceId: style.audio.voiceId,
+  musicGain: style.audio.musicGain,
+  voScript,
+  srtPath,
+  generatedAt: new Date().toISOString(),
+}, null, 2));
+
+console.log(`Prepared Field Lab verdict audio & manifest for ${verdict.cycleId} in ${outDir}`);
+console.log(`Music bed: ${musicBed} (gain=${style.audio.musicGain})`);

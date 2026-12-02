@@ -1,0 +1,46 @@
+{
+  "name": "field-lab-video-style",
+  "version": "1.0.0",
+  "lockedAt": "2026-12-02",
+  "benchmark": "Ramp Intelligence × Stripe launch film pacing & motion craft",
+  "palette": {
+    "bg": "#f6f4ee",
+    "surface": "#fbfaf6",
+    "ink": "#171714",
+    "muted": "#5c5b54",
+    "hairline": "rgba(23, 23, 20, 0.14)",
+    "accentLemon": "#f2f64a",
+    "accentSage": "#3f6156"
+  },
+  "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "codec": "libx264",
+    "crf": 17,
+    "audioCodec": "aac",
+    "audioBitrate": "192k",
+    "faststart": true
+  },
+  "audio": {
+    "ttsModel": "gemini-3.8-flash-tts",
+    "voiceId": "voice_tein4x91i20l",
+    "language": "en-AU",
+    "styleDirection": "Calm, intelligent, unhurried documentary product-film narration with crisp diction and natural half-second pauses between paragraphs.",
+    "pronunciationOverrides": {
+      "jacksmyth.fyi": "Jack Smythe dot F-Y-I"
+    },
+    "tempoFactor": 1.06,
+    "musicBed": "minimalist-electronic-synth-106bpm",
+    "musicPrompt": "Ultra-subtle minimalist electronic underscore at 106 BPM. Soft warm analog synthesizer pulse, gentle muted sub-bass, tiny crisp electronic tick percussion, modern clean tech documentary mood, restrained and spacious. Strictly electronic synthesizers only — NO harp, NO strings, NO acoustic guitar, NO piano, NO vocals.",
+    "musicGain": 0.075,
+    "voGain": 1.1
+  },
+  "editorialRules": [
+    "Zero logo intro — open at 0:00 on a stark contrast hook + live spend proof for muted LinkedIn scrollers.",
+    "5-beat arc (45-52s total): Hook -> Autonomous Loop -> Phone-Legible Variable Diff -> Mathematically Exact Verdict + Explicitly Labelled Directional Twist -> Operational Takeaway & URL Lockup.",
+    "Burnt-in bottom captions positioned at bottom: 82px (mobile-safe above LinkedIn scrubber).",
+    "Zero internal taxonomy jargon in video copy; reserve taxonomy for the landing page.",
+    "Never overclaim small-sample on-site signals: render primary verdict in solid high-contrast border and secondary directional signals in dashed border with explicit sample counts."
+  ]
+}
