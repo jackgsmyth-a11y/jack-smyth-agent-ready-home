@@ -6,7 +6,13 @@ import { z } from "zod";
 import { page } from "./site.js";
 import { wetLabClientScript } from "./wet-lab-client.js";
 import { isFirestoreEnabled, loadWetLabSnapshot, saveWetLabSnapshot } from "./wet-lab-store.js";
-import { buildSydneyCycleIdentity, runAutonomousPitchSwarm } from "./wet-lab-swarm.js";
+import {
+  buildSydneyCycleIdentity,
+  runAutonomousPitchSwarm,
+  runPostFlightVerdictWriter,
+  type PublishedVerdict,
+  type VerdictMetricsInput,
+} from "./wet-lab-swarm.js";
 import {
   buildTelemetrySummary,
   getAtomicCampaignCounter,
@@ -261,6 +267,8 @@ let campaignSnapshot: CampaignSnapshot = {
   syncSource: "google-ads-mcp (435-353-5484) + atomic Firestore UTM telemetry",
 };
 
+let publishedVerdicts: PublishedVerdict[] = [];
+
 async function refreshWetLabStateIfStale(force = false): Promise<void> {
   if (!isFirestoreEnabled()) return;
   const now = Date.now();
@@ -271,9 +279,10 @@ async function refreshWetLabStateIfStale(force = false): Promise<void> {
   }
   inflightRefresh = (async () => {
     try {
-      const [savedCycle, savedSnap] = await Promise.all([
+      const [savedCycle, savedSnap, savedVerdicts] = await Promise.all([
         loadWetLabSnapshot<LabCycle>("active-cycle"),
         loadWetLabSnapshot<CampaignSnapshot>("campaign-snapshot"),
+        loadWetLabSnapshot<PublishedVerdict[]>("verdicts"),
         refreshAtomicCampaignCounters(force),
       ]);
       if (savedCycle && Array.isArray(savedCycle.pitches) && savedCycle.pitches.length > 0) {
@@ -285,6 +294,9 @@ async function refreshWetLabStateIfStale(force = false): Promise<void> {
         if (!Number.isFinite(localTs) || (Number.isFinite(savedTs) && savedTs >= localTs)) {
           campaignSnapshot = { ...campaignSnapshot, ...savedSnap };
         }
+      }
+      if (Array.isArray(savedVerdicts)) {
+        publishedVerdicts = savedVerdicts;
       }
       lastFirestoreReadAt = Date.now();
     } finally {
@@ -335,6 +347,54 @@ function computeBayesianScrollLift(aViews: number, aScroll50: number, bViews: nu
       : pct <= 25
         ? `Directional signal: Variant B (control) leads — Variant A posterior is ${pct}%.`
         : `Inconclusive so far (${pct}% posterior) — continuing flight under A$100 cap.`,
+  };
+}
+
+function normalCdfPct(z: number): number {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z) / Math.SQRT2);
+  const poly = t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  const erf = 1 - poly * Math.exp(-(z * z) / 2) / Math.sqrt(Math.PI);
+  const prob = 0.5 * (1 + (z >= 0 ? erf : -erf));
+  return Number((prob * 100).toFixed(1));
+}
+
+// Deterministic Beta-Binomial CTR posterior for P(p_A > p_B) and P(p_A >= 1.15 * p_B)
+function computeBayesianCtrLift(aImpressions: number, aClicks: number, bImpressions: number, bClicks: number) {
+  const totalClicks = aClicks + bClicks;
+  const aRate = aImpressions > 0 ? Number(((aClicks / aImpressions) * 100).toFixed(2)) : 0;
+  const bRate = bImpressions > 0 ? Number(((bClicks / bImpressions) * 100).toFixed(2)) : 0;
+  const relativeLiftPct = bRate > 0 ? Number((((aRate - bRate) / bRate) * 100).toFixed(1)) : null;
+  if (totalClicks < 30 || aImpressions < 200 || bImpressions < 200) {
+    return {
+      ready: false,
+      probABeatsB: null as number | null,
+      probABeatsBBy15Pct: null as number | null,
+      relativeLiftPct,
+      verdict: `Awaiting CTR sample (n=${totalClicks} clicks; requires >=30 clicks).`,
+    };
+  }
+  const a1 = aClicks + 1;
+  const b1 = Math.max(0, aImpressions - aClicks) + 1;
+  const a2 = bClicks + 1;
+  const b2 = Math.max(0, bImpressions - bClicks) + 1;
+  const mu1 = a1 / (a1 + b1);
+  const mu2 = a2 / (a2 + b2);
+  const var1 = (a1 * b1) / (((a1 + b1) ** 2) * (a1 + b1 + 1));
+  const var2 = (a2 * b2) / (((a2 + b2) ** 2) * (a2 + b2 + 1));
+  const probABeatsB = normalCdfPct((mu1 - mu2) / Math.sqrt(var1 + var2 || 1e-12));
+  const probABeatsBBy15Pct = normalCdfPct((mu1 - 1.15 * mu2) / Math.sqrt(var1 + 1.15 * 1.15 * var2 || 1e-12));
+  const liftStr = relativeLiftPct !== null ? `${relativeLiftPct >= 0 ? "+" : ""}${relativeLiftPct}%` : "n/a";
+  const verdict = probABeatsBBy15Pct >= 75
+    ? `CTR threshold cleared: Variant A leads by ${liftStr} relative CTR (P(A > B) = ${probABeatsB}%, P(A >= +15% lift) = ${probABeatsBBy15Pct}%).`
+    : probABeatsB >= 75
+      ? `Directional CTR lift (${liftStr}): Variant A leads (P(A > B) = ${probABeatsB}%), below the +15% lift bar (${probABeatsBBy15Pct}%).`
+      : `No clear Variant A CTR advantage (${liftStr}; P(A > B) = ${probABeatsB}%).`;
+  return {
+    ready: true,
+    probABeatsB,
+    probABeatsBBy15Pct,
+    relativeLiftPct,
+    verdict,
   };
 }
 
@@ -430,6 +490,12 @@ export function getLiveCampaignTracker() {
       },
     },
     funnelHealth,
+    bayesianCtrAudit: computeBayesianCtrLift(
+      campaignSnapshot.variantA.impressions,
+      campaignSnapshot.variantA.clicks,
+      campaignSnapshot.variantB.impressions,
+      campaignSnapshot.variantB.clicks,
+    ),
     bayesianScrollAudit: bayesian,
     telemetryUpdatedAt: telemetry.updatedAt,
     nextMilestones: [
@@ -446,9 +512,39 @@ export function getWetLabState() {
     cycle: activeCycle,
     guardrails: SPEND_GUARDRAILS,
     liveTracker: getLiveCampaignTracker(),
+    publishedVerdicts,
     submittedQuestions: submittedQuestions.slice(-10),
     storageBackend: process.env.FIRESTORE_ENABLED === "true" ? "firestore" : "in-memory-v1",
   };
+}
+
+export function verdictMarkdown(v: PublishedVerdict, base: string): string {
+  return [
+    `# ${v.headline}`,
+    "",
+    `Cycle: ${v.cycleId} (${v.month}) | Status: ${v.verdictStatus} | Published: ${v.publishedAt}`,
+    `Provenance: ${v.provenance} (notJackSpeaking: true · model: ${v.model})`,
+    `Canonical page: ${base}/experiments/field-lab`,
+    "",
+    "## Executive Summary",
+    v.executiveSummary,
+    "",
+    "## Field Essay",
+    v.articleMarkdown,
+    "",
+    "## CMO Takeaways",
+    ...v.cmoTakeaways.map((t) => `- ${t}`),
+    "",
+    "## Methodological Limitations",
+    ...v.limitations.map((l) => `- ${l}`),
+    "",
+    `## Verdict-First YouTube Script — ${v.youtubeScript.title} (${v.youtubeScript.durationTarget})`,
+    v.youtubeScript.scriptMarkdown,
+    "",
+    "## LinkedIn Draft",
+    v.linkedinPost,
+    "",
+  ].join("\n");
 }
 
 export function wetLabMarkdown(base: string) {
@@ -491,10 +587,24 @@ export function wetLabMarkdown(base: string) {
         `- Variant A (${t.variants.variantA.utmKey}): ${t.variants.variantA.landingViews} JS landing views (${t.variants.variantA.serverLandingViews} server hits), ${t.variants.variantA.scroll50} >50% scrolls`,
         `- Variant B (${t.variants.variantB.utmKey}): ${t.variants.variantB.landingViews} JS landing views (${t.variants.variantB.serverLandingViews} server hits), ${t.variants.variantB.scroll50} >50% scrolls`,
         `- Skeptic funnel integrity: [${t.funnelHealth.status}] ${t.funnelHealth.message}`,
-        `- Bayesian audit: ${t.bayesianScrollAudit.verdict}`,
+        `- Bayesian CTR audit: ${t.bayesianCtrAudit.verdict}`,
+        `- Bayesian scroll audit: ${t.bayesianScrollAudit.verdict}`,
         `- Live JSON endpoint: ${base}/api/experiments/field-lab/live`,
+        `- Published verdicts JSON: ${base}/api/experiments/field-lab/verdicts`,
       ];
     })(),
+    ...(publishedVerdicts.length
+      ? [
+          "",
+          "## Published Autonomous Thought Leadership [generated synthesis · not Jack Smyth speaking]",
+          ...publishedVerdicts.flatMap((v) => [
+            `### ${v.month} (${v.cycleId}) — ${v.headline} [${v.verdictStatus}]`,
+            v.executiveSummary,
+            `- Full Markdown essay + YouTube script + LinkedIn draft: ${base}/experiments/field-lab/verdicts/${v.cycleId}.md`,
+            "",
+          ]),
+        ]
+      : []),
     "",
     `Note: Cycle 01 mode is currently ${c.mode} (${c.status}). Spend limits are enforced in code and in Google Ads campaign caps.`,
   ];
@@ -850,9 +960,38 @@ function liveCampaignTrackerSection() {
   </section>`;
 }
 
+function publishedVerdictsSection(): string {
+  if (!publishedVerdicts.length) return "";
+  return `<section id="verdicts">
+    <div class="section-top">
+      <div><h2>Published field verdicts.</h2></div>
+      <p class="quiet">Auto-published when a flight completes or hits its A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} cap. Generated synthesis from verified GAQL + Firestore telemetry (not Jack Smyth speaking).</p>
+    </div>
+    ${publishedVerdicts.map((v) => `<article class="surface" data-verdict-cycle="${e(v.cycleId)}">
+      <div class="gb-meta">
+        <span>${e(v.month)} · ${e(v.cycleId)}</span>
+        <span>Verdict: ${e(v.verdictStatus)}</span>
+        <span>A$${v.metrics.spendAud.toFixed(2)} spent · ${v.metrics.totalImpressions.toLocaleString()} imp · ${v.metrics.totalClicks.toLocaleString()} clicks</span>
+        <span><a href="/experiments/field-lab/verdicts/${e(v.cycleId)}.md">Read full Markdown essay →</a></span>
+      </div>
+      <h3>${e(v.headline)}</h3>
+      <p>${e(v.executiveSummary)}</p>
+      <ul>${v.cmoTakeaways.map((t) => `<li>${e(t)}</li>`).join("")}</ul>
+      <details class="agent-box">
+        <summary>Verdict-first YouTube script &amp; LinkedIn draft (${e(v.youtubeScript.durationTarget)})</summary>
+        <p class="quiet"><strong>YouTube title:</strong> ${e(v.youtubeScript.title)}</p>
+        <pre tabindex="0"><code>${e(v.youtubeScript.scriptMarkdown)}</code></pre>
+        <p class="quiet"><strong>LinkedIn draft:</strong></p>
+        <pre tabindex="0"><code>${e(v.linkedinPost)}</code></pre>
+        <p class="quiet"><strong>Limitations:</strong> ${v.limitations.map((l) => e(l)).join(" · ")}</p>
+      </details>
+    </article>`).join("\n")}
+  </section>`;
+}
+
 function wetLabBody() {
   const c = activeCycle;
-  return `<div class="experiment" data-experiment="field-lab" data-agent-spec="MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-nano-banana-2.1 · CAP: A$100 AUD">
+  return `<div class="experiment" data-experiment="field-lab" data-agent-spec="MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-nano-banana-2.1 · CAP: A$100 AUD">
   <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#multimodality">Multimodality</a><span>/</span><span>Agentic Field Lab</span></div>
   <h1>The Agentic Field Lab.</h1>
   <p class="deck">Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for a A$100 AUD monthly Google Ads grant, testing hypotheses in the live market and publishing honest Bayesian evidence for CMOs.</p>
@@ -863,6 +1002,7 @@ function wetLabBody() {
 
   ${swarmTheatre(c)}
   ${liveCampaignTrackerSection()}
+  ${publishedVerdictsSection()}
   ${glassBoxSchematic(c)}
 
   <section id="brief">
@@ -977,6 +1117,19 @@ function buildWetLabMcpServer() {
     },
     async () => ({
       content: [{ type: "text" as const, text: JSON.stringify(SPEND_GUARDRAILS, null, 2) }],
+    }),
+  );
+
+  server.registerTool(
+    "field_lab_get_verdicts",
+    {
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      title: "Get published post-flight verdicts & thought leadership",
+      description: "Returns all auto-published Field Lab post-flight verdicts, Bayesian CTR & scroll audits, CMO essays, verdict-first YouTube scripts, and LinkedIn drafts (generated synthesis; not Jack Smyth speaking).",
+      inputSchema: {},
+    },
+    async () => ({
+      content: [{ type: "text" as const, text: JSON.stringify({ count: publishedVerdicts.length, verdicts: publishedVerdicts }, null, 2) }],
     }),
   );
 
@@ -1233,6 +1386,80 @@ export function buildFieldLabHealth() {
   };
 }
 
+async function publishVerdictForCurrentCycle(force = false): Promise<{
+  published: boolean;
+  alreadyPublished: boolean;
+  verdict: PublishedVerdict;
+  persistence: { persisted: boolean; backend: string };
+}> {
+  const existing = publishedVerdicts.find((v) => v.cycleId === campaignSnapshot.cycleId);
+  if (existing && !force) {
+    return {
+      published: false,
+      alreadyPublished: true,
+      verdict: existing,
+      persistence: { persisted: false, backend: "already-published" },
+    };
+  }
+  const live = getLiveCampaignTracker();
+  const winningPitch = activeCycle.pitches.find((p) => p.id === live.winningPitchId) ?? activeCycle.pitches[0];
+  const metrics: VerdictMetricsInput = {
+    cycleId: live.cycleId,
+    month: activeCycle.month,
+    campaignName: live.campaignName,
+    channel: live.channel,
+    winningTeam: live.winningTeam,
+    winningPitchTitle: winningPitch?.title ?? live.campaignName,
+    hypothesis: winningPitch?.hypothesis ?? activeCycle.researchQuestion,
+    falsificationCondition: winningPitch?.falsificationCondition ?? "Variant A beats control by >=+15% relative CTR with >=75% Bayesian probability.",
+    flightStart: live.flightStart,
+    flightEnd: live.flightEnd,
+    spendAud: live.spendAud,
+    budgetCapAud: live.budgetCapAud,
+    variantALabel: live.variants.variantA.label,
+    variantBLabel: live.variants.variantB.label,
+    variantAImpressions: live.variants.variantA.impressions,
+    variantAClicks: live.variants.variantA.clicks,
+    variantACtrPct: live.variants.variantA.ctrPct ?? 0,
+    variantBImpressions: live.variants.variantB.impressions,
+    variantBClicks: live.variants.variantB.clicks,
+    variantBCtrPct: live.variants.variantB.ctrPct ?? 0,
+    totalImpressions: live.totalImpressions,
+    totalClicks: live.totalClicks,
+    relativeCtrLiftPct: live.bayesianCtrAudit.relativeLiftPct,
+    ctrProbABeatsB: live.bayesianCtrAudit.probABeatsB,
+    ctrProbABeatsBBy15Pct: live.bayesianCtrAudit.probABeatsBBy15Pct,
+    ctrVerdict: live.bayesianCtrAudit.verdict,
+    scrollReady: live.bayesianScrollAudit.ready,
+    scrollARatePct: live.bayesianScrollAudit.aRatePct,
+    scrollBRatePct: live.bayesianScrollAudit.bRatePct,
+    scrollProbABeatsB: live.bayesianScrollAudit.probABeatsB,
+    scrollVerdict: live.bayesianScrollAudit.verdict,
+    clickToLandingPct: live.funnelHealth.clickToLandingPct,
+    serverLandingViews: live.funnelHealth.serverLandingViews,
+  };
+  const verdict = await runPostFlightVerdictWriter(metrics);
+  publishedVerdicts = [verdict, ...publishedVerdicts.filter((v) => v.cycleId !== verdict.cycleId)];
+  activeCycle.status = "published";
+  lastFirestoreReadAt = Date.now();
+  const [verdictPersist] = await Promise.all([
+    saveWetLabSnapshot("verdicts", publishedVerdicts).catch(() => ({
+      persisted: false,
+      backend: "in-memory-fallback",
+    })),
+    saveWetLabSnapshot("active-cycle", activeCycle).catch(() => ({
+      persisted: false,
+      backend: "in-memory-fallback",
+    })),
+  ]);
+  return {
+    published: true,
+    alreadyPublished: false,
+    verdict,
+    persistence: verdictPersist,
+  };
+}
+
 export function registerWetLab(app: Express, origin: (r: Request) => string) {
   // Hydrate latest cycle, campaign snapshot, and atomic counters from Cloud Firestore on startup
   if (isFirestoreEnabled()) {
@@ -1291,7 +1518,11 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
         persisted: false,
         backend: "in-memory-fallback",
       }));
-      res.json({ ok: true, liveTracker: getLiveCampaignTracker(), persistence });
+      let verdictResult: Awaited<ReturnType<typeof publishVerdictForCurrentCycle>> | undefined;
+      if (campaignSnapshot.stage === "completed" || campaignSnapshot.stage === "paused-at-cap") {
+        verdictResult = await publishVerdictForCurrentCycle(false).catch(() => undefined);
+      }
+      res.json({ ok: true, liveTracker: getLiveCampaignTracker(), persistence, verdictPublication: verdictResult });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Google Ads sync failed.";
       const status = message.includes("not configured") ? 503 : 502;
@@ -1363,7 +1594,55 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
           backend: "in-memory-fallback",
         }))
       : { persisted: false, backend: "unchanged" };
-    res.json({ ok: true, liveTracker: getLiveCampaignTracker(), health: buildFieldLabHealth(), persistence, cyclePersistence });
+    let verdictPublication: Awaited<ReturnType<typeof publishVerdictForCurrentCycle>> | undefined;
+    if (campaignSnapshot.stage === "completed" || campaignSnapshot.stage === "paused-at-cap") {
+      verdictPublication = await publishVerdictForCurrentCycle(false).catch(() => undefined);
+    }
+    res.json({ ok: true, liveTracker: getLiveCampaignTracker(), health: buildFieldLabHealth(), persistence, cyclePersistence, verdictPublication });
+  });
+
+  app.get(["/api/experiments/field-lab/verdicts", "/api/experiments/wet-lab/verdicts"], async (_req, res) => {
+    res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+    await refreshWetLabStateIfStale();
+    res.json({ count: publishedVerdicts.length, verdicts: publishedVerdicts });
+  });
+
+  app.get("/experiments/field-lab/verdicts/:cycleId.md", async (req, res) => {
+    await refreshWetLabStateIfStale();
+    const cycleId = String(req.params.cycleId || "").trim();
+    const found = publishedVerdicts.find((v) => v.cycleId === cycleId);
+    if (!found) {
+      res.status(404).type("text/plain; charset=utf-8").send(`No published Field Lab verdict found for "${cycleId}".`);
+      return;
+    }
+    res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+    res.type("text/markdown; charset=utf-8").send(verdictMarkdown(found, origin(req)));
+  });
+
+  app.post(["/api/experiments/field-lab/publish-verdict", "/api/experiments/wet-lab/publish-verdict"], async (req, res) => {
+    res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+    const expected = process.env.FIELD_LAB_CRON_SECRET || process.env.WET_LAB_CRON_SECRET;
+    if (!expected || expected.length < 16) {
+      res.status(503).json({ error: "Verdict publisher is not configured on this instance." });
+      return;
+    }
+    const auth = req.get("authorization") || "";
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    const a = Buffer.from(token);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      res.status(401).json({ error: "Unauthorized." });
+      return;
+    }
+    try {
+      await refreshWetLabStateIfStale(true);
+      const force = req.body?.force === true;
+      const result = await publishVerdictForCurrentCycle(force);
+      res.status(200).json({ ok: true, ...result });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Verdict publishing failed.";
+      res.status(502).json({ error: message });
+    }
   });
 
   app.get(["/api/experiments/field-lab/guardrails", "/api/experiments/wet-lab/guardrails"], (_req, res) => {

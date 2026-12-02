@@ -346,3 +346,249 @@ export async function runAutonomousPitchSwarm(options: {
     },
   };
 }
+
+export interface VerdictMetricsInput {
+  cycleId: string;
+  month: string;
+  campaignName: string;
+  channel: string;
+  winningTeam: string;
+  winningPitchTitle: string;
+  hypothesis: string;
+  falsificationCondition: string;
+  flightStart: string;
+  flightEnd: string;
+  spendAud: number;
+  budgetCapAud: number;
+  variantALabel: string;
+  variantBLabel: string;
+  variantAImpressions: number;
+  variantAClicks: number;
+  variantACtrPct: number;
+  variantBImpressions: number;
+  variantBClicks: number;
+  variantBCtrPct: number;
+  totalImpressions: number;
+  totalClicks: number;
+  relativeCtrLiftPct: number | null;
+  ctrProbABeatsB: number | null;
+  ctrProbABeatsBBy15Pct: number | null;
+  ctrVerdict: string;
+  scrollReady: boolean;
+  scrollARatePct: number | null;
+  scrollBRatePct: number | null;
+  scrollProbABeatsB: number | null;
+  scrollVerdict: string;
+  clickToLandingPct: number | null;
+  serverLandingViews: number;
+}
+
+export interface PublishedVerdict {
+  cycleId: string;
+  month: string;
+  publishedAt: string;
+  provenance: "generated-synthesis";
+  notJackSpeaking: true;
+  model: string;
+  verdictStatus: "supported" | "falsified" | "mixed" | "inconclusive";
+  headline: string;
+  executiveSummary: string;
+  cmoTakeaways: string[];
+  limitations: string[];
+  articleMarkdown: string;
+  youtubeScript: {
+    title: string;
+    durationTarget: string;
+    scriptMarkdown: string;
+  };
+  linkedinPost: string;
+  metrics: VerdictMetricsInput;
+}
+
+const verdictOutputSchema = z.object({
+  verdictStatus: z.enum(["supported", "falsified", "mixed", "inconclusive"]),
+  headline: z.string().min(10).max(180),
+  executiveSummary: z.string().min(40).max(900),
+  cmoTakeaways: z.array(z.string().min(15).max(400)).min(2).max(4),
+  limitations: z.array(z.string().min(15).max(400)).min(1).max(3),
+  articleMarkdown: z.string().min(200).max(6000),
+  youtubeScript: z.object({
+    title: z.string().min(10).max(160),
+    durationTarget: z.string().min(3).max(40),
+    scriptMarkdown: z.string().min(150).max(5000),
+  }),
+  linkedinPost: z.string().min(80).max(1800),
+});
+
+function buildDeterministicVerdictStatus(m: VerdictMetricsInput): PublishedVerdict["verdictStatus"] {
+  const ctrPassed = (m.ctrProbABeatsBBy15Pct ?? 0) >= 75;
+  const scrollDisagrees = m.scrollReady && m.scrollProbABeatsB !== null && m.scrollProbABeatsB <= 30;
+  if (ctrPassed && scrollDisagrees) return "mixed";
+  if (ctrPassed) return "supported";
+  if ((m.ctrProbABeatsB ?? 50) <= 25) return "falsified";
+  return "inconclusive";
+}
+
+function buildFallbackVerdict(m: VerdictMetricsInput): PublishedVerdict {
+  const status = buildDeterministicVerdictStatus(m);
+  const liftStr = m.relativeCtrLiftPct !== null ? `${m.relativeCtrLiftPct >= 0 ? "+" : ""}${m.relativeCtrLiftPct}%` : "n/a";
+  const ctrProbStr = m.ctrProbABeatsB !== null ? `${m.ctrProbABeatsB}%` : "n/a";
+  const ctr15Str = m.ctrProbABeatsBBy15Pct !== null ? `${m.ctrProbABeatsBBy15Pct}%` : "n/a";
+  const scrollLine = m.scrollReady && m.scrollARatePct !== null && m.scrollBRatePct !== null
+    ? `On-site >50% scroll depth favoured ${m.scrollARatePct >= m.scrollBRatePct ? m.variantALabel : m.variantBLabel} (${m.scrollARatePct}% vs ${m.scrollBRatePct}%, P(A > B) = ${m.scrollProbABeatsB}%).`
+    : m.scrollVerdict;
+
+  const headline = status === "mixed"
+    ? `${m.variantALabel} lifted ad CTR by ${liftStr}, while ${m.variantBLabel} held deeper on-site reading`
+    : status === "supported"
+      ? `${m.variantALabel} beat control by ${liftStr} CTR on A$${m.spendAud.toFixed(2)} of live spend`
+      : status === "falsified"
+        ? `Hypothesis falsified: ${m.variantBLabel} outperformed ${m.variantALabel} on live AU spend`
+        : `${m.month} Field Lab closed inconclusive on A$${m.spendAud.toFixed(2)} of live spend`;
+
+  const executiveSummary = `What we found: Across ${m.totalImpressions.toLocaleString()} impressions and ${m.totalClicks.toLocaleString()} clicks (A$${m.spendAud.toFixed(2)} spent on ${m.channel}), ${m.variantALabel} delivered ${m.variantACtrPct}% CTR vs ${m.variantBCtrPct}% for ${m.variantBLabel} (${liftStr} relative lift; P(A > B) = ${ctrProbStr}, P(A >= +15% lift) = ${ctr15Str}). ${scrollLine} So what: Treat upper-funnel click lift and post-click reading depth as separate jobs — the hook that earns the click is not automatically the framing that holds attention on the page.`;
+
+  const cmoTakeaways = [
+    `What we found: ${m.variantALabel} beat ${m.variantBLabel} on ad CTR (${m.variantACtrPct}% vs ${m.variantBCtrPct}%, ${liftStr} relative lift) -> So what: Lead upper-funnel social and Demand Gen creative with a falsifiable third-party proof point rather than generic category claims.`,
+    `What we found: ${scrollLine} -> So what: Pair verdict-first ad hooks with a landing experience that immediately delivers the promised proof above the fold so curiosity converts into reading depth.`,
+    `What we found: A$${m.spendAud.toFixed(2)} AUD generated ${m.totalImpressions.toLocaleString()} impressions and ${m.totalClicks.toLocaleString()} clicks (${m.clickToLandingPct ?? 0}% click-to-landing integrity) -> So what: Small, capped Bayesian field tests can validate creative framing in days without burning full campaign budgets.`,
+  ];
+
+  const limitations = [
+    `Budget ceiling of A$${m.budgetCapAud} AUD measures upper-funnel click-through and on-site scroll depth, not downstream pipeline or revenue.`,
+    `Google Demand Gen dynamically allocates impression share across ads, so Variant A (${m.variantAImpressions.toLocaleString()} impressions) and Variant B (${m.variantBImpressions.toLocaleString()} impressions) received unequal delivery.`,
+  ];
+
+  const articleMarkdown = [
+    `# ${headline}`,
+    "",
+    `> *Autonomous Field Lab synthesis (${m.cycleId} · ${m.month}) — generated from verified Google Ads GAQL and zero-PII Firestore telemetry. Not Jack Smyth speaking.*`,
+    "",
+    "## The verdict",
+    executiveSummary,
+    "",
+    "## Verified field numbers",
+    `- **Flight:** ${m.flightStart} to ${m.flightEnd} · ${m.channel} · A$${m.spendAud.toFixed(2)} AUD spent (A$${m.budgetCapAud} cap)`,
+    `- **${m.variantALabel}:** ${m.variantAImpressions.toLocaleString()} impressions · ${m.variantAClicks.toLocaleString()} clicks · **${m.variantACtrPct}% CTR**`,
+    `- **${m.variantBLabel}:** ${m.variantBImpressions.toLocaleString()} impressions · ${m.variantBClicks.toLocaleString()} clicks · **${m.variantBCtrPct}% CTR**`,
+    `- **Bayesian CTR audit:** ${m.ctrVerdict}`,
+    `- **On-site engagement:** ${m.serverLandingViews} landing views (${m.clickToLandingPct ?? 0}% click-to-landing). ${scrollLine}`,
+    "",
+    "## What a CMO should do next",
+    ...cmoTakeaways.map((t) => `- ${t}`),
+    "",
+    "## Honest limitations",
+    ...limitations.map((l) => `- ${l}`),
+  ].join("\n");
+
+  const youtubeScript = {
+    title: `A$${m.spendAud.toFixed(0)} Live AI Ad Test: ${m.variantALabel} vs ${m.variantBLabel} (${m.month})`,
+    durationTarget: "2:30",
+    scriptMarkdown: [
+      `### 00:00 — The Verdict First`,
+      `We spent A$${m.spendAud.toFixed(2)} of real Google Ads budget in Australia across ${m.totalImpressions.toLocaleString()} impressions and ${m.totalClicks.toLocaleString()} clicks. ${m.variantALabel} hit ${m.variantACtrPct}% CTR against ${m.variantBCtrPct}% for ${m.variantBLabel} — a ${liftStr} relative lift with ${ctrProbStr} Bayesian probability of beating control.`,
+      "",
+      `### 00:40 — The Twist On-Site`,
+      `${scrollLine} That split matters: earning the click and earning the read are two different creative jobs.`,
+      "",
+      `### 01:25 — How the Autonomous Field Lab Ran It`,
+      `${m.winningTeam} won our monthly A$${m.budgetCapAud} media grant pitching "${m.winningPitchTitle}" with identical visual design so only the copy framing changed.`,
+      "",
+      `### 02:00 — What a CMO Should Steal`,
+      `${cmoTakeaways[0]} Full raw telemetry and methodology are live at jacksmyth.fyi/experiments/field-lab.`,
+    ].join("\n"),
+  };
+
+  const linkedinPost = [
+    `${headline}.`,
+    "",
+    `Our autonomous Agentic Field Lab just finished its ${m.month} A$${m.budgetCapAud} live Google Ads test (${m.totalImpressions.toLocaleString()} impressions, ${m.totalClicks.toLocaleString()} clicks, A$${m.spendAud.toFixed(2)} spent):`,
+    `• ${m.variantALabel}: ${m.variantACtrPct}% CTR (${m.variantAClicks} clicks)`,
+    `• ${m.variantBLabel}: ${m.variantBCtrPct}% CTR (${m.variantBClicks} clicks)`,
+    `• Relative lift: ${liftStr} (Bayesian P(A > B) = ${ctrProbStr})`,
+    `• ${scrollLine}`,
+    "",
+    `Full transparent numbers and methodology: https://jacksmyth.fyi/experiments/field-lab`,
+  ].join("\n");
+
+  return {
+    cycleId: m.cycleId,
+    month: m.month,
+    publishedAt: new Date().toISOString(),
+    provenance: "generated-synthesis",
+    notJackSpeaking: true,
+    model: "deterministic-fallback",
+    verdictStatus: status,
+    headline,
+    executiveSummary,
+    cmoTakeaways,
+    limitations,
+    articleMarkdown,
+    youtubeScript,
+    linkedinPost,
+    metrics: m,
+  };
+}
+
+export async function runPostFlightVerdictWriter(metrics: VerdictMetricsInput): Promise<PublishedVerdict> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return buildFallbackVerdict(metrics);
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+  const suggestedStatus = buildDeterministicVerdictStatus(metrics);
+
+  try {
+    const interaction = await ai.interactions.create({
+      model: SWARM_MODEL,
+      system_instruction:
+        "You are the Skeptic & Editorial Publisher for Jack Smyth's Agentic Field Lab (jacksmyth.fyi/experiments/field-lab). Write clear, plain-English, CMO-ready thought leadership from verified post-flight experiment data. Rules: (1) Cite ONLY the exact numbers provided—never invent or alter any figure. (2) Sound natural spoken aloud; avoid ML jargon, hype, and agency buzzwords. (3) Be brutally honest about sample limits and any divergence between ad CTR and on-site scroll depth. (4) Write strictly in third-person / lab voice ('The Field Lab found...', never 'I, Jack Smyth...'). Return ONLY valid JSON.",
+      input: `Publish the post-flight thought leadership package for this completed Field Lab cycle.
+
+Verified deterministic metrics (use these exact figures verbatim):
+${JSON.stringify(metrics, null, 2)}
+
+Deterministic verdict status guide: "${suggestedStatus}"
+- "supported": CTR cleared +15% lift at >=75% Bayesian probability and on-site engagement did not contradict it.
+- "mixed": CTR cleared +15% lift at >=75% Bayesian probability, BUT on-site >50% scroll depth favoured the control (honest nuance!).
+- "falsified": Control outperformed Variant A.
+- "inconclusive": Posterior did not clear threshold.
+
+Return a single JSON object with exact keys:
+{
+  "verdictStatus": "supported" | "falsified" | "mixed" | "inconclusive",
+  "headline": "sentence-case, plain-English verdict headline (max 140 chars)",
+  "executiveSummary": "2-3 crisp sentences: What we found -> So what for a CMO",
+  "cmoTakeaways": [
+    "What we found: ... -> So what: ...",
+    "What we found: ... -> So what: ...",
+    "What we found: ... -> So what: ..."
+  ],
+  "limitations": ["honest methodological caveat 1", "honest methodological caveat 2"],
+  "articleMarkdown": "400-550 word Markdown essay with ## headings, exact verified numbers, and a clear CMO takeaway (no H1, start with intro paragraph)",
+  "youtubeScript": {
+    "title": "verdict-first YouTube title (max 100 chars)",
+    "durationTarget": "2:30",
+    "scriptMarkdown": "Timed script (00:00, 00:40, 01:25, 02:00) opening with exact impressions, spend, and Bayesian probability"
+  },
+  "linkedinPost": "Crisp 120-180 word LinkedIn post ending with https://jacksmyth.fyi/experiments/field-lab"
+}`,
+      generation_config: { max_output_tokens: 8192 },
+    });
+
+    const parsed = verdictOutputSchema.parse(extractJsonObject(interaction.output_text ?? ""));
+    return {
+      cycleId: metrics.cycleId,
+      month: metrics.month,
+      publishedAt: new Date().toISOString(),
+      provenance: "generated-synthesis",
+      notJackSpeaking: true,
+      model: SWARM_MODEL,
+      ...parsed,
+      metrics,
+    };
+  } catch {
+    return buildFallbackVerdict(metrics);
+  }
+}

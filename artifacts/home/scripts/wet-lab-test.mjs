@@ -16,7 +16,7 @@ const html = await pageRes.text();
 check("Field Lab HTML renders natively inside shared shell", html.includes('data-experiment="field-lab"') && html.includes(">Jack Smyth</a>") && !html.includes("<iframe"));
 const liveRes = await fetch(base + "/api/experiments/field-lab/live");
 const liveData = await liveRes.json();
-check("Field Lab records server-side UTM landing views and exposes Skeptic funnelHealth + sync freshness", liveData.variants.variantA.serverLandingViews >= 1 && typeof liveData.funnelHealth?.status === "string" && typeof liveData.funnelHealth?.shouldHaltSpend === "boolean" && (liveData.syncStatus === "fresh" || liveData.syncStatus === "stale") && typeof liveData.syncAgeHours === "number");
+check("Field Lab records server-side UTM landing views and exposes Skeptic funnelHealth + Bayesian CTR + sync freshness", liveData.variants.variantA.serverLandingViews >= 1 && typeof liveData.funnelHealth?.status === "string" && typeof liveData.funnelHealth?.shouldHaltSpend === "boolean" && typeof liveData.bayesianCtrAudit?.probABeatsB === "number" && (liveData.syncStatus === "fresh" || liveData.syncStatus === "stale") && typeof liveData.syncAgeHours === "number");
 check("Field Lab copy emphasises research/compute analogy with zero legacy Wet Lab wording", /pitch for compute/i.test(html) && !/wet lab/i.test(html));
 check("Field Lab Glass-Box schematic renders 5 stages with zero inline style attributes", html.includes('id="under-the-hood"') && html.includes("gemini-4-hydrogen") && html.includes("gemini-decision-1") && !html.includes('style="'));
 const csp = pageRes.headers.get("content-security-policy") || "";
@@ -96,6 +96,17 @@ const unauthSync = await fetch(base + "/api/experiments/field-lab/sync-google-ad
 });
 check("Field Lab Google Ads sync refuses unauthenticated callers", unauthSync.status === 401 || unauthSync.status === 503);
 
+const unauthVerdict = await fetch(base + "/api/experiments/field-lab/publish-verdict", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({}),
+});
+check("Field Lab verdict publisher refuses unauthenticated callers", unauthVerdict.status === 401 || unauthVerdict.status === 503);
+
+const verdictsRes = await fetch(base + "/api/experiments/field-lab/verdicts");
+const verdictsData = await verdictsRes.json();
+check("Field Lab verdicts API returns count and array", verdictsRes.status === 200 && typeof verdictsData.count === "number" && Array.isArray(verdictsData.verdicts));
+
 // Agent & crawler discovery coherence checks across all surfaces
 const [homeHtml, llmsTxt, agentsMd, sitemapXml, poppyJson, protocolsJson, ogSvg] = await Promise.all([
   fetch(base + "/").then((r) => r.text()),
@@ -116,7 +127,9 @@ const client = new Client({ name: "field-lab-mcp-test", version: "1.0.0" });
 try {
   await client.connect(new StreamableHTTPClientTransport(new URL(base + "/experiments/field-lab/mcp")));
   const { tools } = await client.listTools();
-  check("Field Lab MCP exposes 4 dedicated tools", tools.length === 4 && tools.some((t) => t.name === "field_lab_get_cycle") && tools.some((t) => t.name === "field_lab_cast_vote"));
+  check("Field Lab MCP exposes 5 dedicated tools including published verdicts", tools.length === 5 && tools.some((t) => t.name === "field_lab_get_cycle") && tools.some((t) => t.name === "field_lab_get_verdicts") && tools.some((t) => t.name === "field_lab_cast_vote"));
+  const verdictsTool = JSON.parse((await client.callTool({ name: "field_lab_get_verdicts", arguments: {} })).content[0].text);
+  check("Field Lab MCP field_lab_get_verdicts returns structured verdict list", typeof verdictsTool.count === "number" && Array.isArray(verdictsTool.verdicts));
   const g = JSON.parse((await client.callTool({ name: "field_lab_get_guardrails", arguments: {} })).content[0].text);
   check("Field Lab MCP reports hard-coded A$100 cap and Google Ads MCP mode", g.hardCapMonthlyAud === 100 && g.googleAdsMcp.server === "googleads/google-ads-mcp");
   const v = JSON.parse((await client.callTool({ name: "field_lab_cast_vote", arguments: { pitchId: "pitch-differentiation", approved: true } })).content[0].text);
