@@ -51,7 +51,8 @@ check(
     healthData.checks?.statusMatchesCampaignStage?.ok === true &&
     healthData.checks?.variantsAligned?.ok === true &&
     typeof healthData.checks?.funnelHealthy?.ok === "boolean" &&
-    typeof healthData.checks?.adsSyncFresh?.ok === "boolean",
+    typeof healthData.checks?.adsSyncFresh?.ok === "boolean" &&
+    typeof healthData.checks?.postFlightPublished?.ok === "boolean",
 );
 
 const cycleRes = await fetch(base + "/api/experiments/field-lab/cycle");
@@ -102,6 +103,13 @@ const unauthVerdict = await fetch(base + "/api/experiments/field-lab/publish-ver
   body: JSON.stringify({}),
 });
 check("Field Lab verdict publisher refuses unauthenticated callers", unauthVerdict.status === 401 || unauthVerdict.status === 503);
+
+const unauthReconcile = await fetch(base + "/api/experiments/field-lab/reconcile", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({}),
+});
+check("Field Lab daily reconcile refuses unauthenticated callers", unauthReconcile.status === 401 || unauthReconcile.status === 503);
 
 const verdictsRes = await fetch(base + "/api/experiments/field-lab/verdicts");
 const verdictsData = await verdictsRes.json();

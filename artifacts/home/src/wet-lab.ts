@@ -1343,6 +1343,13 @@ export function buildFieldLabHealth() {
 
   const adsSyncFresh = !isLiveStage || live.syncStatus === "fresh";
   const funnelHealthy = !live.funnelHealth.shouldHaltSpend;
+  const { sydneyDate } = buildSydneyCycleIdentity();
+  const flightEnded =
+    sydneyDate > live.flightEnd ||
+    live.stage === "completed" ||
+    live.stage === "paused-at-cap";
+  const hasPublishedVerdict = publishedVerdicts.some((v) => v.cycleId === live.cycleId);
+  const postFlightPublished = !flightEnded || hasPublishedVerdict;
 
   const checks = {
     cycleIdMatchesMonth: {
@@ -1372,6 +1379,14 @@ export function buildFieldLabHealth() {
     funnelHealthy: {
       ok: funnelHealthy,
       detail: live.funnelHealth.message,
+    },
+    postFlightPublished: {
+      ok: postFlightPublished,
+      detail: postFlightPublished
+        ? hasPublishedVerdict
+          ? `Post-flight verdict published for ${live.cycleId}`
+          : `Flight ${live.cycleId} active through ${live.flightEnd} (${sydneyDate} Sydney)`
+        : `Flight ${live.cycleId} ended (${live.flightEnd}, stage=${live.stage}) on ${sydneyDate} Sydney but no verdict is published yet`,
     },
   };
 
@@ -1525,10 +1540,15 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
         backend: "in-memory-fallback",
       }));
       let verdictResult: Awaited<ReturnType<typeof publishVerdictForCurrentCycle>> | undefined;
+      let verdictError: string | undefined;
       if (campaignSnapshot.stage === "completed" || campaignSnapshot.stage === "paused-at-cap") {
-        verdictResult = await publishVerdictForCurrentCycle(false).catch(() => undefined);
+        try {
+          verdictResult = await publishVerdictForCurrentCycle(false);
+        } catch (err) {
+          verdictError = err instanceof Error ? err.message : String(err);
+        }
       }
-      res.json({ ok: true, liveTracker: getLiveCampaignTracker(), persistence, verdictPublication: verdictResult });
+      res.json({ ok: !verdictError, liveTracker: getLiveCampaignTracker(), persistence, verdictPublication: verdictResult, verdictError });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Google Ads sync failed.";
       const status = message.includes("not configured") ? 503 : 502;
@@ -1601,10 +1621,107 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
         }))
       : { persisted: false, backend: "unchanged" };
     let verdictPublication: Awaited<ReturnType<typeof publishVerdictForCurrentCycle>> | undefined;
+    let verdictError: string | undefined;
     if (campaignSnapshot.stage === "completed" || campaignSnapshot.stage === "paused-at-cap") {
-      verdictPublication = await publishVerdictForCurrentCycle(false).catch(() => undefined);
+      try {
+        verdictPublication = await publishVerdictForCurrentCycle(false);
+      } catch (err) {
+        verdictError = err instanceof Error ? err.message : String(err);
+      }
     }
-    res.json({ ok: true, liveTracker: getLiveCampaignTracker(), health: buildFieldLabHealth(), persistence, cyclePersistence, verdictPublication });
+    res.json({ ok: !verdictError, liveTracker: getLiveCampaignTracker(), health: buildFieldLabHealth(), persistence, cyclePersistence, verdictPublication, verdictError });
+  });
+
+  // Daily autonomous heartbeat: syncs Google Ads (when configured), auto-closes expired flights,
+  // and guarantees post-flight verdict publication with loud 502 retry on Gemini failure.
+  app.post(["/api/experiments/field-lab/reconcile", "/api/experiments/wet-lab/reconcile"], async (req, res) => {
+    res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+    const expected = process.env.FIELD_LAB_CRON_SECRET || process.env.WET_LAB_CRON_SECRET;
+    if (!expected || expected.length < 16) {
+      res.status(503).json({ error: "Field Lab reconcile secret is not configured on this instance." });
+      return;
+    }
+    const auth = req.get("authorization") || "";
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    const a = Buffer.from(token);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      res.status(401).json({ error: "Unauthorized." });
+      return;
+    }
+
+    await refreshWetLabStateIfStale(true);
+    const { sydneyDate } = buildSydneyCycleIdentity();
+    let adsSync: { synced: boolean; skipped?: boolean; reason?: string; error?: string } = { synced: false };
+    let snapshotDirty = false;
+
+    try {
+      const update = await fetchLiveGoogleAdsSnapshot();
+      campaignSnapshot = {
+        ...campaignSnapshot,
+        ...update,
+        lastSyncedAt: new Date().toISOString(),
+      };
+      snapshotDirty = true;
+      adsSync = { synced: true };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes("not configured")) {
+        adsSync = { synced: false, skipped: true, reason: msg };
+      } else {
+        adsSync = { synced: false, error: msg };
+      }
+    }
+
+    let autoClosed = false;
+    if (campaignSnapshot.stage === "live" && sydneyDate > campaignSnapshot.flightEnd) {
+      campaignSnapshot = {
+        ...campaignSnapshot,
+        stage: "completed",
+      };
+      snapshotDirty = true;
+      autoClosed = true;
+    }
+
+    let persistence: { persisted: boolean; backend: string } | undefined;
+    if (snapshotDirty) {
+      lastFirestoreReadAt = Date.now();
+      persistence = await saveWetLabSnapshot("campaign-snapshot", campaignSnapshot).catch(() => ({
+        persisted: false,
+        backend: "in-memory-fallback",
+      }));
+    }
+
+    let verdictPublication: Awaited<ReturnType<typeof publishVerdictForCurrentCycle>> | undefined;
+    if (campaignSnapshot.stage === "completed" || campaignSnapshot.stage === "paused-at-cap") {
+      try {
+        verdictPublication = await publishVerdictForCurrentCycle(false);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Post-flight verdict publication failed.";
+        res.status(502).json({
+          ok: false,
+          error: message,
+          sydneyDate,
+          stage: campaignSnapshot.stage,
+          adsSync,
+          autoClosed,
+          persistence,
+          health: buildFieldLabHealth(),
+        });
+        return;
+      }
+    }
+
+    res.json({
+      ok: true,
+      sydneyDate,
+      stage: campaignSnapshot.stage,
+      adsSync,
+      autoClosed,
+      persistence,
+      verdictPublication,
+      health: buildFieldLabHealth(),
+    });
   });
 
   app.get(["/api/experiments/field-lab/verdicts", "/api/experiments/wet-lab/verdicts"], async (_req, res) => {
