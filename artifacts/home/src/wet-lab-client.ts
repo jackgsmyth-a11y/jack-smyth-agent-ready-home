@@ -18,7 +18,7 @@ export const wetLabClientScript = `(() => {
     "PHASE 01 // SCOUT SWEEP · tokenising CMO search signals -> brief.json",
     "PHASE 02 // CONSIDER · 3 isolated agent clusters modelling A$100 sample math",
     "PHASE 03 // ARGUE · live cross-examination packets colliding at Judge reticle",
-    "PHASE 04 // PITCH & JUDGE · converging logits -> GOOGLE ADS 435-353-5484 [A$100 CAP]",
+    "PHASE 04 // PITCH & JUDGE · converging logits -> GOOGLE ADS AU [A$100 CAP]",
   ];
 
   function renderAsciiFrame(stage, t) {
@@ -143,7 +143,7 @@ export const wetLabClientScript = `(() => {
       putStr(42, 4, "DIFF  81/100  ★ FUNDED");
       putStr(42, 6, "MULTI 78/100");
       putStr(42, 10, "ANTIC 74/100");
-      putStr(42, 13, "ADS 435-353-5484 [A$100]");
+      putStr(42, 13, "GOOGLE ADS AU [A$100]");
     }
 
     asciiEl.textContent = grid.map((row) => row.join("")).join("\\n");

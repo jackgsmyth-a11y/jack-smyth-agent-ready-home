@@ -80,9 +80,9 @@ function renderHomeMultimodalitySpotlight() {
     </div>
     <div class="mm-grid">
       <div class="mm-media">
-        <a class="mm-poster" href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener" aria-label="Watch Jack Smyth's BRXND LA 2025 talk on YouTube: The Most Important Audience You'll Never Meet (11 minutes)">
-          <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="eager" decoding="async">
-          <span class="mm-play" aria-hidden="true">▶ Watch on YouTube · 11 min</span>
+        <a class="mm-poster" href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener" aria-label="Watch on YouTube · 11 min — Jack Smyth's BRXND LA 2025 talk: The Most Important Audience You'll Never Meet">
+          <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="lazy" decoding="async">
+          <span class="mm-play"><span aria-hidden="true">▶ </span>Watch on YouTube · 11 min</span>
         </a>
         <pre class="bet-ascii" data-bet-ascii="multimodality" aria-hidden="true">  .:*@#*:..   [▶ VIDEO]\n  --WAVEFORM-----> ★\n  :*#@*:.     AI CITED</pre>
       </div>
@@ -207,8 +207,10 @@ function betSection(b: Bet) {
     : b === "multimodality"
     ? "  .:*@#*:..   [▶ VIDEO]\n  --WAVEFORM-----> ★\n  :*#@*:.     AI CITED"
     : "  [HUMAN]        [AGENT]\n     +--✓--> +====> [IDEA]\n   MCP: /leaderbored/mcp";
-  const initialClaims = betClaims.slice(0, 4);
-  const moreClaims = betClaims.slice(4);
+  const initialClaims = betClaims.slice(0, 3);
+  const moreClaims = betClaims.slice(3);
+  const initialWork = archiveWork.slice(0, 3);
+  const moreWork = archiveWork.slice(3);
   const claimsBlock = `<div class="thinking-band">
       <h3>The thinking</h3>
       <ul class="claims claims-grid">${initialClaims.map(claimLi).join("")}</ul>
@@ -216,7 +218,8 @@ function betSection(b: Bet) {
     </div>`;
   const workBlock = `<div class="work-band">
       <h3>Writing, talks &amp; research</h3>
-      <ul class="work work-grid">${archiveWork.map(workCard).join("")}</ul>
+      <ul class="work work-grid">${initialWork.map(workCard).join("")}</ul>
+      ${moreWork.length ? `<details><summary>Full archive (${archiveWork.length} works · +${moreWork.length} more)</summary><ul class="work work-grid">${moreWork.map(workCard).join("")}</ul></details>` : ""}
       ${b === "multimodality" ? `<details><summary>Video briefs (planned, not yet produced: ${VIDEO_BRIEFS.length})</summary><ul class="briefs">${VIDEO_BRIEFS.map((v) => `<li><h4>${esc(v.title)}</h4><span class="work-meta">${esc(v.format)}</span><p>${esc(v.brief)}</p></li>`).join("")}</ul></details>` : ""}
     </div>`;
 
@@ -387,7 +390,7 @@ header.top[data-scrolled=true]{background:rgba(246,244,238,.94);backdrop-filter:
 nav{max-width:1180px;margin:auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;font:500 var(--text-sm) var(--sans)}
 nav b{margin-right:auto;font:700 1.375rem var(--display);letter-spacing:-.045em}
 nav a{text-decoration:none;color:var(--mut);transition:color 160ms var(--ease)}nav a:hover,nav a.on{color:var(--fg)}
-nav a{display:inline-flex;align-items:center;min-height:32px;padding:4px 0;white-space:nowrap;flex-shrink:0;overflow-wrap:normal}nav b a{color:var(--fg)}.bet-nav{display:flex;gap:22px;align-items:center}.nav-agent{border-bottom:2px solid var(--lemon);padding:4px 6px}
+nav a{display:inline-flex;align-items:center;min-height:32px;padding:4px 0;white-space:nowrap;flex-shrink:0;overflow-wrap:normal}nav b a{color:var(--fg)}.bet-nav{display:flex;gap:22px;align-items:center}.nav-agent{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font:600 0.8125rem var(--mono);background:var(--card)}.nav-agent:hover,.nav-agent.on{border-color:var(--fg);color:var(--fg)}
 main{max-width:1180px;margin:auto;padding:0 20px}
 .hero{padding:52px 0 36px}
 .hero-header{margin-bottom:32px}
@@ -737,15 +740,15 @@ body[data-lens=agent] .experiment .picker a[aria-current=true],body[data-lens=ag
 @media (max-width:640px){html{scroll-padding-top:96px}nav{padding:6px 16px;gap:4px 12px}nav b{width:auto}.bet-nav{order:3;width:100%;justify-content:flex-start;gap:20px;font-size:0.875rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);padding-top:2px}.bet-nav::-webkit-scrollbar{display:none}.nav-agent{font-size:0.875rem}.hero{padding-top:22px}.circuit-svg{min-width:620px}.circuit-hint{display:block}.experiment .crumb{margin-bottom:16px}}
 footer{border-top:1px solid var(--line);padding:48px 20px 80px;max-width:1180px;margin:auto;color:var(--mut);font-size:var(--text-sm)}
 footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8px}footer li{margin:4px 0}
-@media (pointer:coarse){nav a{min-block-size:36px}.lens-switch button{min-block-size:36px}.seg-tabs button,.mcp-console-btns button,.swarm-step-btn,.circuit-toggle{min-block-size:44px}}
+@media (pointer:coarse){nav a{min-block-size:38px}.lens-switch button{min-block-size:38px}.seg-tabs button,.mcp-console-btns button,.swarm-step-btn,.circuit-toggle{min-block-size:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body>
 <a class="sk" href="#main">Skip to content</a>
-<header class="top"><nav aria-label="Primary"><b><a href="/">Jack Smyth</a></b>
-<div class="bet-nav"><a href="/#research">Research</a><a href="/experiments/field-lab">Field Lab</a><a href="/#differentiation">Three Bets</a></div>
+<header class="top"><nav aria-label="Primary"><b><a href="/"${!view ? ' aria-current="page"' : ""}>Jack Smyth</a></b>
+<div class="bet-nav"><a href="/#research">Research</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a><a href="/#three-bets">Three Bets</a></div>
 <div class="lens-switch" role="group" aria-label="View lens"><button type="button" data-lens-btn="human" aria-pressed="true">Human</button><button type="button" data-lens-btn="agent" aria-pressed="false">Agent</button></div>
-<button type="button" class="cmd-trigger" id="cmd-open" aria-label="Open command palette">⌘K</button>
+<button type="button" class="cmd-trigger" id="cmd-open" aria-label="⌘K Open command palette">⌘K</button>
 <a class="nav-agent" href="/#mcp">MCP</a></nav></header>
 <main id="main" tabindex="-1">
 <div class="xray-banner" aria-hidden="true"><span>[ AGENT X-RAY ]  ${esc(view?.agentSpec || "Dual-audience surface · JSON-LD: Person + Dataset · 7 Read-Only MCP Tools")}</span><a href="${esc(view?.agentHref || "/llms.txt")}">${esc(view?.agentLinkLabel || "Inspect /llms.txt ↗")}</a></div>
@@ -754,10 +757,10 @@ ${view ? view.body : `
 <div class="hero-header">
   <h1>Make it for humans. Prove it to <em>agents</em>.</h1>
   <div class="hero-sub">
-    <p class="lead">Original empirical research on Generative Engine Marketing (GEM) and Brand-to-Agent commerce, backed by live experiments and a read-only MCP.</p>
+    <p class="lead">How AI agents choose brands—and what real buyers do next. Original empirical research, live Google Ads experiments, and a read-only MCP.</p>
     <div class="hero-actions">
-      <a class="btn" href="/experiments/field-lab">Inspect Field Lab →</a>
-      <a class="btn ghost" href="/#mcp">Use via MCP</a>
+      <a class="btn" href="/#research">Read latest research →</a>
+      <a class="btn ghost" href="/experiments/field-lab">Inspect Field Lab</a>
     </div>
   </div>
 </div>
@@ -768,16 +771,14 @@ ${view ? view.body : `
   </div>
   <div class="research-grid">
     <article class="research-card featured">
-      <span class="r-meta">1,369 live AI answers · 10 categories · 44 rival pairs</span>
       <h3><a href="/ai-smoothing">The AI Smoothing Test</a></h3>
       <p>Brands spend millions sounding distinct. AI strips out <strong>72%</strong> of signature website vocabulary and keeps only buying-job shorthand.</p>
-      <div class="r-links"><a href="/ai-smoothing">Read essay →</a><a href="/ai-smoothing.md">Markdown (.md)</a></div>
+      <span class="r-meta">1,369 live AI answers · 10 categories · 44 rival pairs</span>
     </article>
     <article class="research-card">
-      <span class="r-meta">767 YouTube videos · 245 Australian Meta Muse journeys</span>
       <h3><a href="/back-2-brand">B2A is really Back 2 Brand</a></h3>
       <p>Retailers lock in <strong>94.6%</strong> of CPG agent journeys, independent creators supply the proof layer, and paid creators earn a <strong>3.0×</strong> citation lift.</p>
-      <div class="r-links"><a href="/back-2-brand">Read essay →</a><a href="/back-2-brand.md">Markdown (.md)</a></div>
+      <span class="r-meta">767 YouTube videos · 245 Australian Meta Muse journeys</span>
     </article>
   </div>
 </div>
@@ -835,26 +836,26 @@ ${view ? view.body : `
     </a>
 
     <!-- Node 4: Judge + Guardrails + Output -->
-    <a href="/experiments/field-lab" data-circuit-info="Calibrated Judge + Cap: gemini-decision-1 rubric + hard-coded A$100 Google Ads MCP spend breaker.">
+    <a href="/experiments/field-lab" data-circuit-info="Calibrated Judge + Cap: gemini-decision-1 rubric + A$100 Google Ads MCP spend breaker + zero-PII Firestore telemetry.">
       <g class="node accent">
         <rect x="700" y="64" width="248" height="100" rx="12"/>
         <text class="n-k" x="824" y="90" text-anchor="middle">Calibrated Judge · A$100 cap</text>
-        <text class="n-t" x="824" y="114" text-anchor="middle">gemini-decision-1</text>
-        <text class="n-s" x="824" y="136" text-anchor="middle">Google Ads MCP · Firestore</text>
-        <text class="n-s" x="824" y="152" text-anchor="middle">Open Bayesian CMO verdict</text>
+        <text class="n-t" x="824" y="114" text-anchor="middle">Live Ads &amp; Verdict</text>
+        <text class="n-s" x="824" y="136" text-anchor="middle">Google Ads AU · capped flight</text>
+        <text class="n-s" x="824" y="152" text-anchor="middle">Open CMO evidence</text>
       </g>
     </a>
   </svg></div>
   <div class="circuit-hint" aria-hidden="true">Swipe schematic →</div>
-  <figcaption class="circuit-readout" id="circuit-readout"><strong>Active winner:</strong> Team Differentiation (81/100), testing Independent Benchmark vs. Vendor Case Study on Demand Gen.</figcaption>
+  <figcaption class="circuit-readout" id="circuit-readout"><strong>Cycle 01 verdict (Nov 2026):</strong> Independent Benchmark lifted ad CTR +29.4% on A$100.38 spend (upper-funnel creative test, not full-funnel sales scale). <a href="/experiments/field-lab">Inspect full verdict →</a></figcaption>
 </figure>
 </section>
 
-<section class="intro" data-agent-spec="THESIS: B2A (Brand-to-Agent) + GEM (Generative Engine Marketing) · AUTHOR: Jack Smyth, Country Lead AU, The Brandtech Group"><h2>Three bets. One direction.</h2>
+<section class="intro" id="three-bets" data-agent-spec="THESIS: B2A (Brand-to-Agent) + GEM (Generative Engine Marketing) · AUTHOR: Jack Smyth, Country Lead AU, The Brandtech Group"><h2>Three bets. One direction.</h2>
 <p>Agents compare, watch, and act before a human ever clicks. Three bets (<strong>Differentiation</strong>, <strong>Multimodality</strong>, and <strong>Anticipation</strong>) are tested live every month on an A$100 AUD Google Ads grant in the <a href="/experiments/field-lab">Agentic Field Lab</a>.</p>
 <div class="system"><a href="#differentiation"><b>Be worth choosing.</b><small>01 Differentiation → Facts with Flair</small></a><a href="#multimodality"><b>Be understood.</b><small>02 Multimodality → YouTube-in-AI &amp; Field Lab</small></a><a href="#anticipation"><b>Be useful in action.</b><small>03 Anticipation → Leaderbored</small></a></div>
 <h2>The person behind the bets</h2>
-<p>${esc(CLAIMS.find((c) => c.id === "id-1")!.text)} ${esc(CLAIMS.find((c) => c.id === "id-2")!.text)} ${srcLinks(["s-li", "s-cta"])}</p>
+<p>${esc(CLAIMS.find((c) => c.id === "id-1")!.text)} ${esc(CLAIMS.find((c) => c.id === "id-2")!.text)} Earlier roles include Brandtech Media and Mindshare, with talks at BRXND, DMEXCO, and the ANA. This is a personal site and live lab (research powered by Brandtech’s Share of Model platform). ${srcLinks(["s-li", "s-cta"])} · <a href="#work-with-me">Work with me →</a></p>
 <div class="ask" role="search"><h2>Ask the knowledge base</h2><p>Runs the exact same deterministic search your agent gets through <code>/mcp</code>. Zero AI-generated filler.</p>
 <form id="f" toolautosubmit toolname="search_knowledge_form" tooldescription="Search Jack Smyth's source-backed positions and work." action="/search" method="get"><label class="sk" for="q">Search</label><input id="q" name="q" toolparamdescription="Keywords for Jack's profile, positions, apps and writing." placeholder="e.g. how do I get agents to recommend my brand?" autocomplete="off" minlength="2" maxlength="200" required><button type="submit">Search</button></form>
 <div id="answer" aria-live="polite"></div></div>
@@ -901,10 +902,11 @@ ${bets.map(betSection).join("\n")}
 <div><b>apply_strategy</b>Runs a brief through the framework. Output is generated synthesis.</div>
 </div>
 <p class="rules">Also for agents: <a href="/llms.txt">llms.txt</a>, <a href="/index.md">index.md</a>, <a href="/knowledge.json">knowledge.json</a>, <a href="/.well-known/mcp.json">server card</a>. Sending <code>Accept: text/markdown</code> to <code>/</code> returns the markdown version.</p>
-<h3>More than MCP</h3>
+<details><summary>More protocols (Poppy 1.0, A2A 1.0, OpenAPI, WebMCP)</summary>
 <p class="rules">Personal agents can discover this service through <a href="/.well-known/poppy.json">Poppy 1.0</a>, or use the same tools through <a href="/openapi.json">OpenAPI / HTTP</a>. An <a href="/.well-known/agent-card.json">A2A 1.0 agent card</a> advertises a message-only adapter; it does not speak as Jack or store a conversation.</p>
 <p class="rules" id="webmcp-state" role="status">WebMCP requires a supporting browser with JavaScript enabled; remote MCP (<code>/mcp</code>) and HTTP (<code>/openapi.json</code>) work everywhere.</p>
 <p class="rules"><a href="/protocols.json">Protocol scope and limitations</a>. This identity MCP stays read-only. Separately, the <a href="/experiments/field-lab#guardrails">Agentic Field Lab MCP</a> (<code>/experiments/field-lab/mcp</code>) exposes live A$100 media-grant cycles and voting, <a href="/experiments/leaderbored#for-agents">Leaderbored’s MCP</a> (<code>/experiments/leaderbored/mcp</code>) supports human-approved purchases and credit use, and an optional <a href="/.well-known/feedback-mcp.json">Agent Feedback surface</a> (<code>POST /api/feedback</code> · <code>/feedback/mcp</code>) accepts structured friction and content notes privately for review.</p>
+</details>
 </section>
 
 <section id="work-with-me" class="work-cta">
@@ -948,8 +950,8 @@ const lBtns=document.querySelectorAll('[data-lens-btn]');
 function setLens(mode,animate=true,persist=true){const apply=()=>{if(mode==='agent'){document.documentElement.setAttribute('data-lens','agent');document.body.setAttribute('data-lens','agent')}else{document.documentElement.removeAttribute('data-lens');document.body.removeAttribute('data-lens')}lBtns.forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-lens-btn')===mode?'true':'false'));if(persist){try{if(mode==='agent')localStorage.setItem('js-lens','agent');else localStorage.removeItem('js-lens')}catch{}}};if(animate&&document.startViewTransition&&window.matchMedia('(prefers-reduced-motion: no-preference)').matches)document.startViewTransition(apply);else apply()}
 try{if(localStorage.getItem('js-lens')==='agent')setLens('agent',false,false)}catch{}
 lBtns.forEach(b=>b.addEventListener('click',()=>setLens(b.getAttribute('data-lens-btn')||'human',true,true)));
-const secs=[...document.querySelectorAll('#research,.bet,#mcp')],links=[...document.querySelectorAll('nav a')];
-if ('IntersectionObserver' in window) { const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const target=e.target.classList.contains('bet')?'/#differentiation':'/#'+e.target.id;links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')===target))}}),{rootMargin:'-40% 0px -55% 0px'}); secs.forEach(s=>observer.observe(s)); }
+const secs=[...document.querySelectorAll('#research,#three-bets,.bet,#mcp')],links=[...document.querySelectorAll('nav a')];
+if ('IntersectionObserver' in window) { const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const target=(e.target.id==='three-bets'||e.target.classList.contains('bet'))?'/#three-bets':'/#'+e.target.id;links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')===target))}}),{rootMargin:'-40% 0px -55% 0px'}); secs.forEach(s=>observer.observe(s)); }
 const topHdr=document.querySelector('header.top');
 if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scrolled','true');else topHdr.removeAttribute('data-scrolled')};onScroll();window.addEventListener('scroll',onScroll,{passive:true})}
 </script>

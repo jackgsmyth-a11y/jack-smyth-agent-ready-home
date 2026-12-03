@@ -163,42 +163,80 @@ export const telemetryScript = `(() => {
     });
   }, { passive: true });
 
-  // 5. Core Web Vitals (LCP, CLS, INP, TTFB) via PerformanceObserver
+  // 5. Core Web Vitals (LCP, session-window CLS, interactionId-grouped INP, TTFB) finalized on page hide
   if ('PerformanceObserver' in window) {
     try {
       let lcp = 0;
-      new PerformanceObserver((list) => {
+      const lcpObs = new PerformanceObserver((list) => {
         const entries = list.getEntries();
         const last = entries[entries.length - 1];
         if (last) lcp = Math.round(last.startTime);
-      }).observe({ type: 'largest-contentful-paint', buffered: true });
+      });
+      lcpObs.observe({ type: 'largest-contentful-paint', buffered: true });
 
+      // Session-window CLS (max 5s window, 1s gap between shifts)
       let cls = 0;
-      new PerformanceObserver((list) => {
+      let sessionValue = 0;
+      let sessionFirstTs = 0;
+      let sessionPrevTs = 0;
+      const clsObs = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          if (!entry.hadRecentInput) cls += entry.value;
+          if (entry.hadRecentInput) continue;
+          const ts = entry.startTime;
+          if (sessionValue > 0 && ts - sessionPrevTs < 1000 && ts - sessionFirstTs < 5000) {
+            sessionValue += entry.value;
+          } else {
+            sessionValue = entry.value;
+            sessionFirstTs = ts;
+          }
+          sessionPrevTs = ts;
+          if (sessionValue > cls) cls = sessionValue;
         }
-      }).observe({ type: 'layout-shift', buffered: true });
+      });
+      clsObs.observe({ type: 'layout-shift', buffered: true });
 
-      let inp = 0;
-      new PerformanceObserver((list) => {
+      // Interaction-grouped INP (group by interactionId, take p98 / worst interaction)
+      const inpById = new Map();
+      const inpObs = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          if (entry.duration > inp) inp = Math.round(entry.duration);
+          const id = entry.interactionId;
+          if (!id) continue;
+          const prev = inpById.get(id) || 0;
+          if (entry.duration > prev) inpById.set(id, Math.round(entry.duration));
         }
-      }).observe({ type: 'event', durationThreshold: 40, buffered: true });
+      });
+      inpObs.observe({ type: 'event', durationThreshold: 40, buffered: true });
 
-      window.addEventListener('load', () => {
-        setTimeout(() => {
-          const nav = performance.getEntriesByType('navigation')[0];
-          const ttfb = nav ? Math.round(nav.responseStart) : 0;
-          enqueue('cwv', {
+      let cwvSent = false;
+      const finalizeCwv = () => {
+        if (cwvSent) return;
+        cwvSent = true;
+        try { lcpObs.takeRecords(); lcpObs.disconnect(); } catch {}
+        try { clsObs.takeRecords(); clsObs.disconnect(); } catch {}
+        try { inpObs.takeRecords(); inpObs.disconnect(); } catch {}
+        const nav = performance.getEntriesByType('navigation')[0];
+        const ttfb = nav ? Math.round(nav.responseStart) : 0;
+        const durations = Array.from(inpById.values()).sort((a, b) => a - b);
+        const inp = durations.length
+          ? durations[Math.min(durations.length - 1, Math.floor(durations.length * 0.98))]
+          : 0;
+        sendImmediate({
+          type: 'cwv',
+          path: location.pathname,
+          ts: Date.now(),
+          detail: {
             lcpMs: lcp,
             cls: Number(cls.toFixed(4)),
             inpMs: inp,
             ttfbMs: ttfb,
-          });
-        }, 1500);
-      }, { once: true });
+          },
+        });
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') finalizeCwv();
+      });
+      window.addEventListener('pagehide', finalizeCwv, { once: true });
     } catch {
       // Unsupported entry types in older browsers.
     }

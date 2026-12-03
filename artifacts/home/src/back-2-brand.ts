@@ -5,22 +5,22 @@ export function back2BrandMarkdown(base: string): string {
   return [
     "# B2A is really Back 2 Brand",
     "",
-    "> Profound just gave Business-to-Agent marketing a manifesto. Here is what happened when we tested the \"B\" in Australia.",
+    "> Profound just gave \"Business-to-Agent\" marketing a manifesto. Here is what happened when we tested the \"B\" in Australia.",
     "",
     "- Author: Jack Smyth (Country Lead: Australia, The Brandtech Group)",
     `- Canonical URL: ${base}/back-2-brand`,
     "- Date: 2026-12-03",
-    "- Datasets: 767 YouTube videos (412 AI-cited, 355 uncited across 7 brands and 6 categories; 676 independent creator videos); 245 audited Australian Meta Muse shopping journeys (176 unique unbranded runs; 86 Pass 1/Pass 2 repeat pairs).",
+    "- Datasets: 767 YouTube videos (412 AI-cited, 355 uncited across 7 brands and 6 categories; 676 independent creator videos); 245 audited Australian Meta Muse shopping journeys (November 2026; 176 unique unbranded runs across CPG — snacks, pantry staples, everyday grocery — and general insurance; 86 Pass 1/Pass 2 repeat pairs).",
     "",
     "## Premise",
-    "In June 2025, Jack Smyth published \"The B2A revolution: why your brand must win over AI agents\" in The Drum. In December 2026, Profound published its B2A manifesto (tryprofound.com/b2a-marketing), introducing superdiligence, micro-monopolies, and an 8x brand-named win-rate lift (9.2% open -> 72.4% named) across 1,781 US Instinct tasks.",
+    "In June 2025, Jack Smyth published \"The B2A revolution: why your brand must win over AI agents\" in The Drum, defining B2A as Brand-to-Agent marketing. In December 2026, Profound published its \"Business-to-Agent\" manifesto (tryprofound.com/b2a-marketing), introducing superdiligence, micro-monopolies, and—within its 1,781-task US Instinct study—a 294-run across 98-category brand-named test where #2 challenger win rate jumped ~8x (9.2% open -> 72.4% named; category leaders rose from 59.2% -> 94.9%; Australia untested).",
     "",
     "Profound's manifesto has enviable depth on the A (the Agent), but almost every example is a high-involvement US DTC durable or B2B SaaS. Testing B2A across Australia's mass-market economy—grocery, insurance, and retail—extends the thesis into three empirical realities.",
     "",
     "## 1. Even when the brand's in the prompt—who owns the purchase?",
     "- In 245 live Australian Meta Muse journeys, native in-chat checkout is 2.8% and brand.com is cited in just 2.7% of unbranded CPG runs (4.2% insurance; 0.9% CPG DTC routing).",
     "- 94.6% of unbranded CPG journeys route straight to Coles (55.0%), Woolworths (42.3%), or Aldi (10.8%). In insurance, 100% route to comparison sites.",
-    "- Shopper persona locks in the retailer: Coles personas route to Coles 85%–92% of the time; Woolworths personas route to Woolworths 80%–93% (Cramer's V = 0.85, odds ratio >208x, p = 0.0001). In insurance, Melbourne personas trigger RACV 100% of the time vs. 0% in Sydney and Brisbane (V = 0.59).",
+    "- Shopper persona locks in the retailer: Coles personas route to Coles 85%–92% of the time; Woolworths personas route to Woolworths 80%–93% (Cramer's V = 0.85, odds ratio >208x, chi-square p <= 0.0001). In insurance, Melbourne personas trigger RACV 100% of the time vs. 0% in Sydney and Brisbane (V = 0.59).",
     "- Across 86 repeat Pass 1 vs. Pass 2 pairs, Muse is consistent on retailer (0.79 overlap) but near-chance roulette on #1 brand (Cohen's kappa = 0.24).",
     "",
     "## 2. Brand is the company you keep",
@@ -29,18 +29,23 @@ export function back2BrandMarkdown(base: string): string {
     "- Inside Meta Muse Australia, Instagram creators are cited in 43.2% of unbranded CPG journeys—16x more often than brand.com (2.7%).",
     "",
     "## 3. Brand comes with a budget",
-    "- Across 676 independent creator YouTube videos (396 cited vs. 280 uncited), paid and commercial creators are 3.0x more likely to be cited than organic peers (26.5% vs. 10.7%, p = 2.87e-07, OR = 3.01).",
-    "- Explicitly sponsored videos are 12x more likely to be cited (4.3% vs. 0.4%, OR = 12.5, p = 0.0011). Sometimes an #ad is the best answer possible, for the human asking and the agent evaluating.",
-    "- Generative Engine Marketing (GEM) requires budget across three levers: (1) Brand media for human memory in the prompt (8x brand-named lift in Profound's data); (2) Creator Partnership Ads (YouTube & Instagram) for physical-world proof (3x paid creator lift; 43.2% Muse IG); (3) Retail media (Cartology, Coles 360, aggregators) for the locked-in shelf (94.6% supermarket routing).",
+    "- Across 676 independent creator YouTube videos (396 cited vs. 280 uncited), paid and commercial creators are 3.0x more likely to be cited than organic peers (26.5% vs. 10.7%, Fisher's exact p = 2.87e-07, OR = 3.01).",
+    "- Explicitly sponsored videos are 12x more likely to be cited (4.3% vs. 0.4%, OR = 12.5, Fisher's exact p = 0.0011). Sometimes an #ad is the best answer possible, for the human asking and the agent evaluating.",
+    "- Generative Engine Marketing (GEM) requires budget across three levers: (1) Brand media for human memory in the prompt (~8x challenger brand-named lift in Profound's Instinct data); (2) Creator Partnership Ads (YouTube & Instagram) for physical-world proof (3x paid creator lift; 43.2% Muse IG); (3) Retail media (Cartology, Coles 360, aggregators) for the locked-in shelf (94.6% supermarket routing).",
     "",
     "## Next",
     "Pairing this machine-side Australian dataset with RMIT's MarTech Lab to test whether Australian shoppers actually accept an agent's veto when it steers them away from a favourite brand.",
+    "",
+    "## Methodology & data transparency",
+    "- YouTube AI Citations: 767 YouTube videos (412 AI-cited, 355 uncited; 7 brands, 6 categories) audited via Share of Model (built at Jellyfish / The Brandtech Group, where Jack Smyth leads Australia). Official channel share (1.9%, 8/412) disambiguates unrelated Woolworths South Africa channels from Woolworths AU/NZ; paid/commercial enrichment (3.0x any commercial signal: 26.5% vs. 10.7%, OR = 3.01, Fisher's exact p = 2.87e-07; 12x explicit sponsorship: 4.3% vs. 0.4%, OR = 12.5, Fisher's exact p = 0.0011) is tested strictly within the 676 independent creator videos (396 cited vs. 280 uncited) to avoid denominator confounding.",
+    "- Meta Muse Australia: 245 audited Australian brand x prompt journeys collected in November 2026 inside Meta's personal shopping agent, Muse (176 unique unbranded runs across 12 brands spanning CPG — snacks, pantry staples, everyday grocery — and Australian general insurance; 86 paired Pass 1/Pass 2 repeat runs) using Coles/Woolworths/Aldi grocery personas and state-segmented insurance personas. Persona-to-retailer lock-in: Cramer's V = 0.85, odds ratio >208x, chi-square p <= 0.0001 (insurance state lock-in: V = 0.59). Repeat stability: 0.79 retailer overlap vs. Cohen's kappa = 0.24 on #1 brand pick.",
+    "- External references: Profound B2A Manifesto (tryprofound.com/b2a-marketing, Josh Blyskal, Dec 2026; 1,781-task US Instinct study including 294 runs across 98 categories for brand-named lift: #2 challengers 9.2% -> 72.4%, leaders 59.2% -> 94.9%) and The Drum (\"The B2A revolution: why your brand must win over AI agents\", Jack Smyth, June 2025).",
     "",
   ].join("\n");
 }
 
 const BACK_2_BRAND_BODY = `  <h1>B2A is really Back 2 Brand</h1>
-  <p class="essay-lead">Profound just gave Business-to-Agent marketing a manifesto. Here is what happened when we tested the “B” in Australia.</p>
+  <p class="essay-lead">Profound just gave “Business-to-Agent” marketing a manifesto. When we tested it in Australia, 94.6% of unbranded grocery journeys went straight to the supermarkets—and independent creators held the proof layer.</p>
   <div class="essay-meta">
     <span>Jack Smyth · Brandtech Australia</span>
     <span>December 2026</span>
@@ -49,20 +54,16 @@ const BACK_2_BRAND_BODY = `  <h1>B2A is really Back 2 Brand</h1>
     <a href="https://www.thedrum.com/open-mic/the-b2a-revolution-why-your-brand-must-win-over-ai-agents" rel="noopener">2025 B2A original (The Drum) ↗</a>
   </div>
 
-  <p>In June 2025, I wrote a piece for <a href="https://www.thedrum.com/open-mic/the-b2a-revolution-why-your-brand-must-win-over-ai-agents" rel="noopener"><em>The Drum</em></a> arguing that a new audience was quietly taking over the funnel: <strong>B2A</strong>, or brand-to-agent marketing.</p>
-  <p>At the time, it felt early. Chat was the dominant AI interface and agents were exotic and unreliable.</p>
-  <p>This week, <a href="https://www.tryprofound.com/b2a-marketing" rel="noopener">Profound published a manifesto</a> declaring that B2A marketing is officially here. Credit where it is due: Josh Blyskal nailed some beautiful concepts. <em>Superdiligence</em>—the idea that buyer agents will soon bring 40 human work-years of reading to a $60 purchase for two cents—is a memorable framing. <em>Micro-monopolies</em> is sharp. And buried inside their 1,781-task Instinct study is a stat guaranteed to catch every marketer’s eye:</p>
+  <p>In June 2025, I wrote a piece for <a href="https://www.thedrum.com/open-mic/the-b2a-revolution-why-your-brand-must-win-over-ai-agents" rel="noopener"><em>The Drum</em></a> arguing that a new audience was quietly taking over the funnel: <strong>B2A</strong>, or brand-to-agent marketing. This week, <a href="https://www.tryprofound.com/b2a-marketing" rel="noopener">Profound published a manifesto</a> declaring that “Business-to-Agent” marketing is officially here—rebranding B2A around the business and its agent stack. Credit where it is due: Josh Blyskal nailed some sharp concepts (<em>superdiligence</em>, <em>micro-monopolies</em>), and inside their 1,781-task US Instinct study (specifically a 294-run test across 98 categories) sits a stat guaranteed to catch every marketer’s eye:</p>
 
   <div class="essay-callout">
-    <p>When a shopper asks an agent an open category question, the #2 challenger brand wins <strong>9.2%</strong> of the time. When the shopper names that brand in the prompt, its win rate jumps <strong>8×</strong> to <strong>72.4%</strong>.</p>
+    <p>When a shopper asks an agent an open category question, the #2 challenger brand wins <strong>9.2%</strong> of the time. When the shopper names that brand in the prompt, its win rate jumps <strong>~8×</strong> to <strong>72.4%</strong> (category leaders rise from <strong>59.2%</strong> to <strong>94.9%</strong>).</p>
   </div>
 
   <p class="punch">Profound’s manifesto has enviable depth on the A in B2A. It is strangely quiet on the B.</p>
 
-  <p>Read closely and you notice why. Almost every example in their study is a high-involvement US direct-to-consumer durable—a mattress with a 100-night sleep trial, a $1,200 office chair, a chef’s knife, a smart ring—or B2B SaaS. And the punchline, neatly enough for an AEO software platform, is that brands need autonomous marketing agents to keep up.</p>
-  <p>So we asked a simpler question: <strong>what happens when B2A hits the real, messy mass-market economy?</strong></p>
-  <p>Over the past few months, we ran two independent empirical audits led out of Australia—<strong>767 YouTube videos</strong> across six local and global categories, and <strong>245 live Australian shopping journeys</strong> inside Meta’s personal agent, Muse.</p>
-  <p>What came back did not kill B2A. It extended it. And if you are a CMO outside Silicon Valley, the evidence points somewhere far more interesting than marketing to agents with agents.</p>
+  <p>Almost every example in their study is a high-involvement US direct-to-consumer durable—a mattress with a 100-night sleep trial, a $1,200 office chair, a chef’s knife—or B2B SaaS. So we tested what happens when B2A hits the real mass-market economy: <strong>767 YouTube videos</strong> across six local and global categories, and <strong>245 live Australian shopping journeys</strong> inside Meta’s personal agent, Muse.</p>
+  <p>What came back did not kill B2A. It extended it—and if you are a CMO outside Silicon Valley, the evidence points somewhere far more interesting than marketing to agents with agents.</p>
   <p class="punch">It points Back 2 Brand.</p>
 
   <h2>1. Even when the brand’s in the prompt—who owns the purchase?</h2>
@@ -140,9 +141,9 @@ const BACK_2_BRAND_BODY = `  <h1>B2A is really Back 2 Brand</h1>
     <details>
       <summary>Methodology &amp; data transparency</summary>
       <ul>
-        <li><strong>YouTube AI Citations:</strong> 767 YouTube videos (412 AI-cited, 355 uncited; 7 brands, 6 categories). Official channel share (1.9%, 8/412) disambiguates unrelated Woolworths South Africa channels from Woolworths AU/NZ; paid/commercial enrichment (3.0× any commercial signal: 26.5% vs. 10.7%, OR = 3.01, p = 2.87e-07; 12× explicit sponsorship: 4.3% vs. 0.4%, OR = 12.5, p = 0.0011) is tested strictly within the 676 independent creator videos (396 cited vs. 280 uncited) to avoid denominator confounding.</li>
-        <li><strong>Meta Muse Australia:</strong> 245 audited Australian brand×prompt rows (176 unique unbranded runs across 12 brands; 86 paired Pass 1/Pass 2 repeat runs) across Coles/Woolworths/Aldi grocery personas and state-segmented insurance personas. Persona-to-retailer lock-in: Cramér’s V = 0.85, odds ratio &gt;208×, p = 0.0001 (insurance state lock-in: V = 0.59). Repeat stability: 0.79 retailer overlap vs. Cohen’s κ = 0.24 on #1 brand pick.</li>
-        <li><strong>External references:</strong> Profound B2A Manifesto (<em>tryprofound.com/b2a-marketing</em>, Josh Blyskal, Dec 2026) and <em>The Drum</em> (<em>“The B2A revolution: why your brand must win over AI agents”</em>, Jack Smyth, June 2025).</li>
+        <li><strong>YouTube AI Citations:</strong> 767 YouTube videos (412 AI-cited, 355 uncited; 7 brands, 6 categories) audited via Share of Model (built at Jellyfish / The Brandtech Group, where Jack Smyth leads Australia). Official channel share (1.9%, 8/412) disambiguates unrelated Woolworths South Africa channels from Woolworths AU/NZ; paid/commercial enrichment (3.0× any commercial signal: 26.5% vs. 10.7%, OR = 3.01, Fisher’s exact p = 2.87e-07; 12× explicit sponsorship: 4.3% vs. 0.4%, OR = 12.5, Fisher’s exact p = 0.0011) is tested strictly within the 676 independent creator videos (396 cited vs. 280 uncited) to avoid denominator confounding.</li>
+        <li><strong>Meta Muse Australia:</strong> 245 audited Australian brand×prompt journeys collected in November 2026 inside Meta’s personal shopping agent, Muse (176 unique unbranded runs across 12 brands spanning CPG—snacks, pantry staples, everyday grocery—and Australian general insurance; 86 paired Pass 1/Pass 2 repeat runs) using Coles/Woolworths/Aldi grocery personas and state-segmented insurance personas. Persona-to-retailer lock-in: Cramér’s V = 0.85, odds ratio &gt;208×, chi-square p &lt;= 0.0001 (insurance state lock-in: V = 0.59). Repeat stability: 0.79 retailer overlap vs. Cohen’s κ = 0.24 on #1 brand pick.</li>
+        <li><strong>External references:</strong> Profound B2A Manifesto (<em>tryprofound.com/b2a-marketing</em>, Josh Blyskal, Dec 2026; 1,781-task US Instinct study including 294 runs across 98 categories for brand-named lift—Australia untested) and <em>The Drum</em> (<em>“The B2A revolution: why your brand must win over AI agents”</em>, Jack Smyth, June 2025).</li>
       </ul>
     </details>
   </div>
@@ -157,7 +158,7 @@ export function registerBack2Brand(app: express.Express, origin: (req: express.R
     path: "/back-2-brand",
     title: "B2A is really Back 2 Brand · Jack Smyth",
     description:
-      "Profound just gave Business-to-Agent marketing a manifesto. Here is what happened when we tested the B in Australia across 767 YouTube videos and 245 Meta Muse runs.",
+      "Profound just gave “Business-to-Agent” marketing a manifesto. Here is what happened when we tested the B in Australia across 767 YouTube videos and 245 Meta Muse runs.",
     agentSpec:
       "ESSAY: B2A is really Back 2 Brand · AUDITED AU DATASETS: n=767 YouTube videos (676 creators), n=245 Meta Muse runs · MARKDOWN: /back-2-brand.md",
     markdown: back2BrandMarkdown,

@@ -3,7 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { page } from "./site.js";
 import { buildTelemetrySummary, loadSelfOptDoc, saveSelfOptDoc } from "./telemetry.js";
-import { getLiveCampaignTracker } from "./wet-lab.js";
+import { getLiveCampaignTracker, refreshWetLabStateIfStale } from "./wet-lab.js";
 import { buildFeedbackSummary } from "./feedback.js";
 
 // Autonomous Weekly Hillclimb & Reflection Engine.
@@ -56,11 +56,22 @@ export function computeFitnessScorecard(
 ): FitnessScorecard {
   const views = telemetry.human.totalPageViews;
   const variants = Object.values(telemetry.human.campaignVariants ?? {});
-  const paidLandingViews = variants.reduce(
+  const memPaidLandingViews = variants.reduce(
     (sum, v) => sum + Math.max(v.pageViews || 0, v.serverLandingViews || 0),
     0,
   );
-  const paidScroll50 = variants.reduce((sum, v) => sum + (v.scroll50 || 0), 0);
+  const memPaidScroll50 = variants.reduce((sum, v) => sum + (v.scroll50 || 0), 0);
+  const trackerJsLandings =
+    (liveTracker.variants.variantA.landingViews || 0) +
+    (liveTracker.variants.variantB.landingViews || 0);
+  const trackerServerLandings =
+    (liveTracker.variants.variantA.serverLandingViews || 0) +
+    (liveTracker.variants.variantB.serverLandingViews || 0);
+  const trackerPaidScroll50 =
+    (liveTracker.variants.variantA.scroll50 || 0) +
+    (liveTracker.variants.variantB.scroll50 || 0);
+  const paidLandingViews = Math.max(memPaidLandingViews, trackerServerLandings, trackerJsLandings);
+  const paidScroll50 = Math.max(memPaidScroll50, trackerPaidScroll50);
   const paidScroll50RatePct = paidLandingViews > 0
     ? Number(((paidScroll50 / paidLandingViews) * 100).toFixed(1))
     : null;
@@ -389,7 +400,8 @@ function reflectionsBody() {
 export function registerSelfOpt(app: Express, origin: (req: Request) => string) {
   void hydrateReflections();
 
-  app.get("/reflections", (req, res) => {
+  app.get("/reflections", async (req, res) => {
+    await refreshWetLabStateIfStale();
     res.vary("Accept");
     if ((req.headers.accept || "").includes("text/markdown")) {
       res.type("text/markdown; charset=utf-8").send(reflectionsMarkdown(origin(req)));
@@ -410,7 +422,8 @@ export function registerSelfOpt(app: Express, origin: (req: Request) => string) 
     );
   });
 
-  app.get("/reflections.md", (req, res) => {
+  app.get("/reflections.md", async (req, res) => {
+    await refreshWetLabStateIfStale();
     res.type("text/markdown; charset=utf-8").send(reflectionsMarkdown(origin(req)));
   });
 
@@ -418,7 +431,8 @@ export function registerSelfOpt(app: Express, origin: (req: Request) => string) 
     res.json({ reflections });
   });
 
-  app.get("/api/self-opt/fitness", (req, res) => {
+  app.get("/api/self-opt/fitness", async (req, res) => {
+    await refreshWetLabStateIfStale();
     const month = typeof req.query.month === "string" && /^\d{4}-\d{2}$/.test(req.query.month)
       ? req.query.month
       : undefined;

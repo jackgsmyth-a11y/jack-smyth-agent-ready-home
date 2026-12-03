@@ -121,6 +121,14 @@ export const homeClientScript = String.raw`(() => {
         const a = Number(d.agents.totalRequests || 0);
         const total = h + a;
         const setTxt = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = String(v); };
+        if (h < 50) {
+          setTxt("pulse-humans", "baseline");
+          setTxt("pulse-agents", "collecting");
+          setTxt("pulse-bar", "▒▒▒▒▒▒▒▒▒▒");
+          setTxt("pulse-bots", "Monthly baseline (<50 views)");
+          setTxt("pulse-cwv", "Raw counts on /reflections");
+          return;
+        }
         setTxt("pulse-humans", h);
         setTxt("pulse-agents", a);
         const hBlocks = total > 0 ? Math.max(1, Math.round((h / total) * 10)) : 5;

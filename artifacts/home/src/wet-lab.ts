@@ -90,14 +90,15 @@ export const SPEND_GUARDRAILS = {
   hardCapMonthlyAud: 100,
   hardCapDailyAud: 10,
   autoPauseAtSpendAud: 95,
-  funnelIntegrityGuardrail: "Skeptic Agent halts/alerts if click-to-landing rate falls below 35% after 20+ paid clicks (prevents burning the A$100 cap on broken tracking or WebView drop-off).",
-  statisticalFramework: "Bayesian probability of superiority (Beta-Binomial posterior)",
+  capEnforcementNote: "Google Ads campaign budget capped at A$100 AUD with a synced A$95 pause/alert threshold; Google Ads auction overdelivery and sync lag can settle within ~1% of cap (e.g. A$100.38 on Cycle 01).",
+  funnelIntegrityGuardrail: "Skeptic Agent halts/alerts if JS click-to-landing rate falls below 35% after 20+ paid clicks (prevents burning the A$100 cap on broken tracking or WebView drop-off).",
+  statisticalFramework: "Exact Bayesian probability of superiority (deterministic 1D Beta-Binomial numerical quadrature with uniform Beta(1,1) prior)",
   minimumSignalPolicy: "Upper/mid-funnel high-volume signals only (impressions, 3s hold, CTR, micro-conversions). Down-funnel CPA tests rejected at A$100 scale.",
   googleAdsMcp: {
     server: "googleads/google-ads-mcp",
     mode: "propose-and-confirm",
     capabilities: ["GAQL reporting queries", "Text/image/YouTube asset creation (validate_only dry-run)", "Experiment label management"],
-    campaignMutationBoundary: "Tier 1: human launches campaign from agent checklist. Tier 2: Guarded Cloud Run Ads API service enforces hard A$100 cap in code.",
+    campaignMutationBoundary: "Tier 1: human launches campaign from agent checklist with Google Ads A$100 budget cap. Tier 2: Cloud Run sync monitors spend against the A$95 pause/alert threshold (subject to Google Ads auction overdelivery and sync intervals).",
   },
   modelStack: {
     scoutAndSwarm: "gemini-4-hydrogen + Google Search Grounding",
@@ -247,9 +248,13 @@ export interface CampaignSnapshot {
   syncSource: string;
 }
 
+function sanitizePublicSyncSource(src: string): string {
+  return src.replace(/\b\d{3}-\d{3}-\d{4}\b/g, "AU account").replace(/\(\s*AU account\s*\)/g, "(AU)");
+}
+
 let campaignSnapshot: CampaignSnapshot = {
   cycleId: "cycle-2026-11",
-  accountId: process.env.GOOGLE_ADS_CUSTOMER_ID || "435-353-5484",
+  accountId: "google-ads-au",
   campaignName: "Field Lab Cycle 01 - Benchmark vs Case Study",
   channel: "Google Ads Demand Gen (AU)",
   winningTeam: "Team Differentiation",
@@ -264,12 +269,12 @@ let campaignSnapshot: CampaignSnapshot = {
   variantA: { impressions: 5728, clicks: 123 },
   variantB: { impressions: 14698, clicks: 289 },
   lastSyncedAt: "2026-11-27T01:14:00.000Z",
-  syncSource: "google-ads-mcp (435-353-5484) + atomic Firestore UTM telemetry",
+  syncSource: "google-ads-mcp (AU) + atomic Firestore UTM telemetry",
 };
 
 let publishedVerdicts: PublishedVerdict[] = [];
 
-async function refreshWetLabStateIfStale(force = false): Promise<void> {
+export async function refreshWetLabStateIfStale(force = false): Promise<void> {
   if (!isFirestoreEnabled()) return;
   const now = Date.now();
   if (!force && now - lastFirestoreReadAt < FIRESTORE_READ_TTL_MS) return;
@@ -285,20 +290,31 @@ async function refreshWetLabStateIfStale(force = false): Promise<void> {
         loadWetLabSnapshot<PublishedVerdict[]>("verdicts"),
         refreshAtomicCampaignCounters(force),
       ]);
+      let hydratedAny = false;
       if (savedCycle && Array.isArray(savedCycle.pitches) && savedCycle.pitches.length > 0) {
         activeCycle = savedCycle;
+        hydratedAny = true;
       }
       if (savedSnap && typeof savedSnap.campaignName === "string") {
         const savedTs = Date.parse(savedSnap.lastSyncedAt || "");
         const localTs = Date.parse(campaignSnapshot.lastSyncedAt || "");
         if (!Number.isFinite(localTs) || (Number.isFinite(savedTs) && savedTs >= localTs)) {
-          campaignSnapshot = { ...campaignSnapshot, ...savedSnap };
+          campaignSnapshot = {
+            ...campaignSnapshot,
+            ...savedSnap,
+            accountId: "google-ads-au",
+            syncSource: sanitizePublicSyncSource(savedSnap.syncSource || campaignSnapshot.syncSource),
+          };
         }
+        hydratedAny = true;
       }
       if (Array.isArray(savedVerdicts)) {
         publishedVerdicts = savedVerdicts;
+        hydratedAny = true;
       }
-      lastFirestoreReadAt = Date.now();
+      if (hydratedAny) {
+        lastFirestoreReadAt = Date.now();
+      }
     } finally {
       inflightRefresh = null;
     }
@@ -306,10 +322,111 @@ async function refreshWetLabStateIfStale(force = false): Promise<void> {
   await inflightRefresh;
 }
 
+// Lanczos log-gamma approximation (accurate to ~1e-12)
+function logGamma(z: number): number {
+  const g = 7;
+  const p = [
+    0.99999999999980993,
+    676.5203681218851,
+    -1259.1392167224028,
+    771.32342877765313,
+    -176.61502916214059,
+    12.507343278686905,
+    -0.13857109526572012,
+    9.9843695780195716e-6,
+    1.5056327351493116e-7,
+  ];
+  if (z < 0.5) {
+    return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+  }
+  const zm = z - 1;
+  let x = p[0];
+  for (let i = 1; i < p.length; i++) {
+    x += p[i] / (zm + i);
+  }
+  const t = zm + g + 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + (zm + 0.5) * Math.log(t) - t + Math.log(x);
+}
+
+// Regularized incomplete beta I_x(a, b) via Lentz continued fraction
+function betacf(a: number, b: number, x: number): number {
+  const MAX_ITER = 200;
+  const EPS = 3e-12;
+  const FPMIN = 1e-300;
+  const qab = a + b;
+  const qap = a + 1;
+  const qam = a - 1;
+  let c = 1;
+  let d = 1 - (qab * x) / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= MAX_ITER; m++) {
+    const m2 = 2 * m;
+    let aa = (m * (b - m) * x) / ((qam + m2) * (a + m2));
+    d = 1 + aa * d;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c;
+    if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    h *= d * c;
+    aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2));
+    d = 1 + aa * d;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c;
+    if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+
+function regularizedBetaCdf(x: number, a: number, b: number): number {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const lnBt = logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x);
+  const bt = Math.exp(lnBt);
+  if (x < (a + 1) / (a + b + 2)) {
+    return (bt * betacf(a, b, x)) / a;
+  }
+  return 1 - (bt * betacf(b, a, 1 - x)) / b;
+}
+
+// Exact deterministic 1D numerical quadrature (Simpson's rule over support window) for P(Beta(a1,b1) > k * Beta(a2,b2))
+function betaSuperiorityProbPct(a1: number, b1: number, a2: number, b2: number, multiplier = 1): number {
+  const mu2 = a2 / (a2 + b2);
+  const sd2 = Math.sqrt((a2 * b2) / (((a2 + b2) ** 2) * (a2 + b2 + 1)));
+  const maxX = Math.min(1, 1 / multiplier);
+  const lo = Math.max(0, mu2 - 8 * sd2);
+  const hi = Math.min(maxX, mu2 + 8 * sd2);
+  if (hi <= lo) {
+    return mu2 * multiplier >= 1 ? 0 : 100;
+  }
+  const lnB2 = logGamma(a2) + logGamma(b2) - logGamma(a2 + b2);
+  const steps = 400; // even for Simpson's rule
+  const h = (hi - lo) / steps;
+  const integrand = (x: number): number => {
+    if (x <= 0 || x >= 1) return 0;
+    const pdf2 = Math.exp((a2 - 1) * Math.log(x) + (b2 - 1) * Math.log(1 - x) - lnB2);
+    const surv1 = 1 - regularizedBetaCdf(multiplier * x, a1, b1);
+    return pdf2 * surv1;
+  };
+  let sum = integrand(lo) + integrand(hi);
+  for (let i = 1; i < steps; i++) {
+    const x = lo + i * h;
+    sum += (i % 2 === 0 ? 2 : 4) * integrand(x);
+  }
+  const prob = Math.max(0, Math.min(1, (sum * h) / 3));
+  return Number((prob * 100).toFixed(1));
+}
+
 // Exact Beta-Binomial numerical check (uniform Beta(1,1) prior) for P(p_A > p_B)
 // Returns null probability when sample is too small so the glass box never fakes certainty.
 function computeBayesianScrollLift(aViews: number, aScroll50: number, bViews: number, bScroll50: number) {
   const totalViews = aViews + bViews;
+  const totalScroll50 = aScroll50 + bScroll50;
   const aRate = aViews > 0 ? Number(((aScroll50 / aViews) * 100).toFixed(1)) : null;
   const bRate = bViews > 0 ? Number(((bScroll50 / bViews) * 100).toFixed(1)) : null;
   if (totalViews < 20 || aViews < 5 || bViews < 5) {
@@ -325,40 +442,22 @@ function computeBayesianScrollLift(aViews: number, aScroll50: number, bViews: nu
   const b1 = Math.max(0, aViews - aScroll50) + 1;
   const a2 = bScroll50 + 1;
   const b2 = Math.max(0, bViews - bScroll50) + 1;
-  // Normal approximation to Beta difference (accurate for a,b >= 5, deterministic, zero deps)
-  const mu1 = a1 / (a1 + b1);
-  const mu2 = a2 / (a2 + b2);
-  const var1 = (a1 * b1) / (((a1 + b1) ** 2) * (a1 + b1 + 1));
-  const var2 = (a2 * b2) / (((a2 + b2) ** 2) * (a2 + b2 + 1));
-  const z = (mu1 - mu2) / Math.sqrt(var1 + var2 || 1e-9);
-  // Abramowitz & Stegun erf approximation for standard normal CDF
-  const t = 1 / (1 + 0.2316419 * Math.abs(z) / Math.SQRT2);
-  const poly = t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
-  const erf = 1 - poly * Math.exp(-(z * z) / 2) / Math.sqrt(Math.PI);
-  const prob = 0.5 * (1 + (z >= 0 ? erf : -erf));
-  const pct = Number((prob * 100).toFixed(1));
+  const pct = betaSuperiorityProbPct(a1, b1, a2, b2, 1);
+  const scrollSampleNote = `n=${totalScroll50} >50% scroll events (${aScroll50} vs ${bScroll50})`;
   return {
     ready: true,
     probABeatsB: pct,
     aRatePct: aRate,
     bRatePct: bRate,
     verdict: pct >= 75
-      ? `Directional signal: Variant A leads with ${pct}% Bayesian posterior probability on >50% scroll depth.`
+      ? `Directional signal: Variant A leads with ${pct}% exact Beta(1,1) posterior probability on >50% scroll depth (${scrollSampleNote}).`
       : pct <= 25
-        ? `Directional signal: Variant B (control) leads — Variant A posterior is ${pct}%.`
-        : `Inconclusive so far (${pct}% posterior) — continuing flight under A$100 cap.`,
+        ? `Directional signal: Variant B (control) leads — Variant A exact Beta(1,1) posterior is ${pct}% (${scrollSampleNote}).`
+        : `Inconclusive so far (${pct}% exact Beta(1,1) posterior; ${scrollSampleNote}) — continuing flight under A$100 cap.`,
   };
 }
 
-function normalCdfPct(z: number): number {
-  const t = 1 / (1 + 0.2316419 * Math.abs(z) / Math.SQRT2);
-  const poly = t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
-  const erf = 1 - poly * Math.exp(-(z * z) / 2) / Math.sqrt(Math.PI);
-  const prob = 0.5 * (1 + (z >= 0 ? erf : -erf));
-  return Number((prob * 100).toFixed(1));
-}
-
-// Deterministic Beta-Binomial CTR posterior for P(p_A > p_B) and P(p_A >= 1.15 * p_B)
+// Exact deterministic Beta-Binomial CTR posterior for P(p_A > p_B) and P(p_A >= 1.15 * p_B)
 function computeBayesianCtrLift(aImpressions: number, aClicks: number, bImpressions: number, bClicks: number) {
   const totalClicks = aClicks + bClicks;
   const aRate = aImpressions > 0 ? Number(((aClicks / aImpressions) * 100).toFixed(2)) : 0;
@@ -377,12 +476,8 @@ function computeBayesianCtrLift(aImpressions: number, aClicks: number, bImpressi
   const b1 = Math.max(0, aImpressions - aClicks) + 1;
   const a2 = bClicks + 1;
   const b2 = Math.max(0, bImpressions - bClicks) + 1;
-  const mu1 = a1 / (a1 + b1);
-  const mu2 = a2 / (a2 + b2);
-  const var1 = (a1 * b1) / (((a1 + b1) ** 2) * (a1 + b1 + 1));
-  const var2 = (a2 * b2) / (((a2 + b2) ** 2) * (a2 + b2 + 1));
-  const probABeatsB = normalCdfPct((mu1 - mu2) / Math.sqrt(var1 + var2 || 1e-12));
-  const probABeatsBBy15Pct = normalCdfPct((mu1 - 1.15 * mu2) / Math.sqrt(var1 + 1.15 * 1.15 * var2 || 1e-12));
+  const probABeatsB = betaSuperiorityProbPct(a1, b1, a2, b2, 1);
+  const probABeatsBBy15Pct = betaSuperiorityProbPct(a1, b1, a2, b2, 1.15);
   const liftStr = relativeLiftPct !== null ? `${relativeLiftPct >= 0 ? "+" : ""}${relativeLiftPct}%` : "n/a";
   const verdict = probABeatsBBy15Pct >= 75
     ? `CTR threshold cleared: Variant A leads by ${liftStr} relative CTR (P(A > B) = ${probABeatsB}%, P(A >= +15% lift) = ${probABeatsBBy15Pct}%).`
@@ -418,11 +513,11 @@ export function getLiveCampaignTracker() {
   const totalClicks = campaignSnapshot.variantA.clicks + campaignSnapshot.variantB.clicks;
   const totalJsLandingViews = (utmA.pageViews || 0) + (utmB.pageViews || 0);
   const totalServerLandingViews = (utmA.serverLandingViews || 0) + (utmB.serverLandingViews || 0);
-  const effectiveLandingViews = Math.max(totalJsLandingViews, totalServerLandingViews);
-  const clickToLandingPct = totalClicks > 0 ? Number(((effectiveLandingViews / totalClicks) * 100).toFixed(1)) : null;
   const jsClickToLandingPct = totalClicks > 0 ? Number(((totalJsLandingViews / totalClicks) * 100).toFixed(1)) : null;
   const serverClickToLandingPct = totalClicks > 0 ? Number(((totalServerLandingViews / totalClicks) * 100).toFixed(1)) : null;
-  const funnelAlert = totalClicks >= 20 && (clickToLandingPct ?? 0) < 35;
+  // Report both HTML arrival and JS execution honestly; Skeptic flags JS execution drop-off below 35%.
+  const clickToLandingPct = serverClickToLandingPct ?? jsClickToLandingPct;
+  const funnelAlert = totalClicks >= 20 && (jsClickToLandingPct ?? 0) < 35;
   const syncedMs = Date.parse(campaignSnapshot.lastSyncedAt || "");
   const syncAgeHours = Number.isFinite(syncedMs)
     ? Number(Math.max(0, (Date.now() - syncedMs) / 3_600_000).toFixed(1))
@@ -445,8 +540,8 @@ export function getLiveCampaignTracker() {
     message: totalClicks < 20
       ? `Awaiting ≥20 paid clicks before evaluating click-to-landing funnel integrity (${totalClicks}/20).`
       : funnelAlert
-        ? `Skeptic funnel alert: ${effectiveLandingViews} landing views from ${totalClicks} paid clicks (${clickToLandingPct}% < 35% floor; JS=${totalJsLandingViews}, server=${totalServerLandingViews}). Audit landing telemetry and mobile WebView drop-off before scaling spend.`
-        : `Funnel integrity healthy: ${effectiveLandingViews} landing views from ${totalClicks} paid clicks (${clickToLandingPct}%).`,
+        ? `Skeptic JS-drop alert: ${totalJsLandingViews}/${totalClicks} JS landing executions (${jsClickToLandingPct}% < 35% floor) vs ${totalServerLandingViews}/${totalClicks} server HTML arrivals (${serverClickToLandingPct}%). Likely mobile in-app WebView/fast-bounce drop-off before JS fires.`
+        : `Funnel integrity healthy: ${totalJsLandingViews}/${totalClicks} JS landing executions (${jsClickToLandingPct}%) and ${totalServerLandingViews}/${totalClicks} server HTML arrivals (${serverClickToLandingPct}%).`,
   };
   const ctrA = campaignSnapshot.variantA.impressions > 0
     ? Number(((campaignSnapshot.variantA.clicks / campaignSnapshot.variantA.impressions) * 100).toFixed(2))
@@ -455,9 +550,11 @@ export function getLiveCampaignTracker() {
     ? Number(((campaignSnapshot.variantB.clicks / campaignSnapshot.variantB.impressions) * 100).toFixed(2))
     : null;
   const bayesian = computeBayesianScrollLift(utmA.pageViews, utmA.scroll50, utmB.pageViews, utmB.scroll50);
+  const { accountId: _redactedAccountId, ...publicSnapshot } = campaignSnapshot;
 
   return {
-    ...campaignSnapshot,
+    ...publicSnapshot,
+    syncSource: sanitizePublicSyncSource(publicSnapshot.syncSource),
     syncAgeHours,
     syncStatus,
     totalImpressions,
@@ -627,8 +724,8 @@ export function wetLabMarkdown(base: string) {
       `- Judge verdict: ${p.judge.verdict}`,
       "",
     ]),
-    "## Spend & Statistical Guardrails (Enforced in Code)",
-    `- Monthly hard cap: A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD | Daily cap: A$${SPEND_GUARDRAILS.hardCapDailyAud} AUD | Auto-pause: A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD`,
+    "## Spend & Statistical Guardrails",
+    `- Monthly budget cap: A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD | Daily cap: A$${SPEND_GUARDRAILS.hardCapDailyAud} AUD | Synced pause/alert threshold: A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD (${SPEND_GUARDRAILS.capEnforcementNote})`,
     `- Statistical framework: ${SPEND_GUARDRAILS.statisticalFramework}`,
     `- Google Ads MCP: ${SPEND_GUARDRAILS.googleAdsMcp.server} (${SPEND_GUARDRAILS.googleAdsMcp.mode})`,
     "",
@@ -636,9 +733,9 @@ export function wetLabMarkdown(base: string) {
     ...(() => {
       const t = getLiveCampaignTracker();
       return [
-        `- Account: ${t.accountId} | Campaign: ${t.campaignName} | Stage: ${t.stage}`,
+        `- Channel: ${t.channel} | Campaign: ${t.campaignName} | Stage: ${t.stage}`,
         `- Winning team: ${t.winningTeam} (${t.winningScore}/100) | Flight: ${t.flightStart} to ${t.flightEnd}`,
-        `- Spend: A$${t.spendAud.toFixed(2)} / A$${t.budgetCapAud} AUD | Ads clicks: ${t.totalClicks} | Ads impressions: ${t.totalImpressions}`,
+        `- Spend: A$${t.spendAud.toFixed(2)} / A$${t.budgetCapAud} AUD cap | Ads clicks: ${t.totalClicks} | Ads impressions: ${t.totalImpressions} (non-randomised Demand Gen delivery: ${t.variants.variantA.impressions} vs ${t.variants.variantB.impressions})`,
         `- Variant A (${t.variants.variantA.utmKey}): ${t.variants.variantA.landingViews} JS landing views (${t.variants.variantA.serverLandingViews} server hits), ${t.variants.variantA.scroll50} >50% scrolls`,
         `- Variant B (${t.variants.variantB.utmKey}): ${t.variants.variantB.landingViews} JS landing views (${t.variants.variantB.serverLandingViews} server hits), ${t.variants.variantB.scroll50} >50% scrolls`,
         `- Skeptic funnel integrity: [${t.funnelHealth.status}] ${t.funnelHealth.message}`,
@@ -798,13 +895,13 @@ function swarmTheatre(c: LabCycle) {
   return `<section id="swarm-arena" class="swarm-arena" aria-labelledby="swarm-arena-title">
     <div class="section-top">
       <div>
-        <h2 id="swarm-arena-title">Watch the swarm search, argue, and pitch.</h2>
+        <h2 id="swarm-arena-title">How the swarm works (${e(c.month)} · ${e(c.id)}).</h2>
       </div>
       <div class="swarm-controls">
         <button type="button" class="secondary swarm-toggle" id="swarm-play-toggle">Pause animation</button>
       </div>
     </div>
-    <p class="quiet">Step through how the Scout tokenises live CMO debate, three teams challenge each other’s maths, and the calibrated Judge awards the A$100 AUD grant.</p>
+    <p class="quiet">Active cycle status: <strong>${e(c.status)}</strong>. Step through how the Scout tokenises live CMO debate, three teams challenge each other’s maths, and the calibrated Judge awards the A$100 AUD grant.</p>
 
     <div class="swarm-steps" role="group" aria-label="Swarm deliberation phases">
       <button type="button" class="swarm-step-btn" data-swarm-btn="0" aria-pressed="true"><span class="sym" aria-hidden="true">⌕</span> Search</button>
@@ -824,7 +921,7 @@ function swarmTheatre(c: LabCycle) {
           <span class="w6">P(A&gt;B) ≥ 0.75</span>
           <span class="w7">gemini-decision-1</span>
           <span class="w8">CTR +15%</span>
-          <span class="w9">435-353-5484</span>
+          <span class="w9">google-ads-au</span>
           <span class="w10">utm_content=variant_a</span>
         </div>
         <pre class="ascii-grid" id="swarm-ascii-grid">        |       -----\          |
@@ -844,7 +941,7 @@ function swarmTheatre(c: LabCycle) {
        .*#%+.       |               //
       .+%*\\        |              //
   ------|-----------/-------------///-------------
-       :*:         |            ///         435-353-5484</pre>
+       :*:         |            ///         GOOGLE ADS AU</pre>
         <div class="ascii-hud"><span id="swarm-ascii-caption">PHASE 01 // SCOUT SWEEP · tokenising CMO search signals</span><span id="swarm-ascii-fps">LIVE ASCII · 15fps</span></div>
       </div>
       <div class="swarm-pane" data-swarm-pane="0">
@@ -912,7 +1009,7 @@ function swarmTheatre(c: LabCycle) {
       </div>
 
       <div class="swarm-pane" data-swarm-pane="3" hidden>
-        <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">∑</span> PITCH &amp; JUDGE · calibrated 100-pt logits</span><span class="swarm-clock" aria-hidden="true">→ Google Ads 435-353-5484</span></div>
+        <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">∑</span> PITCH &amp; JUDGE · calibrated 100-pt logits</span><span class="swarm-clock" aria-hidden="true">→ Google Ads AU</span></div>
         <div class="logit-board">
           ${sorted.map((p, idx) => `<div class="logit-row ${idx === 0 ? "is-winner" : ""}">
             <span class="logit-team">${e(p.team)}</span>
@@ -924,8 +1021,8 @@ function swarmTheatre(c: LabCycle) {
         <div class="handoff-strip">
           <span>${e(winner.team)}</span><span aria-hidden="true">→</span>
           <span>gemini-nano-banana-2.1 (2 cards)</span><span aria-hidden="true">→</span>
-          <span>Google Ads 435-353-5484</span><span aria-hidden="true">→</span>
-          <span>A$100.00 hard cap</span>
+          <span>Google Ads AU</span><span aria-hidden="true">→</span>
+          <span>A$100 AUD budget cap</span>
         </div>
       </div>
     </div>
@@ -961,12 +1058,13 @@ function liveCampaignTrackerSection() {
       <div class="tracker-summary">
         <div>
           <h3>${e(t.winningTeam)} (${t.winningScore}/100) · Cycle 01</h3>
-          <p class="quiet">${e(t.campaignName)} · ${e(t.channel)} · Account <code>${e(t.accountId)}</code> · Flight <strong>${e(t.flightStart)}</strong> to <strong>${e(t.flightEnd)}</strong>.</p>
+          <p class="quiet">${e(t.campaignName)} · ${e(t.channel)} · Flight <strong>${e(t.flightStart)}</strong> to <strong>${e(t.flightEnd)}</strong>.</p>
+          <p class="fine"><strong>Delivery note:</strong> Google Demand Gen dynamically allocates impression share (${t.variants.variantA.impressions.toLocaleString()} vs ${t.variants.variantB.impressions.toLocaleString()} impressions — non-randomised split).</p>
         </div>
         <div class="spend-box">
           <div class="spend-nums"><strong id="fl-spend">A$${t.spendAud.toFixed(2)}</strong> <span class="quiet">/ A$${t.budgetCapAud} AUD cap</span></div>
-          <meter id="fl-spend-meter" class="rubric-meter" min="0" max="${t.budgetCapAud}" value="${t.spendAud}">A$${t.spendAud.toFixed(2)} of A$${t.budgetCapAud} AUD</meter>
-          <span class="fine">Auto-pause breaker at A$${t.autoPauseAud} · Remaining: <strong id="fl-remaining">A$${t.spendRemainingAud.toFixed(2)}</strong></span>
+          <meter id="fl-spend-meter" class="rubric-meter" min="0" max="${t.budgetCapAud}" value="${Math.min(t.spendAud, t.budgetCapAud)}">A$${t.spendAud.toFixed(2)} of A$${t.budgetCapAud} AUD</meter>
+          <span class="fine">Synced A$${t.autoPauseAud} pause/alert threshold (Google Ads auction overdelivery can settle ~1% over cap) · Remaining: <strong id="fl-remaining">A$${t.spendRemainingAud.toFixed(2)}</strong></span>
         </div>
       </div>
 
@@ -1105,15 +1203,15 @@ function wetLabBody(base: string) {
     <small>Status: ${e(c.status)} (${e(c.mode)}) · ${e(c.month)}. Autonomous via Industry Pulse + Judge Agent; community votes act as an advisory signal.</small>
   </div>
 
-  ${swarmTheatre(c)}
-  ${liveCampaignTrackerSection()}
   ${publishedVerdictsSection(base)}
+  ${liveCampaignTrackerSection()}
+  ${swarmTheatre(c)}
   ${glassBoxSchematic(c)}
 
   <section id="brief">
     <div class="section-top">
-      <div><h2>What the swarm is testing.</h2></div>
-      <span class="quiet">${e(c.id)}</span>
+      <div><h2>Active cycle brief (${e(c.month)}).</h2></div>
+      <span class="quiet">${e(c.id)} · ${e(c.status)}</span>
     </div>
     <div class="surface">
       <h3>${e(c.researchQuestion)}</h3>
@@ -1134,11 +1232,11 @@ function wetLabBody(base: string) {
     </div>
     <div class="split">
       <figure class="surface creative-card">
-        <img src="/lab/cycle-2026-11/variant-a.jpg" alt="Variant A Demand Gen ad card: 89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark." width="1376" height="768" loading="eager" decoding="async">
+        <img src="/lab/cycle-2026-11/variant-a.jpg" alt="Variant A Demand Gen ad card: 89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark." width="1376" height="768" loading="lazy" decoding="async">
         <figcaption><strong>Variant A · Verdict-First Independent Benchmark</strong><br><span class="quiet">Tests whether leading with a falsifiable third-party statistic lifts upper-funnel CTR.</span></figcaption>
       </figure>
       <figure class="surface creative-card">
-        <img src="/lab/cycle-2026-11/variant-b.jpg" alt="Variant B Demand Gen ad card: How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study." width="1376" height="768" loading="eager" decoding="async">
+        <img src="/lab/cycle-2026-11/variant-b.jpg" alt="Variant B Demand Gen ad card: How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study." width="1376" height="768" loading="lazy" decoding="async">
         <figcaption><strong>Variant B · Generic Brand Case Study (Control)</strong><br><span class="quiet">Matched charcoal-and-lemon editorial design with conventional B2B case-study framing.</span></figcaption>
       </figure>
     </div>
@@ -1174,7 +1272,7 @@ function wetLabBody(base: string) {
   <section class="method" id="guardrails">
     <h2>Google-native stack &amp; spend guardrails.</h2>
     <p><strong>Why A$100 AUD works:</strong> At A$100/month, down-funnel purchase conversions have too little sample size. The Judge Agent rejects low-volume CPA tests and restricts v1 experiments to high-volume upper/mid-funnel signals (impressions, 3-second hold, CTR, on-site micro-conversions), reported with Bayesian probability of superiority rather than overclaimed p-values.</p>
-    <p><strong>Google Ads MCP + Guarded Execution:</strong> Agents use Google's official <code>googleads/google-ads-mcp</code> for GAQL performance queries and dry-run asset creation (Propose &amp; Confirm). Hard-coded caps (<code>A$100/mo</code>, <code>A$10/day</code>, auto-pause at <code>A$95</code>) are enforced in code, never left to prompts.</p>
+    <p><strong>Google Ads MCP + Guarded Execution (Field Lab v1):</strong> Agents use Google's official <code>googleads/google-ads-mcp</code> for GAQL performance queries and dry-run asset creation (Propose &amp; Confirm). Google Ads campaign budgets are capped at <code>A$100/mo</code> (<code>A$10/day</code>) with a synced <code>A$95</code> pause/alert threshold monitored in code (Google Ads auction overdelivery and sync lag can settle ~1% over cap, e.g. <code>A$100.38</code> on Cycle 01).</p>
     <p><strong>YouTube-in-AI Flywheel:</strong> Every completed cycle auto-generates a verdict-first YouTube video brief (<code>${e(c.youtubeVideoBrief.title)}</code>) so the empirical findings feed directly back into multimodal AI citations.</p>
     <details class="agent-box">
       <summary>Connect your agent to the Agentic Field Lab</summary>
@@ -1328,7 +1426,10 @@ async function fetchLiveGoogleAdsSnapshot(): Promise<Partial<CampaignSnapshot>> 
   const tokenJson = (await tokenRes.json()) as { access_token?: string };
   if (!tokenJson.access_token) throw new Error("Google OAuth token response missing access_token.");
 
-  const cid = (process.env.GOOGLE_ADS_CUSTOMER_ID || campaignSnapshot.accountId).replace(/[^0-9]/g, "");
+  const cid = (process.env.GOOGLE_ADS_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
+  if (!cid) {
+    throw new Error("Google Ads API sync not configured (missing: GOOGLE_ADS_CUSTOMER_ID).");
+  }
   const loginCid = (process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
   const campaignFilter = process.env.GOOGLE_ADS_CAMPAIGN_ID
     ? `WHERE campaign.id = ${process.env.GOOGLE_ADS_CAMPAIGN_ID.replace(/[^0-9]/g, "")}`
@@ -1403,7 +1504,7 @@ async function fetchLiveGoogleAdsSnapshot(): Promise<Partial<CampaignSnapshot>> 
     spendAud,
     variantA: va,
     variantB: vb,
-    syncSource: `google-ads-api-v20 (${campaignSnapshot.accountId}) + atomic Firestore UTM telemetry`,
+    syncSource: "google-ads-api-v20 (AU) + atomic Firestore UTM telemetry",
   };
 }
 
