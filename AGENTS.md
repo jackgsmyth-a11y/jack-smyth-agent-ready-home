@@ -29,6 +29,7 @@ All essays and thought-leadership pieces published on **jacksmyth.fyi** (and com
 - **Shared Essay Template:** `artifacts/home/src/essay.ts` — use `registerEssay(...)` for every essay route rather than duplicating inline CSS or Express boilerplate.
 - **Exhibit Spec:** `artifacts/home/scripts/exhibits/style.json` — warm archival paper (`#f6f4ee`), ink (`#171714`), lemon (`#f2f64a`), sage (`#3f6156`), olive (`#626800`). Never ship raw HBR crimson/white charts from `research-2027` onto `jacksmyth.fyi`.
 - **Mandatory EIC Gate:** Before presenting any new essay or major copy update to Jack, run the **`jacksmyth-eic`** skill (fresh-eyes Editor-in-Chief subagent inspecting prose, source stats, and rendered desktop/mobile/`AGENT`-lens screenshots) alongside `pnpm --filter @workspace/home run verify`.
+- **Mandatory Head of Design Gate:** Before deploying any navigation, layout, CSS, or new-page change, run the **`jacksmyth-design`** skill (deterministic `design-lint.mjs` across `1280px` / `768px` / `393px` in Human + Agent lenses, plus fresh-eyes Head of Design visual QA).
 
 ## Field Lab Video Style (Locked)
 

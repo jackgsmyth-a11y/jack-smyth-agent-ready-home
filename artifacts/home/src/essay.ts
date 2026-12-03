@@ -26,11 +26,16 @@ export function registeredEssayPaths(): string[] {
 
 export function essayStyles(nonce: string): string {
   return `<style nonce="${nonce}">
-.essay{max-width:760px;margin:0 auto;padding:48px 0 88px}
+.essay{max-width:760px;margin:0 auto;padding:32px 0 88px}
+body[data-lens=agent] .essay{padding-top:16px}
+.essay-crumb{margin:0 0 14px;font:500 var(--text-sm) var(--mono);color:var(--mut)}
+.essay-crumb a{display:inline-block;padding:4px 0;color:var(--mut);text-decoration:none;border-bottom:1px solid transparent}
+.essay-crumb a:hover{color:var(--fg);border-bottom-color:var(--fg)}
 .essay h1{font-family:var(--display);font-size:clamp(2.2rem,5vw,3.3rem);line-height:1.06;letter-spacing:-.04em;margin:0 0 16px;color:var(--fg)}
 .essay-lead{font-size:clamp(1.1rem,2vw,1.3rem);line-height:1.5;color:var(--mut);margin:0 0 28px;max-width:60ch}
-.essay-meta{display:flex;flex-wrap:wrap;gap:10px 20px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:36px;font:500 var(--text-sm) var(--mono);color:var(--mut)}
-.essay-meta a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+.essay-meta{display:flex;flex-wrap:wrap;gap:6px 20px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:36px;font:500 var(--text-sm) var(--mono);color:var(--mut)}
+.essay-meta a{display:inline-block;padding:4px 0;color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.essay{padding:20px 0 64px}.essay-crumb{margin-bottom:12px}}
 .essay-meta a:hover{border-bottom-color:var(--fg)}
 .essay p{font-size:1.06rem;line-height:1.7;color:var(--fg);margin:0 0 20px}
 .essay p.punch{font-family:var(--display);font-size:1.22rem;font-weight:600;line-height:1.4;letter-spacing:-.02em;margin:26px 0}
@@ -80,7 +85,7 @@ export function registerEssay(
       return;
     }
     const nonce = res.locals.nonce;
-    const body = `${essayStyles(nonce)}\n<article class="essay" data-agent-spec="${escapeAttr(spec.agentSpec)}">\n${spec.bodyHtml}\n</article>`;
+    const body = `${essayStyles(nonce)}\n<article class="essay" data-agent-spec="${escapeAttr(spec.agentSpec)}">\n<div class="essay-crumb"><a href="/#research">← All research</a></div>\n${spec.bodyHtml}\n</article>`;
     res.type("html").send(
       page(
         origin(req),
@@ -89,6 +94,9 @@ export function registerEssay(
           title: spec.title,
           description: spec.description,
           body,
+          agentSpec: spec.agentSpec,
+          agentHref: mdPath,
+          agentLinkLabel: `Inspect ${mdPath} ↗`,
         },
         nonce,
       ),

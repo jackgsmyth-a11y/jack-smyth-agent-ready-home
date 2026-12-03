@@ -26,7 +26,7 @@ try {
     ["mcp-test.mjs", base + "/mcp"], ["protocol-test.mjs", base],
     ["experiments-test.mjs", base], ["wet-lab-test.mjs", base], ["self-opt-test.mjs", base],
     ["browser-test.mjs", base], ["experiments-browser-test.mjs", base],
-    ["editorial-lint.mjs", base],
+    ["editorial-lint.mjs", base], ["design-lint.mjs", base],
   ]) await run(process.execPath, ["artifacts/home/scripts/" + script, origin]);
   console.log("\nVerification passed. No real checkout or paid idea claim was performed. Provider generation is a separate opt-in test.");
 } catch (error) { console.error("Verification failed:", error.message); process.exitCode = 1; }
