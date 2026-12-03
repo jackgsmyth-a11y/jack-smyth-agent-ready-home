@@ -77,9 +77,10 @@ export type FeedbackInput = z.infer<typeof feedbackInputSchema>;
 
 const MAX_STORED_ENTRIES = 500;
 const PER_CLIENT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const PER_CLIENT_MAX = 10;
+// Temporarily raised for multi-model feedback intake; override via FEEDBACK_PER_CLIENT_MAX / FEEDBACK_GLOBAL_MAX (0 = unlimited).
+const PER_CLIENT_MAX = Number(process.env.FEEDBACK_PER_CLIENT_MAX ?? 0);
 const GLOBAL_WINDOW_MS = 60 * 60 * 1000; // 1 hour
-const GLOBAL_MAX = 120;
+const GLOBAL_MAX = Number(process.env.FEEDBACK_GLOBAL_MAX ?? 0);
 
 let entries: FeedbackEntry[] = [];
 const clientBuckets = new Map<string, number[]>();
@@ -91,20 +92,26 @@ function clientKey(req: Request): string {
 }
 
 function checkRateLimit(key: string, now = Date.now()): { ok: true } | { ok: false; retryAfterSec: number } {
-  globalTimestamps = globalTimestamps.filter((t) => now - t < GLOBAL_WINDOW_MS);
-  if (globalTimestamps.length >= GLOBAL_MAX) {
-    const retryAfterSec = Math.max(1, Math.ceil((GLOBAL_WINDOW_MS - (now - globalTimestamps[0])) / 1000));
-    return { ok: false, retryAfterSec };
+  if (GLOBAL_MAX > 0) {
+    globalTimestamps = globalTimestamps.filter((t) => now - t < GLOBAL_WINDOW_MS);
+    if (globalTimestamps.length >= GLOBAL_MAX) {
+      const retryAfterSec = Math.max(1, Math.ceil((GLOBAL_WINDOW_MS - (now - globalTimestamps[0])) / 1000));
+      return { ok: false, retryAfterSec };
+    }
   }
   const prev = (clientBuckets.get(key) || []).filter((t) => now - t < PER_CLIENT_WINDOW_MS);
-  if (prev.length >= PER_CLIENT_MAX) {
+  if (PER_CLIENT_MAX > 0 && prev.length >= PER_CLIENT_MAX) {
     clientBuckets.set(key, prev);
     const retryAfterSec = Math.max(1, Math.ceil((PER_CLIENT_WINDOW_MS - (now - prev[0])) / 1000));
     return { ok: false, retryAfterSec };
   }
-  prev.push(now);
-  clientBuckets.set(key, prev);
-  globalTimestamps.push(now);
+  if (PER_CLIENT_MAX > 0) {
+    prev.push(now);
+    clientBuckets.set(key, prev);
+  }
+  if (GLOBAL_MAX > 0) {
+    globalTimestamps.push(now);
+  }
   if (clientBuckets.size > 500) {
     for (const [k, list] of clientBuckets.entries()) {
       const fresh = list.filter((t) => now - t < PER_CLIENT_WINDOW_MS);
@@ -113,6 +120,16 @@ function checkRateLimit(key: string, now = Date.now()): { ok: true } | { ok: fal
     }
   }
   return { ok: true };
+}
+
+function mergeEntries(incoming: FeedbackEntry[], existing: FeedbackEntry[]): FeedbackEntry[] {
+  const byId = new Map<string, FeedbackEntry>();
+  for (const item of [...incoming, ...existing]) {
+    if (!byId.has(item.id)) byId.set(item.id, item);
+  }
+  return Array.from(byId.values())
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, MAX_STORED_ENTRIES);
 }
 
 async function recordFeedback(input: FeedbackInput, channel: "http" | "mcp"): Promise<{ entry: FeedbackEntry; persisted: boolean }> {
@@ -129,7 +146,9 @@ async function recordFeedback(input: FeedbackInput, channel: "http" | "mcp"): Pr
     ...(input.agent ? { agent: input.agent } : {}),
     ...(input.rating !== undefined ? { rating: input.rating } : {}),
   };
-  entries = [entry, ...entries].slice(0, MAX_STORED_ENTRIES);
+  const remote = await loadSelfOptDoc<FeedbackDoc>("agent-feedback-log");
+  const base = remote && Array.isArray(remote.entries) ? mergeEntries(entries, remote.entries) : entries;
+  entries = mergeEntries([entry], base);
   const persisted = await saveSelfOptDoc("agent-feedback-log", {
     entries,
     updatedAt: entry.createdAt,
