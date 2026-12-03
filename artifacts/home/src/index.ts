@@ -12,6 +12,7 @@ import { registerExperiments, EXPERIMENTS } from "./experiments.js";
 import { registerWetLab } from "./wet-lab.js";
 import { registerTelemetry } from "./telemetry.js";
 import { registerSelfOpt } from "./self-opt.js";
+import { registerBack2Brand } from "./back-2-brand.js";
 import { BETS, CLAIMS, SITE, SOURCES, SOURCE_GAPS, STYLE_PRINCIPLES, VIDEO_BRIEFS, WORKS, type Bet } from "./knowledge.js";
 
 const app = express();
@@ -65,6 +66,7 @@ registerProtocols(app, origin);
 registerWetLab(app, origin);
 registerExperiments(app, origin);
 registerSelfOpt(app, origin);
+registerBack2Brand(app, origin);
 app.get("/webmcp.js", (_req, res) => res.type("text/javascript").send(webmcpScript));
 app.get("/home-ui.js", (_req, res) => {
   res.set("Cache-Control", "public, max-age=3600");
@@ -288,7 +290,7 @@ const SITEMAP_LASTMOD = new Date().toISOString().slice(0, 10);
 app.get("/sitemap.xml", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
   const b = origin(req);
-  const paths = ["/", "/reflections", "/llms.txt", "/agents.md", "/knowledge.json", ...EXPERIMENTS.map(x => x.path)];
+  const paths = ["/", "/back-2-brand", "/back-2-brand.md", "/reflections", "/llms.txt", "/agents.md", "/knowledge.json", ...EXPERIMENTS.map(x => x.path)];
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${b}${p}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`).join("")}</urlset>`,
   );
