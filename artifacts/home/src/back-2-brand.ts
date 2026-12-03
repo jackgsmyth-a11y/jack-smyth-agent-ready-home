@@ -1,7 +1,5 @@
 import type express from "express";
-import { page } from "./site.js";
-
-const PUBLIC_CACHE = "public, max-age=300, stale-while-revalidate=3600";
+import { registerEssay } from "./essay.js";
 
 export function back2BrandMarkdown(base: string): string {
   return [
@@ -41,38 +39,9 @@ export function back2BrandMarkdown(base: string): string {
   ].join("\n");
 }
 
-function back2BrandBody(nonce: string): string {
-  return `<style nonce="${nonce}">
-.b2b-essay{max-width:760px;margin:0 auto;padding:48px 0 88px}
-.b2b-essay h1{font-family:var(--display);font-size:clamp(2.2rem,5vw,3.3rem);line-height:1.06;letter-spacing:-.04em;margin:0 0 16px;color:var(--fg)}
-.b2b-lead{font-size:clamp(1.1rem,2vw,1.3rem);line-height:1.5;color:var(--mut);margin:0 0 28px;max-width:60ch}
-.b2b-meta{display:flex;flex-wrap:wrap;gap:10px 20px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:36px;font:500 var(--text-sm) var(--mono);color:var(--mut)}
-.b2b-meta a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
-.b2b-meta a:hover{border-bottom-color:var(--fg)}
-.b2b-essay p{font-size:1.06rem;line-height:1.7;color:var(--fg);margin:0 0 20px}
-.b2b-essay p.punch{font-family:var(--display);font-size:1.22rem;font-weight:600;line-height:1.4;letter-spacing:-.02em;margin:26px 0}
-.b2b-essay h2{font-family:var(--display);font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;letter-spacing:-.03em;margin:56px 0 18px;padding-top:28px;border-top:1px solid var(--line);color:var(--fg)}
-.b2b-essay ul,.b2b-essay ol{margin:0 0 24px;padding-left:20px;list-style:disc}
-.b2b-essay ol{list-style:decimal}
-.b2b-essay li{font-size:1.03rem;line-height:1.65;color:var(--fg);margin-bottom:10px}
-.b2b-callout{border-left:4px solid var(--lemon);background:var(--surface-alt);padding:18px 22px;border-radius:0 12px 12px 0;margin:28px 0}
-.b2b-callout p{margin:0;font-size:1.05rem;line-height:1.6}
-.b2b-fig{margin:34px 0 38px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
-.b2b-fig img{display:block;width:100%;height:auto}
-.b2b-fig figcaption{padding:12px 18px;border-top:1px solid var(--line);font:400 var(--text-sm)/1.5 var(--mono);color:var(--mut);background:var(--surface-alt)}
-.b2b-method{margin-top:48px;border-top:1px solid var(--line);padding-top:12px}
-.b2b-method details{border:1px solid var(--line);border-radius:12px;padding:12px 18px;background:var(--surface-alt)}
-.b2b-method summary{font:600 var(--text-sm) var(--mono);color:var(--fg);padding:4px 0}
-.b2b-method ul{margin-top:12px;margin-bottom:4px}
-.b2b-method li{font-size:var(--text-sm);color:var(--mut);line-height:1.55}
-.b2b-foot-cta{margin-top:48px;padding:26px;border:1px solid var(--line);border-left:4px solid var(--b2);border-radius:14px;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-.b2b-foot-cta p{margin:0;font-size:var(--text-body);color:var(--mut);max-width:48ch}
-.b2b-foot-cta strong{color:var(--fg)}
-</style>
-<article class="b2b-essay" data-agent-spec="ESSAY: B2A is really Back 2 Brand · AUDITED AU DATASETS: n=23 enterprise brands, n=767 YouTube videos, n=245 Meta Muse runs · MARKDOWN: /back-2-brand.md">
-  <h1>B2A is really Back 2 Brand</h1>
-  <p class="b2b-lead">Profound just gave Business-to-Agent marketing a manifesto. Here is what happened when we tested the “B” in Australia.</p>
-  <div class="b2b-meta">
+const BACK_2_BRAND_BODY = `  <h1>B2A is really Back 2 Brand</h1>
+  <p class="essay-lead">Profound just gave Business-to-Agent marketing a manifesto. Here is what happened when we tested the “B” in Australia.</p>
+  <div class="essay-meta">
     <span>Jack Smyth · Brandtech Australia</span>
     <span>December 2026</span>
     <a href="/back-2-brand.md">Read as Markdown (.md)</a>
@@ -83,7 +52,7 @@ function back2BrandBody(nonce: string): string {
   <p>At the time, it felt early. Chat was the dominant AI interface and agents were exotic and unreliable.</p>
   <p>This week, <a href="https://www.tryprofound.com/b2a-marketing" rel="noopener">Profound published a manifesto</a> declaring that B2A marketing is officially here. Credit where it is due: Josh Blyskal nailed some beautiful concepts. <em>Superdiligence</em>—the idea that buyer agents will soon bring 40 human work-years of reading to a $60 purchase for two cents—is a memorable framing. <em>Micro-monopolies</em> is sharp. And buried inside their 1,781-task Instinct study is a stat guaranteed to catch every marketer’s eye:</p>
 
-  <div class="b2b-callout">
+  <div class="essay-callout">
     <p>When a shopper asks an agent an open category question, the #2 challenger brand wins <strong>9.2%</strong> of the time. When the shopper names that brand in the prompt, its win rate jumps <strong>8×</strong> to <strong>72.4%</strong>.</p>
   </div>
 
@@ -109,7 +78,7 @@ function back2BrandBody(nonce: string): string {
   <p>Those are real-world micro-monopolies. And they belong to retailers just as much as your brand.</p>
   <p>Then we checked what happens when you ask the exact same prompt twice. Profound saw <strong>86.6%</strong> identical winners on Instinct’s snippet-heavy search. Across <strong>86 repeated runs</strong> on Meta Muse, we found a sharp split: Muse was rock-solid on <em>where</em> you should shop (<strong>0.79</strong> retailer overlap), but <strong>near-chance roulette on which brand won #1 (κ = 0.24)</strong>.</p>
 
-  <figure class="b2b-fig">
+  <figure class="essay-fig">
     <img src="/lab/back-2-brand/gif_1_shelf_lock_vs_roulette.gif" alt="Animated chart showing Meta Muse Australia locking in Coles or Woolworths by shopper persona (V = 0.85, 0.79 repeat overlap) while the number one brand pick spins across repeat runs (Cohen's kappa = 0.24)." width="1200" height="460" loading="eager">
     <figcaption>Exhibit 1 · Meta Muse Australia (n = 245 runs; 86 repeat pairs). Retailer routing locks in by persona while #1 brand selection behaves like near-chance roulette.</figcaption>
   </figure>
@@ -130,7 +99,7 @@ function back2BrandBody(nonce: string): string {
   </ul>
   <p>Now cross-check that inside Meta Muse. In unbranded Australian CPG journeys, <strong>Instagram creators were cited 43.2% of the time</strong>—<strong>16× more often</strong> than brand websites (2.7%).</p>
 
-  <figure class="b2b-fig">
+  <figure class="essay-fig">
     <img src="/lab/back-2-brand/gif_2_company_you_keep.gif" alt="Animated horizontal bar chart comparing official brand channels (1.9% YouTube, 2.7% brand.com in Meta Muse) against independent creators (96.1% YouTube, 43.2% Instagram creators in Meta Muse)." width="1200" height="460" loading="lazy">
     <figcaption>Exhibit 2 · YouTube AI citations (n = 767 videos) and Meta Muse AU grocery (n = 111 unbranded runs). Official channels are sidelined while independent creators supply the proof layer.</figcaption>
   </figure>
@@ -146,7 +115,7 @@ function back2BrandBody(nonce: string): string {
   <p>Not because LLMs have a soft spot for <code>#ad</code>. Because <strong>budget buys production, distribution, reach, and real-world product testing</strong> that surfaces in the retrieval layer.</p>
   <p class="punch">Sometimes an #ad is the best answer possible, for the human asking and the agent evaluating.</p>
 
-  <figure class="b2b-fig">
+  <figure class="essay-fig">
     <img src="/lab/back-2-brand/gif_3_brand_comes_with_budget.gif" alt="Animated horizontal bar chart comparing commercial signal rate inside AI-cited creator videos (26.5%) vs uncited peers (10.7%, 3.0x lift) and explicit paid sponsorships (4.3% vs 0.4%, 12x lift)." width="1200" height="460" loading="lazy">
     <figcaption>Exhibit 3 · Creators-only YouTube audit (n = 676 videos). Paid and commercial creators are 3.0× more likely to be cited; explicit sponsorships are 12× more likely.</figcaption>
   </figure>
@@ -166,7 +135,7 @@ function back2BrandBody(nonce: string): string {
   <p>They mapped the <strong>agent</strong>. Now it is time to put the <strong>brand</strong>—and real commercial budgets—back into the equation. Because in Australia, at least, you do not win an agent by turning your website into a machine-readable encyclopedia. You win by building a brand people ask for by name, backing the creators who prove it works, and owning the retail shelf where the agent actually sends the basket.</p>
   <p>Next up, we are pairing this machine-side Australian dataset with <strong>RMIT’s MarTech Lab</strong> to test the other half of the equation: when an AI agent vetoes an Australian shopper’s favourite brand, do they actually listen?</p>
 
-  <div class="b2b-method">
+  <div class="essay-method">
     <details>
       <summary>Methodology &amp; data transparency</summary>
       <ul>
@@ -178,39 +147,20 @@ function back2BrandBody(nonce: string): string {
     </details>
   </div>
 
-  <aside class="b2b-foot-cta">
+  <aside class="essay-foot-cta">
     <p><strong>Want the full Australian data pack or a 15-minute CMO walkthrough?</strong> Connect on LinkedIn or query this site’s read-only MCP endpoint at <code>/mcp</code>.</p>
     <a class="btn" href="https://linkedin.com/in/jtsmyth" rel="noopener">Connect on LinkedIn →</a>
-  </aside>
-</article>`;
-}
+  </aside>`;
 
 export function registerBack2Brand(app: express.Express, origin: (req: express.Request) => string) {
-  app.get("/back-2-brand.md", (req, res) => {
-    res.set("Cache-Control", PUBLIC_CACHE);
-    res.type("text/markdown; charset=utf-8").send(back2BrandMarkdown(origin(req)));
-  });
-
-  app.get("/back-2-brand", (req, res) => {
-    res.vary("Accept");
-    res.set("Cache-Control", PUBLIC_CACHE);
-    res.set("Link", `</back-2-brand.md>; rel="alternate"; type="text/markdown"`);
-    if ((req.headers.accept || "").includes("text/markdown")) {
-      res.type("text/markdown; charset=utf-8").send(back2BrandMarkdown(origin(req)));
-      return;
-    }
-    res.type("html").send(
-      page(
-        origin(req),
-        {
-          path: "/back-2-brand",
-          title: "B2A is really Back 2 Brand · Jack Smyth",
-          description:
-            "Profound just gave Business-to-Agent marketing a manifesto. Here is what happened when we tested the B in Australia across 23 enterprise brands, 767 YouTube videos, and 245 Meta Muse runs.",
-          body: back2BrandBody(res.locals.nonce),
-        },
-        res.locals.nonce,
-      ),
-    );
+  registerEssay(app, origin, {
+    path: "/back-2-brand",
+    title: "B2A is really Back 2 Brand · Jack Smyth",
+    description:
+      "Profound just gave Business-to-Agent marketing a manifesto. Here is what happened when we tested the B in Australia across 23 enterprise brands, 767 YouTube videos, and 245 Meta Muse runs.",
+    agentSpec:
+      "ESSAY: B2A is really Back 2 Brand · AUDITED AU DATASETS: n=23 enterprise brands, n=767 YouTube videos, n=245 Meta Muse runs · MARKDOWN: /back-2-brand.md",
+    markdown: back2BrandMarkdown,
+    bodyHtml: BACK_2_BRAND_BODY,
   });
 }

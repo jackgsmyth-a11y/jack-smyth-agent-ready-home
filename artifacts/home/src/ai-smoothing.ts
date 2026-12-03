@@ -1,7 +1,5 @@
 import type express from "express";
-import { page } from "./site.js";
-
-const PUBLIC_CACHE = "public, max-age=300, stale-while-revalidate=3600";
+import { registerEssay } from "./essay.js";
 
 export function aiSmoothingMarkdown(base: string): string {
   return [
@@ -41,38 +39,9 @@ export function aiSmoothingMarkdown(base: string): string {
   ].join("\n");
 }
 
-function aiSmoothingBody(nonce: string): string {
-  return `<style nonce="${nonce}">
-.b2b-essay{max-width:760px;margin:0 auto;padding:48px 0 88px}
-.b2b-essay h1{font-family:var(--display);font-size:clamp(2.2rem,5vw,3.3rem);line-height:1.06;letter-spacing:-.04em;margin:0 0 16px;color:var(--fg)}
-.b2b-lead{font-size:clamp(1.1rem,2vw,1.3rem);line-height:1.5;color:var(--mut);margin:0 0 28px;max-width:60ch}
-.b2b-meta{display:flex;flex-wrap:wrap;gap:10px 20px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:36px;font:500 var(--text-sm) var(--mono);color:var(--mut)}
-.b2b-meta a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
-.b2b-meta a:hover{border-bottom-color:var(--fg)}
-.b2b-essay p{font-size:1.06rem;line-height:1.7;color:var(--fg);margin:0 0 20px}
-.b2b-essay p.punch{font-family:var(--display);font-size:1.22rem;font-weight:600;line-height:1.4;letter-spacing:-.02em;margin:26px 0}
-.b2b-essay h2{font-family:var(--display);font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;letter-spacing:-.03em;margin:56px 0 18px;padding-top:28px;border-top:1px solid var(--line);color:var(--fg)}
-.b2b-essay ul,.b2b-essay ol{margin:0 0 24px;padding-left:20px;list-style:disc}
-.b2b-essay ol{list-style:decimal}
-.b2b-essay li{font-size:1.03rem;line-height:1.65;color:var(--fg);margin-bottom:10px}
-.b2b-callout{border-left:4px solid var(--lemon);background:var(--surface-alt);padding:18px 22px;border-radius:0 12px 12px 0;margin:28px 0}
-.b2b-callout p{margin:0;font-size:1.05rem;line-height:1.6}
-.b2b-fig{margin:34px 0 38px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
-.b2b-fig img{display:block;width:100%;height:auto}
-.b2b-fig figcaption{padding:12px 18px;border-top:1px solid var(--line);font:400 var(--text-sm)/1.5 var(--mono);color:var(--mut);background:var(--surface-alt)}
-.b2b-method{margin-top:48px;border-top:1px solid var(--line);padding-top:12px}
-.b2b-method details{border:1px solid var(--line);border-radius:12px;padding:12px 18px;background:var(--surface-alt)}
-.b2b-method summary{font:600 var(--text-sm) var(--mono);color:var(--fg);padding:4px 0}
-.b2b-method ul{margin-top:12px;margin-bottom:4px}
-.b2b-method li{font-size:var(--text-sm);color:var(--mut);line-height:1.55}
-.b2b-foot-cta{margin-top:48px;padding:26px;border:1px solid var(--line);border-left:4px solid var(--b2);border-radius:14px;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-.b2b-foot-cta p{margin:0;font-size:var(--text-body);color:var(--mut);max-width:48ch}
-.b2b-foot-cta strong{color:var(--fg)}
-</style>
-<article class="b2b-essay" data-agent-spec="ESSAY: The AI Smoothing Test · AUDITED DATASET: n=1,369 Share of Model LLM responses, n=33 brands, n=44 competitor pairs, 10 categories · MARKDOWN: /ai-smoothing.md">
-  <h1>The AI Smoothing Test</h1>
-  <p class="b2b-lead">Brands spend millions sounding distinct. We tested 1,369 live AI answers across 10 categories to see what survives—and what gets sanded down into the same prose.</p>
-  <div class="b2b-meta">
+const AI_SMOOTHING_BODY = `  <h1>The AI Smoothing Test</h1>
+  <p class="essay-lead">Brands spend millions sounding distinct. We tested 1,369 live AI answers across 10 categories to see what survives—and what gets sanded down into the same prose.</p>
+  <div class="essay-meta">
     <span>Jack Smyth · Brandtech Field Lab</span>
     <span>December 2026</span>
     <a href="/ai-smoothing.md">Read as Markdown (.md)</a>
@@ -87,14 +56,14 @@ function aiSmoothingBody(nonce: string): string {
   <p>What came back was not a simple “AI makes everyone sound the same” panic story.</p>
   <p class="punch">It was sharper—and far more uncomfortable.</p>
 
-  <figure class="b2b-fig">
+  <figure class="essay-fig">
     <img src="/lab/ai-smoothing/exhibit_1_jacksmyth.png" alt="Dumbbell chart comparing matched-length lexical similarity between direct competitors on their own websites versus Share of Model LLM answers across 10 categories, alongside the 72% signature-word extinction stat." width="1260" height="720" loading="eager">
     <figcaption>Exhibit 1 · Brandtech Field Lab (n = 1,369 SoM LLM responses; 33 brands; 44 competitor pairs; 10 categories). Brand names masked; 200× length-matched bootstrap.</figcaption>
   </figure>
 
   <h2>1. Two-thirds of brands sound more like their rival in AI than like themselves</h2>
   <p>Across all 44 competitor pairs, rivals share <strong>52% more vocabulary</strong> in AI answers than on their own websites (<strong>p = 0.0001</strong>), with <strong>77% of pairs</strong> becoming more overlapping once an LLM summarises them.</p>
-  <div class="b2b-callout">
+  <div class="essay-callout">
     <p>In <strong>66% of pairs</strong>, an AI’s description of a brand sits closer to its direct competitor than to the brand’s own website. In <strong>Mixers, Beer, Batteries, Airlines, and Breakdown Cover</strong>, that number hits <strong>100%</strong>.</p>
   </div>
   <p>Read that again. When an AI introduces your brand to a shopper, it rarely borrows your voice. It translates you into the category average.</p>
@@ -116,7 +85,7 @@ function aiSmoothingBody(nonce: string): string {
   <p>To see <em>what</em> the models actually cut, we pulled each brand’s <strong>15 most distinctive website words</strong>—the signature language that separates it from its rivals—and checked how many survived into AI answers.</p>
   <p>Across 33 brands, <strong>72% of signature website words vanished completely.</strong> Zero mentions.</p>
 
-  <figure class="b2b-fig">
+  <figure class="essay-fig">
     <img src="/lab/ai-smoothing/exhibit_2_jacksmyth.png" alt="Side-by-side table of verified signature website words that vanished versus survived in AI answers for Subaru, Myer, Corona, CeraVe, Canva, and Qantas, paired with a horizontal bar chart showing Claude and Perplexity smooth roughly twice as hard as Gemini." width="1260" height="620" loading="lazy">
     <figcaption>Exhibit 2 · Verified signature-word audit (top-15 distinctive website words per brand vs. brand-exclusive SoM LLM sentences) and matched-length competitor smoothing by AI engine.</figcaption>
   </figure>
@@ -143,7 +112,7 @@ function aiSmoothingBody(nonce: string): string {
   </ol>
   <p class="punch">AI is not killing brand differentiation. It is ruthlessly editing out every line of brand strategy that only your agency ever believed in—and keeping only the jobs real buyers hire you to do.</p>
 
-  <div class="b2b-method">
+  <div class="essay-method">
     <details>
       <summary>Methodology &amp; data transparency</summary>
       <ul>
@@ -154,39 +123,20 @@ function aiSmoothingBody(nonce: string): string {
     </details>
   </div>
 
-  <aside class="b2b-foot-cta">
+  <aside class="essay-foot-cta">
     <p><strong>Curious how much of your brand’s vocabulary survives AI summarisation?</strong> Connect on LinkedIn or query this site’s read-only MCP endpoint at <code>/mcp</code>.</p>
     <a class="btn" href="https://linkedin.com/in/jtsmyth" rel="noopener">Connect on LinkedIn →</a>
-  </aside>
-</article>`;
-}
+  </aside>`;
 
 export function registerAiSmoothing(app: express.Express, origin: (req: express.Request) => string) {
-  app.get("/ai-smoothing.md", (req, res) => {
-    res.set("Cache-Control", PUBLIC_CACHE);
-    res.type("text/markdown; charset=utf-8").send(aiSmoothingMarkdown(origin(req)));
-  });
-
-  app.get("/ai-smoothing", (req, res) => {
-    res.vary("Accept");
-    res.set("Cache-Control", PUBLIC_CACHE);
-    res.set("Link", `</ai-smoothing.md>; rel="alternate"; type="text/markdown"`);
-    if ((req.headers.accept || "").includes("text/markdown")) {
-      res.type("text/markdown; charset=utf-8").send(aiSmoothingMarkdown(origin(req)));
-      return;
-    }
-    res.type("html").send(
-      page(
-        origin(req),
-        {
-          path: "/ai-smoothing",
-          title: "The AI Smoothing Test · Jack Smyth",
-          description:
-            "Brands spend millions sounding distinct. We tested 1,369 live AI answers across 10 categories: AI deletes 72% of signature website vocabulary and keeps only buying-job shorthand.",
-          body: aiSmoothingBody(res.locals.nonce),
-        },
-        res.locals.nonce,
-      ),
-    );
+  registerEssay(app, origin, {
+    path: "/ai-smoothing",
+    title: "The AI Smoothing Test · Jack Smyth",
+    description:
+      "Brands spend millions sounding distinct. We tested 1,369 live AI answers across 10 categories: AI deletes 72% of signature website vocabulary and keeps only buying-job shorthand.",
+    agentSpec:
+      "ESSAY: The AI Smoothing Test · AUDITED DATASET: n=1,369 Share of Model LLM responses, n=33 brands, n=44 competitor pairs, 10 categories · MARKDOWN: /ai-smoothing.md",
+    markdown: aiSmoothingMarkdown,
+    bodyHtml: AI_SMOOTHING_BODY,
   });
 }

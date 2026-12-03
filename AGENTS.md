@@ -22,6 +22,14 @@ Never treat human design and agent design as a zero-sum trade-off on the visual 
    - Separate crisp human editorial copy (`Work.humanSummary`) from forensic provenance metadata (`Work.summary`, `Work.relationship`, `Work.provenanceNote`, `Work.access`) so the human UI reads naturally while agent endpoints retain full explicit provenance.
    - Keep voice consistent: natural first-person in the human CTA/framing, strict third-person + `notJackSpeaking: true` at the MCP/A2A boundary.
 
+## Editorial & Exhibit Style (Locked)
+
+All essays and thought-leadership pieces published on **jacksmyth.fyi** (and companion LinkedIn articles) must follow:
+- **House Stylebook:** [`EDITORIAL.md`](./EDITORIAL.md) — Jack's voice, prose rhythm, GEM > GEO commercial framing, instant-reject anti-patterns, and living Learned Corrections Log.
+- **Shared Essay Template:** `artifacts/home/src/essay.ts` — use `registerEssay(...)` for every essay route rather than duplicating inline CSS or Express boilerplate.
+- **Exhibit Spec:** `artifacts/home/scripts/exhibits/style.json` — warm archival paper (`#f6f4ee`), ink (`#171714`), lemon (`#f2f64a`), sage (`#3f6156`), olive (`#626800`). Never ship raw HBR crimson/white charts from `research-2027` onto `jacksmyth.fyi`.
+- **Mandatory EIC Gate:** Before presenting any new essay or major copy update to Jack, run the **`jacksmyth-eic`** skill (fresh-eyes Editor-in-Chief subagent inspecting prose, source stats, and rendered desktop/mobile/`AGENT`-lens screenshots) alongside `pnpm --filter @workspace/home run verify`.
+
 ## Field Lab Video Style (Locked)
 
 Post-flight verdict videos and Field Lab explainers follow the locked specification in `artifacts/home/scripts/field-lab-video/style.json` (`1920x1080 @ 30fps`, warm archival paper/charcoal/lemon/sage palette, Ramp/Stripe 5-beat pacing with zero logo intro, cultured Australian narrator `voice_tein4x91i20l` with mandatory `"Smythe"` long-`eye` pronunciation QA + `"Jack's site"` fallback, subtle minimalist electronic-only synth music bed at `0.075` gain with zero harp/strings, mobile-safe burned-in captions at `bottom: 82px`, phone-legible stacked headline diffs, and solid-vs-dashed visual hierarchy for primary verdicts vs. directional signals). Run `node artifacts/home/scripts/field-lab-video/generate-verdict-video.mjs [cycleId]` whenever a cycle closes and publishes its verdict.

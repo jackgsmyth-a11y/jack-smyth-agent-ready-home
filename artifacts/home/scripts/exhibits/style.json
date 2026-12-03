@@ -1,0 +1,47 @@
+{
+  "name": "jacksmyth-exhibit-style",
+  "version": "1.0.0",
+  "lockedAt": "2026-12-03",
+  "scope": "All static PNG and animated GIF exhibits published on jacksmyth.fyi and companion LinkedIn articles. Distinct from research-2027 HBR/WARC crimson-on-white manuscript charts.",
+  "palette": {
+    "bg": "#f6f4ee",
+    "surface": "#fbfaf6",
+    "surfaceAlt": "#efede4",
+    "ink": "#171714",
+    "muted": "#5c5b54",
+    "hairline": "#d6d3c8",
+    "accentLemon": "#f2f64a",
+    "accentOlive": "#626800",
+    "accentSage": "#3f6156",
+    "accentDanger": "#8c3b2b"
+  },
+  "typography": {
+    "display": "Space Grotesk, Inter, Helvetica Neue, sans-serif",
+    "body": "Inter, Helvetica Neue, Arial, sans-serif",
+    "mono": "JetBrains Mono, ui-monospace, Menlo, monospace",
+    "minMobileLegibleLabelPx": 13,
+    "headlineCase": "sentence-case (no ALL CAPS eyebrows)"
+  },
+  "canvas": {
+    "staticPng": {
+      "width": 1260,
+      "minHeight": 560,
+      "maxHeight": 780,
+      "dpi": 200
+    },
+    "animatedGif": {
+      "width": 1200,
+      "height": 460,
+      "maxFileSizeKb": 600,
+      "loop": true
+    }
+  },
+  "designRules": [
+    "Warm archival paper (#f6f4ee) background — never stark #ffffff HBR canvas or dark neon SaaS dashboards.",
+    "One hero idea per exhibit on generous whitespace; strip extraneous boxes, progress bars, nested card cages, and redundant subtitles.",
+    "Treat every exhibit as a visual aid to the surrounding prose, not a self-contained slide deck.",
+    "Use subtle lemon (#f2f64a) or sage (#3f6156) highlights sparingly to draw the eye to the single decisive contrast.",
+    "Avoid HBR crimson (#B81D24) on jacksmyth.fyi exhibits — re-skin research-2027 charts to this spec before publishing.",
+    "Every exhibit in HTML must include explicit width, height, descriptive alt text, and a monospace figcaption formatted as: 'Exhibit N · Brandtech Field Lab (...)'."
+  ]
+}
