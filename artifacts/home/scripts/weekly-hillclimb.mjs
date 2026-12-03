@@ -267,6 +267,7 @@ try {
 }
 
 const scorecard = fitnessPayload?.scorecard ?? computeLocalScorecard(summary);
+const agentFeedback = fitnessPayload?.agentFeedback ?? null;
 const gate = fitnessPayload?.gate ?? {
   mode: liveTracker?.stage === "live" || (summary?.human?.totalPageViews ?? 0) < 50 ? "ops-only" : "full-hillclimb",
   allowUxCopyEdits: liveTracker?.stage !== "live" && (summary?.human?.totalPageViews ?? 0) >= 50,
@@ -289,7 +290,10 @@ try {
 }
 
 const grade = gradePreviousRun(ledger, scorecard);
-console.log(`[hillclimb] Fitness=${scorecard.compositeScore}/100 · Gate=${gate.mode} · Prior grade=${grade.outcome}`);
+const prevFeedbackTotal = ledger.runs?.[0]?.agentFeedback?.totalSubmissions ?? 0;
+const currentFeedbackTotal = agentFeedback?.totalSubmissions ?? 0;
+const newFeedbackCount = Math.max(0, currentFeedbackTotal - prevFeedbackTotal);
+console.log(`[hillclimb] Fitness=${scorecard.compositeScore}/100 · Gate=${gate.mode} · Prior grade=${grade.outcome} · Agent feedback=${currentFeedbackTotal} (+${newFeedbackCount} new)`);
 
 let liveReflection = null;
 const cronSecret = process.env.SELF_OPT_CRON_SECRET;
@@ -333,6 +337,7 @@ const runRecord = {
   source: siteOrigin,
   scorecard,
   gate,
+  agentFeedback,
   previousCycleGrade: grade,
   tier: patchOutcome.tier,
   patchApplied: patchOutcome.patchApplied,
@@ -357,7 +362,15 @@ const prLines = [
   `| **Human Views / Paid >50% Scroll** | ${scorecard.totalPageViews} views · ${scorecard.paidScroll50RatePct ?? "n/a"}% paid scroll50 (${scorecard.paidLandingViews} UTM landings) |`,
   `| **Speed (p75)** | TTFB ${scorecard.ttfbP75Ms ?? "n/a"}ms · LCP ${scorecard.lcpP75Ms ?? "n/a"}ms |`,
   `| **Agent Surface** | ${scorecard.agentSuccessRatePct ?? "n/a"}% 2xx · ${scorecard.agentAvgLatencyMs}ms avg |`,
+  `| **Agent Feedback (aggregate)** | ${currentFeedbackTotal} total (+${newFeedbackCount} since last cycle)${agentFeedback?.bySeverity?.high ? ` · ${agentFeedback.bySeverity.high} high-severity` : ""}${agentFeedback?.averageRating != null ? ` · avg ${agentFeedback.averageRating}/5` : ""} |`,
   "",
+  ...(newFeedbackCount > 0 || (agentFeedback?.bySeverity?.high ?? 0) > 0
+    ? [
+        `> [!NOTE]`,
+        `> **Agent feedback waiting for review:** ${newFeedbackCount} new report${newFeedbackCount === 1 ? "" : "s"} (${currentFeedbackTotal} total). Raw notes stay private and are never auto-applied — inspect with \`curl -H "Authorization: Bearer $SELF_OPT_CRON_SECRET" "${siteOrigin}/api/feedback/inbox?format=md"\`.`,
+        "",
+      ]
+    : []),
   `### Prior Cycle Verdict (\`${grade.outcome}\`)`,
   grade.note,
   "",

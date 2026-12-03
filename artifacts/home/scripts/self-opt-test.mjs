@@ -69,19 +69,24 @@ const refHtmlRes = await fetch(`${base}/reflections`);
 assert.equal(refHtmlRes.status, 200);
 const refHtml = await refHtmlRes.text();
 assert.match(refHtml, /Self-Optimising Reflections/);
+assert.match(refHtml, /Agent feedback:/, "Expected live aggregate agent feedback pulse on /reflections");
 
 const refMdRes = await fetch(`${base}/reflections.md`);
 assert.equal(refMdRes.status, 200);
-assert.match(await refMdRes.text(), /# Self-Optimising Reflection Log/);
+const refMd = await refMdRes.text();
+assert.match(refMd, /# Self-Optimising Reflection Log/);
+assert.match(refMd, /Agent feedback \(aggregate only\):/, "Expected aggregate agent feedback line in /reflections.md");
 
 const unauthReflect = await fetch(`${base}/api/self-opt/reflect`, { method: "POST" });
 assert.ok([401, 503].includes(unauthReflect.status), "POST /api/self-opt/reflect must require auth/config");
 
-// 8. Check /api/self-opt/fitness scorecard + hillclimb gate
+// 8. Check /api/self-opt/fitness scorecard + hillclimb gate + aggregate agentFeedback
 const fitRes = await fetch(`${base}/api/self-opt/fitness`);
 assert.equal(fitRes.status, 200);
 const fit = await fitRes.json();
 assert.equal(typeof fit.scorecard?.compositeScore, "number", "Expected numeric compositeScore");
+assert.equal(typeof fit.scorecard?.agentFeedbackTotal, "number", "Expected numeric agentFeedbackTotal");
+assert.equal(typeof fit.agentFeedback?.totalSubmissions, "number", "Expected aggregate agentFeedback summary on /api/self-opt/fitness");
 assert.ok(["ops-only", "full-hillclimb"].includes(fit.gate?.mode), "Expected valid hillclimb gate mode");
 assert.ok(Array.isArray(fit.allowedTier1Files) && fit.allowedTier1Files.length > 0, "Expected allowedTier1Files");
 
