@@ -20,7 +20,7 @@ export function requestSecurity(req: Request, res: Response, next: NextFunction)
     "Content-Security-Policy": [
       "default-src 'self'", `script-src 'self' 'nonce-${nonce}'`,
       `style-src 'self' 'nonce-${nonce}'`, "font-src 'self'",
-      "img-src 'self' data:", "connect-src 'self'", "object-src 'none'",
+      "img-src 'self' data:", "connect-src 'self'", "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com", "object-src 'none'",
       "base-uri 'none'", "frame-ancestors 'self'", "form-action 'self'",
     ].join("; "),
     "Referrer-Policy": "no-referrer",

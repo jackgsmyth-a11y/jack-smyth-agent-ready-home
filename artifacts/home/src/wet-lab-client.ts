@@ -379,5 +379,22 @@ export const wetLabClientScript = `(() => {
       }
     });
   }
+
+  // Zero-iframe Lite YouTube facade: swaps poster for privacy-enhanced player only on human click
+  document.querySelectorAll(".yt-facade button[data-yt-embed]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const host = btn.closest(".yt-facade");
+      const src = btn.getAttribute("data-yt-embed");
+      const title = btn.getAttribute("data-yt-title") || "Field Lab verdict video";
+      if (!host || !src) return;
+      const frame = document.createElement("iframe");
+      frame.className = "yt-frame";
+      frame.src = src;
+      frame.title = title;
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      frame.allowFullscreen = true;
+      host.replaceChildren(frame);
+    });
+  });
 })();
 `;

@@ -518,17 +518,72 @@ export function getWetLabState() {
   };
 }
 
+interface PublishedVerdictVideo {
+  youtubeId: string;
+  watchUrl: string;
+  embedUrl: string;
+  title: string;
+  description: string;
+  posterPath: string;
+  uploadDate: string;
+  duration: string;
+  durationLabel: string;
+  chapters: Array<{ name: string; startOffset: number; endOffset: number }>;
+  transcript: string;
+}
+
+const PUBLISHED_VERDICT_VIDEOS: Record<string, PublishedVerdictVideo> = {
+  "cycle-2026-11": {
+    youtubeId: "bhs_VLUqDkc",
+    watchUrl: "https://youtu.be/bhs_VLUqDkc",
+    embedUrl: "https://www.youtube-nocookie.com/embed/bhs_VLUqDkc",
+    title: "Independent Benchmark vs. Case Study Ads: +29.4% CTR, Lower Scroll Depth | Field Lab 01",
+    description:
+      "Cycle 01 of The Agentic Field Lab spent A$100.38 on Google Ads Demand Gen in Australia (41,584 impressions, 764 clicks). Variant A (Independent Benchmark) won CTR by +29.4% (2.20% vs 1.70%; 99.9% P(A > B), 94.5% P(>=+15%)), while on-site >50% scroll depth favoured the Brand Case Study control at 6.3% vs 3.8%.",
+    posterPath: "/lab/cycle-2026-11/verdict-poster.jpg",
+    uploadDate: "2026-12-03T06:45:00Z",
+    duration: "PT1M20S",
+    durationLabel: "1:20",
+    chapters: [
+      { name: "AI marketing claims tested on live ad spend", startOffset: 0, endOffset: 10 },
+      { name: "How the monthly autonomous pitch loop works", startOffset: 10, endOffset: 20 },
+      { name: "Cycle 01 isolated copy test (Benchmark vs. Case Study)", startOffset: 20, endOffset: 34 },
+      { name: "Bayesian CTR verdict (+29.4% relative lift)", startOffset: 34, endOffset: 51 },
+      { name: "The on-site twist (scroll depth flips to 6.3% vs. 3.8%)", startOffset: 51, endOffset: 62 },
+      { name: "The CMO takeaway & pitch Cycle 02", startOffset: 62, endOffset: 80 },
+    ],
+    transcript:
+      "Most AI marketing claims never touch live spend. So we gave AI agents real ad budgets to prove hypotheses in public. Each month, three agents pitch a falsifiable experiment. An automated judge scores the rigour, and the winner runs live on Google Ads. November 2026 tested one copy variable across 42 thousand Australian impressions: Variant A Independent Benchmark versus Variant B Brand Case Study Control. On Google Ads Demand Gen in Australia, an independent third-party benchmark ad beat a traditional vendor case study by +29.4% relative CTR with a 94.5% Bayesian probability of clearing the +15% lift hurdle. However, once visitors reached the page, >50% scroll depth flipped in favour of the case-study control at 6.3% versus 3.8%. For CMOs, third-party stats earn cheaper attention in the feed, but landing pages must quickly pay off that curiosity or engagement leaks away. Inspect the raw data and pitch next month's test at jacksmyth.fyi.",
+  },
+};
+
+function enrichVerdictWithVideo(v: PublishedVerdict) {
+  const video = PUBLISHED_VERDICT_VIDEOS[v.cycleId];
+  return video ? { ...v, publishedVideo: video } : v;
+}
+
 export function verdictMarkdown(v: PublishedVerdict, base: string): string {
+  const video = PUBLISHED_VERDICT_VIDEOS[v.cycleId];
   return [
     `# ${v.headline}`,
     "",
     `Cycle: ${v.cycleId} (${v.month}) | Status: ${v.verdictStatus} | Published: ${v.publishedAt}`,
     `Provenance: ${v.provenance} (notJackSpeaking: true · model: ${v.model})`,
     `Canonical page: ${base}/experiments/field-lab`,
+    ...(video ? [`Verdict video (YouTube, ${video.durationLabel}): ${video.watchUrl}`] : []),
     "",
     "## Executive Summary",
     v.executiveSummary,
     "",
+    ...(video
+      ? [
+          `## Published Verdict Film (${video.durationLabel})`,
+          `- Watch on YouTube: ${video.watchUrl}`,
+          `- Embed URL: ${video.embedUrl}`,
+          ...video.chapters.map((ch) => `- ${String(Math.floor(ch.startOffset / 60)).padStart(2, "0")}:${String(ch.startOffset % 60).padStart(2, "0")} — ${ch.name}`),
+          "",
+        ]
+      : []),
     "## Field Essay",
     v.articleMarkdown,
     "",
@@ -597,12 +652,16 @@ export function wetLabMarkdown(base: string) {
       ? [
           "",
           "## Published Autonomous Thought Leadership [generated synthesis · not Jack Smyth speaking]",
-          ...publishedVerdicts.flatMap((v) => [
-            `### ${v.month} (${v.cycleId}) — ${v.headline} [${v.verdictStatus}]`,
-            v.executiveSummary,
-            `- Full Markdown essay + YouTube script + LinkedIn draft: ${base}/experiments/field-lab/verdicts/${v.cycleId}.md`,
-            "",
-          ]),
+          ...publishedVerdicts.flatMap((v) => {
+            const vid = PUBLISHED_VERDICT_VIDEOS[v.cycleId];
+            return [
+              `### ${v.month} (${v.cycleId}) — ${v.headline} [${v.verdictStatus}]`,
+              v.executiveSummary,
+              ...(vid ? [`- Watch verdict video (YouTube, ${vid.durationLabel}): ${vid.watchUrl}`] : []),
+              `- Full Markdown essay + YouTube script + LinkedIn draft: ${base}/experiments/field-lab/verdicts/${v.cycleId}.md`,
+              "",
+            ];
+          }),
         ]
       : []),
     "",
@@ -966,14 +1025,51 @@ function liveCampaignTrackerSection() {
   </section>`;
 }
 
-function publishedVerdictsSection(): string {
+function publishedVerdictsSection(base: string): string {
   if (!publishedVerdicts.length) return "";
   return `<section id="verdicts">
     <div class="section-top">
       <div><h2>Published field verdicts.</h2></div>
       <p class="quiet">Auto-published when a flight completes or hits its A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} cap. Generated synthesis from verified GAQL + Firestore telemetry (not Jack Smyth speaking).</p>
     </div>
-    ${publishedVerdicts.map((v) => `<article class="surface" data-verdict-cycle="${e(v.cycleId)}">
+    ${publishedVerdicts.map((v) => {
+      const vid = PUBLISHED_VERDICT_VIDEOS[v.cycleId];
+      const videoJsonLd = vid
+        ? `<script type="application/ld+json">${JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "VideoObject",
+            name: vid.title,
+            description: vid.description,
+            thumbnailUrl: [`${base}${vid.posterPath}`],
+            uploadDate: vid.uploadDate,
+            duration: vid.duration,
+            contentUrl: vid.watchUrl,
+            embedUrl: vid.embedUrl,
+            transcript: vid.transcript,
+            publisher: { "@type": "Person", name: "Jack Smyth", url: base },
+            hasPart: vid.chapters.map((ch) => ({
+              "@type": "Clip",
+              name: ch.name,
+              startOffset: ch.startOffset,
+              endOffset: ch.endOffset,
+              url: `${vid.watchUrl}?t=${ch.startOffset}`,
+            })),
+          }).replace(/</g, "\\u003c")}</script>`
+        : "";
+      const videoBlock = vid
+        ? `<figure class="verdict-video">
+        <div class="yt-facade">
+          <img src="${e(vid.posterPath)}" width="1920" height="1080" loading="lazy" alt="${e(vid.title)} — video poster showing +29.4% relative CTR for Variant A and directional scroll depth twist">
+          <button type="button" class="yt-play" data-yt-embed="${e(vid.embedUrl)}?autoplay=1&amp;rel=0" data-yt-title="${e(vid.title)}">▶ Play verdict film (${e(vid.durationLabel)})</button>
+        </div>
+        <figcaption>
+          <span>Published on YouTube · ${e(vid.durationLabel)} · privacy-enhanced embed</span>
+          <a href="${e(vid.watchUrl)}" rel="noopener">Watch on YouTube →</a>
+        </figcaption>
+      </figure>
+      ${videoJsonLd}`
+        : "";
+      return `<article class="surface" data-verdict-cycle="${e(v.cycleId)}">
       <div class="gb-meta">
         <span>${e(v.month)} · ${e(v.cycleId)}</span>
         <span>Verdict: ${e(v.verdictStatus)}</span>
@@ -983,6 +1079,7 @@ function publishedVerdictsSection(): string {
       </div>
       <h3>${e(v.headline)}</h3>
       <p>${e(v.executiveSummary)}</p>
+      ${videoBlock}
       <ul>${v.cmoTakeaways.map((t) => `<li>${e(t)}</li>`).join("")}</ul>
       <details class="agent-box">
         <summary>Verdict-first YouTube script &amp; LinkedIn draft (${e(v.youtubeScript.durationTarget)})</summary>
@@ -992,11 +1089,12 @@ function publishedVerdictsSection(): string {
         <pre tabindex="0"><code>${e(v.linkedinPost)}</code></pre>
         <p class="quiet"><strong>Limitations:</strong> ${v.limitations.map((l) => e(l)).join(" · ")}</p>
       </details>
-    </article>`).join("\n")}
+    </article>`;
+    }).join("\n")}
   </section>`;
 }
 
-function wetLabBody() {
+function wetLabBody(base: string) {
   const c = activeCycle;
   return `<div class="experiment" data-experiment="field-lab" data-agent-spec="MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-nano-banana-2.1 · CAP: A$100 AUD">
   <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#multimodality">Multimodality</a><span>/</span><span>Agentic Field Lab</span></div>
@@ -1009,7 +1107,7 @@ function wetLabBody() {
 
   ${swarmTheatre(c)}
   ${liveCampaignTrackerSection()}
-  ${publishedVerdictsSection()}
+  ${publishedVerdictsSection(base)}
   ${glassBoxSchematic(c)}
 
   <section id="brief">
@@ -1136,7 +1234,7 @@ function buildWetLabMcpServer() {
       inputSchema: {},
     },
     async () => ({
-      content: [{ type: "text" as const, text: JSON.stringify({ count: publishedVerdicts.length, verdicts: publishedVerdicts }, null, 2) }],
+      content: [{ type: "text" as const, text: JSON.stringify({ count: publishedVerdicts.length, verdicts: publishedVerdicts.map(enrichVerdictWithVideo) }, null, 2) }],
     }),
   );
 
@@ -1728,7 +1826,7 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
   app.get(["/api/experiments/field-lab/verdicts", "/api/experiments/wet-lab/verdicts"], async (_req, res) => {
     res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
     await refreshWetLabStateIfStale();
-    res.json({ count: publishedVerdicts.length, verdicts: publishedVerdicts });
+    res.json({ count: publishedVerdicts.length, verdicts: publishedVerdicts.map(enrichVerdictWithVideo) });
   });
 
   app.get("/experiments/field-lab/verdicts/:cycleId.md", async (req, res) => {
@@ -1884,11 +1982,12 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
       return;
     }
     recordServerCampaignLanding(req);
-    res.type("html").send(page(origin(req), {
+    const base = origin(req);
+    res.type("html").send(page(base, {
       path: "/experiments/field-lab",
       title: "Agentic Field Lab — autonomous media-grant research · Jack Smyth",
       description: "Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for an A$100 AUD monthly Google Ads grant, scored by a calibrated Judge Agent and audited with Bayesian honesty.",
-      body: wetLabBody(),
+      body: wetLabBody(base),
       script: `/field-lab.js?v=${FIELD_LAB_JS_VER}`,
     }, res.locals.nonce));
   });
