@@ -33,7 +33,7 @@ r = json(await client.callTool({ name: "get_positions", arguments: { bet: "multi
 check("get_positions(include_synthesis=false) omits synthesis", r.positions.every((p) => p.kind !== "synthesis"));
 
 r = json(await client.callTool({ name: "list_work", arguments: { bet: "anticipation" } }));
-check("list_work(anticipation) includes native Leaderbored experiment", r.work.some((w) => w.id === "w-leaderbored" && w.status === "documented" && w.url === "/experiments/leaderbored"));
+check("list_work(anticipation) includes native Leaderbored experiment", r.work.some((w) => w.id === "w-leaderbored" && w.status === "documented" && w.url === "https://jacksmyth.fyi/experiments/leaderbored"));
 r = json(await client.callTool({ name: "list_work", arguments: { type: "experiment" } }));
 check("list_work(type filter)", r.work.length >= 2 && r.work.every((w) => w.type === "experiment"));
 r = json(await client.callTool({ name: "get_work", arguments: { id: "w-agent-audit" } }));

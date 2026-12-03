@@ -81,7 +81,7 @@ function renderHomeMultimodalitySpotlight() {
     <div class="mm-grid">
       <div class="mm-media">
         <a class="mm-poster" href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener" aria-label="Watch Jack Smyth's BRXND LA 2025 talk on YouTube: The Most Important Audience You'll Never Meet (11 minutes)">
-          <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="lazy" decoding="async">
+          <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="eager" decoding="async">
           <span class="mm-play" aria-hidden="true">▶ Watch on YouTube · 11 min</span>
         </a>
         <pre class="bet-ascii" data-bet-ascii="multimodality" aria-hidden="true">  .:*@#*:..   [▶ VIDEO]\n  --WAVEFORM-----> ★\n  :*#@*:.     AI CITED</pre>
@@ -98,7 +98,7 @@ function renderHomeMultimodalitySpotlight() {
           <ul class="mm-nuggets">
             <li><a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=312s" rel="noopener"><strong>05:12 ↗</strong></a> <strong>Delta’s 91% mention rate vs. position 7:</strong> On-screen Share of Model chart modal shows Delta mentioned in 91% of airline answers yet averaging rank 7, too low when AI agents surface only 2–3 options.</li>
             <li><a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=361s" rel="noopener"><strong>06:01 ↗</strong></a> <strong>American Airlines’ Llama vs. Gemini gap:</strong> Isolating the stacked bar chart shows a wide share of top recommendations in Meta Llama 3.1 compared to a sliver in Gemini 1.5.</li>
-            <li><a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=645s" rel="noopener"><strong>10:45 ↗</strong></a> <strong>Gemini scoring a Bud Light Super Bowl gag:</strong> Asset Evaluation modal (7.5 overall, 8.0 Humor) where Gemini recognizes the visual gag of using leaf blowers to shoo guests out of a house party and critiques its timing.</li>
+            <li><a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=645s" rel="noopener"><strong>10:45 ↗</strong></a> <strong>Gemini scoring a Bud Light Super Bowl gag:</strong> Asset Evaluation modal (7.5 overall, 8.0 Humor) where Gemini recognises the visual gag of using leaf blowers to shoo guests out of a house party and critiques its timing.</li>
           </ul>
         </div>
         <div class="mm-panel" data-mm-panel="verdict" hidden>
@@ -270,7 +270,7 @@ export function page(base: string, view?: PageView, nonce = "") {
   const pageTitle = view?.title || "Jack Smyth — three bets on agents, video and anticipation";
   const pageDesc = view?.description || SITE.tagline;
   const ogImage = `${base}/og-image.png`;
-  const lastMod = "2026-11-27";
+  const lastMod = "2026-12-03";
   const isFieldLab = !view || view.path === "/experiments/field-lab";
   const isInteractiveApp = view?.path === "/experiments/facts-with-flair" || view?.path === "/experiments/leaderbored";
   const ld = {
@@ -708,6 +708,21 @@ body[data-lens=agent] .experiment .picker a[aria-current=true],body[data-lens=ag
 .experiment .theme{border-top:1px solid var(--line);padding:18px 0}.experiment .theme strong{display:block;font-size:var(--text-body)}.experiment .theme p{margin:6px 0;color:var(--mut);font:400 var(--text-sm)/1.6 var(--sans)}.experiment .price{font-size:var(--text-heading);line-height:1.1;letter-spacing:-.03em}.experiment .price small{font:400 var(--text-sm) var(--sans);letter-spacing:0;color:var(--mut)}.experiment .check{display:flex;gap:12px;font:400 var(--text-sm)/1.6 var(--sans);margin:20px 0}.experiment .check input{width:20px;height:20px;flex:0 0 20px}
 .experiment .gates li{padding:15px 0;border-top:1px solid var(--line);font:400 var(--text-sm)/1.6 var(--sans)}.experiment .gates b{display:block}.experiment [hidden]{display:none!important}.experiment .agent-box{margin-top:35px}
 .copy{margin-left:8px;padding:6px 12px;font-size:var(--text-sm)}
+.research-strip{margin:28px 0 32px}
+.research-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.research-head h2{font:600 var(--text-body) var(--mono);color:var(--mut);margin:0;letter-spacing:-.01em}
+.research-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.research-card{border:1px solid var(--line);border-radius:14px;padding:22px 24px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.research-card.featured{border-left:4px solid var(--lemon)}
+.research-card .r-meta{font:500 var(--text-sm) var(--mono);color:var(--mut)}
+.research-card h3{font-family:var(--display);font-size:1.35rem;line-height:1.18;letter-spacing:-.025em;margin:0;color:var(--fg)}
+.research-card h3 a{color:inherit;text-decoration:none}
+.research-card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.research-card p{margin:0;font-size:0.98rem;line-height:1.55;color:var(--mut)}
+.research-card .r-links{display:flex;gap:16px;align-items:center;margin-top:auto;padding-top:6px;font:500 var(--text-sm) var(--mono)}
+.research-card .r-links a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+.research-card .r-links a:hover{border-bottom-color:var(--fg)}
+@media (max-width:820px){.research-grid{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--line);padding:48px 20px 80px;max-width:1180px;margin:auto;color:var(--mut);font-size:var(--text-sm)}
 footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8px}footer li{margin:4px 0}
 @media (max-width:820px){html{scroll-padding-top:116px}.tiles{grid-template-columns:1fr}.cols{grid-template-columns:1fr;gap:28px}.bet{padding:48px 0;margin-top:24px}.bet-head{grid-template-columns:minmax(0,1fr);gap:14px}.bet-head-main{gap:14px}.bet-ascii{inline-size:100%;font-size:0.8125rem!important}.thesis{margin:18px 0 24px}.spotlight{padding:18px;margin-bottom:24px}.flair-col,.mm-signals,.mcp-console{padding:16px}.hero{padding-top:32px}.hero-sub{flex-direction:column;align-items:flex-start}nav{padding:10px 16px;gap:6px 12px}nav b{width:auto}.cmd-trigger{display:none}.bet-nav{order:3;width:100%;justify-content:space-between;gap:8px;font-size:0.8125rem}.nav-agent{font-size:0.8125rem}.system{grid-template-columns:1fr;gap:0}.experiment .split{grid-template-columns:1fr}.experiment .surface{padding:20px}.experiment{padding-top:26px}.circuit-wrap{padding:16px}}
@@ -717,7 +732,7 @@ footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8
 <body>
 <a class="sk" href="#main">Skip to content</a>
 <header class="top"><nav aria-label="Primary"><b><a href="/">Jack Smyth</a></b>
-<div class="bet-nav"><a href="/experiments/field-lab">Field Lab</a><a href="/#differentiation">Differentiation</a><a href="/#multimodality">Multimodality</a><a href="/#anticipation">Anticipation</a></div>
+<div class="bet-nav"><a href="/#research">Research</a><a href="/experiments/field-lab">Field Lab</a><a href="/#differentiation">Differentiation</a><a href="/#multimodality">Multimodality</a><a href="/#anticipation">Anticipation</a></div>
 <div class="lens-switch" role="group" aria-label="View lens"><button type="button" data-lens-btn="human" aria-pressed="true">Human</button><button type="button" data-lens-btn="agent" aria-pressed="false">Agent</button></div>
 <button type="button" class="cmd-trigger" id="cmd-open" aria-label="Open command palette">⌘K</button>
 <a class="nav-agent" href="/#mcp">MCP</a></nav></header>
@@ -728,10 +743,31 @@ ${view ? view.body : `
 <div class="hero-header">
   <h1>Make it for humans. Prove it to <em>agents</em>.</h1>
   <div class="hero-sub">
-    <p class="lead">Three bets on differentiation, multimodality, and anticipation, tested monthly on an A$100 Google Ads grant and inspectable by both audiences.</p>
+    <p class="lead">Original empirical research on Generative Engine Marketing (GEM) and Brand-to-Agent commerce, backed by live experiments and a read-only MCP.</p>
     <div class="hero-actions">
-      <a class="btn" href="/experiments/field-lab">Inspect the Field Lab →</a>
+      <a class="btn" href="/ai-smoothing">Read latest research →</a>
+      <a class="btn ghost" href="/experiments/field-lab">Inspect Field Lab</a>
     </div>
+  </div>
+</div>
+<div class="research-strip" id="research" data-agent-spec="LATEST RESEARCH: /ai-smoothing (.md) · /back-2-brand (.md)">
+  <div class="research-head">
+    <h2>Latest empirical research</h2>
+    <span class="r-meta">Brandtech Field Lab · December 2026</span>
+  </div>
+  <div class="research-grid">
+    <article class="research-card featured">
+      <span class="r-meta">1,369 live AI answers · 10 categories · 44 rival pairs</span>
+      <h3><a href="/ai-smoothing">The AI Smoothing Test</a></h3>
+      <p>Brands spend millions sounding distinct. AI strips out <strong>72%</strong> of signature website vocabulary and keeps only buying-job shorthand.</p>
+      <div class="r-links"><a href="/ai-smoothing">Read essay →</a><a href="/ai-smoothing.md">Markdown (.md)</a></div>
+    </article>
+    <article class="research-card">
+      <span class="r-meta">767 YouTube videos · 245 Australian Meta Muse journeys</span>
+      <h3><a href="/back-2-brand">B2A is really Back 2 Brand</a></h3>
+      <p>Retailers lock in <strong>94.6%</strong> of CPG agent journeys, independent creators supply the proof layer, and paid creators earn a <strong>3.0×</strong> citation lift.</p>
+      <div class="r-links"><a href="/back-2-brand">Read essay →</a><a href="/back-2-brand.md">Markdown (.md)</a></div>
+    </article>
   </div>
 </div>
 <figure class="circuit-wrap" id="signal-circuit">
@@ -818,10 +854,10 @@ ${bets.map(betSection).join("\n")}
 <h2>Use my thinking in your agent</h2>
 <p class="rules">A read-only MCP server over this same knowledge base. Every item says whether it is sourced or generated synthesis, and carries source links. No login, no actions, nothing is stored.</p>
 <aside class="species-pulse" id="species-pulse" aria-label="Live monthly human and AI agent readership">
-  <span><strong>Dual-Species Pulse</strong> · Humans: <strong id="pulse-humans">—</strong> · AI Agents: <strong id="pulse-agents">—</strong></span>
+  <span><strong>Live Readership</strong> · Humans: <strong id="pulse-humans">—</strong> · AI Agents: <strong id="pulse-agents">—</strong></span>
   <span class="pulse-bar" id="pulse-bar" aria-hidden="true">█████░░░░░</span>
-  <span>Top agents: <strong id="pulse-bots">Googlebot · ClaudeBot · Agent-Client</strong> · <span id="pulse-cwv">Zero-PII Firestore</span></span>
-  <a href="/reflections">Live reflections →</a>
+  <span>Top agents: <strong id="pulse-bots">Listening…</strong> · <span id="pulse-cwv">Zero-PII telemetry</span></span>
+  <a href="/reflections">Engineering log →</a>
 </aside>
 <div class="mcp-console">
   <div class="mcp-console-top">
@@ -873,7 +909,7 @@ ${bets.map(betSection).join("\n")}
 `}
 </main>
 <footer>
-${view ? `<h3>Three bets. One body of work.</h3><p><a href="/#differentiation">Differentiation</a> · <a href="/#multimodality">Multimodality</a> · <a href="/#anticipation">Anticipation</a></p><p><a href="/#sources">Sources & limitations</a> · <a href="/#mcp">Use the thinking in your agent</a></p><p>Experiment framing is an interpretation of Jack's brief, not a quotation or a promise of results.</p>` : `
+${view ? `<h3>Three bets. One body of work.</h3><p><a href="/#research">Latest Research</a> · <a href="/#differentiation">Differentiation</a> · <a href="/#multimodality">Multimodality</a> · <a href="/#anticipation">Anticipation</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">Use the thinking in your agent</a></p><p>Live research and experiments from Jack Smyth’s Brandtech Field Lab. Examples are dated snapshots; review generated copy before publishing.</p>` : `
 <details id="sources"><summary>Sources, evidence and limitations</summary><h3>Sources</h3>
 <ul>${SOURCES.filter((s) => s.id !== "s-owner").map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a> — ${esc(s.publisher)}${s.date ? `, ${esc(s.date)}` : ""}</li>`).join("")}</ul>
 <h3>Known gaps</h3><ul>${SOURCE_GAPS.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
@@ -915,7 +951,9 @@ if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scr
     <input id="cmd-filter" type="search" placeholder="Jump to an experiment, protocol, or MCP tool…" autocomplete="off" autofocus>
   </div>
   <div class="cmd-list">
-    <a class="cmd-item" data-cmd-item href="/experiments/field-lab"><span>Inspect Agentic Field Lab (Cycle 01 Live)</span><code>field_lab_get_cycle</code></a>
+    <a class="cmd-item" data-cmd-item href="/ai-smoothing"><span>Read The AI Smoothing Test (Dec 2026)</span><code>GET /ai-smoothing.md</code></a>
+    <a class="cmd-item" data-cmd-item href="/back-2-brand"><span>Read B2A is really Back 2 Brand (Dec 2026)</span><code>GET /back-2-brand.md</code></a>
+    <a class="cmd-item" data-cmd-item href="/experiments/field-lab"><span>Inspect Agentic Field Lab (Cycle 01)</span><code>field_lab_get_cycle</code></a>
     <a class="cmd-item" data-cmd-item href="/experiments/facts-with-flair"><span>Try Facts with Flair (Bet 01)</span><code>get_work("w-fwf")</code></a>
     <a class="cmd-item" data-cmd-item href="/experiments/leaderbored"><span>Try Leaderbored (Bet 03 · Transactional)</span><code>leaderbored_catalog</code></a>
     <button type="button" class="cmd-item" data-cmd-item data-cmd-action="toggle-lens"><span>Toggle Human / Agent X-Ray Lens</span><code>view:dual-vision</code></button>

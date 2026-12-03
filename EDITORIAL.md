@@ -20,7 +20,7 @@ Every rule below is grounded in Jack Smyth's published writing (*The Drum*, *ADW
 ## 2. Prose Rhythm & Craft
 
 1. **Name the shift cleanly:** Coin or sharpen a short framing term when earned (`B2A`, `CTAi`, `GEM`, `MVB`, `AI Smoothing`) and define it in one line.
-2. **Short standalone beat lines:** Let key turns breathe on their own line (`"Lovely, if you sell mattresses."`, `"Fair."`, `"It points Back 2 Brand."`, `"It was sharper—and far more uncomfortable."`). Use `<p class="essay-punch">` for the 3–5 sentences that carry the spine of the essay.
+2. **Short standalone beat lines:** Let key turns breathe on their own line (`"Lovely, if you sell mattresses."`, `"Fair."`, `"It points Back 2 Brand."`, `"It was sharper—and far more uncomfortable."`). Use `<p class="punch">` for the 3–5 sentences that carry the spine of the essay.
 3. **Generous setup → empirical turn:** Open by steel-manning the prevailing worry or manifesto, then pivot with a simple, blunt question (*"So we asked a simpler question:"*) backed by measured evidence.
 4. **Industry-insider wit over AI clichés:** Trade generic idioms (*"bringing a knife to a budget fight"*) for sharp marketing/retail reality (*"bringing a shelf wobbler to a procurement fight"*). Use precise marketing nouns: say **distinction** (not *"purpose"*), **buying job** (not *"value proposition alignment"*).
 5. **One argument per section & portfolio discipline:** Each numbered section owns one clean claim. Never burn an unrelated research track (e.g., an embargoed HBR/WARC study) as a side-bullet in another piece. If a section is cut, purge every orphaned reference in the intro, bullets, exhibits, and Methodology.

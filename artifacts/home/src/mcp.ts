@@ -50,8 +50,11 @@ function score(text: string, q: string[]) {
 }
 const publicSources = (ids: string[]) => sourceRefs(ids).filter((s) => s.id !== "s-owner");
 
+const CANONICAL_ORIGIN = "https://jacksmyth.fyi";
+const absWorkUrl = (u?: string) => (u && u.startsWith("/") ? `${CANONICAL_ORIGIN}${u}` : u);
+
 const BET_KEYWORDS: Record<Bet, string[]> = {
-  differentiation: ["stand", "visible", "brand", "geo", "cited", "citation", "found", "discover", "compare", "positioning", "seo", "differenti", "reputation", "authority"],
+  differentiation: ["stand", "visible", "brand", "geo", "gem", "b2a", "smoothing", "distinction", "creator", "retail", "muse", "cited", "citation", "found", "discover", "compare", "positioning", "seo", "differenti", "reputation", "authority"],
   multimodality: ["video", "youtube", "podcast", "image", "audio", "transcript", "content", "film", "short", "media", "visual"],
   anticipation: ["agent", "automate", "automation", "buy", "purchase", "shopping", "action", "proactive", "assistant", "tool", "mcp", "workflow", "predict"],
 };
@@ -67,7 +70,7 @@ export function buildServer() {
     contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify({ experiments: EXPERIMENTS, boundary: "Identity tools never execute product actions. Use the separate action interface only with explicit human permission." }) }],
   }));
   server.registerResource("style", "jack://style/principles", { title: "Documented style observations", mimeType: "application/json" }, async uri => ({
-    contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify({ label: LABELS.synthesis, principles: STYLE_PRINCIPLES.map(p => ({ ...p, sources: sourceRefs(p.sources) })), notice: NOTICE }) }],
+    contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify({ label: LABELS.synthesis, principles: STYLE_PRINCIPLES.map(p => ({ ...p, sources: publicSources(p.sources) })), notice: NOTICE }) }],
   }));
 
   server.registerTool(
@@ -110,7 +113,7 @@ export function buildServer() {
     {
       ...readOnly,
       title: "List experiments, apps and writing",
-      description: "Lists Jack's documented work, optionally filtered by bet or type. Entries with status pending-details are placeholders with no public source yet.",
+      description: "Lists Jack's documented work, optionally filtered by bet or type.",
       inputSchema: {
         bet: betEnum.optional(),
         type: z.enum(["experiment", "app", "writing", "talk", "research", "product"]).optional(),
@@ -120,6 +123,7 @@ export function buildServer() {
       ok({
         work: WORKS.filter((w) => (!bet || w.bet === bet) && (!type || w.type === type)).map((w) => ({
           ...w,
+          ...(w.url ? { url: absWorkUrl(w.url) } : {}),
           sources: publicSources(w.sources).map((s) => ({ title: s.title, url: s.url })),
         })),
       }),
@@ -136,7 +140,7 @@ export function buildServer() {
     async ({ id }) => {
       const w = WORKS.find((x) => x.id === id);
       if (!w) return { isError: true, content: [{ type: "text" as const, text: `No work with id "${id}". Call list_work for valid ids.` }] };
-      return ok({ work: { ...w, sources: publicSources(w.sources) } });
+      return ok({ work: { ...w, ...(w.url ? { url: absWorkUrl(w.url) } : {}), sources: publicSources(w.sources) } });
     },
   );
 
@@ -170,7 +174,7 @@ export function buildServer() {
       const q = tokens(query);
       const hits = [
         ...CLAIMS.map((c) => ({ type: "position", s: score(c.text, q), item: claimOut(c) })),
-        ...WORKS.map((w) => ({ type: "work", s: score(w.title, q) * 2 + score(w.summary, q), item: { ...w, sources: publicSources(w.sources).map((s) => ({ title: s.title, url: s.url })) } })),
+        ...WORKS.map((w) => ({ type: "work", s: score(w.title, q) * 2 + score(w.summary, q), item: { ...w, ...(w.url ? { url: absWorkUrl(w.url) } : {}), sources: publicSources(w.sources).map((s) => ({ title: s.title, url: s.url })) } })),
         ...SOURCES.filter((s) => s.id !== "s-owner").map((s) => ({ type: "source", s: score(s.title, q) * 2 + score(s.publisher, q), item: s })),
       ]
         .filter((h) => h.s > 0)

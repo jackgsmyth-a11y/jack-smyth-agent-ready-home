@@ -29,7 +29,7 @@ for (const slug of ["facts-with-flair", "leaderbored"]) {
   check(`${slug}: shared paper-and-lemon tokens and self-hosted fonts`, html.includes("--bg:#f6f4ee") && html.includes('--lemon:#f2f64a') && html.includes('/fonts/spacegrotesk-0640890476.woff2'));
   check(`${slug}: no third-party font request required`, !html.includes("fonts.googleapis.com") && !html.includes("fonts.gstatic.com"));
   const md = await (await get(path + ".md")).text();
-  check(`${slug}: same experiment exposed in Markdown`, md.includes(base + path) && md.includes("Flint from Springboards"));
+  check(`${slug}: same experiment exposed in Markdown`, md.includes(base + path) && (slug === "leaderbored" ? md.includes("Gemini") : md.includes("Flint from Springboards")));
   const negotiated = await fetch(base + path, { headers: { accept: "text/markdown" } });
   check(`${slug}: Markdown content negotiation`, negotiated.headers.get("content-type").includes("text/markdown") && await negotiated.text() === md);
   const csp = response.headers.get("content-security-policy");

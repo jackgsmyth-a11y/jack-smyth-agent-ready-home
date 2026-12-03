@@ -255,7 +255,7 @@ function markdown(base: string) {
       L.push(`- ${c.kind === "quote" ? `“${c.text}”` : c.text}${tag}${refs ? ` (${refs})` : ""}`);
     });
     L.push("", "Work:");
-    WORKS.filter((w) => w.bet === b).forEach((w) => L.push(`- ${w.title}${w.url ? ` (${w.url})` : ""}: ${w.summary}${w.authors ? ` Published authors: ${w.authors.join(", ")}.` : ""}${w.relationship ? ` Relationship: ${w.relationship}` : ""}`));
+    WORKS.filter((w) => w.bet === b).forEach((w) => L.push(`- ${w.title}${w.url ? ` (${absUrl(base, w.url)})` : ""}: ${w.summary}${w.authors ? ` Published authors: ${w.authors.join(", ")}.` : ""}${w.relationship ? ` Relationship: ${w.relationship}` : ""}`));
   });
   L.push("", "## Work with Jack Smyth & The Brandtech Group", "- Role: Country Lead: Australia, The Brandtech Group (https://thebrandtechgroup.com)", "- Profile & contact: https://linkedin.com/in/jtsmyth", "- Focus for CMOs: Share of Model measurement, Generative Engine Marketing (GEM), Brand-to-Agent (B2A) readiness, and autonomous agentic marketing experiments.");
   L.push("", "## Source gaps", ...SOURCE_GAPS.map((g) => `- ${g}`));
@@ -278,6 +278,9 @@ app.get("/agents.md", (req, res) => {
     `Identity MCP: ${base}/mcp — seven read-only tools and three JSON resources. No account access, payment or product actions.`,
     "Resources: jack://identity/profile, jack://experiments/catalog, jack://style/principles.",
     "Preserve SOURCED and GENERATED SYNTHESIS labels. Do not present generated advice as Jack's own words.", "",
+    "## Empirical Research Essays (Canonical Markdown)",
+    `- The AI Smoothing Test: ${base}/ai-smoothing (Markdown: ${base}/ai-smoothing.md)`,
+    `- B2A is really Back 2 Brand: ${base}/back-2-brand (Markdown: ${base}/back-2-brand.md)`, "",
     ...EXPERIMENTS.map(x => `## ${x.title} / ${x.bet}\n${x.role}\nHuman experience: ${base}${x.path}\nAgent guide: ${base}${x.machineContent}\n`),
     "## Action boundary", "Leaderbored's transactional MCP is /experiments/leaderbored/mcp. Browse free; never request checkout or spend credits without explicit human permission. Private receipts are bearer credentials and must not be logged, shared, or put in URLs. After an interrupted claim, reuse its request ID; after a reload, inspect saved history before requesting a new idea.",
     "The Agentic Field Lab has its own MCP at /experiments/field-lab/mcp for reading the active A$100 AUD monthly media-grant cycle (modelled on frontier AI research teams pitching for compute), inspecting hard-coded spend guardrails, submitting CMO research questions, and casting approved votes.", "",
@@ -292,7 +295,7 @@ const SITEMAP_LASTMOD = new Date().toISOString().slice(0, 10);
 app.get("/sitemap.xml", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
   const b = origin(req);
-  const paths = ["/", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/llms.txt", "/agents.md", "/knowledge.json", ...EXPERIMENTS.map(x => x.path)];
+  const paths = ["/", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/privacy", "/llms.txt", "/agents.md", "/knowledge.json", ...EXPERIMENTS.flatMap(x => [x.path, x.machineContent])];
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${b}${p}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`).join("")}</urlset>`,
   );

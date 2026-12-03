@@ -1,0 +1,32 @@
+name: jacksmyth.fyi EIC & Verification Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly Monday 08:00 AEST (Sunday 22:00 UTC) full-site EIC & verification sweep
+    - cron: "0 22 * * 0"
+  workflow_dispatch:
+
+jobs:
+  eic-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run full verification + editorial lint & browser gate
+        run: pnpm --filter @workspace/home run verify
+      - name: Upload EIC screenshots on failure or manual run
+        if: failure() || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacksmyth-eic-screenshots
+          path: /tmp/jack-eic-*.png
+          if-no-files-found: ignore

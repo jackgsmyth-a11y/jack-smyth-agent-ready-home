@@ -115,7 +115,7 @@ const INITIAL_CYCLE: LabCycle = {
   status: "running",
   mode: "live-google-ads",
   scoutSource: "gemini-4-hydrogen + Google Search Grounding (Cycle 01 baseline)",
-  researchQuestion: "On a A$100 media grant, which creative and channel framing generates the clearest engagement signal from marketing decision-makers exploring AI visibility?",
+  researchQuestion: "On an A$100 media grant, which creative and channel framing generates the clearest engagement signal from marketing decision-makers exploring AI visibility?",
   context: "Frontier AI labs make research teams pitch for compute. Here, three competing marketing agent teams—mapped to Jack Smyth's three bets—were given an identical A$100 AUD monthly media cap and tasked with pitching a falsifiable, Google Ads-executable test that yields honest directional evidence for CMOs.",
   budgetCapAud: 100,
   tokenBudgetNote: "Fixed per-team pitch allowance; Judge Agent scores against a calibrated 100-point rubric before public voting.",
@@ -205,7 +205,7 @@ const INITIAL_CYCLE: LabCycle = {
   youtubeVideoBrief: {
     title: "Can 3 AI Agent Teams Run a Real A$100 Google Ads Test? (Field Lab Cycle 01 Verdict)",
     chapters: [
-      "00:00 — Researchers pitch for compute; agent teams pitch for a A$100 media grant",
+      "00:00 — Researchers pitch for compute; agent teams pitch for an A$100 media grant",
       "00:45 — The 3 competing agent pitches (Differentiation vs. Multimodality vs. Anticipation)",
       "01:30 — How Google Ads MCP + hard-coded spend guardrails executed the winner",
       "02:15 — The Bayesian verdict: what actually worked and what a CMO should steal",
@@ -875,6 +875,9 @@ function swarmTheatre(c: LabCycle) {
 
 function liveCampaignTrackerSection() {
   const t = getLiveCampaignTracker();
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const displayStage: CampaignSnapshot["stage"] =
+    t.stage === "live" && todayIso > t.flightEnd ? "completed" : t.stage;
   const stageLabels: Record<CampaignSnapshot["stage"], string> = {
     "draft-ready": "Draft staged · ready to publish",
     "live": "Live in Australia",
@@ -889,8 +892,8 @@ function liveCampaignTrackerSection() {
         <h2 id="live-tracker-title">Winning team in the field.</h2>
       </div>
       <div class="tracker-actions">
-        <span class="stage-pill stage-${e(t.stage)}" id="fl-stage-pill"><span class="pulse-dot" aria-hidden="true"></span>${e(stageLabels[t.stage])}</span>
-        <span class="sync-badge sync-${e(t.syncStatus)}" id="fl-sync-status">${t.syncStatus === "stale" ? "Sync delayed" : "Ads synced"} · <time id="fl-last-synced" datetime="${e(t.lastSyncedAt)}">${e(t.lastSyncedAt.slice(0, 16).replace("T", " "))} UTC</time></span>
+        <span class="stage-pill stage-${e(displayStage)}" id="fl-stage-pill"><span class="pulse-dot" aria-hidden="true"></span>${e(stageLabels[displayStage])}</span>
+        <span class="sync-badge sync-${e(displayStage === "completed" ? "ok" : t.syncStatus)}" id="fl-sync-status">${displayStage === "completed" ? "Final flight snapshot" : t.syncStatus === "stale" ? "Sync delayed" : "Ads synced"} · <time id="fl-last-synced" datetime="${e(t.lastSyncedAt)}">${e(t.lastSyncedAt.slice(0, 16).replace("T", " "))} UTC</time></span>
         <button type="button" class="secondary" id="fl-refresh-live">Refresh live data <span aria-hidden="true">↻</span></button>
       </div>
     </div>
@@ -940,10 +943,13 @@ function liveCampaignTrackerSection() {
       </div>
 
       <div class="bayes-banner">
-        <strong>Live Bayesian scroll audit · Beta(1,1) uniform prior</strong>
+        <strong>Bayesian scroll audit</strong>
         <p id="fl-bayes-verdict">${e(t.bayesianScrollAudit.verdict)}</p>
-        <p id="fl-funnel-health" class="fine"><strong>Skeptic funnel check (${e(t.funnelHealth.status)}):</strong> ${e(t.funnelHealth.message)}</p>
-        <span class="fine">How this stays $0/mo: landing views (immediate JS + server-side UTM hit) and &gt;50% scroll depth stream from first-party zero-PII telemetry in Firestore; Google Ads spend/impressions/clicks sync via cached <code>google-ads-mcp</code> snapshots. Live JSON: <a href="/api/experiments/field-lab/live">/api/experiments/field-lab/live</a>.</span>
+        <details class="agent-box">
+          <summary>Telemetry &amp; statistical methodology</summary>
+          <p id="fl-funnel-health" class="fine"><strong>Funnel telemetry check (${e(t.funnelHealth.status)}):</strong> ${e(t.funnelHealth.message)}</p>
+          <p class="fine">Prior: Beta(1,1) uniform prior over first-party zero-PII Firestore UTM telemetry paired with cached <code>google-ads-mcp</code> snapshots. Live JSON: <a href="/api/experiments/field-lab/live">/api/experiments/field-lab/live</a>.</p>
+        </details>
       </div>
     </div>
 
@@ -994,7 +1000,7 @@ function wetLabBody() {
   return `<div class="experiment" data-experiment="field-lab" data-agent-spec="MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-nano-banana-2.1 · CAP: A$100 AUD">
   <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#multimodality">Multimodality</a><span>/</span><span>Agentic Field Lab</span></div>
   <h1>The Agentic Field Lab.</h1>
-  <p class="deck">Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for a A$100 AUD monthly Google Ads grant, testing hypotheses in the live market and publishing honest Bayesian evidence for CMOs.</p>
+  <p class="deck">Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for an A$100 AUD monthly Google Ads grant, testing hypotheses in the live market and publishing honest Bayesian evidence for CMOs.</p>
   <div class="context">
     <p>Think of it as a research compute grant applied to real media spend: an autonomous Scout reads live industry pulse via Google Search &amp; Trends, three competing teams pitch falsifiable tests, a calibrated Judge scores every proposal, and hard-coded spend guardrails run the winner in the field with no synthetic panels and no black boxes.</p>
     <small>Status: ${e(c.status)} (${e(c.mode)}) · ${e(c.month)}. Autonomous via Industry Pulse + Judge Agent; community votes act as an advisory signal.</small>
@@ -1024,16 +1030,16 @@ function wetLabBody() {
 
   <section id="creatives">
     <div class="section-top">
-      <div><h2>Live ad creatives generated by <code>gemini-nano-banana-2.1</code>.</h2></div>
+      <div><h2>Matched A/B ad creatives isolating copy alone.</h2></div>
       <p class="quiet">Identical visual palette, layout, and typography, isolating copy framing alone so A$100 AUD measures message truth rather than design noise.</p>
     </div>
     <div class="split">
       <figure class="surface creative-card">
-        <img src="/lab/cycle-2026-11/variant-a.jpg" alt="Variant A Demand Gen ad card: 89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark." width="1376" height="768" loading="lazy" decoding="async">
+        <img src="/lab/cycle-2026-11/variant-a.jpg" alt="Variant A Demand Gen ad card: 89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark." width="1376" height="768" loading="eager" decoding="async">
         <figcaption><strong>Variant A · Verdict-First Independent Benchmark</strong><br><span class="quiet">Tests whether leading with a falsifiable third-party statistic lifts upper-funnel CTR.</span></figcaption>
       </figure>
       <figure class="surface creative-card">
-        <img src="/lab/cycle-2026-11/variant-b.jpg" alt="Variant B Demand Gen ad card: How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study." width="1376" height="768" loading="lazy" decoding="async">
+        <img src="/lab/cycle-2026-11/variant-b.jpg" alt="Variant B Demand Gen ad card: How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study." width="1376" height="768" loading="eager" decoding="async">
         <figcaption><strong>Variant B · Generic Brand Case Study (Control)</strong><br><span class="quiet">Matched charcoal-and-lemon editorial design with conventional B2B case-study framing.</span></figcaption>
       </figure>
     </div>
@@ -1052,7 +1058,7 @@ function wetLabBody() {
 
   <section id="suggest">
     <h2>Give the swarm a CMO problem.</h2>
-    <p class="quiet">Submit a real marketing question you want three agent teams to test next month on a A$100 AUD media grant. The Scout Agent reviews submissions alongside Google Search trends.</p>
+    <p class="quiet">Submit a real marketing question you want three agent teams to test next month on an A$100 AUD media grant. The Scout Agent reviews submissions alongside Google Search trends.</p>
     <form id="fieldlab-question-form" class="surface">
       <label class="field" for="fieldlab-question">Marketing hypothesis or CMO question</label>
       <textarea id="fieldlab-question" minlength="15" maxlength="500" required placeholder="e.g. Does showing a transparent price in a YouTube Short lift qualified B2B clicks compared to hiding price until the landing page?"></textarea>
@@ -1090,7 +1096,7 @@ function buildWetLabMcpServer() {
   const server = new McpServer(
     { name: "jack-smyth-field-lab", version: "0.2.0" },
     {
-      instructions: "Agentic Field Lab MCP. Modelled on frontier AI research teams pitching for compute—here competing for a A$100 AUD monthly Google Ads media grant. Read the active grant cycle, inspect hard-coded spend guardrails, submit CMO research questions, or cast an explicitly approved vote.",
+      instructions: "Agentic Field Lab MCP. Modelled on frontier AI research teams pitching for compute—here competing for an A$100 AUD monthly Google Ads media grant. Read the active grant cycle, inspect hard-coded spend guardrails, submit CMO research questions, or cast an explicitly approved vote.",
     },
   );
 
@@ -1763,7 +1769,7 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     res.type("html").send(page(origin(req), {
       path: "/experiments/field-lab",
       title: "Agentic Field Lab — autonomous media-grant research · Jack Smyth",
-      description: "Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for a A$100 AUD monthly Google Ads grant, scored by a calibrated Judge Agent and audited with Bayesian honesty.",
+      description: "Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for an A$100 AUD monthly Google Ads grant, scored by a calibrated Judge Agent and audited with Bayesian honesty.",
       body: wetLabBody(),
       script: `/field-lab.js?v=${FIELD_LAB_JS_VER}`,
     }, res.locals.nonce));

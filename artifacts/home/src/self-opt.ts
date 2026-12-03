@@ -210,7 +210,7 @@ const INITIAL_REFLECTION: MonthlyReflection = {
   generatedAt: "2026-11-23T00:00:00.000Z",
   model: "baseline-audit",
   summary:
-    "Baseline launch audit completed: Domain property verified in Google Search Console with Search generative AI set to Include, sitemap.xml submitted (6 URLs), all 3 experiment pages queued for priority indexing, and zero-PII human + agent telemetry activated.",
+    "Baseline launch audit completed: Domain property verified in Google Search Console with Search generative AI set to Include, sitemap.xml submitted, all experiment pages queued for priority indexing, and zero-PII human + agent telemetry activated.",
   humanInsights: [
     "Dual Human|Agent X-Ray Lens and Core Web Vitals (LCP, INP, CLS, TTFB) are now instrumented via fetchLater() batched beacons.",
     "Experiment click-throughs and scroll milestones (25%–100%) establish the baseline for December's first autonomous reflection.",
@@ -226,7 +226,7 @@ const INITIAL_REFLECTION: MonthlyReflection = {
       area: "seo-ai",
       title: "Rich-result Schema.org + 1200x630 og:image + max-image-preview:large",
       hypothesis:
-        "Adding ProfilePage, Article, BreadcrumbList JSON-LD and a large social preview image unlocks GSC Enhancements and rich visual cards in Google AI Overviews / Discover.",
+        "Adding ProfilePage, Article, BreadcrumbList JSON-LD and a large social preview image enables GSC Enhancements and rich visual cards in Google AI Overviews / Discover.",
       targetMetric: "GSC Enhancements valid items > 0 and AI Overview/Search CTR",
       tier: "tier-1-auto",
       files: ["artifacts/home/src/site.ts", "artifacts/home/src/index.ts"],
@@ -323,9 +323,9 @@ function reflectionsBody() {
         <h3>Human experience</h3>
         <p><strong>${t.human.totalPageViews}</strong> page views · <strong>${t.human.lensSwitches.agent}</strong> Agent X-Ray switches · Paid &gt;50% scroll: <strong>${scorecard.paidScroll50RatePct ?? "n/a"}%</strong></p>
         <div class="gb-meta">
-          <span>TTFB p75 · ${t.human.cwvP75.ttfbMs ?? "collecting"}ms</span>
-          <span>LCP p75 · ${t.human.cwvP75.lcpMs ?? "collecting"}ms</span>
-          <span>INP p75 · ${t.human.cwvP75.inpMs ?? "collecting"}ms</span>
+          <span>TTFB p75 · ${t.human.cwvP75.ttfbMs != null ? `${t.human.cwvP75.ttfbMs}ms` : "collecting"}</span>
+          <span>LCP p75 · ${t.human.cwvP75.lcpMs != null ? `${t.human.cwvP75.lcpMs}ms` : "collecting"}</span>
+          <span>INP p75 · ${t.human.cwvP75.inpMs != null ? `${t.human.cwvP75.inpMs}ms` : "collecting"}</span>
           <span>CLS p75 · ${t.human.cwvP75.cls ?? "collecting"}</span>
         </div>
       </article>
@@ -343,7 +343,7 @@ function reflectionsBody() {
       <div class="section-top"><h3>${esc(r.month)} Reflection</h3><span class="quiet">${esc(r.model)}</span></div>
       <p>${esc(r.summary)}</p>
       <p class="quiet"><strong>Prior cycle verdict:</strong> ${esc(r.previousCycleVerdict)}</p>
-      <ul class="reasons">${r.proposals.map((p) => `<li><b>[${esc(p.status)}] ${esc(p.title)}</b> · <span class="quiet">${esc(p.tier)}</span><br>${esc(p.hypothesis)}<br><small>Target: ${esc(p.targetMetric)} · Files: ${esc(p.files.join(", "))}</small></li>`).join("")}</ul>
+      <ul class="reasons">${r.proposals.map((p) => `<li><b>[${esc(p.status)}] ${esc(p.title)}</b><br>${esc(p.hypothesis)}<br><small>Target: ${esc(p.targetMetric)}</small></li>`).join("")}</ul>
     </article>`).join("")}
   </section>
   <section class="method" id="guardrails">

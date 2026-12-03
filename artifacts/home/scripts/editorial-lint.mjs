@@ -118,6 +118,22 @@ for (const w of localEssays) {
   check(`${path}: zero raw sample fractions in headline prose`, rawFractions.length === 0, `found: ${rawFractions.join(", ")}`);
 }
 
+// 1b. Site-wide EIC invariants (learned from first full-site audit)
+const [homeHtml, llmsTxt, agentsMd, reflHtml] = await Promise.all([
+  fetch(`${base}/`).then((r) => r.text()),
+  fetch(`${base}/llms.txt`).then((r) => r.text()),
+  fetch(`${base}/agents.md`).then((r) => r.text()),
+  fetch(`${base}/reflections`).then((r) => r.text()),
+]);
+check("Homepage surfaces Latest Research strip (#research)", homeHtml.includes('id="research"'));
+for (const w of localEssays) {
+  check(`Homepage links ${w.path}`, homeHtml.includes(`href="${w.path}"`));
+  check(`/agents.md lists ${w.path}.md`, agentsMd.includes(`${w.path}.md`));
+}
+check("/llms.txt has zero relative (/...) work links", !/\(\/(?:back-2-brand|ai-smoothing|experiments\/)/.test(llmsTxt));
+check("/reflections has zero 'collectingms' rendering bugs", !reflHtml.includes("collectingms"));
+check("Zero third-person Replit-bot footer regressions", !reflHtml.includes("interpretation of Jack's brief"));
+
 // 2. Real Chromium visual verification & EIC screenshot capture
 const CHROME_BIN = resolveChromeBin();
 const profile = await mkdtemp(join(tmpdir(), "jack-eic-browser-"));

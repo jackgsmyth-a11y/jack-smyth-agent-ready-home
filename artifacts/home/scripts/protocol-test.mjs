@@ -56,7 +56,7 @@ const tools = await json("/api/tools");
 check("HTTP discovery lists same seven MCP tools", tools.tools.length === 7);
 let response = await post("/api/tools/call", { name: "get_work", arguments: { id: "w-fwf" } });
 let out = await response.json();
-check("HTTP tool execution returns sourced app", response.status === 200 && JSON.parse(out.content[0].text).work.url === "/experiments/facts-with-flair");
+check("HTTP tool execution returns sourced app", response.status === 200 && JSON.parse(out.content[0].text).work.url === "https://jacksmyth.fyi/experiments/facts-with-flair");
 const getSearch = await get("/api/tools/search?q=YouTube");
 check("GET /api/tools/search mirror returns sourced results with noindex", getSearch.headers.get("x-robots-tag") === "noindex" && JSON.parse((await getSearch.json()).content[0].text).results.length > 0);
 const getStrat = await get("/api/tools/apply_strategy?brief=Invisible+in+AI+Overviews");
