@@ -122,6 +122,7 @@ export function classifyAgent(ua: string, path: string, accept: string): string 
   if (
     path === "/mcp" ||
     path.endsWith("/mcp") ||
+    path === "/api/feedback" ||
     path === "/a2a" ||
     path === "/llms.txt" ||
     path === "/knowledge.json" ||

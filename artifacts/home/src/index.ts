@@ -14,6 +14,7 @@ import { registerTelemetry } from "./telemetry.js";
 import { registerSelfOpt } from "./self-opt.js";
 import { registerBack2Brand } from "./back-2-brand.js";
 import { registerAiSmoothing } from "./ai-smoothing.js";
+import { registerFeedback } from "./feedback.js";
 import { BETS, CLAIMS, SITE, SOURCES, SOURCE_GAPS, STYLE_PRINCIPLES, VIDEO_BRIEFS, WORKS, type Bet } from "./knowledge.js";
 
 const app = express();
@@ -33,7 +34,7 @@ app.use(requestSecurity);
 app.use(compression({
   threshold: 1024,
   filter: (req, res) => !req.path.endsWith("/mcp") &&
-    !(req.method === "POST" && req.path.startsWith("/api/experiments/")) &&
+    !(req.method === "POST" && (req.path.startsWith("/api/experiments/") || req.path === "/api/feedback")) &&
     compression.filter(req, res),
 }));
 app.use(express.json({ limit: "300kb" }));
@@ -69,6 +70,7 @@ registerExperiments(app, origin);
 registerSelfOpt(app, origin);
 registerBack2Brand(app, origin);
 registerAiSmoothing(app, origin);
+registerFeedback(app, origin);
 app.get("/webmcp.js", (_req, res) => res.type("text/javascript").send(webmcpScript));
 app.get("/home-ui.js", (_req, res) => {
   res.set("Cache-Control", "public, max-age=3600");
@@ -243,7 +245,7 @@ app.get("/work/:id.md", (req, res) => {
 function markdown(base: string) {
   const L: string[] = [];
   L.push(`# ${SITE.name}`, "", `> ${SITE.tagline}`, "", SITE.canonicalNote, "");
-  L.push("## How to use this site", `- MCP server (Streamable HTTP, read-only, no auth): ${base}/mcp`, `- Fetch-only GET tool mirrors: ${base}/api/tools/search?q=YouTube and ${base}/api/tools/apply_strategy?brief=...`, `- Static work item Markdown pages: ${base}/work/<id>.md (e.g. ${base}/work/w-fwf.md)`, `- Full structured knowledge base: ${base}/knowledge.json`, `- Server cards: ${base}/.well-known/mcp.json and ${base}/.well-known/field-lab-mcp.json`, `- Personal Agent Protocol (Poppy 1.0, signed-out): ${base}/.well-known/poppy.json`, `- A2A 1.0 message-only adapter: ${base}/.well-known/agent-card.json`, `- OpenAPI: ${base}/openapi.json`, `- Protocol scope: ${base}/protocols.json`, "- Items marked [generated synthesis] are not Jack Smyth's words.", "");
+  L.push("## How to use this site", `- MCP server (Streamable HTTP, read-only, no auth): ${base}/mcp`, `- Fetch-only GET tool mirrors: ${base}/api/tools/search?q=YouTube and ${base}/api/tools/apply_strategy?brief=...`, `- Static work item Markdown pages: ${base}/work/<id>.md (e.g. ${base}/work/w-fwf.md)`, `- Full structured knowledge base: ${base}/knowledge.json`, `- Server cards: ${base}/.well-known/mcp.json, ${base}/.well-known/field-lab-mcp.json, and ${base}/.well-known/feedback-mcp.json`, `- Optional agent feedback (separate write surface for missing facts, schema gaps, or friction): POST ${base}/api/feedback or MCP ${base}/feedback/mcp`, `- Personal Agent Protocol (Poppy 1.0, signed-out): ${base}/.well-known/poppy.json`, `- A2A 1.0 message-only adapter: ${base}/.well-known/agent-card.json`, `- OpenAPI: ${base}/openapi.json`, `- Protocol scope: ${base}/protocols.json`, "- Items marked [generated synthesis] are not Jack Smyth's words.", "");
   L.push("## Experiments make the bets tangible", ...EXPERIMENTS.map(x => `- ${x.title} (${x.bet}): ${base}${x.path} — ${x.role} Agent guide: ${base}${x.machineContent}`), "The identity MCP remains read-only. The Agentic Field Lab's dedicated MCP lives at /experiments/field-lab/mcp (inspect the A$100 AUD monthly media-grant cycle, spend guardrails, submit CMO questions, or cast an approved vote). Leaderbored's separate transactional MCP lives under /experiments/leaderbored/mcp and requires explicit human permission for payment and credit use.", "");
   L.push("## Identity");
   CLAIMS.filter((c) => c.bet === "identity").forEach((c) => L.push(`- ${c.text}`));
@@ -283,7 +285,8 @@ app.get("/agents.md", (req, res) => {
     `- B2A is really Back 2 Brand: ${base}/back-2-brand (Markdown: ${base}/back-2-brand.md)`, "",
     ...EXPERIMENTS.map(x => `## ${x.title} / ${x.bet}\n${x.role}\nHuman experience: ${base}${x.path}\nAgent guide: ${base}${x.machineContent}\n`),
     "## Action boundary", "Leaderbored's transactional MCP is /experiments/leaderbored/mcp. Browse free; never request checkout or spend credits without explicit human permission. Private receipts are bearer credentials and must not be logged, shared, or put in URLs. After an interrupted claim, reuse its request ID; after a reload, inspect saved history before requesting a new idea.",
-    "The Agentic Field Lab has its own MCP at /experiments/field-lab/mcp for reading the active A$100 AUD monthly media-grant cycle (modelled on frontier AI research teams pitching for compute), inspecting hard-coded spend guardrails, submitting CMO research questions, and casting approved votes.", "",
+    "The Agentic Field Lab has its own MCP at /experiments/field-lab/mcp for reading the active A$100 AUD monthly media-grant cycle (modelled on frontier AI research teams pitching for compute), inspecting hard-coded spend guardrails, submitting CMO research questions, and casting approved votes.",
+    "Optional agent feedback lives on a separate write surface at POST /api/feedback and MCP /feedback/mcp (server card: /.well-known/feedback-mcp.json). Use it only if you encounter missing facts, ambiguity, schema gaps, broken references, or experience friction; submissions are stored privately for Jack Smyth to review.", "",
     "## Discovery", `Poppy 1.0: ${base}/.well-known/poppy.json`, `A2A 1.0 message-only identity adapter: ${base}/.well-known/agent-card.json`, `Read-only OpenAPI: ${base}/openapi.json`, `Exact implementation scope: ${base}/protocols.json`,
   ].join("\n"));
 });

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { buildServer } from "./mcp.js";
+import { FEEDBACK_CATEGORIES, FEEDBACK_SEVERITIES } from "./feedback.js";
 
 // All adapters invoke the real MCP handlers through the SDK. There is one set of
 // schemas, one validation path and one evidence-label policy, not parallel tools.
@@ -24,6 +25,7 @@ export const PROTOCOL_MATRIX = [
   { protocol: "MCP", scope: "Stateless Streamable HTTP; seven read-only tools", endpoint: "/mcp", status: "implemented" },
   { protocol: "Agentic Field Lab MCP", scope: "Separate experiment MCP for reading the active A$100 AUD monthly media-grant cycle, inspecting hard-coded spend guardrails, submitting CMO research questions, and casting explicitly approved votes.", endpoint: "/experiments/field-lab/mcp", status: "implemented" },
   { protocol: "Leaderbored experiment MCP", scope: "Separate transactional relay to the existing service. Human permission required for payment and credit use. Never invoked by identity tools.", endpoint: "/experiments/leaderbored/mcp", status: "implemented" },
+  { protocol: "Agent Feedback (HTTP & MCP)", scope: "Separate, optional write surface for reporting missing facts, schema gaps, ambiguity, broken references, or experience friction. Stored privately for site-owner review; never rendered raw into public HTML or automated prompts.", endpoint: "/feedback/mcp", status: "implemented" },
   { protocol: "Poppy 1.0", scope: "Signed-out discovery of public MCP, OpenAPI and website. No account access, session identity or commerce.", endpoint: "/.well-known/poppy.json", status: "implemented-limited-scope" },
   { protocol: "OpenAPI 3.1 / HTTP", scope: "List tools and call the same handlers with their input schemas", endpoint: "/openapi.json", status: "implemented" },
   { protocol: "A2A 1.0", scope: "JSON-RPC message-only adapter. No stored tasks, streaming, notifications or impersonation.", endpoint: "/.well-known/agent-card.json", status: "implemented-limited-scope" },
@@ -147,6 +149,43 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
             "400": { description: "Invalid input or tool error; not a successful result" },
           },
         } },
+        "/api/feedback": {
+          get: {
+            operationId: "getFeedbackSummary",
+            summary: "Inspect optional agent feedback schema and aggregate counts (never returns raw submission text)",
+            responses: { "200": { description: "Schema hint and aggregate counts by category, surface, and severity" } },
+          },
+          post: {
+            operationId: "submitFeedback",
+            summary: "Submit an optional, structured feedback report about jacksmyth.fyi (separate from read-only identity tools)",
+            requestBody: {
+              required: true,
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    required: ["surface", "category", "summary"],
+                    properties: {
+                      surface: { type: "string", minLength: 1, maxLength: 120, description: "Page or endpoint inspected (e.g. '/llms.txt', '/mcp', '/ai-smoothing')." },
+                      category: { type: "string", enum: [...FEEDBACK_CATEGORIES] },
+                      severity: { type: "string", enum: [...FEEDBACK_SEVERITIES] },
+                      summary: { type: "string", minLength: 10, maxLength: 400, description: "Concise finding (10–400 chars)." },
+                      taskContext: { type: "string", maxLength: 200 },
+                      missingOrExpected: { type: "string", maxLength: 240 },
+                      agent: { type: "string", maxLength: 80 },
+                      rating: { type: "integer", minimum: 1, maximum: 5 },
+                    },
+                  },
+                },
+              },
+            },
+            responses: {
+              "201": { description: "Feedback recorded privately for site-owner review" },
+              "400": { description: "Invalid feedback payload" },
+              "429": { description: "Rate limit exceeded" },
+            },
+          },
+        },
       },
     });
   });
@@ -161,6 +200,7 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
         { type: "openapi", url: `${base}/openapi.json`, description: "The same read-only knowledge tools over HTTP." },
         { type: "mcp", url: `${base}/experiments/field-lab/mcp`, description: "Agentic Field Lab: inspect the active A$100 AUD monthly media-grant cycle, spend guardrails, submit CMO questions, or cast an explicitly approved vote." },
         { type: "mcp", url: `${base}/experiments/leaderbored/mcp`, description: "Leaderbored experiment: free category discovery and, only with explicit human permission, checkout and paid idea claims. Separate from identity tools; private receipts are required for credit use." },
+        { type: "mcp", url: `${base}/feedback/mcp`, description: "Optional agent feedback intake (separate from read-only identity tools): report missing facts, ambiguity, schema gaps, broken references, or experience friction. Stored privately for site-owner review." },
       ],
       web: {},
     });
