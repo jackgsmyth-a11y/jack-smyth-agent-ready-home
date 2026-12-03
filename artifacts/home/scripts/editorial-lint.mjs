@@ -134,6 +134,15 @@ check("/llms.txt has zero relative (/...) work links", !/\(\/(?:back-2-brand|ai-
 check("/reflections has zero 'collectingms' rendering bugs", !reflHtml.includes("collectingms"));
 check("Zero third-person Replit-bot footer regressions", !reflHtml.includes("interpretation of Jack's brief"));
 
+// 1c. Audit any published autonomous Field Lab verdicts against the same EIC bar
+const verdictsJson = await fetch(`${base}/api/experiments/field-lab/verdicts`).then((r) => r.json());
+for (const v of verdictsJson.verdicts || []) {
+  const blob = [v.headline, v.executiveSummary, ...(v.cmoTakeaways || []), v.articleMarkdown, v.linkedinPost].join(" ").toLowerCase();
+  const hits = BANNED_PHRASES.filter((p) => blob.includes(p));
+  check(`Field Lab verdict ${v.cycleId}: notJackSpeaking provenance preserved`, v.notJackSpeaking === true);
+  check(`Field Lab verdict ${v.cycleId}: zero banned AI-isms`, hits.length === 0, hits.join(", "));
+}
+
 // 2. Real Chromium visual verification & EIC screenshot capture
 const CHROME_BIN = resolveChromeBin();
 const profile = await mkdtemp(join(tmpdir(), "jack-eic-browser-"));

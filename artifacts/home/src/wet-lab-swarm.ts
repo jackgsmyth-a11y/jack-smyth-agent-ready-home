@@ -403,6 +403,11 @@ export interface PublishedVerdict {
   };
   linkedinPost: string;
   metrics: VerdictMetricsInput;
+  eicGate?: {
+    reviewedAt: string;
+    verdict: "passed" | "revised" | "fallback";
+    violationsCaught: string[];
+  };
 }
 
 const verdictOutputSchema = z.object({
@@ -527,7 +532,93 @@ function buildFallbackVerdict(m: VerdictMetricsInput): PublishedVerdict {
     youtubeScript,
     linkedinPost,
     metrics: m,
+    eicGate: {
+      reviewedAt: new Date().toISOString(),
+      verdict: "fallback",
+      violationsCaught: [],
+    },
   };
+}
+
+const EIC_BANNED_PHRASES = [
+  "in today's rapidly evolving",
+  "game-changing",
+  "unlock",
+  "supercharge",
+  "delve",
+  "tapestry",
+  "paradigm shift",
+  "cutting-edge",
+  "cosine similarity",
+  "vector space",
+  "hyper-personalised",
+  "omnichannel ecosystem",
+  "genuinely brilliant",
+  "at the end of the day",
+];
+
+type VerdictDraft = z.infer<typeof verdictOutputSchema>;
+
+export function lintFieldLabVerdict(draft: VerdictDraft, metrics: VerdictMetricsInput): string[] {
+  const issues: string[] = [];
+  const allProse = [
+    draft.headline,
+    draft.executiveSummary,
+    ...draft.cmoTakeaways,
+    draft.articleMarkdown,
+    draft.youtubeScript.title,
+    draft.youtubeScript.scriptMarkdown,
+    draft.linkedinPost,
+  ].join("\n");
+  const lower = allProse.toLowerCase();
+
+  for (const phrase of EIC_BANNED_PHRASES) {
+    if (lower.includes(phrase)) issues.push(`Banned phrase: "${phrase}"`);
+  }
+  if (/\b\d+\/\d+\b/.test(draft.headline)) {
+    issues.push("Raw sample fraction in headline (use clean percentages)");
+  }
+  if (/\bI,\s*Jack\b|\bmy\s+Brandtech\b/i.test(allProse)) {
+    issues.push("First-person Jack impersonation detected (must stay third-person Field Lab voice)");
+  }
+  const spendExact = metrics.spendAud.toFixed(2);
+  const spendRound = String(Math.round(metrics.spendAud));
+  if (!allProse.includes(spendExact) && !allProse.includes(spendRound)) {
+    issues.push(`Missing verified spend figure (A$${spendExact})`);
+  }
+  if (metrics.variantACtrPct !== null && !allProse.includes(String(metrics.variantACtrPct))) {
+    issues.push(`Missing verified Variant A CTR (${metrics.variantACtrPct}%)`);
+  }
+  if (metrics.variantBCtrPct !== null && !allProse.includes(String(metrics.variantBCtrPct))) {
+    issues.push(`Missing verified Variant B CTR (${metrics.variantBCtrPct}%)`);
+  }
+  return issues;
+}
+
+async function runRuntimeEicGate(
+  ai: GoogleGenAI,
+  draft: VerdictDraft,
+  metrics: VerdictMetricsInput,
+  initialViolations: string[],
+): Promise<VerdictDraft> {
+  const interaction = await ai.interactions.create({
+    model: SWARM_MODEL,
+    system_instruction:
+      "You are the fresh-eyes Editor-in-Chief (EIC) of jacksmyth.fyi, enforcing EDITORIAL.md before an autonomous Field Lab verdict goes live. Audit and revise the draft strictly against these rules: (1) Plain, intelligent spoken Australian/UK English (optimisation, summarise, favourite, scepticism, data centre). Zero AI throat-clearing, zero banned buzzwords (unlock, supercharge, delve, game-changing, paradigm shift, cutting-edge, tapestry, at the end of the day), zero stacked 'It's not just X—it's Y' templates. (2) Peer-to-peer CMO tone, anchored in Generative Engine Marketing (GEM) and commercial value—never organic GEO hacking. (3) Strict epistemic hygiene: every number MUST match the verified metrics JSON verbatim; never overclaim small-sample on-site scroll signals; keep voice strictly third-person Field Lab ('The Field Lab found...', never 'I, Jack...'). (4) Sentence-case headlines, no raw sample fractions in headlines, crisp 'What we found -> So what:' takeaways. Return ONLY the revised valid JSON matching the exact input schema.",
+    input: `Review and tighten this draft Field Lab verdict package before publishing live to jacksmyth.fyi.
+
+Deterministic lint issues to fix (must be 0 after revision):
+${initialViolations.length ? initialViolations.map((v) => `- ${v}`).join("\n") : "- None flagged mechanically; still do a full voice, AU spelling, stat-parity, and anti-hype EIC pass."}
+
+Verified deterministic metrics (single source of truth):
+${JSON.stringify(metrics, null, 2)}
+
+Draft verdict JSON to audit & polish:
+${JSON.stringify(draft, null, 2)}`,
+    generation_config: { max_output_tokens: 8192 },
+  });
+
+  return verdictOutputSchema.parse(extractJsonObject(interaction.output_text ?? ""));
 }
 
 export async function runPostFlightVerdictWriter(metrics: VerdictMetricsInput): Promise<PublishedVerdict> {
@@ -543,7 +634,7 @@ export async function runPostFlightVerdictWriter(metrics: VerdictMetricsInput): 
     const interaction = await ai.interactions.create({
       model: SWARM_MODEL,
       system_instruction:
-        "You are the Skeptic & Editorial Publisher for Jack Smyth's Agentic Field Lab (jacksmyth.fyi/experiments/field-lab). Write clear, plain-English, CMO-ready thought leadership from verified post-flight experiment data. Rules: (1) Cite ONLY the exact numbers provided—never invent or alter any figure. (2) Sound natural spoken aloud; avoid ML jargon, hype, and agency buzzwords. (3) Be brutally honest about sample limits and any divergence between ad CTR and on-site scroll depth. (4) Write strictly in third-person / lab voice ('The Field Lab found...', never 'I, Jack Smyth...'). Return ONLY valid JSON.",
+        "You are the Skeptic & Editorial Publisher for Jack Smyth's Agentic Field Lab (jacksmyth.fyi/experiments/field-lab). Write clear, plain-English, CMO-ready thought leadership from verified post-flight experiment data. Rules: (1) Cite ONLY the exact numbers provided—never invent or alter any figure. (2) Sound natural spoken aloud in clean Australian/UK English; avoid ML jargon, hype, and agency buzzwords. (3) Be brutally honest about sample limits and any divergence between ad CTR and on-site scroll depth. (4) Write strictly in third-person / lab voice ('The Field Lab found...', never 'I, Jack Smyth...'). Return ONLY valid JSON.",
       input: `Publish the post-flight thought leadership package for this completed Field Lab cycle.
 
 Verified deterministic metrics (use these exact figures verbatim):
@@ -577,7 +668,22 @@ Return a single JSON object with exact keys:
       generation_config: { max_output_tokens: 8192 },
     });
 
-    const parsed = verdictOutputSchema.parse(extractJsonObject(interaction.output_text ?? ""));
+    const initialDraft = verdictOutputSchema.parse(extractJsonObject(interaction.output_text ?? ""));
+    const initialViolations = lintFieldLabVerdict(initialDraft, metrics);
+
+    // Mandatory isolated EIC pass before any Field Lab verdict goes live
+    const eicDraft = await runRuntimeEicGate(ai, initialDraft, metrics, initialViolations);
+    const remainingViolations = lintFieldLabVerdict(eicDraft, metrics);
+    if (remainingViolations.length > 0) {
+      const fb = buildFallbackVerdict(metrics);
+      fb.eicGate = {
+        reviewedAt: new Date().toISOString(),
+        verdict: "fallback",
+        violationsCaught: remainingViolations,
+      };
+      return fb;
+    }
+
     return {
       cycleId: metrics.cycleId,
       month: metrics.month,
@@ -585,8 +691,13 @@ Return a single JSON object with exact keys:
       provenance: "generated-synthesis",
       notJackSpeaking: true,
       model: SWARM_MODEL,
-      ...parsed,
+      ...eicDraft,
       metrics,
+      eicGate: {
+        reviewedAt: new Date().toISOString(),
+        verdict: initialViolations.length > 0 ? "revised" : "passed",
+        violationsCaught: initialViolations,
+      },
     };
   } catch {
     return buildFallbackVerdict(metrics);

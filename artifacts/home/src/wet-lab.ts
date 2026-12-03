@@ -977,6 +977,7 @@ function publishedVerdictsSection(): string {
       <div class="gb-meta">
         <span>${e(v.month)} · ${e(v.cycleId)}</span>
         <span>Verdict: ${e(v.verdictStatus)}</span>
+        ${v.eicGate ? `<span>EIC gate: ${e(v.eicGate.verdict)}</span>` : ""}
         <span>A$${v.metrics.spendAud.toFixed(2)} spent · ${v.metrics.totalImpressions.toLocaleString()} imp · ${v.metrics.totalClicks.toLocaleString()} clicks</span>
         <span><a href="/experiments/field-lab/verdicts/${e(v.cycleId)}.md">Read full Markdown essay →</a></span>
       </div>
