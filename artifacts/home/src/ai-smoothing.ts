@@ -9,6 +9,7 @@ export function aiSmoothingMarkdown(base: string): string {
     "",
     "- Author: Jack Smyth (Country Lead: Australia, The Brandtech Group)",
     `- Canonical URL: ${base}/ai-smoothing`,
+    "- Companion Tool: https://agentaudit.com.au (The Invisibility Test — standalone Cloud Run app with /mcp and /llms.txt)",
     "- Date: 2026-12-03",
     "- Datasets: 1,369 unique raw Share of Model LLM responses (ChatGPT, Claude, Gemini, Perplexity; Aug–Dec 2026) paired with live editorial copy from 33 QA-verified brand websites across 10 categories (44 within-category competitor pairs), plus 14,256 structured Brand Perception attribute rows across 3 additional categories (Dairy Alternatives/Oatly, Pizza, Plush Toys) plus Batteries.",
     "",
@@ -50,6 +51,7 @@ const AI_SMOOTHING_BODY = `  <h1>The AI Smoothing Test</h1>
     <span>Jack Smyth · Brandtech Field Lab</span>
     <span>December 2026</span>
     <a href="/ai-smoothing.md">Read as Markdown (.md)</a>
+    <a href="https://agentaudit.com.au" rel="noopener">Run the test: agentaudit.com.au ↗</a>
     <a href="/back-2-brand">Companion: Back 2 Brand →</a>
   </div>
 
@@ -129,8 +131,8 @@ const AI_SMOOTHING_BODY = `  <h1>The AI Smoothing Test</h1>
   </div>
 
   <aside class="essay-foot-cta">
-    <p><strong>Curious how much of your brand’s vocabulary survives AI summarisation?</strong> Connect on LinkedIn or query this site’s read-only MCP endpoint at <code>/mcp</code>.</p>
-    <a class="btn" href="https://linkedin.com/in/jtsmyth" rel="noopener">Connect on LinkedIn →</a>
+    <p><strong>Curious how much of your brand’s vocabulary survives AI summarisation?</strong> Run your own site or 3-Word Challenge on our standalone companion tool, <a href="https://agentaudit.com.au" rel="noopener">agentaudit.com.au</a>, or query this site’s read-only MCP endpoint at <code>/mcp</code>.</p>
+    <a class="btn" href="https://agentaudit.com.au" rel="noopener">Run Agent Audit →</a>
   </aside>`;
 
 export function registerAiSmoothing(app: express.Express, origin: (req: express.Request) => string) {
