@@ -725,7 +725,7 @@ body[data-lens=agent] .experiment .picker a[aria-current=true],body[data-lens=ag
 .research-strip{margin:28px 0 32px}
 .research-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:14px}
 .research-head h2{font:600 var(--text-body) var(--mono);color:var(--mut);margin:0;letter-spacing:-.01em}
-.research-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .research-card{border:1px solid var(--line);border-radius:14px;padding:22px 24px;background:var(--card);display:flex;flex-direction:column;gap:10px}
 .research-card.featured{border-left:4px solid var(--lemon)}
 .research-card .r-meta{font:500 var(--text-sm) var(--mono);color:var(--mut)}
@@ -764,13 +764,18 @@ ${view ? view.body : `
     </div>
   </div>
 </div>
-<div class="research-strip" id="research" data-agent-spec="LATEST RESEARCH: /ai-smoothing (.md) · /back-2-brand (.md)">
+<div class="research-strip" id="research" data-agent-spec="LATEST RESEARCH: /content-or-creator (.md) · /ai-smoothing (.md) · /back-2-brand (.md)">
   <div class="research-head">
     <h2>Latest empirical research</h2>
     <span class="r-meta">Brandtech Field Lab · December 2026</span>
   </div>
   <div class="research-grid">
     <article class="research-card featured">
+      <h3><a href="/content-or-creator">Content or creator?</a></h3>
+      <p>Content is the gatekeeper (<strong>82%</strong> within-creator answer win), cross-platform legitimacy is the multiplier (<strong>2.3×</strong>), and Meta Partnership Ads lift YouTube citations <strong>2.9×</strong>.</p>
+      <span class="r-meta">2,409 AU videos · 403 social profiles · 113 Gemini Decision scores</span>
+    </article>
+    <article class="research-card">
       <h3><a href="/ai-smoothing">The AI Smoothing Test</a></h3>
       <p>Brands spend millions sounding distinct. AI strips out <strong>72%</strong> of signature website vocabulary and keeps only buying-job shorthand.</p>
       <span class="r-meta">1,369 live AI answers · 10 categories · 44 rival pairs</span>
@@ -965,6 +970,7 @@ if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scr
     <input id="cmd-filter" type="search" placeholder="Jump to an experiment, protocol, or MCP tool…" autocomplete="off" autofocus>
   </div>
   <div class="cmd-list">
+    <a class="cmd-item" data-cmd-item href="/content-or-creator"><span>Read Content or creator? (Dec 2026)</span><code>GET /content-or-creator.md</code></a>
     <a class="cmd-item" data-cmd-item href="/ai-smoothing"><span>Read The AI Smoothing Test (Dec 2026)</span><code>GET /ai-smoothing.md</code></a>
     <a class="cmd-item" data-cmd-item href="/back-2-brand"><span>Read B2A is really Back 2 Brand (Dec 2026)</span><code>GET /back-2-brand.md</code></a>
     <a class="cmd-item" data-cmd-item href="/experiments/field-lab"><span>Inspect Agentic Field Lab (Cycle 01)</span><code>field_lab_get_cycle</code></a>

@@ -14,6 +14,7 @@ import { registerTelemetry } from "./telemetry.js";
 import { registerSelfOpt } from "./self-opt.js";
 import { registerBack2Brand } from "./back-2-brand.js";
 import { registerAiSmoothing } from "./ai-smoothing.js";
+import { registerContentOrCreator } from "./content-or-creator.js";
 import { registerFeedback } from "./feedback.js";
 import { BETS, CLAIMS, SITE, SOURCES, SOURCE_GAPS, STYLE_PRINCIPLES, VIDEO_BRIEFS, WORKS, type Bet } from "./knowledge.js";
 
@@ -70,6 +71,7 @@ registerExperiments(app, origin);
 registerSelfOpt(app, origin);
 registerBack2Brand(app, origin);
 registerAiSmoothing(app, origin);
+registerContentOrCreator(app, origin);
 registerFeedback(app, origin);
 app.get("/webmcp.js", (_req, res) => res.type("text/javascript").send(webmcpScript));
 app.get("/home-ui.js", (_req, res) => {
@@ -281,6 +283,7 @@ app.get("/agents.md", (req, res) => {
     "Resources: jack://identity/profile, jack://experiments/catalog, jack://style/principles.",
     "Preserve SOURCED and GENERATED SYNTHESIS labels. Do not present generated advice as Jack's own words.", "",
     "## Empirical Research Essays (Canonical Markdown)",
+    `- Content or creator: what actually wins an AI citation?: ${base}/content-or-creator (Markdown: ${base}/content-or-creator.md)`,
     `- The AI Smoothing Test: ${base}/ai-smoothing (Markdown: ${base}/ai-smoothing.md)`,
     `- B2A is really Back 2 Brand: ${base}/back-2-brand (Markdown: ${base}/back-2-brand.md)`, "",
     ...EXPERIMENTS.map(x => `## ${x.title} / ${x.bet}\n${x.role}\nHuman experience: ${base}${x.path}\nAgent guide: ${base}${x.machineContent}\n`),
@@ -298,7 +301,7 @@ const SITEMAP_LASTMOD = new Date().toISOString().slice(0, 10);
 app.get("/sitemap.xml", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
   const b = origin(req);
-  const paths = ["/", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/privacy", "/llms.txt", "/agents.md", "/knowledge.json", ...EXPERIMENTS.flatMap(x => [x.path, x.machineContent])];
+  const paths = ["/", "/content-or-creator", "/content-or-creator.md", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/privacy", "/llms.txt", "/agents.md", "/knowledge.json", ...EXPERIMENTS.flatMap(x => [x.path, x.machineContent])];
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${b}${p}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`).join("")}</urlset>`,
   );
