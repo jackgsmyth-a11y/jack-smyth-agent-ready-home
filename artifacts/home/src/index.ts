@@ -8,8 +8,9 @@ import { page } from "./site.js";
 import { registerProtocols } from "./protocols.js";
 import { webmcpScript } from "./webmcp.js";
 import { homeClientScript } from "./home-client.js";
-import { registerExperiments, EXPERIMENTS } from "./experiments.js";
-import { registerWetLab } from "./wet-lab.js";
+import { registerExperiments, experimentMarkdown, EXPERIMENTS } from "./experiments.js";
+import { registerWetLab, wetLabMarkdown } from "./wet-lab.js";
+import { registeredEssays } from "./essay.js";
 import { registerTelemetry } from "./telemetry.js";
 import { registerSelfOpt } from "./self-opt.js";
 import { registerBack2Brand } from "./back-2-brand.js";
@@ -220,7 +221,11 @@ app.get("/work/:id.md", (req, res) => {
   const refs = w.sources
     .map((id) => SOURCES.find((s) => s.id === id))
     .filter((s) => s && s.id !== "s-owner");
+  const relatedWork = WORKS.filter((item) => item.bet === w.bet && item.id !== w.id);
+  const matchingExp = EXPERIMENTS.find((x) => w.url === x.path);
   const lines = [
+    `← [All pages](${base}/llms.txt) · [Agent guide](${base}/agents.md)`,
+    "",
     `# ${w.title}`,
     "",
     `- ID: ${w.id}`,
@@ -228,6 +233,7 @@ app.get("/work/:id.md", (req, res) => {
     `- Bet: ${w.bet}`,
     `- Status: ${w.status}`,
     ...(absUrl ? [`- URL: ${absUrl}`] : []),
+    ...(matchingExp ? [`- Experiment guide (Markdown): ${base}${matchingExp.machineContent}`] : []),
     ...(w.authors?.length ? [`- Published authors: ${w.authors.join(", ")}`] : []),
     ...(w.relationship ? [`- Relationship: ${w.relationship}`] : []),
     ...(w.access ? [`- Access: ${w.access}`] : []),
@@ -237,6 +243,13 @@ app.get("/work/:id.md", (req, res) => {
     "",
     "## Sources",
     ...refs.map((s) => `- ${s!.title} (${s!.publisher}${s!.date ? `, ${s!.date}` : ""}): ${s!.url}`),
+    ...(relatedWork.length
+      ? [
+          "",
+          `## Related ${w.bet} work (Markdown)`,
+          ...relatedWork.map((item) => `- [${item.title}](${base}/work/${item.id}.md)`),
+        ]
+      : []),
     "",
     `Canonical knowledge base: ${base}/knowledge.json`,
   ];
@@ -248,7 +261,15 @@ function markdown(base: string) {
   const L: string[] = [];
   L.push(`# ${SITE.name}`, "", `> ${SITE.tagline}`, "", SITE.canonicalNote, "");
   L.push("## How to use this site", `- MCP server (Streamable HTTP, read-only, no auth): ${base}/mcp`, `- Fetch-only GET tool mirrors: ${base}/api/tools/search?q=YouTube and ${base}/api/tools/apply_strategy?brief=...`, `- Static work item Markdown pages: ${base}/work/<id>.md (e.g. ${base}/work/w-fwf.md)`, `- Full structured knowledge base: ${base}/knowledge.json`, `- Server cards: ${base}/.well-known/mcp.json, ${base}/.well-known/field-lab-mcp.json, and ${base}/.well-known/feedback-mcp.json`, `- Optional agent feedback (separate write surface for missing facts, schema gaps, or friction): POST ${base}/api/feedback or MCP ${base}/feedback/mcp`, `- Personal Agent Protocol (Poppy 1.0, signed-out): ${base}/.well-known/poppy.json`, `- A2A 1.0 message-only adapter: ${base}/.well-known/agent-card.json`, `- OpenAPI: ${base}/openapi.json`, `- Protocol scope: ${base}/protocols.json`, "- Items marked [generated synthesis] are not Jack Smyth's words.", "");
-  L.push("## Experiments make the bets tangible", ...EXPERIMENTS.map(x => `- ${x.title} (${x.bet}): ${base}${x.path} — ${x.role} Agent guide: ${base}${x.machineContent}`), "The identity MCP remains read-only. The Agentic Field Lab's dedicated MCP lives at /experiments/field-lab/mcp (inspect the A$100 AUD monthly media-grant cycle, spend guardrails, submit CMO questions, or cast an approved vote). Leaderbored's separate transactional MCP lives under /experiments/leaderbored/mcp and requires explicit human permission for payment and credit use.", "");
+  const essays = registeredEssays();
+  if (essays.length) {
+    L.push(
+      "## Empirical Research Essays",
+      ...essays.map((e) => `- [${e.title.replace(/ · Jack Smyth$/, "")}](${base}${e.path}.md): ${e.description}`),
+      "",
+    );
+  }
+  L.push("## Experiments make the bets tangible", ...EXPERIMENTS.map(x => `- [${x.title}](${base}${x.machineContent}) (${x.bet}): ${base}${x.path} — ${x.role} Agent guide: ${base}${x.machineContent}`), "The identity MCP remains read-only. The Agentic Field Lab's dedicated MCP lives at /experiments/field-lab/mcp (inspect the A$100 AUD monthly media-grant cycle, spend guardrails, submit CMO questions, or cast an approved vote). Leaderbored's separate transactional MCP lives under /experiments/leaderbored/mcp and requires explicit human permission for payment and credit use.", "");
   L.push("## Identity");
   CLAIMS.filter((c) => c.bet === "identity").forEach((c) => L.push(`- ${c.text}`));
   (Object.keys(BETS) as Bet[]).forEach((b) => {
@@ -259,15 +280,59 @@ function markdown(base: string) {
       L.push(`- ${c.kind === "quote" ? `“${c.text}”` : c.text}${tag}${refs ? ` (${refs})` : ""}`);
     });
     L.push("", "Work:");
-    WORKS.filter((w) => w.bet === b).forEach((w) => L.push(`- ${w.title}${w.url ? ` (${absUrl(base, w.url)})` : ""}: ${w.summary}${w.authors ? ` Published authors: ${w.authors.join(", ")}.` : ""}${w.relationship ? ` Relationship: ${w.relationship}` : ""}`));
+    WORKS.filter((w) => w.bet === b).forEach((w) => L.push(`- [${w.title}](${base}/work/${w.id}.md)${w.url ? ` (${absUrl(base, w.url)})` : ""}: ${w.summary}${w.authors ? ` Published authors: ${w.authors.join(", ")}.` : ""}${w.relationship ? ` Relationship: ${w.relationship}` : ""}`));
   });
   L.push("", "## Work with Jack Smyth & The Brandtech Group", "- Role: Country Lead: Australia, The Brandtech Group (https://thebrandtechgroup.com)", "- Profile & contact: https://linkedin.com/in/jtsmyth", "- Focus for CMOs: Share of Model measurement, Generative Engine Marketing (GEM), Brand-to-Agent (B2A) readiness, and autonomous agentic marketing experiments.");
   L.push("", "## Source gaps", ...SOURCE_GAPS.map((g) => `- ${g}`));
+  L.push("", "## Optional", `- [Full site bundle (llms-full.txt)](${base}/llms-full.txt): Everything on this site in one markdown file — identity, three bets, full empirical research essays, and experiment guides. Long — read the individual .md pages above instead when context is short.`);
   return L.join("\n") + "\n";
+}
+function fullMarkdown(base: string) {
+  const parts: string[] = [
+    `# ${SITE.name} — full index`,
+    "",
+    `> ${SITE.tagline}`,
+    "",
+    `The short router index is at ${base}/llms.txt.`,
+    "",
+    "---",
+    "",
+    markdown(base).trimEnd(),
+  ];
+  const essays = registeredEssays();
+  if (essays.length) {
+    parts.push("", "---", "", "## Full Empirical Research Essays");
+    for (const essay of essays) {
+      parts.push("", "---", "", essay.markdown(base).trimEnd());
+    }
+  }
+  parts.push(
+    "",
+    "---",
+    "",
+    "## Full Experiment Guides",
+    "",
+    "---",
+    "",
+    experimentMarkdown("facts-with-flair", base).trimEnd(),
+    "",
+    "---",
+    "",
+    experimentMarkdown("leaderbored", base).trimEnd(),
+    "",
+    "---",
+    "",
+    wetLabMarkdown(base).trimEnd(),
+  );
+  return parts.join("\n") + "\n";
 }
 app.get("/llms.txt", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
   res.type("text/plain; charset=utf-8").send(markdown(origin(req)));
+});
+app.get("/llms-full.txt", (req, res) => {
+  res.set("Cache-Control", PUBLIC_CACHE);
+  res.type("text/plain; charset=utf-8").send(fullMarkdown(origin(req)));
 });
 app.get("/index.md", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
@@ -290,18 +355,18 @@ app.get("/agents.md", (req, res) => {
     "## Action boundary", "Leaderbored's transactional MCP is /experiments/leaderbored/mcp. Browse free; never request checkout or spend credits without explicit human permission. Private receipts are bearer credentials and must not be logged, shared, or put in URLs. After an interrupted claim, reuse its request ID; after a reload, inspect saved history before requesting a new idea.",
     "The Agentic Field Lab has its own MCP at /experiments/field-lab/mcp for reading the active A$100 AUD monthly media-grant cycle (modelled on frontier AI research teams pitching for compute), inspecting hard-coded spend guardrails, submitting CMO research questions, and casting approved votes.",
     "Optional agent feedback lives on a separate write surface at POST /api/feedback and MCP /feedback/mcp (server card: /.well-known/feedback-mcp.json). Use it only if you encounter missing facts, ambiguity, schema gaps, broken references, or experience friction; submissions are stored privately for Jack Smyth to review.", "",
-    "## Discovery", `Poppy 1.0: ${base}/.well-known/poppy.json`, `A2A 1.0 message-only identity adapter: ${base}/.well-known/agent-card.json`, `Read-only OpenAPI: ${base}/openapi.json`, `Exact implementation scope: ${base}/protocols.json`,
+    "## Discovery", `Short index: ${base}/llms.txt`, `Full markdown bundle: ${base}/llms-full.txt`, `Poppy 1.0: ${base}/.well-known/poppy.json`, `A2A 1.0 message-only identity adapter: ${base}/.well-known/agent-card.json`, `Read-only OpenAPI: ${base}/openapi.json`, `Exact implementation scope: ${base}/protocols.json`,
   ].join("\n"));
 });
 app.get("/robots.txt", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
-  res.type("text/plain").send(`User-agent: *\nAllow: /\n\nSitemap: ${origin(req)}/sitemap.xml\n`);
+  res.type("text/plain").send(`User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n\nSitemap: ${origin(req)}/sitemap.xml\n`);
 });
 const SITEMAP_LASTMOD = new Date().toISOString().slice(0, 10);
 app.get("/sitemap.xml", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
   const b = origin(req);
-  const paths = ["/", "/content-or-creator", "/content-or-creator.md", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/privacy", "/llms.txt", "/agents.md", "/knowledge.json", ...EXPERIMENTS.flatMap(x => [x.path, x.machineContent])];
+  const paths = ["/", "/content-or-creator", "/content-or-creator.md", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/privacy", "/llms.txt", "/llms-full.txt", "/agents.md", "/knowledge.json", ...EXPERIMENTS.flatMap(x => [x.path, x.machineContent])];
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${b}${p}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`).join("")}</urlset>`,
   );

@@ -662,6 +662,8 @@ function enrichVerdictWithVideo(v: PublishedVerdict) {
 export function verdictMarkdown(v: PublishedVerdict, base: string): string {
   const video = PUBLISHED_VERDICT_VIDEOS[v.cycleId];
   return [
+    `← [Agentic Field Lab](${base}/experiments/field-lab.md) · [All pages](${base}/llms.txt)`,
+    "",
     `# ${v.headline}`,
     "",
     `Cycle: ${v.cycleId} (${v.month}) | Status: ${v.verdictStatus} | Published: ${v.publishedAt}`,
@@ -702,6 +704,8 @@ export function verdictMarkdown(v: PublishedVerdict, base: string): string {
 export function wetLabMarkdown(base: string) {
   const c = activeCycle;
   const lines = [
+    `← [All pages](${base}/llms.txt) · [Agent guide](${base}/agents.md)`,
+    "",
     "# Agentic Field Lab",
     "",
     "Bet: multimodality (cross-cutting: differentiation, multimodality, anticipation)",
@@ -763,6 +767,10 @@ export function wetLabMarkdown(base: string) {
       : []),
     "",
     `Note: Cycle 01 mode is currently ${c.mode} (${c.status}). Spend limits are enforced in code and in Google Ads campaign caps.`,
+    "",
+    "## Other experiments (Markdown)",
+    `- [Facts with Flair](${base}/experiments/facts-with-flair.md) (differentiation)`,
+    `- [Leaderbored](${base}/experiments/leaderbored.md) (anticipation)`,
   ];
   return lines.join("\n") + "\n";
 }

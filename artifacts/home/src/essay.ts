@@ -19,9 +19,29 @@ export interface EssaySpec {
 }
 
 const registeredPaths = new Set<string>();
+const registeredSpecs: EssaySpec[] = [];
 
 export function registeredEssayPaths(): string[] {
   return [...registeredPaths];
+}
+
+export function registeredEssays(): readonly EssaySpec[] {
+  return registeredSpecs;
+}
+
+function renderEssayMarkdown(spec: EssaySpec, base: string): string {
+  const body = spec.markdown(base).trimEnd();
+  const crumb = `← [All pages](${base}/llms.txt) · [All research](${base}/agents.md)\n\n`;
+  const siblings = registeredSpecs.filter((other) => other.path !== spec.path);
+  const related = [
+    "",
+    "---",
+    "",
+    "## Related Markdown",
+    ...siblings.map((other) => `- [${other.title.replace(/ · Jack Smyth$/, "")}](${base}${other.path}.md)`),
+    `- [Full site bundle (llms-full.txt)](${base}/llms-full.txt)`,
+  ].join("\n");
+  return `${crumb}${body}${related}\n`;
 }
 
 export function essayStyles(nonce: string): string {
@@ -70,10 +90,13 @@ export function registerEssay(
 ) {
   const mdPath = `${spec.path}.md`;
   registeredPaths.add(spec.path);
+  if (!registeredSpecs.some((s) => s.path === spec.path)) {
+    registeredSpecs.push(spec);
+  }
 
   app.get(mdPath, (req, res) => {
     res.set("Cache-Control", PUBLIC_CACHE);
-    res.type("text/markdown; charset=utf-8").send(spec.markdown(origin(req)));
+    res.type("text/markdown; charset=utf-8").send(renderEssayMarkdown(spec, origin(req)));
   });
 
   app.get(spec.path, (req, res) => {
@@ -81,7 +104,7 @@ export function registerEssay(
     res.set("Cache-Control", PUBLIC_CACHE);
     res.set("Link", `<${mdPath}>; rel="alternate"; type="text/markdown"`);
     if ((req.headers.accept || "").includes("text/markdown")) {
-      res.type("text/markdown; charset=utf-8").send(spec.markdown(origin(req)));
+      res.type("text/markdown; charset=utf-8").send(renderEssayMarkdown(spec, origin(req)));
       return;
     }
     const nonce = res.locals.nonce;

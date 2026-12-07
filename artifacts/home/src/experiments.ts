@@ -50,7 +50,20 @@ export function experimentMarkdown(id: string, base: string) {
   const modelLine = id === "leaderbored"
     ? "Powered natively on Google Cloud with Gemini (gemini-2.5-flash) and Stripe."
     : "Powered by Flint from Springboards: https://springboards.ai/models/flint-alpha";
-  const lines = [`# ${exp.title}`, "", `Bet: ${exp.bet}`, `Canonical experience: ${base}${exp.path}`, "", exp.question, exp.role, "", modelLine, ""];
+  const lines = [
+    `← [All pages](${base}/llms.txt) · [Agent guide](${base}/agents.md)`,
+    "",
+    `# ${exp.title}`,
+    "",
+    `Bet: ${exp.bet}`,
+    `Canonical experience: ${base}${exp.path}`,
+    "",
+    exp.question,
+    exp.role,
+    "",
+    modelLine,
+    "",
+  ];
   if (id === "facts-with-flair") {
     lines.push("## Compare before generating", `Read the same dated examples shown to humans: ${base}/api/experiments/facts-with-flair/examples`, flair.methodology, "");
     for (const x of flair.examples) lines.push(`### ${x.productName}`, `Source: ${x.sourceUrl} (checked ${x.sourceCheckedAt})`, `Source excerpt: ${x.sourceExcerpt}`, `Reframing: ${x.description}`, `What changed: ${x.meaningfulChange}`, "");
@@ -58,7 +71,14 @@ export function experimentMarkdown(id: string, base: string) {
   } else {
     lines.push("## Delegation, with a boundary", "Ten credits cost A$1.00. Each saved idea costs one credit and contains a concept, an execution and a distinction. The human must approve payment and each authorised credit use.", `Transactional MCP (separate from the read-only identity MCP): ${base}/experiments/leaderbored/mcp`, "Use only catalogue/category/trend tools without approval. Checkout and claim require explicit human permission. Receipts are private bearer credentials: never log them or put them in URLs.", `Category reference data: ${base}/api/experiments/leaderbored/categories`, "All category patterns are sample data, not independent advertising research.", "Concepts are not resold inside Leaderbored. Originality elsewhere, IP exclusivity and campaign results are not guaranteed.", "Leaderbored runs natively on Cloud Run, Firestore, Stripe and Gemini. Stripe checkout is a deliberate external hand-off. Return to this experiment to verify and use credits.", "A receipt remains in browser memory for the current page only; back it up privately before leaving.");
   }
-  lines.push("", `Hosting: ${exp.service}`);
+  const others = EXPERIMENTS.filter(x => x.id !== id);
+  lines.push(
+    "",
+    `Hosting: ${exp.service}`,
+    "",
+    "## Other experiments (Markdown)",
+    ...others.map(x => `- [${x.title}](${base}${x.machineContent}) (${x.bet})`),
+  );
   return lines.join("\n") + "\n";
 }
 function flairBody(selected?: string) {

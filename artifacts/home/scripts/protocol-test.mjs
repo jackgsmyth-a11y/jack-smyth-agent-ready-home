@@ -39,7 +39,15 @@ const ld = JSON.parse(html.match(/<script[^>]*type="application\/ld\+json">([\s\
 check("HBR JSON-LD uses published authors, not Jack", ld["@graph"].filter(n => n.url?.includes("hbr.org")).every(n => Array.isArray(n.author) && !JSON.stringify(n.author).includes("#jack")));
 check("WebMCP declarative search form annotated", html.includes('toolname="search_knowledge_form"') && html.includes('toolparamdescription='));
 check("WebMCP progressive enhancement included", html.includes('src="/webmcp.js"'));
-await get("/robots.txt"); await get("/sitemap.xml"); await get("/index.md");
+const robots = await (await get("/robots.txt")).text();
+check("robots.txt advertises Content-Signal for search, ai-input, and ai-train", robots.includes("Content-Signal: search=yes, ai-input=yes, ai-train=yes"));
+await get("/sitemap.xml"); await get("/index.md");
+const llmsFull = await (await get("/llms-full.txt")).text();
+check("llms-full.txt bundles short index, full essays, and experiment guides", llmsFull.includes("## Full Empirical Research Essays") && llmsFull.includes("## Full Experiment Guides") && llmsFull.includes("# Agentic Field Lab") && llmsFull.includes("Content or creator"));
+const essayMd = await (await get("/content-or-creator.md")).text();
+check("Essay Markdown has breadcrumb and sibling .md cross-links", essayMd.startsWith(`← [All pages](${base}/llms.txt)`) && essayMd.includes("## Related Markdown") && essayMd.includes(`${base}/ai-smoothing.md`));
+const expMd = await (await get("/experiments/facts-with-flair.md")).text();
+check("Experiment Markdown has breadcrumb and sibling .md cross-links", expMd.startsWith(`← [All pages](${base}/llms.txt)`) && expMd.includes("## Other experiments (Markdown)") && expMd.includes(`${base}/experiments/leaderbored.md`));
 
 const poppy = await json("/.well-known/poppy.json");
 check("Poppy version, organization and at least one channel", poppy.protocol_version === "1.0" && poppy.organization.name === "Jack Smyth" && poppy.apis.length >= 1);
@@ -62,7 +70,7 @@ check("GET /api/tools/search mirror returns sourced results with noindex", getSe
 const getStrat = await get("/api/tools/apply_strategy?brief=Invisible+in+AI+Overviews");
 check("GET /api/tools/apply_strategy mirror returns labelled synthesis", getStrat.headers.get("x-robots-tag") === "noindex" && JSON.parse((await getStrat.json()).content[0].text).label.includes("GENERATED SYNTHESIS"));
 const workMd = await (await get("/work/w-fwf.md")).text();
-check("Static work Markdown page renders provenance and sources", workMd.includes("# Facts with Flair") && workMd.includes("## Sources"));
+check("Static work Markdown page renders breadcrumb, provenance, sources, and .md cross-links", workMd.startsWith(`← [All pages](${base}/llms.txt)`) && workMd.includes("# Facts with Flair") && workMd.includes("## Sources") && workMd.includes(`/experiments/facts-with-flair.md`));
 const mcpGetHint = await fetch(base + "/mcp");
 check("GET /mcp returns 405 with discovery hints", mcpGetHint.status === 405 && (await mcpGetHint.json()).error.data.get_mirrors.search.includes("/api/tools/search"));
 const fieldLabCard = await json("/.well-known/field-lab-mcp.json");
