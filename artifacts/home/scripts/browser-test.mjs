@@ -1,31 +1,16 @@
-import { spawn } from "node:child_process";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { resolveChromeBin } from "./browser-driver.mjs";
+import { launchChromeCdp, wait } from "./browser-driver.mjs";
 
 // Uses real Chromium/Chrome over CDP, with no mocked WebMCP object.
-const CHROME_BIN = resolveChromeBin();
 const base = process.argv[2] || "http://127.0.0.1:5173";
-const profile = await mkdtemp(join(tmpdir(), "jack-browser-"));
-const chrome = spawn(CHROME_BIN, [
-  "--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
-  "--enable-experimental-web-platform-features", "--enable-features=WebMCPTesting",
-  "--enable-blink-features=WebMCP", "--remote-debugging-port=9227",
-  `--user-data-dir=${profile}`, "about:blank",
-], { stdio: "ignore" });
-const wait = ms => new Promise(r => setTimeout(r, ms));
 let socket, count = 0;
 function check(name, condition) { assert.ok(condition, name); count++; console.log(`PASS  ${name}`); }
+const { tab, cleanup } = await launchChromeCdp({
+  label: "browser-test",
+  extraArgs: ["--enable-experimental-web-platform-features", "--enable-features=WebMCPTesting", "--enable-blink-features=WebMCP"],
+});
 try {
-  let pages;
-  for (let i = 0; i < 40; i++) {
-    try { pages = await (await fetch("http://127.0.0.1:9227/json")).json(); break; }
-    catch { await wait(150); }
-  }
-  assert.ok(pages?.length, "Chromium CDP ready");
-  const tab = pages.find(p => p.type === "page" && p.url === "about:blank") || pages.find(p => p.type === "page");
   assert.ok(tab, "Normal browser tab found");
   socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise(r => socket.addEventListener("open", r, { once: true }));
@@ -133,5 +118,5 @@ try {
   check("No uncaught browser exceptions", exceptions.length === 0);
   console.log(`\n${count}/${count} browser checks passed.`);
 } finally {
-  socket?.close(); chrome.kill(); await wait(200); await rm(profile, { force: true, recursive: true }).catch(() => {});
+  socket?.close(); await cleanup();
 }

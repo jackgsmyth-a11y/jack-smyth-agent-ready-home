@@ -1,9 +1,6 @@
-import { spawn } from "node:child_process";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { resolveChromeBin } from "./browser-driver.mjs";
+import { launchChromeCdp, wait } from "./browser-driver.mjs";
 
 const base = process.argv[2] || "http://127.0.0.1:5173";
 let count = 0;
@@ -144,24 +141,12 @@ for (const v of verdictsJson.verdicts || []) {
 }
 
 // 2. Real Chromium visual verification & EIC screenshot capture
-const CHROME_BIN = resolveChromeBin();
-const profile = await mkdtemp(join(tmpdir(), "jack-eic-browser-"));
-const chrome = spawn(CHROME_BIN, [
-  "--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
-  "--remote-debugging-port=9229", `--user-data-dir=${profile}`, "about:blank",
-], { stdio: "ignore" });
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const { tab, cleanup } = await launchChromeCdp({ label: "eic-browser" });
 let socket;
 const screenshots = [];
 
 try {
-  let pages;
-  for (let i = 0; i < 40; i++) {
-    try { pages = await (await fetch("http://127.0.0.1:9229/json")).json(); break; }
-    catch { await wait(150); }
-  }
-  assert.ok(pages?.length, "Chromium CDP ready for editorial lint");
-  const tab = pages.find((p) => p.type === "page" && p.url === "about:blank") || pages.find((p) => p.type === "page");
+  assert.ok(tab, "Chromium CDP ready for editorial lint");
   socket = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((r) => socket.addEventListener("open", r, { once: true }));
   let seq = 0;
@@ -242,6 +227,5 @@ try {
   console.log(`\n${count} editorial lint & visual checks passed.`);
 } finally {
   socket?.close();
-  chrome.kill();
-  await rm(profile, { recursive: true, force: true }).catch(() => {});
+  await cleanup();
 }

@@ -1550,7 +1550,7 @@ export function buildFieldLabHealth() {
   const variantsAligned = Boolean(winningPitch && winningPitch.variants.length === 2 && !variantsInverted);
 
   const adsSyncFresh = !isLiveStage || live.syncStatus === "fresh";
-  const funnelHealthy = !live.funnelHealth.shouldHaltSpend;
+  const funnelHealthy = !isLiveStage || !live.funnelHealth.shouldHaltSpend;
   const { sydneyDate } = buildSydneyCycleIdentity();
   const flightEnded =
     sydneyDate > live.flightEnd ||
