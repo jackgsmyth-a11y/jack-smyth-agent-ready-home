@@ -39,21 +39,49 @@ const TEAMS = [
     id: "pitch-differentiation",
     team: "Team Differentiation" as const,
     bet: "differentiation" as const,
-    mandate: "Design a Google Display / Demand Gen / In-Feed messaging test contrasting verdict-first, evidence-backed brand differentiation against generic category claims. Use gemini-nano-banana-2.1 editorial creative cards.",
+    mandate: "Design a Google Display / Demand Gen / In-Feed creative or messaging test exploring a fresh angle on distinctive brand proof, specificity, or anti-sameness (e.g. contrarian data, named methodology, price/ROI transparency, or ad-to-page proof continuity). Never repeat an already-tested contrast from Lab Memory. Use gemini-nano-banana-2.1 editorial creative cards.",
   },
   {
     id: "pitch-multimodality",
     team: "Team Multimodality" as const,
     bet: "multimodality" as const,
-    mandate: "Design a YouTube Shorts / Demand Gen video test contrasting 'show the product/agent working' multimodal proof against a standard claim ad. Target high-volume upper-funnel views and engaged CTR using gemini-omni-1.2-flash / screen-recording.",
+    mandate: "Design a YouTube Shorts / Demand Gen video test contrasting a genuinely new multimodal proof mechanic (e.g. live screen-recorded workflow, silent-first visual hook vs. talking head, or creator-style demo vs. polished studio spot) against a clean control. Never repeat an already-tested contrast from Lab Memory. Target high-volume upper-funnel views and engaged CTR using gemini-omni-1.2-flash / screen-recording.",
   },
   {
     id: "pitch-anticipation",
     team: "Team Anticipation" as const,
     bet: "anticipation" as const,
-    mandate: "Design a long-tail, low-CPC Google Search RSA test comparing an explicit Call-to-Agent (CTAi / MCP / interactive tool) hook against standard B2B editorial copy, measuring CTR and on-site micro-conversions on jacksmyth.fyi.",
+    mandate: "Design a long-tail, low-CPC Google Search RSA or Demand Gen test contrasting an agent-era utility hook (e.g. Call-to-Agent / CTAi, MCP endpoint, interactive calculator/audit, or machine-readable spec) against standard B2B editorial copy, measuring CTR and on-site micro-conversions on jacksmyth.fyi. Never repeat an already-tested contrast from Lab Memory.",
   },
 ] as const;
+
+export interface LabMemorySummary {
+  cycleId: string;
+  month: string;
+  headline: string;
+  executiveSummary: string;
+  cmoTakeaways?: string[];
+  testedContrast?: string;
+}
+
+function formatLabMemoryBlock(priorExperiments: LabMemorySummary[]): string {
+  if (!priorExperiments.length) {
+    return "No prior completed cycles yet (this is the baseline cycle).";
+  }
+  return priorExperiments
+    .map((exp, i) => {
+      const takeaways = (exp.cmoTakeaways || []).slice(0, 2).map((t) => `    - Takeaway: ${t}`).join("\n");
+      return [
+        `${i + 1}. [${exp.cycleId} · ${exp.month}] ${exp.headline}`,
+        exp.testedContrast ? `   Tested contrast (DO NOT REPEAT): ${exp.testedContrast}` : "",
+        `   Verdict & open tension: ${exp.executiveSummary}`,
+        takeaways,
+      ]
+        .filter(Boolean)
+        .join("\n");
+    })
+    .join("\n\n");
+}
 
 function extractJsonObject(text: string): unknown {
   const trimmed = text.trim();
@@ -71,24 +99,36 @@ async function runScoutPulse(
   ai: GoogleGenAI,
   monthLabel: string,
   communityQuestions: LabQuestionSubmission[],
+  priorExperiments: LabMemorySummary[],
 ) {
   const queueText = communityQuestions.length
     ? communityQuestions.slice(-5).map((q, i) => `${i + 1}. ${q.question} (by ${q.submittedBy})`).join("\n")
     : "None submitted yet.";
+  const memoryText = formatLabMemoryBlock(priorExperiments);
 
   const interaction = await ai.interactions.create({
     model: SCOUT_MODEL,
     tools: [{ type: "google_search" }],
     system_instruction:
-      "You are the Industry Pulse Scout for Jack Smyth's Agentic Field Lab (modelled on frontier AI research teams pitching for compute—here pitching for a finite monthly media grant). Use Google Search to detect what CMOs and marketing leaders are actively debating right now about AI agents, AI search, YouTube citations, and paid media. Return ONLY valid JSON matching the requested schema.",
+      "You are the Industry Pulse Scout for Jack Smyth's Agentic Field Lab (modelled on frontier AI research teams pitching for compute—here pitching for a finite monthly media grant). This is a CUMULATIVE LEARNING LAB: you must build on prior verdicts and NEVER repeat a previously tested A/B contrast or research question. Use Google Search to detect what CMOs and marketing leaders are actively debating right now about AI agents, AI search, YouTube citations, creative distinctiveness, and paid media. Return ONLY valid JSON matching the requested schema.",
     input: `Month: ${monthLabel}
 Hard media budget cap: A$${HARD_CAP_MONTHLY_AUD} AUD (must be testable via high-volume upper/mid-funnel signals: impressions, 3s hold, CTR, or on-site micro-conversions—never low-volume down-funnel CPA).
+
+LAB MEMORY (ALREADY TESTED — DO NOT REPEAT THESE CONTRASTS):
+${memoryText}
+
+MANDATORY LEARNING RULE:
+- NEVER re-pitch a contrast already tested in Lab Memory (for example, do NOT test "independent benchmark vs. brand case study" again).
+- Choose EITHER:
+  (A) a genuinely new, distinctive CMO hypothesis testing a different creative/channel/utility lever, OR
+  (B) a sharp second-order follow-up that tests an UNRESOLVED TENSION from a prior verdict (e.g. testing why a winning ad leaked on-site scroll depth, not re-testing the click lift).
+
 Community-submitted CMO questions to consider:
 ${queueText}
 
 Return a single JSON object with keys:
-- "researchQuestion": one sharp, falsifiable CMO research question (20-320 chars)
-- "context": 2-sentence editorial summary of why CMOs care right now (30-600 chars)
+- "researchQuestion": one sharp, falsifiable, NON-REDUNDANT CMO research question (20-320 chars)
+- "context": 2-sentence editorial summary of why CMOs care right now and how it advances beyond prior Field Lab cycles (30-600 chars)
 - "pulseSignals": array of 3 concise grounded industry signals observed via Google Search`,
     generation_config: { max_output_tokens: 8192 },
   });
@@ -101,23 +141,28 @@ async function runTeamPitch(
   ai: GoogleGenAI,
   teamDef: (typeof TEAMS)[number],
   scout: z.infer<typeof scoutOutputSchema>,
+  priorExperiments: LabMemorySummary[],
 ) {
+  const memoryText = formatLabMemoryBlock(priorExperiments);
   const interaction = await ai.interactions.create({
     model: SWARM_MODEL,
     system_instruction:
-      `You are ${teamDef.team} competing in Jack Smyth's Agentic Field Lab. Just as AI researchers pitch for compute, you are competing against two other agent teams for a single A$${HARD_CAP_MONTHLY_AUD} AUD monthly Google Ads media grant. Be concrete, statistically honest (Bayesian Beta-Binomial upper/mid-funnel signals only), and Google Ads policy-compliant. Allowed landing domains: jacksmyth.fyi, youtube.com. Return ONLY valid JSON.`,
+      `You are ${teamDef.team} competing in Jack Smyth's Agentic Field Lab. Just as AI researchers pitch for compute, you are competing against two other agent teams for a single A$${HARD_CAP_MONTHLY_AUD} AUD monthly Google Ads media grant. This is a cumulative learning lab: never recycle an already-tested variant pair from Lab Memory; push CMO knowledge forward with a genuinely distinct hypothesis. Be concrete, statistically honest (Bayesian Beta-Binomial upper/mid-funnel signals only), and Google Ads policy-compliant. Allowed landing domains: jacksmyth.fyi, youtube.com. Return ONLY valid JSON.`,
     input: `Monthly Research Question: ${scout.researchQuestion}
 Context: ${scout.context}
 Industry Pulse Signals:
 ${scout.pulseSignals.map((s) => `- ${s}`).join("\n")}
 
+LAB MEMORY (ALREADY TESTED — DO NOT REPEAT THESE VARIANT PAIRS):
+${memoryText}
+
 Your Team Mandate (${teamDef.bet}): ${teamDef.mandate}
 
 Return a single JSON object with exact keys:
 {
-  "title": "short sharp pitch title",
-  "hypothesis": "falsifiable hypothesis",
-  "cmoRelevance": "why a CMO can act on this",
+  "title": "short sharp pitch title (distinct from all prior cycles)",
+  "hypothesis": "falsifiable hypothesis that tests a genuinely new variable or unresolved tension from Lab Memory",
+  "cmoRelevance": "why a CMO can act on this and what new ground it breaks beyond prior Field Lab findings",
   "channel": "Google Ads channel + geography",
   "targeting": "specific audience or keyword targeting",
   "budgetAud": 100,
@@ -146,8 +191,9 @@ async function runCalibratedJudge(
   aiBeta: GoogleGenAI,
   pitch: Omit<LabPitch, "judge" | "votes">,
   researchQuestion: string,
+  priorExperiments: LabMemorySummary[],
 ) {
-  const pitchSummary = JSON.stringify({ researchQuestion, pitch }, null, 2);
+  const pitchSummary = JSON.stringify({ researchQuestion, priorExperiments, pitch }, null, 2);
 
   const decision = await aiBeta.decisions.create({
     model: JUDGE_MODEL,
@@ -179,14 +225,14 @@ async function runCalibratedJudge(
       },
       novelty_and_rigour: {
         type: "score",
-        instructions: "Rate the experimental rigour, falsifiability, and originality of the test design.",
+        instructions: "Rate experimental rigour, falsifiability, and CUMULATIVE NOVELTY relative to priorExperiments. Heavily penalize (0-1) any pitch that repeats an already-tested A/B contrast from priorExperiments without isolating a genuinely new variable or unresolved tension.",
         criteria: [
-          "0: Unfalsifiable or sloppy",
-          "1: Generic A/B test",
-          "2: Adequate contrast",
-          "3: Well-controlled 2-variant contrast with clear falsification",
-          "4: Sharp, creative hypothesis tied cleanly to agent-era marketing",
-          "5: Exemplary frontier-lab test design",
+          "0: Unfalsifiable, sloppy, or repeats an already-tested contrast from priorExperiments",
+          "1: Generic or mostly redundant with a prior cycle",
+          "2: Adequate contrast with modest incremental learning",
+          "3: Well-controlled 2-variant contrast exploring a clearly distinct variable",
+          "4: Sharp, creative hypothesis that advances prior lab findings cleanly",
+          "5: Exemplary frontier-lab test design breaking genuinely new ground for CMOs",
         ],
       },
       policy_and_brand_safety: {
@@ -276,6 +322,7 @@ export async function runAutonomousPitchSwarm(options: {
   apiKey?: string;
   monthLabel?: string;
   communityQuestions?: LabQuestionSubmission[];
+  priorExperiments?: LabMemorySummary[];
 }): Promise<SwarmRunResult> {
   const apiKey = options.apiKey || process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -286,21 +333,22 @@ export async function runAutonomousPitchSwarm(options: {
   const identity = buildSydneyCycleIdentity(now);
   const monthLabel = options.monthLabel || identity.monthLabel;
   const cycleId = identity.cycleId;
+  const priorExperiments = options.priorExperiments ?? [];
 
   const ai = new GoogleGenAI({ apiKey });
   const aiBeta = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
 
-  // 1. Industry Pulse Scout (Google Search Grounding)
-  const scout = await runScoutPulse(ai, monthLabel, options.communityQuestions ?? []);
+  // 1. Industry Pulse Scout (Google Search Grounding + cumulative Lab Memory)
+  const scout = await runScoutPulse(ai, monthLabel, options.communityQuestions ?? [], priorExperiments);
 
-  // 2. 3 Competing Agent Teams in parallel
-  const rawPitches = await Promise.all(TEAMS.map((t) => runTeamPitch(ai, t, scout)));
+  // 2. 3 Competing Agent Teams in parallel (each receives Lab Memory)
+  const rawPitches = await Promise.all(TEAMS.map((t) => runTeamPitch(ai, t, scout, priorExperiments)));
 
-  // 3. Calibrated Judge Agent (gemini-decision-1) in parallel
+  // 3. Calibrated Judge Agent (gemini-decision-1) in parallel (penalizes redundancy vs Lab Memory)
   const judgedPitches: LabPitch[] = await Promise.all(
     rawPitches.map(async (p) => ({
       ...p,
-      judge: await runCalibratedJudge(aiBeta, p, scout.researchQuestion),
+      judge: await runCalibratedJudge(aiBeta, p, scout.researchQuestion, priorExperiments),
       votes: 0,
     })),
   );

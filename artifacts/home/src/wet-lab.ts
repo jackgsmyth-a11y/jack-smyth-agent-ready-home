@@ -2038,9 +2038,30 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
         return;
       }
       const monthLabel = typeof req.body?.monthLabel === "string" ? req.body.monthLabel.slice(0, 40) : undefined;
+      const live = getLiveCampaignTracker();
+      const liveContrast = `${live.campaignName} (${live.variants.variantA.label} vs. ${live.variants.variantB.label})`;
+      const priorExperiments = publishedVerdicts.map((v) => ({
+        cycleId: v.cycleId,
+        month: v.month,
+        headline: v.headline,
+        executiveSummary: v.executiveSummary,
+        cmoTakeaways: v.cmoTakeaways,
+        testedContrast: v.cycleId === live.cycleId ? liveContrast : undefined,
+      }));
+      if (live.cycleId && !priorExperiments.some((p) => p.cycleId === live.cycleId)) {
+        priorExperiments.push({
+          cycleId: live.cycleId,
+          month: live.cycleId,
+          headline: live.campaignName,
+          executiveSummary: `Stage: ${live.stage}. Tested ${liveContrast}.`,
+          cmoTakeaways: [],
+          testedContrast: liveContrast,
+        });
+      }
       const result = await runAutonomousPitchSwarm({
         monthLabel,
         communityQuestions: submittedQuestions,
+        priorExperiments,
       });
       activeCycle = result.cycle;
       lastFirestoreReadAt = Date.now();
