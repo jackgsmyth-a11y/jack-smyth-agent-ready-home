@@ -1,0 +1,92 @@
+{
+  "week": "2026-W50",
+  "month": "2026-12",
+  "capturedAt": "2026-12-07T06:42:33.136Z",
+  "source": "https://jacksmyth.fyi",
+  "scorecard": {
+    "month": "2026-12",
+    "computedAt": "2026-12-07T06:42:20.997Z",
+    "totalPageViews": 0,
+    "paidLandingViews": 561,
+    "paidScroll50RatePct": 2.5,
+    "interactionRatePct": null,
+    "ttfbP75Ms": null,
+    "lcpP75Ms": null,
+    "agentSuccessRatePct": null,
+    "agentAvgLatencyMs": 0,
+    "agentFeedbackTotal": 0,
+    "agentFeedbackHighSeverity": 0,
+    "compositeScore": 55,
+    "bottlenecks": [
+      "Low paid >50% scroll rate (2.5% across 561 UTM landings)"
+    ]
+  },
+  "gate": {
+    "mode": "ops-only",
+    "allowUxCopyEdits": false,
+    "activeFlight": false,
+    "flightName": null,
+    "minViewsRequired": 50,
+    "currentViews": 0,
+    "reason": "Sample gate: 0/50 views — ops & performance fixes only until volume reaches threshold."
+  },
+  "agentFeedback": {
+    "totalSubmissions": 0,
+    "byCategory": {},
+    "bySurface": {},
+    "bySeverity": {
+      "low": 0,
+      "medium": 0,
+      "high": 0
+    },
+    "averageRating": null,
+    "ratedCount": 0,
+    "latestSubmissionAt": null,
+    "privacyNotice": "Raw feedback notes are stored privately for site-owner review and are never rendered raw into public pages or automated prompts."
+  },
+  "previousCycleGrade": {
+    "outcome": "inconclusive",
+    "deltaComposite": 2,
+    "newViewsSincePrev": 0,
+    "note": "Prior cycle (2026-W49) was snapshot/ops-only (no code patch). Composite fitness moved +2 pts (53 → 55)."
+  },
+  "tier": "tier-0-ops",
+  "patchApplied": false,
+  "patch": null,
+  "skipReason": "Current gate is ops-only (0/50 views in 2026-12), and the only flagged bottleneck (2.5% paid >50% scroll rate) requires UX/landing-page changes rather than ops edits. Existing telemetry-client.ts (immediate page_view and UTM scroll_depth beacons, session-window CLS, interaction-grouped INP) and index.ts (compression, immutable font caching, public stale-while-revalidate headers) already cover beacon reliability and caching hygiene.",
+  "reflectionSummary": null,
+  "telemetry": {
+    "month": "2026-12",
+    "updatedAt": "2026-12-07T06:42:13.566Z",
+    "storage": "firestore",
+    "human": {
+      "totalPageViews": 0,
+      "pageViews": {},
+      "events": {},
+      "lensSwitches": {
+        "human": 0,
+        "agent": 0
+      },
+      "experimentClicks": {},
+      "outboundClicks": {},
+      "scrollMilestones": {},
+      "referrers": {},
+      "campaignVariants": {},
+      "cwvP75": {
+        "lcpMs": null,
+        "cls": null,
+        "inpMs": null,
+        "ttfbMs": null,
+        "sampleCount": 0
+      }
+    },
+    "agents": {
+      "totalRequests": 0,
+      "byAgent": {},
+      "bySurface": {},
+      "errors4xx5xx": 0,
+      "avgLatencyMs": 0
+    }
+  },
+  "reflection": null
+}
