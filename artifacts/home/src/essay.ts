@@ -1,5 +1,6 @@
 import type express from "express";
 import { page } from "./site.js";
+import { recordServerCampaignLanding } from "./telemetry.js";
 
 const PUBLIC_CACHE = "public, max-age=300, stale-while-revalidate=3600";
 
@@ -107,6 +108,7 @@ export function registerEssay(
       res.type("text/markdown; charset=utf-8").send(renderEssayMarkdown(spec, origin(req)));
       return;
     }
+    recordServerCampaignLanding(req);
     const nonce = res.locals.nonce;
     const body = `${essayStyles(nonce)}\n<article class="essay" data-agent-spec="${escapeAttr(spec.agentSpec)}">\n<div class="essay-crumb"><a href="/#research">← All research</a></div>\n${spec.bodyHtml}\n</article>`;
     res.type("html").send(

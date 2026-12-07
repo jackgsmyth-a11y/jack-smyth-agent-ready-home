@@ -8,6 +8,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json tsconfig
 COPY artifacts/home/package.json artifacts/home/tsconfig.json artifacts/home/build.mjs ./artifacts/home/
 COPY artifacts/home/src ./artifacts/home/src
 COPY artifacts/home/public ./artifacts/home/public
+COPY artifacts/home/content ./artifacts/home/content
 
 RUN pnpm install --frozen-lockfile --filter @workspace/home...
 RUN pnpm --filter @workspace/home run typecheck
@@ -21,6 +22,7 @@ ENV PORT=8080
 
 COPY --from=builder /app/artifacts/home/dist/index.mjs ./dist/index.mjs
 COPY --from=builder /app/artifacts/home/public ./public
+COPY --from=builder /app/artifacts/home/content ./content
 
 USER node
 EXPOSE 8080

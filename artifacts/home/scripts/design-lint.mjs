@@ -16,10 +16,12 @@ assert(base, "Usage: node artifacts/home/scripts/design-lint.mjs <baseOrigin>");
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const ROUTES = [
   { slug: "home", path: "/" },
+  { slug: "content-or-creator", path: "/content-or-creator" },
   { slug: "ai-smoothing", path: "/ai-smoothing" },
   { slug: "back-2-brand", path: "/back-2-brand" },
   { slug: "field-lab", path: "/experiments/field-lab" },
   { slug: "leaderbored", path: "/experiments/leaderbored" },
+  { slug: "reflections", path: "/reflections" },
 ];
 
 const failures = [];
@@ -162,7 +164,7 @@ try {
     if (dH.h1Top !== null) check(`${r.path} [1280 human]: H1 above fold (<= 220px)`, dH.h1Top <= 220, `${dH.h1Top}px`);
 
     // Desktop 1280 Agent (for key routes)
-    if (["home", "ai-smoothing", "field-lab"].includes(r.slug)) {
+    if (["home", "content-or-creator", "ai-smoothing", "field-lab", "reflections"].includes(r.slug)) {
       await b.evaluate("document.querySelector('[data-lens-btn=\"agent\"]')?.click()");
       await new Promise((x) => setTimeout(x, 200));
       const dA = await b.evaluate(AUDIT_EXPR);

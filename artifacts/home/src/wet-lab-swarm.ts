@@ -421,11 +421,13 @@ export interface VerdictMetricsInput {
   relativeCtrLiftPct: number | null;
   ctrProbABeatsB: number | null;
   ctrProbABeatsBBy15Pct: number | null;
+  ctrProbThresholdPct?: number;
   ctrVerdict: string;
   scrollReady: boolean;
   scrollARatePct: number | null;
   scrollBRatePct: number | null;
   scrollProbABeatsB: number | null;
+  scrollProbThresholdPct?: number;
   scrollVerdict: string;
   clickToLandingPct: number | null;
   serverLandingViews: number;
@@ -474,8 +476,14 @@ const verdictOutputSchema = z.object({
 });
 
 function buildDeterministicVerdictStatus(m: VerdictMetricsInput): PublishedVerdict["verdictStatus"] {
-  const ctrPassed = (m.ctrProbABeatsBBy15Pct ?? 0) >= 75;
-  const scrollDisagrees = m.scrollReady && m.scrollProbABeatsB !== null && m.scrollProbABeatsB <= 30;
+  const ctrThreshold = m.ctrProbThresholdPct ?? 75;
+  const ctrPassed = (m.ctrProbABeatsBBy15Pct ?? 0) >= ctrThreshold;
+  const scrollDisagrees =
+    m.scrollReady &&
+    m.scrollProbABeatsB !== null &&
+    (m.scrollProbThresholdPct !== undefined
+      ? m.scrollProbABeatsB < m.scrollProbThresholdPct
+      : m.scrollProbABeatsB <= 30);
   if (ctrPassed && scrollDisagrees) return "mixed";
   if (ctrPassed) return "supported";
   if ((m.ctrProbABeatsB ?? 50) <= 25) return "falsified";
@@ -689,8 +697,8 @@ Verified deterministic metrics (use these exact figures verbatim):
 ${JSON.stringify(metrics, null, 2)}
 
 Deterministic verdict status guide: "${suggestedStatus}"
-- "supported": CTR cleared +15% lift at >=75% Bayesian probability and on-site engagement did not contradict it.
-- "mixed": CTR cleared +15% lift at >=75% Bayesian probability, BUT on-site >50% scroll depth favoured the control (honest nuance!).
+- "supported": CTR cleared +15% lift at >=${metrics.ctrProbThresholdPct ?? 75}% Bayesian probability and on-site engagement did not contradict it.
+- "mixed": CTR cleared +15% lift at >=${metrics.ctrProbThresholdPct ?? 75}% Bayesian probability, BUT on-site >50% scroll depth favoured the control or fell below the ${metrics.scrollProbThresholdPct ?? 50}% bar (honest nuance!).
 - "falsified": Control outperformed Variant A.
 - "inconclusive": Posterior did not clear threshold.
 

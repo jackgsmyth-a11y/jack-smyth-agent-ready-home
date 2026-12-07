@@ -90,7 +90,7 @@ export const SPEND_GUARDRAILS = {
   hardCapMonthlyAud: 100,
   hardCapDailyAud: 10,
   autoPauseAtSpendAud: 95,
-  capEnforcementNote: "Google Ads campaign budget capped at A$100 AUD with a synced A$95 pause/alert threshold; Google Ads auction overdelivery and sync lag can settle within ~1% of cap (e.g. A$100.38 on Cycle 01).",
+  capEnforcementNote: "Google Ads campaign budget capped at A$100 AUD with a synced A$95 alert/sync threshold (executes a guarded campaigns:mutate PAUSED call when write credentials exist, or surfaces an alert threshold when read-only); Google Ads auction overdelivery and sync lag can settle within ~1% of cap (e.g. A$100.38 on Cycle 01).",
   funnelIntegrityGuardrail: "Skeptic Agent halts/alerts if JS click-to-landing rate falls below 35% after 20+ paid clicks (prevents burning the A$100 cap on broken tracking or WebView drop-off).",
   statisticalFramework: "Exact Bayesian probability of superiority (deterministic 1D Beta-Binomial numerical quadrature with uniform Beta(1,1) prior)",
   minimumSignalPolicy: "Upper/mid-funnel high-volume signals only (impressions, 3s hold, CTR, micro-conversions). Down-funnel CPA tests rejected at A$100 scale.",
@@ -98,7 +98,7 @@ export const SPEND_GUARDRAILS = {
     server: "googleads/google-ads-mcp",
     mode: "propose-and-confirm",
     capabilities: ["GAQL reporting queries", "Text/image/YouTube asset creation (validate_only dry-run)", "Experiment label management"],
-    campaignMutationBoundary: "Tier 1: human launches campaign from agent checklist with Google Ads A$100 budget cap. Tier 2: Cloud Run sync monitors spend against the A$95 pause/alert threshold (subject to Google Ads auction overdelivery and sync intervals).",
+    campaignMutationBoundary: "Tier 1: human launches campaign from agent checklist with Google Ads A$100 budget cap. Tier 2: Cloud Run sync monitors spend against the A$95 alert/sync threshold (issuing a guarded campaigns:mutate PAUSED call when write credentials are configured, or alerting on read-only/manual sync).",
   },
   modelStack: {
     scoutAndSwarm: "gemini-4-hydrogen + Google Search Grounding",
@@ -111,67 +111,91 @@ export const SPEND_GUARDRAILS = {
 } as const;
 
 const INITIAL_CYCLE: LabCycle = {
-  id: "cycle-2026-11",
-  month: "November 2026",
-  status: "running",
-  mode: "live-google-ads",
-  scoutSource: "gemini-4-hydrogen + Google Search Grounding (Cycle 01 baseline)",
-  researchQuestion: "On an A$100 media grant, which creative and channel framing generates the clearest engagement signal from marketing decision-makers exploring AI visibility?",
-  context: "Frontier AI labs make research teams pitch for compute. Here, three competing marketing agent teams—mapped to Jack Smyth's three bets—were given an identical A$100 AUD monthly media cap and tasked with pitching a falsifiable, Google Ads-executable test that yields honest directional evidence for CMOs.",
+  id: "cycle-2026-12",
+  month: "December 2026",
+  status: "open-for-voting",
+  mode: "dry-run-v1",
+  scoutSource: "gemini-4-hydrogen + Google Search Grounding (3 live signals)",
+  researchQuestion: "Does visibly human-crafted, unpolished B2B creative outperform slick generative-AI creative on Demand Gen CTR and >50% on-site scroll depth?",
+  context: "With 86% of marketers seeing AI ads resemble competitors and 73% of consumers distrusting suspected AI creative, CMOs are debating whether visibly human craft beats automated polish. Advancing beyond Cycle 01—where third-party stats won Demand Gen CTR (+29.4%) but lost on-site scroll depth (3.8% vs 6.3%)—this test shifts to creative origin to see if human distinctiveness earns both clicks and sustained page attention.",
   budgetCapAud: 100,
-  tokenBudgetNote: "Fixed per-team pitch allowance; Judge Agent scores against a calibrated 100-point rubric before public voting.",
+  tokenBudgetNote: "Autonomous run via gemini-4-hydrogen (3 parallel teams) + gemini-decision-1 (calibrated 100-pt rubric). Autonomous winner: Team Multimodality (87/100).",
   pitches: [
-    {
-      id: "pitch-differentiation",
-      team: "Team Differentiation",
-      bet: "differentiation",
-      title: "Independent benchmark vs. vendor case study",
-      hypothesis: "Demand Gen ad cards that lead with a falsifiable third-party statistic ('89% of B2B AI citations skip vendor sites') will outperform conventional vendor case-study framing on CTR and post-click scroll depth.",
-      cmoRelevance: "Tests whether the same evidence-first structure that earns LLM citations also wins human CMO attention in paid media.",
-      channel: "Google Display / Demand Gen (In-Feed + Discover, AU)",
-      targeting: "Marketing & Advertising Professionals affinity + B2B SaaS / CMO interest segments (AU)",
-      budgetAud: 100,
-      primaryMetric: "CTR + On-site >50% scroll depth micro-conversion",
-      expectedSampleSize: "6,000–10,000 impressions, 60–140 clicks across 2 matched variants",
-      falsificationCondition: "If Independent Benchmark fails to beat Brand Case Study by at least +15% relative CTR with >=75% Bayesian posterior probability.",
-      variants: [
-        { id: "d-a", label: "Variant A (Independent Benchmark)", hook: "89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark.", format: "gemini-nano-banana-2.1 editorial card (charcoal + lemon)", cta: "Read the evidence" },
-        { id: "d-b", label: "Variant B (Brand Case Study)", hook: "How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study.", format: "gemini-nano-banana-2.1 matched control card", cta: "Read the case study" },
-      ],
-      judge: {
-        cmoActionability: 25,
-        statisticalFeasibility: 24,
-        noveltyAndRigour: 16,
-        policyAndBrandSafety: 16,
-        total: 81,
-        verdict: "Cleanest A/B variable isolation at A$100 AUD. Matched visual design ensures the media grant measures message truth rather than creative noise.",
-      },
-      votes: 0,
-    },
     {
       id: "pitch-multimodality",
       team: "Team Multimodality",
       bet: "multimodality",
-      title: "Show the agent working vs. state the claim",
-      hypothesis: "A 20-second YouTube Short showing a real screen-recording of an AI shopping agent rejecting a vague product page will earn a higher 3-second hold rate and CTR than an identical-length talking-head claim about 'AI visibility'.",
-      cmoRelevance: "Directly tests whether 'show, don't claim' multimodal proof cuts through B2B AI fatigue on YouTube.",
-      channel: "YouTube Shorts / Demand Gen (Australia)",
-      targeting: "Custom intent: marketing leaders researching GEO, AI search, brand visibility, Google Ads AI",
+      title: "Raw Screen-Recorded Human Craft vs. Generative-AI Studio Polish on Demand Gen Video",
+      hypothesis: "Across identical B2B value propositions driving to jacksmyth.fyi, Variant A (visibly human, unpolished 9:16 live screen-recording with cursor friction, real-time margin notes, and webcam PiP) will outperform Variant B (slick generative-AI studio video synthesized with gemini-omni-1.2-flash) by >=15% relative Demand Gen CTR and achieve higher >50% on-site scroll depth by avoiding AI-ad skepticism while pre-qualifying visitor intent.",
+      cmoRelevance: "Cycle 01 proved third-party stats win cheap feed clicks (+29.4% CTR) but leak attention on-site (3.8% vs. 6.3% >50% scroll). With 86% of marketers seeing AI ads converge on identical tropes and 73% of buyers distrusting suspected AI creative, CMOs need empirical evidence on whether visibly human, low-production screen craft simultaneously earns upper-funnel attention and sustains post-click verification depth on a tight budget.",
+      channel: "Google Ads Demand Gen (YouTube Shorts, YouTube In-Feed, and Discover video placements via verified youtube.com assets) — Australia",
+      targeting: "Australian B2B marketing & growth decision-makers: Custom Intent segments (Google Ads, marketing attribution, AI marketing workflow, CMO benchmarks) + In-Market (Advertising & Marketing Services, Enterprise Software), excluding existing site visitors.",
       budgetAud: 100,
-      primaryMetric: "Engaged view rate + Click-through rate (CTR)",
-      expectedSampleSize: "4,000–7,500 impressions (~A$14–25 CPM) across 2 variants",
-      falsificationCondition: "If Bayesian P(Screen-Recording > Claim) < 0.70 after 4,000 combined impressions, reject the hypothesis.",
+      primaryMetric: "Demand Gen Link CTR (clicks / impressions) as primary upper-funnel gate, paired with post-click >50% scroll depth rate on jacksmyth.fyi to test whether creative authenticity resolves Cycle 01's click-versus-scroll trade-off.",
+      expectedSampleSize: "At A$100 AUD total spend (~A$2.50–3.20 CPM on AU Demand Gen video), expect 30,000–40,000 total impressions (15,000–20,000 per variant), 400–620 link clicks (~1.3%–1.6% blended CTR), and 280–430 verified landing page sessions on jacksmyth.fyi (~70% click-to-land rate).",
+      falsificationCondition: "Using independent Beta(1,1) conjugate priors on both Link CTR and post-click >50% scroll depth, the hypothesis is falsified if Variant A achieves <80% posterior probability of beating Variant B by >=15% relative CTR lift (P(CTR_A >= 1.15 * CTR_B) < 0.80) OR if Variant A achieves <50% posterior probability of exceeding Variant B's >50% scroll depth rate (P(Scroll_A > Scroll_B) < 0.50) after budget exhaustion.",
       variants: [
-        { id: "m-a", label: "Variant A (Proof)", hook: "Watch an AI agent ignore a $40M brand in 4 seconds.", format: "20s vertical screen-recording + captions (gemini-omni-1.2-flash)", cta: "See the live test" },
-        { id: "m-b", label: "Variant B (Claim)", hook: "Why AI agents aren't recommending your brand in 2026.", format: "20s vertical typography + voiceover", cta: "See the live test" },
+        {
+          id: "v-a",
+          label: "Variant A (Human-Crafted Raw Screen-Recording)",
+          hook: "Silent-first 0–3s visual hook: raw desktop screen-recording opens on a live Google Ads Demand Gen experiment sheet with an imperfect hand-drawn red circle, cursor hesitation, and a candid webcam corner PiP saying 'Here is the exact A$100 test AI creative keeps failing.'",
+          format: "22-second 9:16 unpolished screen-capture + webcam PiP (hosted on youtube.com), natural room audio, zero motion-graphics templates, manual highlighter markups, leading directly to jacksmyth.fyi.",
+          cta: "See the raw test notes on jacksmyth.fyi",
+        },
+        {
+          id: "v-b",
+          label: "Variant B (Generative-AI Studio Spot Control)",
+          hook: "Silent-first 0–3s visual hook: ultra-clean generative-AI studio presenter generated via gemini-omni-1.2-flash with seamless kinetic typography, symmetrical studio lighting, and slick 3D UI mockups stating 'Discover how autonomous ad testing upgrades B2B Demand Gen.'",
+          format: "22-second 9:16 polished synthetic video spot (produced with gemini-omni-1.2-flash and hosted on youtube.com), studio-grade synthetic voiceover, auto-synced kinetic captions, high-gloss transitions, identical landing URL jacksmyth.fyi.",
+          cta: "Explore the live lab results on jacksmyth.fyi",
+        },
+      ],
+      judge: {
+        cmoActionability: 25,
+        statisticalFeasibility: 26,
+        noveltyAndRigour: 18,
+        policyAndBrandSafety: 18,
+        total: 87,
+        verdict: "Calibrated by gemini-decision-1 (mean rubric confidence 53%). Ranked on A$100 sample-size feasibility, CMO actionability, rigour, and policy safety.",
+      },
+      votes: 0,
+    },
+    {
+      id: "pitch-differentiation",
+      team: "Team Differentiation",
+      bet: "differentiation",
+      title: "Human Craft vs. AI Gloss: Named Sketch Card vs. Slick Generative Polish",
+      hypothesis: "With equalised landing content on jacksmyth.fyi, visibly human-crafted editorial creative featuring a named B2B framework sketch and handwritten margin annotations (Variant A) will outperform slick generative-AI-style creative (Variant B) by >=10% relative Demand Gen CTR AND achieve higher >50% on-site scroll depth by filtering for high-intent B2B readers rather than curiosity clicks.",
+      cmoRelevance: "Cycle 01 proved third-party stats win CTR (+29.4%) but lose on-site scroll depth (3.8% vs 6.3%), leaving CMOs with a CTR-versus-attention dilemma. With 86% of marketers reporting AI creative sameness and 73% of consumers distrusting suspected AI ads, this test isolates creative origin and anti-sameness craft as an independent lever—showing whether visibly human methodology artifacts can earn both feed clicks and post-click reading depth.",
+      channel: "Google Ads Demand Gen (Discover, Gmail, and YouTube In-Feed) — Australia",
+      targeting: "B2B Marketing & Strategy Decision-Makers in Australia (Custom Intent keywords: 'B2B demand generation', 'marketing attribution', 'AI marketing creative', 'CMO benchmark' + In-Market Advertising & Marketing Services)",
+      budgetAud: 100,
+      primaryMetric: "Co-primary upper/mid-funnel signals: Demand Gen CTR (clicks / impressions) and post-click >50% page scroll depth rate on jacksmyth.fyi (server-verified landing views)",
+      expectedSampleSize: "At A$100 AUD (~A$0.14–0.20 CPC), ~30,000–42,000 impressions, 500–700 ad clicks, and 350–500 verified landing views (~175–250 per variant) over 14 days.",
+      falsificationCondition: "Using independent Beta(1,1) priors, the hypothesis is falsified if Variant A achieves <80% Bayesian posterior probability of clearing +10% relative CTR lift over Variant B (P(CTR_A > 1.10 * CTR_B) < 0.80) OR <80% posterior probability of beating Variant B on >50% on-site scroll depth (P(Scroll_A > Scroll_B) < 0.80).",
+      variants: [
+        {
+          id: "v-a",
+          label: "Variant A (Visibly Human-Crafted Methodology Card)",
+          hook: "Hand-annotated notebook sketch of 'The 3-Layer Proof Audit' with visible pen underlines, named author stamp, and unpolished paper texture: 'Why 73% scroll past slick AI ads—and the 3-layer proof check we actually run.'",
+          format: "gemini-nano-banana-2.1 editorial creative card (1200x628 & 1080x1080) styled as an authentic photographed/scanned strategist notepad with handwritten margin notes and ad-to-page visual continuity to jacksmyth.fyi",
+          cta: "Read the field notes",
+        },
+        {
+          id: "v-b",
+          label: "Variant B (Slick Generative-AI Editorial Card — Control)",
+          hook: "Hyper-polished symmetrical 3D gradient abstract visual with flawless studio lighting and generic agency typography: 'Transform B2B Engagement: Next-Gen Creative Performance Today.'",
+          format: "gemini-nano-banana-2.1 editorial creative card (1200x628 & 1080x1080) rendered in slick, glossy generative-AI corporate aesthetic pointing to the identical jacksmyth.fyi landing page",
+          cta: "Explore the framework",
+        },
       ],
       judge: {
         cmoActionability: 24,
-        statisticalFeasibility: 23,
-        noveltyAndRigour: 15,
-        policyAndBrandSafety: 16,
-        total: 78,
-        verdict: "Strong upper-funnel volume on YouTube Shorts and directly aligned with Bet 2; slightly higher creative variance between screen-capture and typography.",
+        statisticalFeasibility: 26,
+        noveltyAndRigour: 17,
+        policyAndBrandSafety: 19,
+        total: 86,
+        verdict: "Calibrated by gemini-decision-1 (mean rubric confidence 52%). Ranked on A$100 sample-size feasibility, CMO actionability, rigour, and policy safety.",
       },
       votes: 0,
     },
@@ -179,39 +203,51 @@ const INITIAL_CYCLE: LabCycle = {
       id: "pitch-anticipation",
       team: "Team Anticipation",
       bet: "anticipation",
-      title: "Call-to-Agent (CTAi) search hook vs. standard B2B copy",
-      hypothesis: "Responsive Search Ads inviting users to 'connect your AI agent via MCP' will attract a higher on-site tool-interaction rate (running a search or copying the MCP URL) than standard 'read our AI marketing guide' copy.",
-      cmoRelevance: "Measures whether real-world marketers are ready to act on agent-native interfaces (CTAi) versus traditional editorial downloads.",
-      channel: "Google Search (Exact & Phrase long-tail, AU)",
-      targeting: "Long-tail low-CPC queries: 'share of model marketing', 'generative engine marketing', 'mcp server for marketing', 'brand to agent'",
+      title: "Human-Sketched Agent Utility vs. Slick Gen-AI Editorial on Demand Gen",
+      hypothesis: "On Australian B2B Demand Gen, visibly human-crafted, unpolished creative paired with an interactive agent-era utility hook (a raw, hand-annotated field-note offering a copyable Call-to-Agent / machine-readable brand spec and 60-second AI-readiness audit on jacksmyth.fyi) will outperform slick generative-AI creative paired with standard B2B editorial copy on both feed CTR (>=15% relative lift) and >50% on-site scroll depth.",
+      cmoRelevance: "Cycle 01 proved that third-party benchmarks win Demand Gen CTR (+29.4%) yet lose on >50% scroll depth (3.8% vs. 6.3%), exposing a costly attention-to-engagement leak. CMOs need to know whether visibly imperfect human craft plus a functional 'try-it-yourself' agent utility bridges the feed-to-page gap.",
+      channel: "Google Ads Demand Gen (YouTube In-Feed, Discover, Gmail) — Australia",
+      targeting: "Australian B2B marketing & digital decision-makers (In-Market: Advertising & Marketing Services, Business Technology; Custom Segments around 'B2B creative fatigue', 'AI marketing tools', 'MCP brand context'), 50/50 even ad rotation, excluding existing site visitors.",
       budgetAud: 100,
-      primaryMetric: "CTR + On-site MCP/search interaction rate",
-      expectedSampleSize: "150–300 clicks (est. A$0.35–0.65 CPC on niche long-tail)",
-      falsificationCondition: "If fewer than 100 total clicks are achieved within 14 days or CTAi interaction rate trails control.",
+      primaryMetric: "Co-primary Bayesian Beta-Binomial upper/mid-funnel rates: (1) Demand Gen CTR and (2) >50% on-site scroll depth per server landing view on jacksmyth.fyi.",
+      expectedSampleSize: "At A$100 AUD (~A$0.14–A$0.20 CPC in AU B2B Demand Gen): ~32,000–45,000 impressions, ~500–700 total clicks (~250–350 per variant), and ~350–500 server-verified landing views on jacksmyth.fyi.",
+      falsificationCondition: "Using a Beta(2, 98) prior for CTR and Beta(2, 30) prior for >50% scroll depth after A$100 spend (>=450 clicks total): the hypothesis is falsified if Variant A achieves <85% Bayesian posterior probability of beating Variant B on CTR by >=10% relative lift, OR if Variant A achieves <80% Bayesian posterior probability of beating Variant B on >50% on-site scroll depth.",
       variants: [
-        { id: "a-a", label: "Variant A (CTAi)", hook: "Connect Your Agent to Our Live Marketing MCP | Open Research", format: "Google Search RSA", cta: "Copy MCP endpoint" },
-        { id: "a-b", label: "Variant B (Editorial)", hook: "Generative Engine Marketing Guide | B2A Strategy & Research", format: "Google Search RSA", cta: "Read the guide" },
+        {
+          id: "v-a",
+          label: "Variant A (Human-Crafted Craft + Agent Utility Hook)",
+          hook: "Stop shipping slick AI ad slop. Grab our hand-built Call-to-Agent (CTAi) & MCP brand-context spec—plus run a 60-second human-vs-AI creative audit directly on jacksmyth.fyi.",
+          format: "Visibly human-crafted Demand Gen single image (1200x628 & 1080x1080): high-contrast photo of a real marked-up notebook sketch and messy terminal diff with handwritten red-pen annotations ('Built by a human, readable by agents'), zero AI polish.",
+          cta: "Open Live Spec",
+        },
+        {
+          id: "v-b",
+          label: "Variant B (Slick Gen-AI Creative + Standard B2B Editorial Control)",
+          hook: "Elevate your B2B demand strategy in the AI era. Read our editorial breakdown on modern creative performance, brand consistency, and automated campaign workflows on jacksmyth.fyi.",
+          format: "Slick generative-AI Demand Gen single image (1200x628 & 1080x1080): studio-smooth, hyper-polished 3D isometric glassmorphism aesthetic with symmetrical lighting and clean gradient typography typical of AI-generated B2B SaaS ads.",
+          cta: "Read Guide",
+        },
       ],
       judge: {
-        cmoActionability: 23,
-        statisticalFeasibility: 20,
+        cmoActionability: 25,
+        statisticalFeasibility: 25,
         noveltyAndRigour: 17,
-        policyAndBrandSafety: 16,
-        total: 76,
-        verdict: "Highest novelty and direct Brandtech prospect intent, though niche search volume in Australia may pace slowly over 14 days.",
+        policyAndBrandSafety: 17,
+        total: 84,
+        verdict: "Calibrated by gemini-decision-1 (mean rubric confidence 46%). Ranked on A$100 sample-size feasibility, CMO actionability, rigour, and policy safety.",
       },
       votes: 0,
     },
   ],
   youtubeVideoBrief: {
-    title: "Can 3 AI Agent Teams Run a Real A$100 Google Ads Test? (Field Lab Cycle 01 Verdict)",
+    title: "Can AI Agents Run a Real A$100 Google Ads Test? (December 2026: Raw Screen-Recorded Human Craft vs. Generative-AI Studio Polish on Demand Gen Video)",
     chapters: [
-      "00:00 — Researchers pitch for compute; agent teams pitch for an A$100 media grant",
-      "00:45 — The 3 competing agent pitches (Differentiation vs. Multimodality vs. Anticipation)",
-      "01:30 — How Google Ads MCP + hard-coded spend guardrails executed the winner",
-      "02:15 — The Bayesian verdict: what actually worked and what a CMO should steal",
+      "00:00 — The December 2026 industry pulse & CMO question",
+      "00:45 — Three competing agent pitches (Differentiation vs. Multimodality vs. Anticipation)",
+      "01:30 — Why gemini-decision-1 selected Team Multimodality (87/100)",
+      "02:15 — Hard-coded A$100 Google Ads guardrails & Bayesian CMO verdict",
     ],
-    verdictPrompt: "Open with the winning variant's exact impression count and Bayesian win probability before explaining the methodology.",
+    verdictPrompt: "Open with Team Multimodality's primary metric (Demand Gen Link CTR paired with >50% on-site scroll depth) and exact Bayesian posterior probabilities before explaining the setup.",
   },
 };
 
@@ -230,6 +266,7 @@ const e = (x: unknown) => String(x ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;
 
 export interface CampaignSnapshot {
   cycleId: string;
+  campaignId?: string;
   accountId: string;
   campaignName: string;
   channel: string;
@@ -240,6 +277,10 @@ export interface CampaignSnapshot {
   flightEnd: string;
   budgetCapAud: number;
   autoPauseAud: number;
+  variantALabel?: string;
+  variantBLabel?: string;
+  ctrProbThresholdPct?: number;
+  scrollProbThresholdPct?: number;
   stage: "draft-ready" | "live" | "paused-at-cap" | "completed";
   spendAud: number;
   variantA: { impressions: number; clicks: number };
@@ -254,6 +295,7 @@ function sanitizePublicSyncSource(src: string): string {
 
 let campaignSnapshot: CampaignSnapshot = {
   cycleId: "cycle-2026-11",
+  campaignId: "24532355985",
   accountId: "google-ads-au",
   campaignName: "Field Lab Cycle 01 - Benchmark vs Case Study",
   channel: "Google Ads Demand Gen (AU)",
@@ -264,15 +306,89 @@ let campaignSnapshot: CampaignSnapshot = {
   flightEnd: "2026-12-02",
   budgetCapAud: 100,
   autoPauseAud: 95,
-  stage: "live",
-  spendAud: 38.83,
-  variantA: { impressions: 5728, clicks: 123 },
-  variantB: { impressions: 14698, clicks: 289 },
-  lastSyncedAt: "2026-11-27T01:14:00.000Z",
+  stage: "completed",
+  spendAud: 100.38,
+  variantA: { impressions: 11617, clicks: 255 },
+  variantB: { impressions: 29967, clicks: 509 },
+  lastSyncedAt: "2026-12-03T06:19:02.673Z",
   syncSource: "google-ads-mcp (AU) + atomic Firestore UTM telemetry",
 };
 
-let publishedVerdicts: PublishedVerdict[] = [];
+const INITIAL_CYCLE01_VERDICT: PublishedVerdict = {
+  cycleId: "cycle-2026-11",
+  month: "November 2026",
+  publishedAt: "2026-12-03T06:19:27.005Z",
+  provenance: "generated-synthesis",
+  notJackSpeaking: true,
+  model: "gemini-4-hydrogen",
+  verdictStatus: "mixed",
+  headline: "Independent benchmark ad beat vendor case study by +29.4% on CTR, but lost on-site scroll depth",
+  executiveSummary:
+    "On Google Ads Demand Gen in Australia, an independent third-party benchmark ad beat a traditional vendor case study by +29.4% relative CTR with a 94.5% Bayesian probability of clearing the +15% lift hurdle. However, once visitors reached the page, >50% scroll depth flipped in favour of the case-study control at 6.3% versus 3.8%. For CMOs, third-party stats earn cheaper attention in the feed, but landing pages must quickly pay off that curiosity or engagement leaks away.",
+  cmoTakeaways: [
+    "What we found: Variant A (Independent Benchmark) delivered a 2.2% CTR versus 1.7% for Variant B (Brand Case Study), clearing the +15% relative lift threshold at 94.5% Bayesian probability (+29.4% lift, 99.9% probability of beating control). -> So what: Leading with a falsifiable third-party stat is a reliable way to win attention against conventional vendor proof in Demand Gen feeds.",
+    "What we found: Across 542 server landing views (a 70.9% click-to-landing rate from 764 clicks), >50% scroll depth favoured the control at 6.3% versus 3.8% for Variant A, leaving Variant A at an 18.8% posterior probability on scroll. -> So what: Never call a creative winner on CTR alone; cheap curiosity clicks can underperform intent-filtered clicks once people hit the page.",
+    "What we found: The entire field test ran between 2026-11-23 and 2026-12-02 for A$100.38 AUD across 41,584 impressions, yet still surfaced a sharp split between ad click and page depth. -> So what: Pair high-CTR benchmark hooks with an immediate, proof-rich first screen on the landing page before scaling media budget.",
+  ],
+  limitations: [
+    "Uneven delivery and small Australian sample: On a A$100.38 AUD spend against a A$100 budget cap from 2026-11-23 to 2026-12-02, Google Ads Demand Gen served 11,617 impressions to Variant A versus 29,967 impressions to Variant B.",
+    "Thin post-click sample and landing drop-off: Only 542 server landing views were recorded from 764 clicks (a 70.9% click-to-landing rate), so the 3.8% versus 6.3% >50% scroll depth result (18.8% posterior probability) is a directional warning rather than settled proof.",
+  ],
+  articleMarkdown:
+    "Between 23 November and 2 December 2026, the Field Lab ran its first live ad test on Google Ads Demand Gen in Australia. On a A$100.38 AUD spend against a A$100 budget cap, the campaign served 41,584 impressions and generated 764 clicks. Variant A (Independent Benchmark) delivered 2.20% CTR versus 1.70% for Variant B (Brand Case Study), clearing +29.4% relative CTR lift (94.5% probability of >=+15% lift), while >50% on-site scroll depth favoured the case-study control at 6.3% versus 3.8%.",
+  youtubeScript: {
+    title: "A$100 Live AI Ad Test: +29.4% CTR vs. On-Site Scroll Depth (Cycle 01)",
+    durationTarget: "1:20",
+    scriptMarkdown:
+      "### 00:00 — The Verdict First\nAcross 41,584 impressions and A$100.38 AUD on Google Ads Demand Gen in Australia, Variant A (Independent Benchmark) lifted CTR by +29.4% (2.20% vs 1.70%), while >50% scroll depth flipped to 6.3% vs 3.8% in favour of the Brand Case Study control.",
+  },
+  linkedinPost:
+    "Cycle 01 of the Agentic Field Lab finished on Google Ads Demand Gen in Australia: Variant A lifted CTR by +29.4% (2.2% vs 1.7%) on A$100.38 AUD, while >50% scroll depth favoured control (6.3% vs 3.8%). https://jacksmyth.fyi/experiments/field-lab",
+  metrics: {
+    cycleId: "cycle-2026-11",
+    month: "November 2026",
+    campaignName: "Field Lab Cycle 01 - Benchmark vs Case Study",
+    channel: "Google Ads Demand Gen (AU)",
+    winningTeam: "Team Differentiation",
+    winningPitchTitle: "Independent benchmark vs. vendor case study",
+    hypothesis: "Demand Gen ad cards that lead with a falsifiable third-party statistic ('89% of B2B AI citations skip vendor sites') will outperform conventional vendor case-study framing on CTR and post-click scroll depth.",
+    falsificationCondition: "If Independent Benchmark fails to beat Brand Case Study by at least +15% relative CTR with >=75% Bayesian posterior probability.",
+    flightStart: "2026-11-23",
+    flightEnd: "2026-12-02",
+    spendAud: 100.38,
+    budgetCapAud: 100,
+    variantALabel: "Variant A · Independent Benchmark",
+    variantBLabel: "Variant B · Brand Case Study (Control)",
+    variantAImpressions: 11617,
+    variantAClicks: 255,
+    variantACtrPct: 2.2,
+    variantBImpressions: 29967,
+    variantBClicks: 509,
+    variantBCtrPct: 1.7,
+    totalImpressions: 41584,
+    totalClicks: 764,
+    relativeCtrLiftPct: 29.4,
+    ctrProbABeatsB: 99.9,
+    ctrProbABeatsBBy15Pct: 94.5,
+    ctrProbThresholdPct: 75,
+    ctrVerdict: "CTR threshold cleared: Variant A leads by +29.4% relative CTR (P(A > B) = 99.9%, P(A >= +15% lift) = 94.5%).",
+    scrollReady: true,
+    scrollARatePct: 3.8,
+    scrollBRatePct: 6.3,
+    scrollProbABeatsB: 18.8,
+    scrollProbThresholdPct: 75,
+    scrollVerdict: "Directional signal: Variant B (control) leads — Variant A posterior is 18.8%.",
+    clickToLandingPct: 70.9,
+    serverLandingViews: 542,
+  },
+  eicGate: {
+    reviewedAt: "2026-12-03T06:19:27.005Z",
+    verdict: "passed",
+    violationsCaught: [],
+  },
+};
+
+let publishedVerdicts: PublishedVerdict[] = [INITIAL_CYCLE01_VERDICT];
 
 export async function refreshWetLabStateIfStale(force = false): Promise<void> {
   if (!isFirestoreEnabled()) return;
@@ -308,7 +424,7 @@ export async function refreshWetLabStateIfStale(force = false): Promise<void> {
         }
         hydratedAny = true;
       }
-      if (Array.isArray(savedVerdicts)) {
+      if (Array.isArray(savedVerdicts) && savedVerdicts.length > 0) {
         publishedVerdicts = savedVerdicts;
         hydratedAny = true;
       }
@@ -424,7 +540,13 @@ function betaSuperiorityProbPct(a1: number, b1: number, a2: number, b2: number, 
 
 // Exact Beta-Binomial numerical check (uniform Beta(1,1) prior) for P(p_A > p_B)
 // Returns null probability when sample is too small so the glass box never fakes certainty.
-function computeBayesianScrollLift(aViews: number, aScroll50: number, bViews: number, bScroll50: number) {
+export function computeBayesianScrollLift(
+  aViews: number,
+  aScroll50: number,
+  bViews: number,
+  bScroll50: number,
+  thresholdPct = 75,
+) {
   const totalViews = aViews + bViews;
   const totalScroll50 = aScroll50 + bScroll50;
   const aRate = aViews > 0 ? Number(((aScroll50 / aViews) * 100).toFixed(1)) : null;
@@ -433,9 +555,10 @@ function computeBayesianScrollLift(aViews: number, aScroll50: number, bViews: nu
     return {
       ready: false,
       probABeatsB: null as number | null,
+      thresholdPct,
       aRatePct: aRate,
       bRatePct: bRate,
-      verdict: `Awaiting sample (n=${totalViews} landing views; requires ≥20 total and ≥5 per variant before computing posterior).`,
+      verdict: `Awaiting sample (n=${totalViews} landing views; requires ≥20 total and ≥5 per variant before computing posterior; threshold ≥${thresholdPct}%).`,
     };
   }
   const a1 = aScroll50 + 1;
@@ -447,18 +570,25 @@ function computeBayesianScrollLift(aViews: number, aScroll50: number, bViews: nu
   return {
     ready: true,
     probABeatsB: pct,
+    thresholdPct,
     aRatePct: aRate,
     bRatePct: bRate,
-    verdict: pct >= 75
-      ? `Directional signal: Variant A leads with ${pct}% exact Beta(1,1) posterior probability on >50% scroll depth (${scrollSampleNote}).`
+    verdict: pct >= thresholdPct
+      ? `Scroll threshold cleared: Variant A leads with ${pct}% exact Beta(1,1) posterior probability on >50% scroll depth (threshold ≥${thresholdPct}%, ${scrollSampleNote}).`
       : pct <= 25
-        ? `Directional signal: Variant B (control) leads — Variant A exact Beta(1,1) posterior is ${pct}% (${scrollSampleNote}).`
-        : `Inconclusive so far (${pct}% exact Beta(1,1) posterior; ${scrollSampleNote}) — continuing flight under A$100 cap.`,
+        ? `Directional signal: Variant B (control) leads — Variant A exact Beta(1,1) posterior is ${pct}% (threshold ≥${thresholdPct}%, ${scrollSampleNote}).`
+        : `Below ${thresholdPct}% scroll threshold (${pct}% exact Beta(1,1) posterior; ${scrollSampleNote}) — continuing flight under A$100 cap.`,
   };
 }
 
 // Exact deterministic Beta-Binomial CTR posterior for P(p_A > p_B) and P(p_A >= 1.15 * p_B)
-function computeBayesianCtrLift(aImpressions: number, aClicks: number, bImpressions: number, bClicks: number) {
+export function computeBayesianCtrLift(
+  aImpressions: number,
+  aClicks: number,
+  bImpressions: number,
+  bClicks: number,
+  thresholdPct = 75,
+) {
   const totalClicks = aClicks + bClicks;
   const aRate = aImpressions > 0 ? Number(((aClicks / aImpressions) * 100).toFixed(2)) : 0;
   const bRate = bImpressions > 0 ? Number(((bClicks / bImpressions) * 100).toFixed(2)) : 0;
@@ -468,8 +598,9 @@ function computeBayesianCtrLift(aImpressions: number, aClicks: number, bImpressi
       ready: false,
       probABeatsB: null as number | null,
       probABeatsBBy15Pct: null as number | null,
+      thresholdPct,
       relativeLiftPct,
-      verdict: `Awaiting CTR sample (n=${totalClicks} clicks; requires >=30 clicks).`,
+      verdict: `Awaiting CTR sample (n=${totalClicks} clicks; requires >=30 clicks; bar ≥${thresholdPct}%).`,
     };
   }
   const a1 = aClicks + 1;
@@ -479,18 +610,76 @@ function computeBayesianCtrLift(aImpressions: number, aClicks: number, bImpressi
   const probABeatsB = betaSuperiorityProbPct(a1, b1, a2, b2, 1);
   const probABeatsBBy15Pct = betaSuperiorityProbPct(a1, b1, a2, b2, 1.15);
   const liftStr = relativeLiftPct !== null ? `${relativeLiftPct >= 0 ? "+" : ""}${relativeLiftPct}%` : "n/a";
-  const verdict = probABeatsBBy15Pct >= 75
-    ? `CTR threshold cleared: Variant A leads by ${liftStr} relative CTR (P(A > B) = ${probABeatsB}%, P(A >= +15% lift) = ${probABeatsBBy15Pct}%).`
-    : probABeatsB >= 75
-      ? `Directional CTR lift (${liftStr}): Variant A leads (P(A > B) = ${probABeatsB}%), below the +15% lift bar (${probABeatsBBy15Pct}%).`
-      : `No clear Variant A CTR advantage (${liftStr}; P(A > B) = ${probABeatsB}%).`;
+  const verdict = probABeatsBBy15Pct >= thresholdPct
+    ? `CTR threshold cleared: Variant A leads by ${liftStr} relative CTR (P(A > B) = ${probABeatsB}%, P(A >= +15% lift) = ${probABeatsBBy15Pct}%, bar ≥${thresholdPct}%).`
+    : probABeatsB >= thresholdPct
+      ? `Directional CTR lift (${liftStr}): Variant A leads (P(A > B) = ${probABeatsB}%), below the +15% lift bar (${probABeatsBBy15Pct}% vs ≥${thresholdPct}% bar).`
+      : `No clear Variant A CTR advantage (${liftStr}; P(A > B) = ${probABeatsB}%, P(A >= +15% lift) = ${probABeatsBBy15Pct}% vs ≥${thresholdPct}% bar).`;
   return {
     ready: true,
     probABeatsB,
     probABeatsBBy15Pct,
+    thresholdPct,
     relativeLiftPct,
     verdict,
   };
+}
+
+function formatCycleLabel(cycleId: string): string {
+  if (cycleId === "cycle-2026-11") return "Cycle 01";
+  if (cycleId === "cycle-2026-12") return "Cycle 02";
+  const m = /^cycle-(\d{4})-(\d{2})$/.exec(cycleId);
+  if (!m) return cycleId;
+  const months = (Number(m[1]) - 2026) * 12 + (Number(m[2]) - 10);
+  if (months >= 1 && months <= 99) return `Cycle ${String(months).padStart(2, "0")}`;
+  return cycleId;
+}
+
+function formatNextSwarmWindow(cycleId: string): { label: string; window: string } {
+  const m = /^cycle-(\d{4})-(\d{2})$/.exec(cycleId);
+  if (!m) return { label: "Next Autonomous Swarm", window: "1st of next month · 09:00 AEST" };
+  let year = Number(m[1]);
+  let month = Number(m[2]) + 1;
+  if (month > 12) {
+    month = 1;
+    year += 1;
+  }
+  const shortMonth = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month - 1];
+  const nextCycleLabel = formatCycleLabel(`cycle-${year}-${String(month).padStart(2, "0")}`);
+  return { label: `${nextCycleLabel} Autonomous Swarm`, window: `${shortMonth} 1 · 09:00 AEST` };
+}
+
+function formatVariantDisplayLabel(raw: string | undefined, fallback: string): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  const parenMatch = /^(Variant [AB])\s*\((.+)\)$/i.exec(trimmed);
+  if (parenMatch) return `${parenMatch[1]} · ${parenMatch[2]}`;
+  return trimmed;
+}
+
+function resolveCycleVariantLabels(cycleId: string, winningPitchId: string): { a: string; b: string } {
+  if (activeCycle.id === cycleId) {
+    const pitch = activeCycle.pitches.find((p) => p.id === winningPitchId) ?? activeCycle.pitches[0];
+    if (pitch?.variants?.length === 2) {
+      return {
+        a: formatVariantDisplayLabel(pitch.variants[0]?.label, "Variant A"),
+        b: formatVariantDisplayLabel(pitch.variants[1]?.label, "Variant B (Control)"),
+      };
+    }
+  }
+  if (cycleId === "cycle-2026-11") {
+    return {
+      a: "Variant A · Independent Benchmark",
+      b: "Variant B · Brand Case Study (Control)",
+    };
+  }
+  if (cycleId === "cycle-2026-12") {
+    return {
+      a: "Variant A · Human-Crafted Raw Screen-Recording",
+      b: "Variant B · Generative-AI Studio Spot Control",
+    };
+  }
+  return { a: "Variant A", b: "Variant B (Control)" };
 }
 
 export function getLiveCampaignTracker() {
@@ -507,8 +696,20 @@ export function getLiveCampaignTracker() {
       scroll100: Math.max(mem.scroll100 || 0, getAtomicCampaignCounter(utmKey, "scroll100")),
     };
   };
-  const utmA = mergeVariant("cycle_2026_11:variant_a");
-  const utmB = mergeVariant("cycle_2026_11:variant_b");
+  const cycleId = campaignSnapshot.cycleId || "cycle-2026-11";
+  const utmPrefix = cycleId.replace(/-/g, "_");
+  const utmKeyA = `${utmPrefix}:variant_a`;
+  const utmKeyB = `${utmPrefix}:variant_b`;
+  const utmA = mergeVariant(utmKeyA);
+  const utmB = mergeVariant(utmKeyB);
+  const defaultLabels = resolveCycleVariantLabels(cycleId, campaignSnapshot.winningPitchId);
+  const variantALabel = campaignSnapshot.variantALabel || defaultLabels.a;
+  const variantBLabel = campaignSnapshot.variantBLabel || defaultLabels.b;
+  const ctrProbThresholdPct =
+    campaignSnapshot.ctrProbThresholdPct ?? (cycleId === "cycle-2026-11" ? 75 : 80);
+  const scrollProbThresholdPct =
+    campaignSnapshot.scrollProbThresholdPct ?? (cycleId === "cycle-2026-11" ? 75 : 50);
+
   const totalImpressions = campaignSnapshot.variantA.impressions + campaignSnapshot.variantB.impressions;
   const totalClicks = campaignSnapshot.variantA.clicks + campaignSnapshot.variantB.clicks;
   const totalJsLandingViews = (utmA.pageViews || 0) + (utmB.pageViews || 0);
@@ -549,11 +750,28 @@ export function getLiveCampaignTracker() {
   const ctrB = campaignSnapshot.variantB.impressions > 0
     ? Number(((campaignSnapshot.variantB.clicks / campaignSnapshot.variantB.impressions) * 100).toFixed(2))
     : null;
-  const bayesian = computeBayesianScrollLift(utmA.pageViews, utmA.scroll50, utmB.pageViews, utmB.scroll50);
+  const bayesian = computeBayesianScrollLift(
+    utmA.pageViews,
+    utmA.scroll50,
+    utmB.pageViews,
+    utmB.scroll50,
+    scrollProbThresholdPct,
+  );
+  const bayesianCtr = computeBayesianCtrLift(
+    campaignSnapshot.variantA.impressions,
+    campaignSnapshot.variantA.clicks,
+    campaignSnapshot.variantB.impressions,
+    campaignSnapshot.variantB.clicks,
+    ctrProbThresholdPct,
+  );
   const { accountId: _redactedAccountId, ...publicSnapshot } = campaignSnapshot;
+  const nextSwarm = formatNextSwarmWindow(cycleId);
+  const flightWindow = `${campaignSnapshot.flightStart} to ${campaignSnapshot.flightEnd}`;
 
   return {
     ...publicSnapshot,
+    ctrProbThresholdPct,
+    scrollProbThresholdPct,
     syncSource: sanitizePublicSyncSource(publicSnapshot.syncSource),
     syncAgeHours,
     syncStatus,
@@ -562,8 +780,8 @@ export function getLiveCampaignTracker() {
     spendRemainingAud: Number(Math.max(0, campaignSnapshot.budgetCapAud - campaignSnapshot.spendAud).toFixed(2)),
     variants: {
       variantA: {
-        label: "Variant A · Independent Benchmark",
-        utmKey: "cycle_2026_11:variant_a",
+        label: variantALabel,
+        utmKey: utmKeyA,
         impressions: campaignSnapshot.variantA.impressions,
         clicks: campaignSnapshot.variantA.clicks,
         ctrPct: ctrA,
@@ -574,8 +792,8 @@ export function getLiveCampaignTracker() {
         scroll50RatePct: bayesian.aRatePct,
       },
       variantB: {
-        label: "Variant B · Brand Case Study (Control)",
-        utmKey: "cycle_2026_11:variant_b",
+        label: variantBLabel,
+        utmKey: utmKeyB,
         impressions: campaignSnapshot.variantB.impressions,
         clicks: campaignSnapshot.variantB.clicks,
         ctrPct: ctrB,
@@ -587,19 +805,34 @@ export function getLiveCampaignTracker() {
       },
     },
     funnelHealth,
-    bayesianCtrAudit: computeBayesianCtrLift(
-      campaignSnapshot.variantA.impressions,
-      campaignSnapshot.variantA.clicks,
-      campaignSnapshot.variantB.impressions,
-      campaignSnapshot.variantB.clicks,
-    ),
+    bayesianCtrAudit: bayesianCtr,
     bayesianScrollAudit: bayesian,
     telemetryUpdatedAt: telemetry.updatedAt,
     nextMilestones: [
-      { step: "01", window: "Nov 23 – Dec 2", title: "Live Demand Gen Flight", detail: "Team Differentiation runs Variant A vs Variant B in Australia under a hard A$100 cap (A$95 circuit breaker). On-site >50% scroll depth updates automatically from zero-PII UTM telemetry." },
-      { step: "02", window: "At n ≥ 60 clicks or Dec 2", title: "Skeptic Bayesian Audit", detail: "Google Ads GAQL CTR + Firestore scroll depth are combined into a Beta-Binomial posterior. Hypothesis passes only if Variant A beats control by ≥+15% relative CTR with ≥75% probability." },
-      { step: "03", window: "Dec 1 · 09:00 AEST", title: "Cycle 02 Autonomous Swarm", detail: "Cloud Scheduler triggers a fresh Search Grounding scout + reader questions, and all three teams pitch again for December's A$100 AUD media grant." },
-      { step: "04", window: "Post-flight", title: "Open CMO Verdict & YouTube Brief", detail: "Raw numbers, falsification verdict, and a verdict-first YouTube script publish directly to /experiments/field-lab, /llms.txt, and /experiments/field-lab/mcp." },
+      {
+        step: "01",
+        window: flightWindow,
+        title: "Live Demand Gen Flight",
+        detail: `${campaignSnapshot.winningTeam} runs ${variantALabel} vs ${variantBLabel} in Australia under a A$${campaignSnapshot.budgetCapAud} Google Ads cap (A$${campaignSnapshot.autoPauseAud} alert/sync threshold). On-site >50% scroll depth updates automatically from zero-PII UTM telemetry.`,
+      },
+      {
+        step: "02",
+        window: `At n ≥ 60 clicks or ${campaignSnapshot.flightEnd}`,
+        title: "Skeptic Bayesian Audit",
+        detail: `Google Ads GAQL CTR + Firestore scroll depth are combined into a Beta-Binomial posterior. Hypothesis requires ≥+15% relative CTR lift at ≥${ctrProbThresholdPct}% probability and >50% scroll depth at ≥${scrollProbThresholdPct}% probability.`,
+      },
+      {
+        step: "03",
+        window: nextSwarm.window,
+        title: nextSwarm.label,
+        detail: "Cloud Scheduler triggers a fresh Search Grounding scout + reader questions, and all three teams pitch again for next month's A$100 AUD media grant.",
+      },
+      {
+        step: "04",
+        window: "Post-flight",
+        title: "Open CMO Verdict & YouTube Brief",
+        detail: "Raw numbers, falsification verdict, and a verdict-first YouTube script publish directly to /experiments/field-lab, /llms.txt, and /experiments/field-lab/mcp.",
+      },
     ],
   };
 }
@@ -703,6 +936,8 @@ export function verdictMarkdown(v: PublishedVerdict, base: string): string {
 
 export function wetLabMarkdown(base: string) {
   const c = activeCycle;
+  const cycleLabel = formatCycleLabel(c.id);
+  const leader = [...c.pitches].sort((a, b) => b.judge.total - a.judge.total)[0];
   const lines = [
     `← [All pages](${base}/llms.txt) · [Agent guide](${base}/agents.md)`,
     "",
@@ -714,6 +949,11 @@ export function wetLabMarkdown(base: string) {
     "",
     "## What this experiment is",
     "Frontier AI labs make research teams pitch for compute. The Agentic Field Lab applies the same model to marketing: three competing agent teams pitch falsifiable Google Ads experiments for a finite A$100 AUD monthly media grant, get scored by a calibrated Judge Agent, open for public human and agent voting, and publish honest Bayesian verdicts for CMOs.",
+    "",
+    `## ${cycleLabel} Raw Test Notes & Landing Proof (${c.month} · ${c.id})`,
+    `- Active leader: ${leader.team} (${leader.judge.total}/100) — "${leader.title}"`,
+    `- Why this test exists: Cycle 01 proved third-party stats won Demand Gen CTR (+29.4% relative lift; 2.20% vs 1.70% across A$100.38 AUD) while losing >50% on-site scroll depth (3.8% vs 6.3%; film: https://youtu.be/bhs_VLUqDkc). ${cycleLabel} isolates creative origin to test whether raw screen-recorded human craft beats a gemini-omni-1.2-flash studio spot on both CTR (bar >=80% at >=+15% lift) and >50% scroll depth (bar >=50%).`,
+    `- Variant B studio control asset: ${base}/lab/cycle-2026-12/variant-b.mp4 (poster: ${base}/lab/cycle-2026-12/variant-b.jpg); Variant A remains strictly human-recorded.`,
     "",
     `## Active Cycle: ${c.month} (${c.id}) — Status: ${c.status} (${c.mode})`,
     `Research question: ${c.researchQuestion}`,
@@ -729,7 +969,7 @@ export function wetLabMarkdown(base: string) {
       "",
     ]),
     "## Spend & Statistical Guardrails",
-    `- Monthly budget cap: A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD | Daily cap: A$${SPEND_GUARDRAILS.hardCapDailyAud} AUD | Synced pause/alert threshold: A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD (${SPEND_GUARDRAILS.capEnforcementNote})`,
+    `- Monthly budget cap: A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD | Daily cap: A$${SPEND_GUARDRAILS.hardCapDailyAud} AUD | Synced alert/pause threshold: A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD (${SPEND_GUARDRAILS.capEnforcementNote})`,
     `- Statistical framework: ${SPEND_GUARDRAILS.statisticalFramework}`,
     `- Google Ads MCP: ${SPEND_GUARDRAILS.googleAdsMcp.server} (${SPEND_GUARDRAILS.googleAdsMcp.mode})`,
     "",
@@ -766,7 +1006,7 @@ export function wetLabMarkdown(base: string) {
         ]
       : []),
     "",
-    `Note: Cycle 01 mode is currently ${c.mode} (${c.status}). Spend limits are enforced in code and in Google Ads campaign caps.`,
+    `Note: ${cycleLabel} mode is currently ${c.mode} (${c.status}). Spend limits are enforced in code and in Google Ads campaign caps.`,
     "",
     "## Other experiments (Markdown)",
     `- [Facts with Flair](${base}/experiments/facts-with-flair.md) (differentiation)`,
@@ -804,8 +1044,32 @@ function pitchCard(p: LabPitch) {
   </article>`;
 }
 
+function activePulseSignalsMarkup(c: LabCycle): string {
+  if (c.id === "cycle-2026-12") {
+    return [
+      "1. 86% of marketers report generative-AI ads converging on identical tropes.",
+      "2. 73% of buyers distrust suspected synthetic creative in feeds.",
+      "3. Cycle 01 left an open tension: benchmark copy won +29.4% CTR but lost &gt;50% scroll depth (3.8% vs 6.3%).",
+    ].join("<br>");
+  }
+  if (c.id === "cycle-2026-11") {
+    return [
+      '1. Rising CMO search interest in "AI Overviews video citations" and "agentic commerce".',
+      "2. High skepticism of unmeasured B2B AI marketing claims.",
+      "3. Need for repeatable micro-budget creative tests.",
+    ].join("<br>");
+  }
+  return [
+    `1. Scout grounding: ${e(c.scoutSource)}.`,
+    `2. Core tension: ${e(c.researchQuestion)}`,
+    `3. Context: ${e(c.context.slice(0, 220))}`,
+  ].join("<br>");
+}
+
 function glassBoxSchematic(c: LabCycle) {
   const leader = [...c.pitches].sort((a, b) => b.judge.total - a.judge.total)[0];
+  const ctrThresh = c.id === "cycle-2026-11" ? 75 : 80;
+  const scrollThresh = c.id === "cycle-2026-11" ? 75 : 50;
   return `<section id="under-the-hood" class="glassbox" aria-label="How the Agentic Field Lab works under the hood">
     <div class="section-top">
       <div><h2>Literally transparent, under the hood.</h2></div>
@@ -834,11 +1098,11 @@ function glassBoxSchematic(c: LabCycle) {
       <p>Waiting for public vote volume stalls early labs. Instead, the Scout Agent queries <strong>Google Search Grounding</strong> and <strong>Google Trends</strong> each month to detect what CMOs are actively debating, combining those signals with reader-submitted questions to set one falsifiable monthly brief.</p>
       <div class="gb-meta">
         <span>Model: gemini-4-hydrogen</span>
-        <span>Grounding: Google Search + Trends</span>
+        <span>Grounding: ${e(c.scoutSource)}</span>
         <span>Community votes: Advisory signal (never blocks autonomy)</span>
       </div>
       <div class="gb-cols">
-        <div class="gb-sub-block"><strong>Active Pulse Signals (${e(c.month)})</strong><p class="quiet">1. Rising CMO search interest in "AI Overviews video citations" and "agentic commerce".<br>2. High skepticism of unmeasured B2B AI marketing claims.<br>3. Need for repeatable micro-budget creative tests.</p></div>
+        <div class="gb-sub-block"><strong>Active Pulse Signals (${e(c.month)})</strong><p class="quiet">${activePulseSignalsMarkup(c)}</p></div>
         <div class="gb-sub-block"><strong>Output Artefact</strong><p class="quiet">A single JSON research brief distributed identically to all three competing teams with a fixed token allowance and A$100 AUD ceiling.</p></div>
       </div>
     </div>
@@ -868,15 +1132,15 @@ function glassBoxSchematic(c: LabCycle) {
 
     <div class="gb-panel" id="gb-p4" role="tabpanel" hidden>
       <h3>Spend limits live in code, never in a prompt.</h3>
-      <p>Agents connect to Google’s official <code>googleads/google-ads-mcp</code> (Propose &amp; Confirm dry-run validation + daily GAQL reporting) paired with a guarded Cloud Run execution boundary enforcing strict A$100 AUD ceilings.</p>
-      <div class="cap-track" aria-label="Spend circuit breaker: A$10 daily cap, A$95 auto-pause, A$100 hard ceiling">
+      <p>Agents connect to Google’s official <code>googleads/google-ads-mcp</code> (Propose &amp; Confirm dry-run validation + daily GAQL reporting) paired with a guarded Cloud Run sync boundary enforcing strict A$100 AUD Google Ads campaign ceilings and an A$95 alert/pause threshold.</p>
+      <div class="cap-track" aria-label="Spend guardrail: A$10 daily cap, A$95 alert/sync threshold, A$100 Google Ads campaign cap">
         <div class="cap-seg day" title="Daily cap: A$10 AUD"></div>
         <div class="cap-seg run" title="Active test window up to A$95 AUD"></div>
-        <div class="cap-seg stop" title="Auto-pause buffer A$95–A$100 AUD"></div>
+        <div class="cap-seg stop" title="A$95 alert/sync threshold ahead of A$100 campaign cap"></div>
       </div>
       <div class="gb-meta">
         <span>Daily Cap: A$${SPEND_GUARDRAILS.hardCapDailyAud} AUD</span>
-        <span>Auto-Pause: A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD</span>
+        <span>Alert / Pause Sync: A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD</span>
         <span>Hard Ceiling: A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD</span>
         <span>Allowed Domains: jacksmyth.fyi, youtube.com</span>
       </div>
@@ -884,22 +1148,52 @@ function glassBoxSchematic(c: LabCycle) {
 
     <div class="gb-panel" id="gb-p5" role="tabpanel" hidden>
       <h3>Honest confidence intervals, not fake statistical certainty.</h3>
-      <p>Compare why the Judge Agent enforces upper/mid-funnel signals on A$100 AUD, and how a separate Skeptic Agent audits raw BigQuery / GAQL numbers before publishing back to <code>/llms.txt</code>, <code>/mcp</code>, and a verdict-first YouTube brief.</p>
+      <p>Compare why the Judge Agent enforces upper/mid-funnel signals on A$100 AUD, and how a separate Skeptic Agent audits raw GAQL + Firestore UTM numbers before publishing back to <code>/llms.txt</code>, <code>/mcp</code>, and a verdict-first YouTube brief.</p>
       <div class="seg-tabs" role="group" aria-label="Compare funnel economics on A$100 AUD">
         <button type="button" data-bayes-mode="upper" aria-pressed="true">Upper-Funnel Shorts (Approved)</button>
         <button type="button" data-bayes-mode="lower" aria-pressed="false">Down-Funnel B2B Lead CPA (Rejected)</button>
       </div>
-      <div id="gb-bayes-readout" class="gb-sub-block">
+      <div id="gb-bayes-readout" class="gb-sub-block" data-ctr-threshold="${ctrThresh}" data-scroll-threshold="${scrollThresh}">
         <strong>Upper-Funnel YouTube Shorts / Demand Gen (A$100 AUD)</strong>
-        <p class="quiet">~4,000–7,500 impressions · 80–180 engagements · Beta-Binomial posterior can reliably detect a +20% relative hook lift with ≥75% directional confidence. Result is published transparently as directional evidence, never overclaimed.</p>
+        <p class="quiet">~30,000–40,000 impressions · 400–620 clicks · Beta-Binomial posterior tests +15% relative CTR at ≥${ctrThresh}% probability and &gt;50% on-site scroll depth at ≥${scrollThresh}% probability. Result is published transparently as directional evidence, never overclaimed.</p>
       </div>
     </div>
   </section>`;
 }
 
+function teamCode(bet: LabPitch["bet"]): { code: string; sym: string } {
+  if (bet === "differentiation") return { code: "DIFF", sym: "Δ" };
+  if (bet === "multimodality") return { code: "MULTI", sym: "▶" };
+  return { code: "ANTIC", sym: "⚡" };
+}
+
 function swarmTheatre(c: LabCycle) {
   const sorted = [...c.pitches].sort((a, b) => b.judge.total - a.judge.total);
   const winner = sorted[0];
+  const winnerCode = teamCode(winner.bet).code;
+  const ctrThresh = c.id === "cycle-2026-11" ? 75 : 80;
+  const tokens = c.id === "cycle-2026-12"
+    ? ["·86%·ai·sameness", "·73%·ai·distrust", "·raw·screen·vs·omni", "·scroll>50%·gap", "·A$100·cap"]
+    : c.id === "cycle-2026-11"
+      ? ["·ai·overviews", "·89%·skip·vendor·sites", "·b2b·citation·gap", "·micro·budget·A$100", "·falsifiable·cmo·test"]
+      : [`·${c.id}`, "·cmo·signals", "·upper·funnel", "·micro·budget·A$100", "·falsifiable·cmo·test"];
+  const swarmMeta = {
+    winnerCode,
+    tokens: [tokens[0], tokens[1], tokens[2], "-> brief.json"],
+    teams: sorted.map((p, idx) => ({
+      code: teamCode(p.bet).code,
+      sym: teamCode(p.bet).sym,
+      total: p.judge.total,
+      isWinner: idx === 0,
+    })),
+    argueLine: c.id === "cycle-2026-12" ? "ctr>=80% + scroll>50%" : "+4 var / -2 noise",
+    handoffText: `verdict -> ${winnerCode}`,
+  };
+  const handoffPipeline = winner.bet === "multimodality"
+    ? "raw screen-recording vs gemini-omni-1.2-flash (9:16)"
+    : winner.bet === "differentiation"
+      ? "gemini-nano-banana-2.1 (2 cards)"
+      : "Google Search / Demand Gen utility";
   return `<section id="swarm-arena" class="swarm-arena" aria-labelledby="swarm-arena-title">
     <div class="section-top">
       <div>
@@ -909,7 +1203,7 @@ function swarmTheatre(c: LabCycle) {
         <button type="button" class="secondary swarm-toggle" id="swarm-play-toggle">Pause animation</button>
       </div>
     </div>
-    <p class="quiet">Active cycle status: <strong>${e(c.status)}</strong>. Step through how the Scout tokenises live CMO debate, three teams challenge each other’s maths, and the calibrated Judge awards the A$100 AUD grant.</p>
+    <p class="quiet">Active cycle status: <strong>${e(c.status)}</strong> · Autonomous leader: <strong>${e(winner.team)} (${winner.judge.total}/100)</strong>. Step through how the Scout tokenises live CMO debate, three teams challenge each other’s maths, and the calibrated Judge awards the A$100 AUD grant.</p>
 
     <div class="swarm-steps" role="group" aria-label="Swarm deliberation phases">
       <button type="button" class="swarm-step-btn" data-swarm-btn="0" aria-pressed="true"><span class="sym" aria-hidden="true">⌕</span> Search</button>
@@ -926,13 +1220,13 @@ function swarmTheatre(c: LabCycle) {
           <span class="w3">next pitch -&gt;</span>
           <span class="w4">&lt;/argue&gt;</span>
           <span class="w5">cap = A$100 AUD</span>
-          <span class="w6">P(A&gt;B) ≥ 0.75</span>
+          <span class="w6">P(A&gt;B) ≥ 0.${ctrThresh}</span>
           <span class="w7">gemini-decision-1</span>
           <span class="w8">CTR +15%</span>
           <span class="w9">google-ads-au</span>
           <span class="w10">utm_content=variant_a</span>
         </div>
-        <pre class="ascii-grid" id="swarm-ascii-grid">        |       -----\          |
+        <pre class="ascii-grid" id="swarm-ascii-grid" data-swarm-meta="${e(JSON.stringify(swarmMeta))}">        |       -----\          |
         *        \\\\\          |            gemini-4-hydrogen
        .*:         \\\\         |
   ------|-----------|-----------\-----------------
@@ -949,17 +1243,17 @@ function swarmTheatre(c: LabCycle) {
        .*#%+.       |               //
       .+%*\\        |              //
   ------|-----------/-------------///-------------
-       :*:         |            ///         GOOGLE ADS AU</pre>
+       :*:         |            ///         ${e(winnerCode)} ${winner.judge.total}/100</pre>
         <div class="ascii-hud"><span id="swarm-ascii-caption">PHASE 01 // SCOUT SWEEP · tokenising CMO search signals</span><span id="swarm-ascii-fps">LIVE ASCII · 15fps</span></div>
       </div>
       <div class="swarm-pane" data-swarm-pane="0">
-        <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">⌕</span> SCOUT · gemini-4-hydrogen + Google Search Grounding</span><span class="swarm-clock" aria-hidden="true">t=0.4s · tokens→brief</span></div>
+        <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">⌕</span> SCOUT · ${e(c.scoutSource)}</span><span class="swarm-clock" aria-hidden="true">t=0.4s · tokens→brief</span></div>
         <div class="token-stream" aria-label="Tokenised CMO search signals">
-          <span class="tok t1"><span aria-hidden="true">·</span>ai<span aria-hidden="true">·</span>overviews</span>
-          <span class="tok t2"><span aria-hidden="true">·</span>89%<span aria-hidden="true">·</span>skip<span aria-hidden="true">·</span>vendor<span aria-hidden="true">·</span>sites</span>
-          <span class="tok t3"><span aria-hidden="true">·</span>b2b<span aria-hidden="true">·</span>citation<span aria-hidden="true">·</span>gap</span>
-          <span class="tok t4"><span aria-hidden="true">·</span>micro<span aria-hidden="true">·</span>budget<span aria-hidden="true">·</span>A$100</span>
-          <span class="tok t5"><span aria-hidden="true">·</span>falsifiable<span aria-hidden="true">·</span>cmo<span aria-hidden="true">·</span>test</span>
+          <span class="tok t1">${e(tokens[0])}</span>
+          <span class="tok t2">${e(tokens[1])}</span>
+          <span class="tok t3">${e(tokens[2])}</span>
+          <span class="tok t4">${e(tokens[3])}</span>
+          <span class="tok t5">${e(tokens[4])}</span>
           <span class="tok tok-arrow" aria-hidden="true">→</span>
           <span class="tok tok-out">brief.json</span>
         </div>
@@ -969,48 +1263,29 @@ function swarmTheatre(c: LabCycle) {
       <div class="swarm-pane" data-swarm-pane="1" hidden>
         <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">◈</span> CONSIDER · 3 isolated teams weighing sample math</span><span class="swarm-clock" aria-hidden="true">cap = A$100 AUD</span></div>
         <div class="swarm-lanes">
-          <div class="swarm-lane">
-            <div class="lane-id"><span aria-hidden="true">Δ</span> Team Differentiation</div>
-            <code>channel: Demand Gen (AU)</code>
-            <code>n ≈ 6k–10k imp · 60–140 clicks</code>
-            <code>rule: ΔCTR ≥ +15% · P ≥ 0.75</code>
-          </div>
-          <div class="swarm-lane">
-            <div class="lane-id"><span aria-hidden="true">▶</span> Team Multimodality</div>
-            <code>channel: YouTube Shorts (AU)</code>
-            <code>n ≈ 4k–7.5k imp · 3s hold</code>
-            <code>rule: P(Proof &gt; Claim) ≥ 0.70</code>
-          </div>
-          <div class="swarm-lane">
-            <div class="lane-id"><span aria-hidden="true">⚡</span> Team Anticipation</div>
-            <code>channel: Display / Search (AU)</code>
-            <code>n ≈ 3k–6k imp · schema test</code>
-            <code>rule: lower volume on A$100</code>
-          </div>
+          ${c.pitches.map((p) => {
+            const tm = teamCode(p.bet);
+            return `<div class="swarm-lane">
+            <div class="lane-id"><span aria-hidden="true">${tm.sym}</span> ${e(p.team)}</div>
+            <code>channel: ${e(p.channel.split("—")[0].trim())}</code>
+            <code>metric: ${e(p.primaryMetric.slice(0, 68))}</code>
+            <code>score: ${p.judge.total}/100</code>
+          </div>`;
+          }).join("")}
         </div>
       </div>
 
       <div class="swarm-pane" data-swarm-pane="2" hidden>
         <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">⇌</span> ARGUE · cross-examination &amp; rubric deltas</span><span class="swarm-clock" aria-hidden="true">judge: gemini-decision-1</span></div>
         <ol class="swarm-debate">
-          <li class="d1">
-            <span class="deb-who">Differentiation <span aria-hidden="true">→</span></span>
-            <span class="deb-say">“Matched charcoal-and-lemon cards isolate <em>message truth</em>. If 89% of AI citations skip vendor sites, let’s test if CMOs click independent stats over brand fluff.”</span>
-            <span class="deb-delta pos">+4 variance control</span>
-          </li>
-          <li class="d2">
-            <span class="deb-who">Multimodality <span aria-hidden="true">→</span></span>
-            <span class="deb-say">“Static cards are polite. A 20s Short showing an AI agent reject a $40M site in 4 seconds will crush 3-second hold.”</span>
-            <span class="deb-delta warn">−2 creative noise</span>
-          </li>
-          <li class="d3">
-            <span class="deb-who">Anticipation <span aria-hidden="true">→</span></span>
-            <span class="deb-say">“Both ignore agentic checkout—test structured product schema vs marketing prose.”</span>
-            <span class="deb-delta warn">−4 thin sample @ A$100</span>
-          </li>
+          ${sorted.map((p, idx) => `<li class="d${idx + 1}">
+            <span class="deb-who">${e(p.team.replace("Team ", ""))} <span aria-hidden="true">→</span></span>
+            <span class="deb-say">“${e(p.title)}: ${e(p.hypothesis.slice(0, 175))}${p.hypothesis.length > 175 ? "…" : ""}”</span>
+            <span class="deb-delta ${idx === 0 ? "pos" : "warn"}">${p.judge.total}/100 · stats ${p.judge.statisticalFeasibility}/30</span>
+          </li>`).join("")}
           <li class="d4 judge-line">
             <span class="deb-who">Judge Agent <span aria-hidden="true">∑</span></span>
-            <span class="deb-say">“At A$100 AUD, clean variable isolation beats spectacle. <strong>${e(winner.team)}</strong> wins (${winner.judge.total}/100). Issuing media grant.”</span>
+            <span class="deb-say">“At A$100 AUD, clean variable isolation and sample feasibility decide. <strong>${e(winner.team)}</strong> leads (${winner.judge.total}/100).”</span>
             <span class="deb-delta win">FUNDED ★</span>
           </li>
         </ol>
@@ -1028,7 +1303,7 @@ function swarmTheatre(c: LabCycle) {
         </div>
         <div class="handoff-strip">
           <span>${e(winner.team)}</span><span aria-hidden="true">→</span>
-          <span>gemini-nano-banana-2.1 (2 cards)</span><span aria-hidden="true">→</span>
+          <span>${e(handoffPipeline)}</span><span aria-hidden="true">→</span>
           <span>Google Ads AU</span><span aria-hidden="true">→</span>
           <span>A$100 AUD budget cap</span>
         </div>
@@ -1039,13 +1314,14 @@ function swarmTheatre(c: LabCycle) {
 
 function liveCampaignTrackerSection() {
   const t = getLiveCampaignTracker();
+  const cycleLabel = formatCycleLabel(t.cycleId);
   const todayIso = new Date().toISOString().slice(0, 10);
   const displayStage: CampaignSnapshot["stage"] =
     t.stage === "live" && todayIso > t.flightEnd ? "completed" : t.stage;
   const stageLabels: Record<CampaignSnapshot["stage"], string> = {
     "draft-ready": "Draft staged · ready to publish",
     "live": "Live in Australia",
-    "paused-at-cap": "Auto-paused at A$95 circuit breaker",
+    "paused-at-cap": "A$95 alert/sync threshold (Google Ads A$100 campaign cap)",
     "completed": "Flight completed · Bayesian audit ready",
   };
   const fmtCtr = (v: number | null) => (v === null ? "—" : `${v}%`);
@@ -1065,20 +1341,20 @@ function liveCampaignTrackerSection() {
     <div class="surface tracker-card">
       <div class="tracker-summary">
         <div>
-          <h3>${e(t.winningTeam)} (${t.winningScore}/100) · Cycle 01</h3>
+          <h3>${e(t.winningTeam)} (${t.winningScore}/100) · ${e(cycleLabel)}</h3>
           <p class="quiet">${e(t.campaignName)} · ${e(t.channel)} · Flight <strong>${e(t.flightStart)}</strong> to <strong>${e(t.flightEnd)}</strong>.</p>
           <p class="fine"><strong>Delivery note:</strong> Google Demand Gen dynamically allocates impression share (${t.variants.variantA.impressions.toLocaleString()} vs ${t.variants.variantB.impressions.toLocaleString()} impressions — non-randomised split).</p>
         </div>
         <div class="spend-box">
           <div class="spend-nums"><strong id="fl-spend">A$${t.spendAud.toFixed(2)}</strong> <span class="quiet">/ A$${t.budgetCapAud} AUD cap</span></div>
           <meter id="fl-spend-meter" class="rubric-meter" min="0" max="${t.budgetCapAud}" value="${Math.min(t.spendAud, t.budgetCapAud)}">A$${t.spendAud.toFixed(2)} of A$${t.budgetCapAud} AUD</meter>
-          <span class="fine">Synced A$${t.autoPauseAud} pause/alert threshold (Google Ads auction overdelivery can settle ~1% over cap) · Remaining: <strong id="fl-remaining">A$${t.spendRemainingAud.toFixed(2)}</strong></span>
+          <span class="fine">Synced A$${t.autoPauseAud} alert/pause threshold (Google Ads A$${t.budgetCapAud} campaign cap; auction overdelivery can settle ~1% over) · Remaining: <strong id="fl-remaining">A$${t.spendRemainingAud.toFixed(2)}</strong></span>
         </div>
       </div>
 
       <div class="table-wrap" tabindex="0">
         <table class="tracker-table">
-          <caption>Cycle 01 A/B performance: Google Ads snapshot paired with live $0 first-party UTM telemetry</caption>
+          <caption>${e(cycleLabel)} A/B performance: Google Ads snapshot paired with live $0 first-party UTM telemetry</caption>
           <thead>
             <tr>
               <th scope="col">Creative Variant</th>
@@ -1090,14 +1366,14 @@ function liveCampaignTrackerSection() {
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Variant A · Independent Benchmark</th>
+              <th scope="row">${e(t.variants.variantA.label)}</th>
               <td id="fl-va-imp">${t.variants.variantA.impressions}</td>
               <td id="fl-va-clicks">${t.variants.variantA.clicks} (${fmtCtr(t.variants.variantA.ctrPct)})</td>
               <td id="fl-va-views">${t.variants.variantA.landingViews} JS · ${t.variants.variantA.serverLandingViews} server</td>
               <td id="fl-va-scroll">${t.variants.variantA.scroll50} (${fmtRate(t.variants.variantA.scroll50RatePct)}) · ${t.variants.variantA.scroll25} at 25%</td>
             </tr>
             <tr>
-              <th scope="row">Variant B · Brand Case Study (Control)</th>
+              <th scope="row">${e(t.variants.variantB.label)}</th>
               <td id="fl-vb-imp">${t.variants.variantB.impressions}</td>
               <td id="fl-vb-clicks">${t.variants.variantB.clicks} (${fmtCtr(t.variants.variantB.ctrPct)})</td>
               <td id="fl-vb-views">${t.variants.variantB.landingViews} JS · ${t.variants.variantB.serverLandingViews} server</td>
@@ -1108,7 +1384,8 @@ function liveCampaignTrackerSection() {
       </div>
 
       <div class="bayes-banner">
-        <strong>Bayesian scroll audit</strong>
+        <strong>Bayesian audits (CTR &amp; &gt;50% scroll)</strong>
+        <p id="fl-bayes-ctr">${e(t.bayesianCtrAudit.verdict)}</p>
         <p id="fl-bayes-verdict">${e(t.bayesianScrollAudit.verdict)}</p>
         <details class="agent-box">
           <summary>Telemetry &amp; statistical methodology</summary>
@@ -1175,6 +1452,21 @@ function publishedVerdictsSection(base: string): string {
       </figure>
       ${videoJsonLd}`
         : "";
+      const cycle01CreativesArchive = v.cycleId === "cycle-2026-11"
+        ? `<details class="agent-box">
+        <summary>Cycle 01 matched A/B ad cards (archived evidence)</summary>
+        <div class="split">
+          <figure class="surface creative-card">
+            <img src="/lab/cycle-2026-11/variant-a.jpg" alt="Cycle 01 Variant A Demand Gen ad card: 89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark." width="1376" height="768" loading="lazy" decoding="async">
+            <figcaption><strong>Variant A · Independent Benchmark</strong><br><span class="quiet">2.20% CTR (+29.4% lift) · 3.8% &gt;50% scroll depth.</span></figcaption>
+          </figure>
+          <figure class="surface creative-card">
+            <img src="/lab/cycle-2026-11/variant-b.jpg" alt="Cycle 01 Variant B Demand Gen ad card: How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study." width="1376" height="768" loading="lazy" decoding="async">
+            <figcaption><strong>Variant B · Brand Case Study (Control)</strong><br><span class="quiet">1.70% CTR · 6.3% &gt;50% scroll depth.</span></figcaption>
+          </figure>
+        </div>
+      </details>`
+        : "";
       return `<article class="surface" data-verdict-cycle="${e(v.cycleId)}">
       <div class="gb-meta">
         <span>${e(v.month)} · ${e(v.cycleId)}</span>
@@ -1187,6 +1479,7 @@ function publishedVerdictsSection(base: string): string {
       <p>${e(v.executiveSummary)}</p>
       ${videoBlock}
       <ul>${v.cmoTakeaways.map((t) => `<li>${e(t)}</li>`).join("")}</ul>
+      ${cycle01CreativesArchive}
       <details class="agent-box">
         <summary>Verdict-first YouTube script &amp; LinkedIn draft (${e(v.youtubeScript.durationTarget)})</summary>
         <p class="quiet"><strong>YouTube title:</strong> ${e(v.youtubeScript.title)}</p>
@@ -1200,9 +1493,76 @@ function publishedVerdictsSection(base: string): string {
   </section>`;
 }
 
-function wetLabBody(base: string) {
+function renderCreativesSection(c: LabCycle): string {
+  const leader = [...c.pitches].sort((a, b) => b.judge.total - a.judge.total)[0];
+  if (c.id === "cycle-2026-12") {
+    const varA = leader.variants[0];
+    const varB = leader.variants[1];
+    return `<section id="creatives">
+    <div class="section-top">
+      <div><h2>Cycle 02 creatives: Human Screen Craft vs. Generative-AI Studio Polish.</h2></div>
+      <p class="quiet">${e(leader.team)} (${leader.judge.total}/100) tests whether visibly human 9:16 screen craft beats a polished <code>gemini-omni-1.2-flash</code> studio spot on both Demand Gen CTR and &gt;50% on-site scroll depth.</p>
+    </div>
+    <div class="split">
+      <article class="surface creative-card creative-stage">
+        <div class="gb-meta">
+          <span>Variant A · Treatment</span>
+          <span>9:16 Human Screen-Recording + PiP</span>
+          <span>Staging: Human recording required</span>
+        </div>
+        <h3>${e(varA?.label || "Variant A (Human-Crafted Raw Screen-Recording)")}</h3>
+        <p>${e(varA?.hook || "")}</p>
+        <p class="quiet"><strong>Format:</strong> ${e(varA?.format || "")}</p>
+        <p class="notice"><strong>External prerequisite (strictly human):</strong> Variant A is never AI-generated. Launch waits on Jack’s raw 22s 9:16 desktop screen-recording with webcam PiP and YouTube upload before Google Ads flight activation.</p>
+      </article>
+      <figure class="surface creative-card">
+        <video class="creative-video" controls preload="metadata" playsinline poster="/lab/cycle-2026-12/variant-b.jpg" width="720" height="1280">
+          <source src="/lab/cycle-2026-12/variant-b.mp4" type="video/mp4">
+        </video>
+        <figcaption>
+          <strong>${e(varB?.label || "Variant B · Generative-AI Studio Spot Control")}</strong><br>
+          <span class="quiet">22s 9:16 studio control generated via <code>gemini-omni-1.2-flash</code>. CTA: ${e(varB?.cta || "Explore the live lab results on jacksmyth.fyi")}.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>`;
+  }
+  return `<section id="creatives">
+    <div class="section-top">
+      <div><h2>Matched A/B ad creatives isolating copy alone.</h2></div>
+      <p class="quiet">Identical visual palette, layout, and typography, isolating copy framing alone so A$100 AUD measures message truth rather than design noise.</p>
+    </div>
+    <div class="split">
+      <figure class="surface creative-card">
+        <img src="/lab/cycle-2026-11/variant-a.jpg" alt="Variant A Demand Gen ad card: 89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark." width="1376" height="768" loading="lazy" decoding="async">
+        <figcaption><strong>Variant A · Verdict-First Independent Benchmark</strong><br><span class="quiet">Tests whether leading with a falsifiable third-party statistic lifts upper-funnel CTR.</span></figcaption>
+      </figure>
+      <figure class="surface creative-card">
+        <img src="/lab/cycle-2026-11/variant-b.jpg" alt="Variant B Demand Gen ad card: How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study." width="1376" height="768" loading="lazy" decoding="async">
+        <figcaption><strong>Variant B · Generic Brand Case Study (Control)</strong><br><span class="quiet">Matched charcoal-and-lemon editorial design with conventional B2B case-study framing.</span></figcaption>
+      </figure>
+    </div>
+  </section>`;
+}
+
+function fieldLabInlineStyles(nonce?: string): string {
+  return `<style nonce="${e(nonce || "")}">
+.fl-proof-callout{margin:24px 0 32px;padding:22px 24px;border:1px solid var(--line);border-left:4px solid var(--lemon);border-radius:14px;background:var(--surface-alt)}
+.fl-proof-callout h2{font-size:var(--text-body);font-weight:700;margin:0 0 8px;color:var(--fg)}
+.fl-proof-callout p{margin:0 0 12px;color:var(--fg);font-size:var(--text-body);line-height:1.6}
+.fl-proof-links{display:flex;flex-wrap:wrap;gap:14px;font:600 var(--text-sm) var(--sans)}
+.fl-proof-links a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+.fl-proof-links a:hover{border-bottom-color:var(--fg)}
+.creative-video{width:100%;max-height:460px;height:auto;border-radius:10px;display:block;margin-bottom:14px;border:1px solid var(--line);background:#11110f;object-fit:contain}
+.creative-stage h3{margin:10px 0}
+</style>`;
+}
+
+function wetLabBody(base: string, nonce?: string) {
   const c = activeCycle;
-  return `<div class="experiment" data-experiment="field-lab" data-agent-spec="MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-nano-banana-2.1 · CAP: A$100 AUD">
+  const leader = [...c.pitches].sort((a, b) => b.judge.total - a.judge.total)[0];
+  const cycleLabel = formatCycleLabel(c.id);
+  return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-omni-1.2-flash · CAP: A$100 AUD">
   <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#multimodality">Multimodality</a><span>/</span><span>Agentic Field Lab</span></div>
   <h1>The Agentic Field Lab.</h1>
   <p class="deck">Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for an A$100 AUD monthly Google Ads grant, testing hypotheses in the live market and publishing honest Bayesian evidence for CMOs.</p>
@@ -1210,6 +1570,16 @@ function wetLabBody(base: string) {
     <p>Think of it as a research compute grant applied to real media spend: an autonomous Scout reads live industry pulse via Google Search &amp; Trends, three competing teams pitch falsifiable tests, a calibrated Judge scores every proposal, and hard-coded spend guardrails run the winner in the field with no synthetic panels and no black boxes.</p>
     <small>Status: ${e(c.status)} (${e(c.mode)}) · ${e(c.month)}. Autonomous via Industry Pulse + Judge Agent; community votes act as an advisory signal.</small>
   </div>
+
+  <aside class="fl-proof-callout" id="cycle-02-proof" aria-label="Cycle 02 raw test notes and Cycle 01 proof">
+    <h2>${e(cycleLabel)} raw test notes · ${e(leader.team)} (${leader.judge.total}/100)</h2>
+    <p><strong>Why visitors land here:</strong> Cycle 01 proved third-party benchmark copy lifted Demand Gen CTR by <strong>+29.4%</strong> (2.20% vs 1.70% on A$100.38 AUD) while losing <strong>&gt;50% on-site scroll depth</strong> (3.8% vs 6.3%). ${e(cycleLabel)} tests whether visibly human 9:16 screen craft beats a <code>gemini-omni-1.2-flash</code> studio control on both CTR (≥80% bar for +15% lift) and &gt;50% scroll depth (≥50% bar).</p>
+    <div class="fl-proof-links">
+      <a href="#creatives">Inspect ${e(cycleLabel)} creatives →</a>
+      <a href="#verdicts">Watch Cycle 01 verdict film →</a>
+      <a href="#live-tracker">Inspect live telemetry →</a>
+    </div>
+  </aside>
 
   ${publishedVerdictsSection(base)}
   ${liveCampaignTrackerSection()}
@@ -1227,28 +1597,13 @@ function wetLabBody(base: string) {
       <div class="gb-meta">
         <span>Scout · ${e(c.scoutSource)}</span>
         <span>Hard Cap · A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD/mo</span>
-        <span>Auto-Pause · A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD</span>
+        <span>Alert / Pause Sync · A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD</span>
         <span>Stats · Bayesian Beta-Binomial</span>
       </div>
     </div>
   </section>
 
-  <section id="creatives">
-    <div class="section-top">
-      <div><h2>Matched A/B ad creatives isolating copy alone.</h2></div>
-      <p class="quiet">Identical visual palette, layout, and typography, isolating copy framing alone so A$100 AUD measures message truth rather than design noise.</p>
-    </div>
-    <div class="split">
-      <figure class="surface creative-card">
-        <img src="/lab/cycle-2026-11/variant-a.jpg" alt="Variant A Demand Gen ad card: 89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark." width="1376" height="768" loading="lazy" decoding="async">
-        <figcaption><strong>Variant A · Verdict-First Independent Benchmark</strong><br><span class="quiet">Tests whether leading with a falsifiable third-party statistic lifts upper-funnel CTR.</span></figcaption>
-      </figure>
-      <figure class="surface creative-card">
-        <img src="/lab/cycle-2026-11/variant-b.jpg" alt="Variant B Demand Gen ad card: How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study." width="1376" height="768" loading="lazy" decoding="async">
-        <figcaption><strong>Variant B · Generic Brand Case Study (Control)</strong><br><span class="quiet">Matched charcoal-and-lemon editorial design with conventional B2B case-study framing.</span></figcaption>
-      </figure>
-    </div>
-  </section>
+  ${renderCreativesSection(c)}
 
   <section id="pitches">
     <div class="section-top">
@@ -1439,11 +1794,13 @@ async function fetchLiveGoogleAdsSnapshot(): Promise<Partial<CampaignSnapshot>> 
     throw new Error("Google Ads API sync not configured (missing: GOOGLE_ADS_CUSTOMER_ID).");
   }
   const loginCid = (process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
-  const campaignFilter = process.env.GOOGLE_ADS_CAMPAIGN_ID
-    ? `WHERE campaign.id = ${process.env.GOOGLE_ADS_CAMPAIGN_ID.replace(/[^0-9]/g, "")}`
-    : `WHERE campaign.status != 'REMOVED'`;
+  const targetCampaignId = (campaignSnapshot.campaignId || process.env.GOOGLE_ADS_CAMPAIGN_ID || "").replace(/[^0-9]/g, "");
+  if (!targetCampaignId) {
+    throw new Error("Google Ads API sync requires campaignSnapshot.campaignId or GOOGLE_ADS_CAMPAIGN_ID (refusing unfiltered query across cycles).");
+  }
+  const campaignFilter = `WHERE campaign.id = ${targetCampaignId}`;
   const query = [
-    "SELECT campaign.status, ad_group_ad.ad.final_urls, metrics.impressions, metrics.clicks, metrics.cost_micros",
+    "SELECT campaign.id, campaign.status, ad_group_ad.ad.name, ad_group_ad.ad.final_urls, ad_group_ad.ad.final_url_suffix, metrics.impressions, metrics.clicks, metrics.cost_micros",
     "FROM ad_group_ad",
     campaignFilter,
   ].join(" ");
@@ -1466,8 +1823,8 @@ async function fetchLiveGoogleAdsSnapshot(): Promise<Partial<CampaignSnapshot>> 
   }
   const chunks = (await adsRes.json()) as Array<{
     results?: Array<{
-      campaign?: { status?: string };
-      adGroupAd?: { ad?: { finalUrls?: string[] } };
+      campaign?: { id?: string; status?: string };
+      adGroupAd?: { ad?: { name?: string; finalUrls?: string[]; finalUrlSuffix?: string } };
       metrics?: { impressions?: string | number; clicks?: string | number; costMicros?: string | number };
     }>;
   }>;
@@ -1484,11 +1841,18 @@ async function fetchLiveGoogleAdsSnapshot(): Promise<Partial<CampaignSnapshot>> 
       const clk = Number(row.metrics?.clicks || 0);
       const cost = Number(row.metrics?.costMicros || 0);
       spendMicros += cost;
-      const urls = (row.adGroupAd?.ad?.finalUrls || []).join(" ");
-      if (urls.includes("variant_a")) {
+      const ad = row.adGroupAd?.ad;
+      const matchStr = [
+        ...(ad?.finalUrls || []),
+        ad?.finalUrlSuffix || "",
+        ad?.name || "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (matchStr.includes("variant_a") || matchStr.includes("variant a")) {
         va.impressions += imp;
         va.clicks += clk;
-      } else if (urls.includes("variant_b")) {
+      } else if (matchStr.includes("variant_b") || matchStr.includes("variant b")) {
         vb.impressions += imp;
         vb.clicks += clk;
       }
@@ -1498,6 +1862,37 @@ async function fetchLiveGoogleAdsSnapshot(): Promise<Partial<CampaignSnapshot>> 
   }
 
   const spendAud = Number((spendMicros / 1_000_000).toFixed(2));
+  let pauseMutationNote = "";
+  if (spendAud >= campaignSnapshot.autoPauseAud && sawEnabled) {
+    try {
+      const mutateRes = await fetch(`https://googleads.googleapis.com/v20/customers/${cid}/campaigns:mutate`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          operations: [
+            {
+              update: {
+                resourceName: `customers/${cid}/campaigns/${targetCampaignId}`,
+                status: "PAUSED",
+              },
+              updateMask: "status",
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (mutateRes.ok) {
+        sawPaused = true;
+        sawEnabled = false;
+        pauseMutationNote = " · PAUSED mutation sent at A$95 threshold";
+      } else {
+        pauseMutationNote = ` · A$95 alert threshold reached (mutate HTTP ${mutateRes.status}; Google Ads A$${campaignSnapshot.budgetCapAud} cap governs)`;
+      }
+    } catch {
+      pauseMutationNote = ` · A$95 alert threshold reached (read-only fallback; Google Ads A$${campaignSnapshot.budgetCapAud} cap governs)`;
+    }
+  }
+
   const stage: CampaignSnapshot["stage"] =
     spendAud >= campaignSnapshot.autoPauseAud
       ? "paused-at-cap"
@@ -1508,11 +1903,12 @@ async function fetchLiveGoogleAdsSnapshot(): Promise<Partial<CampaignSnapshot>> 
           : campaignSnapshot.stage;
 
   return {
+    campaignId: targetCampaignId,
     stage,
     spendAud,
     variantA: va,
     variantB: vb,
-    syncSource: "google-ads-api-v20 (AU) + atomic Firestore UTM telemetry",
+    syncSource: `google-ads-api-v20 (AU · campaign ${targetCampaignId}${pauseMutationNote}) + atomic Firestore UTM telemetry`,
   };
 }
 
@@ -1520,6 +1916,14 @@ const MONTH_NAMES = [
   "january", "february", "march", "april", "may", "june",
   "july", "august", "september", "october", "november", "december",
 ];
+
+function extractDistinctiveTerms(label: string): string[] {
+  return label
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 4 && !["variant", "control", "crafted", "card", "spot"].includes(w));
+}
 
 export function buildFieldLabHealth() {
   const live = getLiveCampaignTracker();
@@ -1539,15 +1943,35 @@ export function buildFieldLabHealth() {
     activeCycle.id === live.cycleId
   );
 
-  const winningPitch = activeCycle.pitches.find((p) => p.id === live.winningPitchId) ?? activeCycle.pitches[0];
-  const pitchVarA = (winningPitch?.variants?.[0]?.label || "").toLowerCase();
-  const pitchVarB = (winningPitch?.variants?.[1]?.label || "").toLowerCase();
-  const trackerVarA = (live.variants.variantA.label || "").toLowerCase();
-  const trackerVarB = (live.variants.variantB.label || "").toLowerCase();
-  const variantsInverted =
-    (trackerVarA.includes("benchmark") && pitchVarA.includes("case study")) ||
-    (trackerVarB.includes("case study") && pitchVarB.includes("benchmark"));
-  const variantsAligned = Boolean(winningPitch && winningPitch.variants.length === 2 && !variantsInverted);
+  const sameCycleActive = activeCycle.id === live.cycleId;
+  const winningPitch = sameCycleActive
+    ? (activeCycle.pitches.find((p) => p.id === live.winningPitchId) ?? activeCycle.pitches[0])
+    : undefined;
+  let variantsAligned = true;
+  let variantsDetail = `Active cycle ${activeCycle.id} is staged independently of ${live.cycleId} tracker (${live.variants.variantA.label} vs ${live.variants.variantB.label})`;
+  if (sameCycleActive) {
+    const pitchVarA = (winningPitch?.variants?.[0]?.label || "").toLowerCase();
+    const pitchVarB = (winningPitch?.variants?.[1]?.label || "").toLowerCase();
+    const trackerVarA = (live.variants.variantA.label || "").toLowerCase();
+    const trackerVarB = (live.variants.variantB.label || "").toLowerCase();
+    const aTerms = extractDistinctiveTerms(pitchVarA);
+    const bTerms = extractDistinctiveTerms(pitchVarB);
+    const aHitsInA = aTerms.filter((t) => trackerVarA.includes(t)).length;
+    const bHitsInA = bTerms.filter((t) => trackerVarA.includes(t)).length;
+    const bHitsInB = bTerms.filter((t) => trackerVarB.includes(t)).length;
+    const aHitsInB = aTerms.filter((t) => trackerVarB.includes(t)).length;
+    const controlInverted =
+      (trackerVarA.includes("control") && !pitchVarA.includes("control")) ||
+      (!trackerVarB.includes("control") && pitchVarB.includes("control") && aHitsInB > bHitsInB);
+    const termsInverted =
+      (bTerms.length > 0 && bHitsInA > aHitsInA) ||
+      (aTerms.length > 0 && aHitsInB > bHitsInB);
+    const variantsInverted = controlInverted || termsInverted;
+    variantsAligned = Boolean(winningPitch && winningPitch.variants.length === 2 && !variantsInverted);
+    variantsDetail = variantsAligned
+      ? `Winning pitch variants align with live tracker (${live.variants.variantA.label} vs ${live.variants.variantB.label})`
+      : `Winning pitch Variant A/B labels conflict with live tracker ("${winningPitch?.variants?.[0]?.label}" vs "${live.variants.variantA.label}")`;
+  }
 
   const adsSyncFresh = !isLiveStage || live.syncStatus === "fresh";
   const funnelHealthy = !isLiveStage || !live.funnelHealth.shouldHaltSpend;
@@ -1574,9 +1998,7 @@ export function buildFieldLabHealth() {
     },
     variantsAligned: {
       ok: variantsAligned,
-      detail: variantsAligned
-        ? `Winning pitch variants align with live tracker (${live.variants.variantA.label} vs ${live.variants.variantB.label})`
-        : `Winning pitch Variant A/B labels conflict with live tracker ("${winningPitch?.variants?.[0]?.label}" vs "${live.variants.variantA.label}")`,
+      detail: variantsDetail,
     },
     adsSyncFresh: {
       ok: adsSyncFresh,
@@ -1658,11 +2080,13 @@ async function publishVerdictForCurrentCycle(force = false): Promise<{
     relativeCtrLiftPct: live.bayesianCtrAudit.relativeLiftPct,
     ctrProbABeatsB: live.bayesianCtrAudit.probABeatsB,
     ctrProbABeatsBBy15Pct: live.bayesianCtrAudit.probABeatsBBy15Pct,
+    ctrProbThresholdPct: live.ctrProbThresholdPct,
     ctrVerdict: live.bayesianCtrAudit.verdict,
     scrollReady: live.bayesianScrollAudit.ready,
     scrollARatePct: live.bayesianScrollAudit.aRatePct,
     scrollBRatePct: live.bayesianScrollAudit.bRatePct,
     scrollProbABeatsB: live.bayesianScrollAudit.probABeatsB,
+    scrollProbThresholdPct: live.scrollProbThresholdPct,
     scrollVerdict: live.bayesianScrollAudit.verdict,
     clickToLandingPct: live.funnelHealth.clickToLandingPct,
     serverLandingViews: live.funnelHealth.serverLandingViews,
@@ -1765,6 +2189,21 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
   });
 
   const snapshotUpdateSchema = z.object({
+    cycleId: z.string().regex(/^cycle-\d{4}-\d{2}$/).optional(),
+    campaignId: z.string().regex(/^\d{5,20}$/).optional(),
+    campaignName: z.string().min(3).max(160).optional(),
+    channel: z.string().min(3).max(160).optional(),
+    winningTeam: z.string().min(3).max(80).optional(),
+    winningPitchId: z.string().min(3).max(60).optional(),
+    winningScore: z.number().int().min(0).max(100).optional(),
+    flightStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    flightEnd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    budgetCapAud: z.number().min(10).max(500).optional(),
+    autoPauseAud: z.number().min(10).max(500).optional(),
+    variantALabel: z.string().min(2).max(120).optional(),
+    variantBLabel: z.string().min(2).max(120).optional(),
+    ctrProbThresholdPct: z.number().min(50).max(99).optional(),
+    scrollProbThresholdPct: z.number().min(50).max(99).optional(),
     stage: z.enum(["draft-ready", "live", "paused-at-cap", "completed"]).optional(),
     spendAud: z.number().min(0).max(500).optional(),
     variantA: z.object({ impressions: z.number().int().min(0), clicks: z.number().int().min(0) }).optional(),
@@ -1796,8 +2235,18 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     const { restoreBaselineCycle, ...snapshotFields } = parsed.data;
     const hasSnapshotFields = Object.keys(snapshotFields).length > 0;
     if (hasSnapshotFields) {
+      const cycleChanged = Boolean(snapshotFields.cycleId && snapshotFields.cycleId !== campaignSnapshot.cycleId);
       campaignSnapshot = {
         ...campaignSnapshot,
+        ...(cycleChanged
+          ? {
+              campaignId: undefined,
+              variantALabel: undefined,
+              variantBLabel: undefined,
+              ctrProbThresholdPct: undefined,
+              scrollProbThresholdPct: undefined,
+            }
+          : {}),
         ...snapshotFields,
         lastSyncedAt: new Date().toISOString(),
       };
@@ -2117,7 +2566,7 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
       path: "/experiments/field-lab",
       title: "Agentic Field Lab — autonomous media-grant research · Jack Smyth",
       description: "Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for an A$100 AUD monthly Google Ads grant, scored by a calibrated Judge Agent and audited with Bayesian honesty.",
-      body: wetLabBody(base),
+      body: wetLabBody(base, res.locals.nonce),
       script: `/field-lab.js?v=${FIELD_LAB_JS_VER}`,
     }, res.locals.nonce));
   });

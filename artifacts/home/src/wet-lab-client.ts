@@ -21,6 +21,29 @@ export const wetLabClientScript = `(() => {
     "PHASE 04 // PITCH & JUDGE · converging logits -> GOOGLE ADS AU [A$100 CAP]",
   ];
 
+  let swarmMeta = {
+    winnerCode: "MULTI",
+    tokens: ["·86%·ai·sameness", "·73%·ai·distrust", "·scroll>50%·gap", "-> brief.json"],
+    teams: [
+      { code: "MULTI", sym: "▶", total: 87, isWinner: true },
+      { code: "DIFF", sym: "Δ", total: 86, isWinner: false },
+      { code: "ANTIC", sym: "⚡", total: 84, isWinner: false },
+    ],
+    argueLine: "ctr + scroll>50%",
+    handoffText: "verdict -> MULTI",
+  };
+  if (asciiEl) {
+    const rawMeta = asciiEl.getAttribute("data-swarm-meta");
+    if (rawMeta) {
+      try {
+        const parsed = JSON.parse(rawMeta);
+        if (parsed && Array.isArray(parsed.teams) && parsed.teams.length >= 3) {
+          swarmMeta = Object.assign(swarmMeta, parsed);
+        }
+      } catch {}
+    }
+  }
+
   function renderAsciiFrame(stage, t) {
     if (!asciiEl) return;
     const W = 68, H = 17;
@@ -57,17 +80,19 @@ export const wetLabClientScript = `(() => {
         }
       }
       putStr(cx - 2, cy, "<@>");
-      putStr(46, 3, "·ai·overviews");
-      putStr(44, 6, "·89%·skip·vendor");
-      putStr(45, 10, "·micro·budget");
-      putStr(46, 13, "-> brief.json");
+      putStr(44, 3, (swarmMeta.tokens[0] || "·ai·overviews").slice(0, 22));
+      putStr(44, 6, (swarmMeta.tokens[1] || "·cmo·signals").slice(0, 22));
+      putStr(44, 10, (swarmMeta.tokens[2] || "·micro·budget").slice(0, 22));
+      putStr(44, 13, (swarmMeta.tokens[3] || "-> brief.json").slice(0, 22));
     } else if (stage === 1) {
       // 02 CONSIDER: Three distinct orbital agent clusters weighing A$100 sample math
-      const centers = [
-        { x: 14, y: 8, sym: "Δ", lbl: "DIFF [81]" },
-        { x: 34, y: 8, sym: "▶", lbl: "MULTI [78]" },
-        { x: 54, y: 8, sym: "⚡", lbl: "ANTIC [74]" },
-      ];
+      const xs = [14, 34, 54];
+      const centers = swarmMeta.teams.slice(0, 3).map((tm, idx) => ({
+        x: xs[idx],
+        y: 8,
+        sym: tm.sym || "•",
+        lbl: (tm.code || "TEAM") + " [" + tm.total + "]",
+      }));
       centers.forEach((c, idx) => {
         for (let y = 1; y < H - 1; y++) {
           for (let x = Math.max(0, c.x - 9); x < Math.min(W, c.x + 10); x++) {
@@ -81,11 +106,16 @@ export const wetLabClientScript = `(() => {
           }
         }
         putStr(c.x - 1, c.y, "[" + c.sym + "]");
-        putStr(c.x - 4, 15, c.lbl);
+        putStr(c.x - 5, 15, c.lbl);
       });
     } else if (stage === 2) {
       // 03 ARGUE: Packets firing between the 3 teams & colliding at central Judge reticle
-      const nodes = [{ x: 10, y: 3, n: "DIFF" }, { x: 10, y: 13, n: "MULTI" }, { x: 54, y: 8, n: "ANTIC" }];
+      const coords = [{ x: 10, y: 3 }, { x: 10, y: 13 }, { x: 54, y: 8 }];
+      const nodes = swarmMeta.teams.slice(0, 3).map((tm, idx) => ({
+        x: coords[idx].x,
+        y: coords[idx].y,
+        n: tm.code || "TEAM",
+      }));
       for (let i = 0; i < nodes.length; i++) {
         const nd = nodes[i];
         putStr(nd.x - 2, nd.y, "[" + nd.n + "]");
@@ -107,8 +137,8 @@ export const wetLabClientScript = `(() => {
         }
       }
       putStr(cx - 4, cy, "|JUDGE|");
-      putStr(cx - 5, 1, "+4 var / -2 noise");
-      putStr(cx - 5, 15, "verdict -> DIFF");
+      putStr(cx - 8, 1, swarmMeta.argueLine || "ctr + scroll>50%");
+      putStr(cx - 7, 15, swarmMeta.handoffText || ("verdict -> " + swarmMeta.winnerCode));
     } else {
       // 04 PITCH & JUDGE: Gemma-style converging focal star-lens & live Ads output beam
       const fx = 28;
@@ -140,9 +170,13 @@ export const wetLabClientScript = `(() => {
         put(x, cy, x === beamHead ? ">" : x === beamHead - 1 ? "=" : "-");
       }
       putStr(fx - 2, cy, "#@|@#");
-      putStr(42, 4, "DIFF  81/100  ★ FUNDED");
-      putStr(42, 6, "MULTI 78/100");
-      putStr(42, 10, "ANTIC 74/100");
+      const sortedTeams = swarmMeta.teams.slice().sort((a, b) => b.total - a.total);
+      const rowsY = [4, 6, 10];
+      sortedTeams.slice(0, 3).forEach((tm, idx) => {
+        const padCode = (tm.code + "     ").slice(0, 6);
+        const line = padCode + tm.total + "/100" + (idx === 0 ? "  ★ FUNDED" : "");
+        putStr(42, rowsY[idx], line);
+      });
       putStr(42, 13, "GOOGLE ADS AU [A$100]");
     }
 
@@ -265,15 +299,30 @@ export const wetLabClientScript = `(() => {
         setTxt("fl-vb-clicks", t.variants.variantB.clicks + " (" + fmtPct(t.variants.variantB.ctrPct) + ")");
         setTxt("fl-vb-views", t.variants.variantB.landingViews + " JS · " + (t.variants.variantB.serverLandingViews || 0) + " server");
         setTxt("fl-vb-scroll", t.variants.variantB.scroll50 + " (" + fmtPct(t.variants.variantB.scroll50RatePct) + ") · " + (t.variants.variantB.scroll25 || 0) + " at 25%");
+        setTxt("fl-bayes-ctr", t.bayesianCtrAudit?.verdict || "");
         setTxt("fl-bayes-verdict", t.bayesianScrollAudit.verdict);
+        const stageLabels = {
+          "draft-ready": "Draft staged · ready to publish",
+          live: "Live in Australia",
+          "paused-at-cap": "A$95 alert/sync threshold (Google Ads A$100 campaign cap)",
+          completed: "Flight completed · Bayesian audit ready",
+        };
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const displayStage = t.stage === "live" && t.flightEnd && todayIso > t.flightEnd ? "completed" : t.stage;
+        const stagePill = document.getElementById("fl-stage-pill");
+        if (stagePill && displayStage) {
+          stagePill.className = "stage-pill stage-" + displayStage;
+          stagePill.innerHTML = '<span class="pulse-dot" aria-hidden="true"></span>' + (stageLabels[displayStage] || displayStage);
+        }
         const funnelEl = document.getElementById("fl-funnel-health");
         if (funnelEl && t.funnelHealth) {
           funnelEl.textContent = "Skeptic funnel check (" + t.funnelHealth.status + "): " + t.funnelHealth.message;
         }
         const syncEl = document.getElementById("fl-sync-status");
         if (syncEl && t.lastSyncedAt) {
-          syncEl.className = "sync-badge sync-" + (t.syncStatus || "fresh");
-          syncEl.innerHTML = (t.syncStatus === "stale" ? "Sync delayed" : "Ads synced") + ' · <time id="fl-last-synced" datetime="' + t.lastSyncedAt + '">' + formatElapsedSince(t.lastSyncedAt) + "</time>";
+          syncEl.className = "sync-badge sync-" + (displayStage === "completed" ? "ok" : (t.syncStatus || "fresh"));
+          const syncPrefix = displayStage === "completed" ? "Final flight snapshot" : (t.syncStatus === "stale" ? "Sync delayed" : "Ads synced");
+          syncEl.innerHTML = syncPrefix + ' · <time id="fl-last-synced" datetime="' + t.lastSyncedAt + '">' + formatElapsedSince(t.lastSyncedAt) + "</time>";
         }
       } catch {
         // Keep last rendered values on transient error
@@ -307,7 +356,9 @@ export const wetLabClientScript = `(() => {
       if (mode === "lower") {
         bayesOut.innerHTML = "<strong>Down-Funnel B2B Lead CPA (A$100 AUD — Automatically Rejected)</strong><p class='quiet'>At A$15–A$35 CPC, A$100 buys only 3–6 clicks and 0–1 leads. Bayesian posterior stays ~50/50 (pure noise). The Judge Agent rejects these pitches before spend is wasted.</p>";
       } else {
-        bayesOut.innerHTML = "<strong>Upper-Funnel YouTube Shorts / Demand Gen (A$100 AUD — Approved)</strong><p class='quiet'>~4,000–7,500 impressions · 80–180 engagements · Beta-Binomial posterior can reliably detect a +20% relative hook lift with ≥75% directional confidence. Result is published transparently as directional evidence, never overclaimed.</p>";
+        const ctrPct = bayesOut.getAttribute("data-ctr-threshold") || "80";
+        const scrollPct = bayesOut.getAttribute("data-scroll-threshold") || "50";
+        bayesOut.innerHTML = "<strong>Upper-Funnel YouTube Shorts / Demand Gen (A$100 AUD — Approved)</strong><p class='quiet'>~30,000–40,000 impressions · 400–620 clicks · Beta-Binomial posterior tests +15% relative CTR at ≥" + ctrPct + "% probability and >50% on-site scroll depth at ≥" + scrollPct + "% probability. Result is published transparently as directional evidence, never overclaimed.</p>";
       }
     });
   });

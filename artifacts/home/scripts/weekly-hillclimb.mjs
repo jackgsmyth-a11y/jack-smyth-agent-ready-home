@@ -39,10 +39,14 @@ async function fetchJson(url, opts) {
   return res.json();
 }
 
+function fmtMetric(value, unit) {
+  return value != null && Number.isFinite(value) ? `${value}${unit}` : "n/a";
+}
+
 function computeLocalScorecard(summary) {
   const views = summary?.human?.totalPageViews ?? 0;
   const variants = Object.values(summary?.human?.campaignVariants ?? {});
-  const paidLandingViews = variants.reduce((s, v) => s + (v.pageViews || 0), 0);
+  const paidLandingViews = variants.reduce((s, v) => s + Math.max(v.pageViews || 0, v.serverLandingViews || 0), 0);
   const paidScroll50 = variants.reduce((s, v) => s + (v.scroll50 || 0), 0);
   const paidScroll50RatePct = paidLandingViews > 0 ? Number(((paidScroll50 / paidLandingViews) * 100).toFixed(1)) : null;
 
@@ -359,9 +363,9 @@ const prLines = [
   `| :--- | :--- |`,
   `| **Composite Fitness** | **${scorecard.compositeScore}/100** (${grade.deltaComposite >= 0 ? "+" : ""}${grade.deltaComposite} vs prior) |`,
   `| **Hillclimb Gate** | \`${gate.mode}\` — ${gate.reason} |`,
-  `| **Human Views / Paid >50% Scroll** | ${scorecard.totalPageViews} views · ${scorecard.paidScroll50RatePct ?? "n/a"}% paid scroll50 (${scorecard.paidLandingViews} UTM landings) |`,
-  `| **Speed (p75)** | TTFB ${scorecard.ttfbP75Ms ?? "n/a"}ms · LCP ${scorecard.lcpP75Ms ?? "n/a"}ms |`,
-  `| **Agent Surface** | ${scorecard.agentSuccessRatePct ?? "n/a"}% 2xx · ${scorecard.agentAvgLatencyMs}ms avg |`,
+  `| **Human Views / Paid >50% Scroll** | ${scorecard.totalPageViews} views · ${fmtMetric(scorecard.paidScroll50RatePct, "%")} paid scroll50 (${scorecard.paidLandingViews} UTM landings) |`,
+  `| **Speed (p75)** | TTFB ${fmtMetric(scorecard.ttfbP75Ms, "ms")} · LCP ${fmtMetric(scorecard.lcpP75Ms, "ms")} |`,
+  `| **Agent Surface** | ${scorecard.agentSuccessRatePct != null ? `${scorecard.agentSuccessRatePct}% 2xx` : "n/a"} · ${scorecard.agentAvgLatencyMs}ms avg |`,
   `| **Agent Feedback (aggregate)** | ${currentFeedbackTotal} total (+${newFeedbackCount} since last cycle)${agentFeedback?.bySeverity?.high ? ` · ${agentFeedback.bySeverity.high} high-severity` : ""}${agentFeedback?.averageRating != null ? ` · avg ${agentFeedback.averageRating}/5` : ""} |`,
   "",
   ...(newFeedbackCount > 0 || (agentFeedback?.bySeverity?.high ?? 0) > 0

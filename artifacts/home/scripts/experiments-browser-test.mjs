@@ -21,10 +21,40 @@ try {
   }
   check("Real-page loading produced no CSP errors", b.securityErrors.length === 0);
   await b.navigate(base + "/experiments/field-lab", 1280); await wait(300);
+  check("Field Lab Cycle 02 proof callout sits strictly below H1 and Variant B video asset renders", await b.evaluate("(() => { const h1 = document.querySelector('h1'); const proof = document.getElementById('cycle-02-proof'); const vid = document.querySelector('#creatives video.creative-video'); return Boolean(h1 && proof && vid && h1.getBoundingClientRect().bottom <= proof.getBoundingClientRect().top && vid.getAttribute('poster') === '/lab/cycle-2026-12/variant-b.jpg'); })()"));
   await b.evaluate("document.querySelector('[data-gb-tab=\"gb-p5\"]').click()");
   check("Field Lab Glass-Box tabs switch cleanly", await b.evaluate("!document.getElementById('gb-p5').hidden && document.getElementById('gb-p1').hidden"));
   await b.evaluate("document.querySelector('[data-bayes-mode=\"lower\"]').click()");
   check("Field Lab Bayesian comparator toggles down-funnel rejection readout", await b.evaluate("document.getElementById('gb-bayes-readout').textContent.includes('Automatically Rejected')"));
+  await b.intercept(req => {
+    const path = new URL(req.url).pathname;
+    if (path.endsWith("/field-lab/live")) {
+      return {
+        body: {
+          cycleId: "cycle-2026-12",
+          stage: "paused-at-cap",
+          flightEnd: "2026-12-21",
+          spendAud: 96.4,
+          spendRemainingAud: 3.6,
+          budgetCapAud: 100,
+          syncStatus: "fresh",
+          lastSyncedAt: "2026-12-07T07:00:00.000Z",
+          variants: {
+            variantA: { impressions: 4200, clicks: 92, ctrPct: 2.19, landingViews: 60, serverLandingViews: 70, scroll50: 8, scroll50RatePct: 13.3, scroll25: 18 },
+            variantB: { impressions: 4100, clicks: 55, ctrPct: 1.34, landingViews: 40, serverLandingViews: 46, scroll50: 3, scroll50RatePct: 7.5, scroll25: 10 },
+          },
+          bayesianCtrAudit: { verdict: "Fixture CTR threshold cleared at 80% bar." },
+          bayesianScrollAudit: { verdict: "Fixture Scroll threshold cleared at 50% bar." },
+          funnelHealth: { status: "healthy", message: "Fixture funnel healthy." },
+        },
+      };
+    }
+    return null;
+  });
+  await b.evaluate("document.getElementById('fl-refresh-live').click()");
+  await b.until("document.getElementById('fl-stage-pill').classList.contains('stage-paused-at-cap')");
+  check("Field Lab #fl-refresh-live updates #fl-stage-pill and Bayesian readouts", await b.evaluate("document.getElementById('fl-stage-pill').textContent.includes('A$95 alert/sync threshold') && document.getElementById('fl-bayes-ctr').textContent.includes('80% bar') && document.getElementById('fl-bayes-verdict').textContent.includes('50% bar')"));
+  await b.intercept(null);
   // Deterministic browser-only fixtures below. They test the real page's UI
   // state machine without calling Flint, creating checkout or spending credits.
   console.log("UI workflow tests below use intercepted fixtures; they are NOT paid/provider end-to-end verification.");

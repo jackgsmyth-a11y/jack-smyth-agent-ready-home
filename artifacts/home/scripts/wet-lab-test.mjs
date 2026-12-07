@@ -14,10 +14,15 @@ const pageRes = await fetch(base + "/experiments/field-lab?utm_source=google_ads
 assert.equal(pageRes.status, 200);
 const html = await pageRes.text();
 check("Field Lab HTML renders natively inside shared shell", html.includes('data-experiment="field-lab"') && html.includes(">Jack Smyth</a>") && !html.includes("<iframe"));
+const essayUtmRes = await fetch(base + "/content-or-creator?utm_source=google_ads&utm_medium=demand_gen&utm_campaign=cycle_2026_11&utm_content=variant_b", {
+  headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)" },
+});
+assert.equal(essayUtmRes.status, 200);
 const liveRes = await fetch(base + "/api/experiments/field-lab/live");
 const liveData = await liveRes.json();
-check("Field Lab records server-side UTM landing views and exposes Skeptic funnelHealth + Bayesian CTR + sync freshness", liveData.variants.variantA.serverLandingViews >= 1 && typeof liveData.funnelHealth?.status === "string" && typeof liveData.funnelHealth?.shouldHaltSpend === "boolean" && typeof liveData.bayesianCtrAudit?.probABeatsB === "number" && (liveData.syncStatus === "fresh" || liveData.syncStatus === "stale") && typeof liveData.syncAgeHours === "number");
+check("Field Lab & essay routes record server-side UTM landing views and expose Skeptic funnelHealth + Bayesian CTR + sync freshness", liveData.variants.variantA.serverLandingViews >= 1 && liveData.variants.variantB.serverLandingViews >= 1 && typeof liveData.funnelHealth?.status === "string" && typeof liveData.funnelHealth?.shouldHaltSpend === "boolean" && typeof liveData.bayesianCtrAudit?.probABeatsB === "number" && (liveData.syncStatus === "fresh" || liveData.syncStatus === "stale") && typeof liveData.syncAgeHours === "number");
 check("Field Lab copy emphasises research/compute analogy with zero legacy Wet Lab wording", /pitch for compute/i.test(html) && !/wet lab/i.test(html));
+check("Field Lab renders Cycle 02 proof callout below H1 and Variant B video asset", html.includes('id="cycle-02-proof"') && html.indexOf("<h1>") < html.indexOf('id="cycle-02-proof"') && html.includes("/lab/cycle-2026-12/variant-b.mp4") && html.includes("/lab/cycle-2026-12/variant-b.jpg"));
 check("Field Lab Glass-Box schematic renders 5 stages with zero inline style attributes", html.includes('id="under-the-hood"') && html.includes("gemini-4-hydrogen") && html.includes("gemini-decision-1") && !html.includes('style="'));
 const csp = pageRes.headers.get("content-security-policy") || "";
 const nonce = html.match(/<style nonce="([^"]+)"/)?.[1];
@@ -26,7 +31,7 @@ check("Field Lab CSP uses per-request nonce without Replit frame-ancestor", !!no
 const mdRes = await fetch(base + "/experiments/field-lab.md");
 assert.equal(mdRes.status, 200);
 const md = await mdRes.text();
-check("Field Lab Markdown guide exposes pitches, compute analogy, and A$100 cap", md.includes("# Agentic Field Lab") && md.includes("pitch for compute") && md.includes("A$100 AUD") && !/wet lab/i.test(md));
+check("Field Lab Markdown guide exposes Cycle 02 proof notes, pitches, compute analogy, and A$100 cap", md.includes("# Agentic Field Lab") && md.includes("Cycle 02 Raw Test Notes") && md.includes("pitch for compute") && md.includes("A$100 AUD") && !/wet lab/i.test(md));
 
 const negotiated = await fetch(base + "/experiments/field-lab", { headers: { accept: "text/markdown" } });
 check("Field Lab supports text/markdown content negotiation", negotiated.headers.get("content-type")?.includes("text/markdown") && (await negotiated.text()) === md);
@@ -58,7 +63,7 @@ check(
 const cycleRes = await fetch(base + "/api/experiments/field-lab/cycle");
 const cycleData = await cycleRes.json();
 check("Field Lab cycle API returns 3 competing agent teams + hard A$100 cap", cycleData.cycle.pitches.length === 3 && cycleData.guardrails.hardCapMonthlyAud === 100);
-check("Cycle 01 winner aligns across hero circuit and API (Team Differentiation 81/100)", cycleData.cycle.pitches[0].id === "pitch-differentiation" && cycleData.cycle.pitches[0].judge.total === 81);
+check("Cycle 02 winner aligns across API and UI (Team Multimodality 87/100)", cycleData.cycle.id === "cycle-2026-12" && cycleData.cycle.pitches[0].id === "pitch-multimodality" && cycleData.cycle.pitches[0].judge.total === 87);
 
 const voteRes = await fetch(base + "/api/experiments/field-lab/vote", {
   method: "POST",
@@ -113,7 +118,73 @@ check("Field Lab daily reconcile refuses unauthenticated callers", unauthReconci
 
 const verdictsRes = await fetch(base + "/api/experiments/field-lab/verdicts");
 const verdictsData = await verdictsRes.json();
-check("Field Lab verdicts API returns count and array", verdictsRes.status === 200 && typeof verdictsData.count === "number" && Array.isArray(verdictsData.verdicts));
+check("Field Lab verdicts API preserves Cycle 01 archive even when active cycle is Cycle 02", verdictsRes.status === 200 && verdictsData.count >= 1 && verdictsData.verdicts.some((v) => v.cycleId === "cycle-2026-11"));
+
+// Isolated Cycle 02 promotion check (verifies dynamic 80% CTR / 50% scroll Bayesian thresholds, UTM prefix, and Cycle 01 preservation)
+{
+  const { spawn } = await import("node:child_process");
+  const { createServer } = await import("node:net");
+  const { fileURLToPath } = await import("node:url");
+  const root = fileURLToPath(new URL("../../../", import.meta.url));
+  const probe = createServer();
+  await new Promise((r) => probe.listen(0, "127.0.0.1", r));
+  const port = probe.address().port;
+  await new Promise((r) => probe.close(r));
+  const secret = "test-field-lab-secret-0123456789";
+  const isoServer = spawn(process.execPath, ["artifacts/home/dist/index.mjs"], {
+    cwd: root,
+    env: { ...process.env, NODE_ENV: "production", PORT: String(port), FIELD_LAB_CRON_SECRET: secret, FIRESTORE_ENABLED: "false" },
+    stdio: "ignore",
+  });
+  const isoBase = `http://127.0.0.1:${port}`;
+  try {
+    let up = false;
+    for (let i = 0; i < 60; i++) {
+      try { const r = await fetch(isoBase + "/api/healthz"); if (r.ok) { up = true; break; } } catch {}
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    assert.ok(up, "Isolated Cycle 02 test server started");
+    const promoRes = await fetch(isoBase + "/api/experiments/field-lab/campaign-snapshot", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${secret}` },
+      body: JSON.stringify({
+        cycleId: "cycle-2026-12",
+        campaignId: "99999999999",
+        campaignName: "Field Lab Cycle 02 - Human Craft vs AI Studio",
+        channel: "Google Ads Demand Gen (AU)",
+        winningTeam: "Team Multimodality",
+        winningPitchId: "pitch-multimodality",
+        winningScore: 87,
+        flightStart: "2026-12-07",
+        flightEnd: "2026-12-21",
+        stage: "live",
+        spendAud: 12.5,
+        variantA: { impressions: 2500, clicks: 60 },
+        variantB: { impressions: 2500, clicks: 35 },
+      }),
+    });
+    assert.equal(promoRes.status, 200);
+    const promo = await promoRes.json();
+    const lt = promo.liveTracker;
+    check(
+      "Cycle 02 promotion parameterizes UTM keys, labels, milestones, and 80%/50% Bayesian thresholds",
+      lt.cycleId === "cycle-2026-12" &&
+        lt.variants.variantA.utmKey === "cycle_2026_12:variant_a" &&
+        lt.variants.variantB.utmKey === "cycle_2026_12:variant_b" &&
+        lt.variants.variantA.label.includes("Human-Crafted") &&
+        lt.ctrProbThresholdPct === 80 &&
+        lt.scrollProbThresholdPct === 50 &&
+        lt.bayesianCtrAudit.thresholdPct === 80 &&
+        lt.bayesianScrollAudit.thresholdPct === 50 &&
+        lt.nextMilestones[0].detail.includes("Team Multimodality") &&
+        promo.health?.checks?.variantsAligned?.ok === true,
+    );
+    const isoVerdicts = await fetch(isoBase + "/api/experiments/field-lab/verdicts").then((r) => r.json());
+    check("Cycle 02 promotion preserves Cycle 01 published verdict archive", isoVerdicts.verdicts.some((v) => v.cycleId === "cycle-2026-11"));
+  } finally {
+    isoServer.kill();
+  }
+}
 
 // Agent & crawler discovery coherence checks across all surfaces
 const [homeHtml, llmsTxt, agentsMd, sitemapXml, poppyJson, protocolsJson, ogSvg] = await Promise.all([

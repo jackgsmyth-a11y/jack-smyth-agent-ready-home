@@ -27,6 +27,33 @@ interface CreditLedger {
 }
 
 const memoryLedgers = new Map<string, CreditLedger>();
+const memoryUpdateTimes = new Map<string, string>();
+const sessionLocks = new Map<string, Promise<unknown>>();
+
+class LedgerConflictError extends Error {
+  constructor() {
+    super("Firestore ledger modified concurrently");
+    this.name = "LedgerConflictError";
+  }
+}
+
+async function withSessionLock<T>(sessionId: string, fn: () => Promise<T>): Promise<T> {
+  const key = sessionHash(sessionId);
+  const prev = sessionLocks.get(key) ?? Promise.resolve();
+  const run = prev.catch(() => undefined).then(fn);
+  const tail = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  sessionLocks.set(key, tail);
+  try {
+    return await run;
+  } finally {
+    if (sessionLocks.get(key) === tail) {
+      sessionLocks.delete(key);
+    }
+  }
+}
 
 function sessionHash(sessionId: string): string {
   return createHash("sha256").update(sessionId).digest("hex").slice(0, 40);
@@ -51,7 +78,7 @@ async function getAccessToken(): Promise<string | null> {
   }
 }
 
-async function loadLedger(sessionId: string): Promise<CreditLedger | null> {
+async function loadLedger(sessionId: string): Promise<{ ledger: CreditLedger; updateTime?: string } | null> {
   const key = sessionHash(sessionId);
   if (isFirestoreEnabled()) {
     const project = process.env.GOOGLE_CLOUD_PROJECT!;
@@ -64,46 +91,77 @@ async function loadLedger(sessionId: string): Promise<CreditLedger | null> {
           signal: AbortSignal.timeout(4000),
         });
         if (res.ok) {
-          const doc = (await res.json()) as { fields?: { json?: { stringValue?: string } } };
+          const doc = (await res.json()) as {
+            updateTime?: string;
+            fields?: { json?: { stringValue?: string } };
+          };
           const raw = doc.fields?.json?.stringValue;
           if (raw) {
             const parsed = JSON.parse(raw) as CreditLedger;
             memoryLedgers.set(key, parsed);
-            return parsed;
+            if (doc.updateTime) memoryUpdateTimes.set(key, doc.updateTime);
+            return { ledger: parsed, updateTime: doc.updateTime };
           }
+        } else if (res.status === 404) {
+          memoryUpdateTimes.delete(key);
         }
       } catch {
         // Fall through to memory cache
       }
     }
   }
-  return memoryLedgers.get(key) ?? null;
+  const cached = memoryLedgers.get(key);
+  return cached ? { ledger: cached, updateTime: memoryUpdateTimes.get(key) } : null;
 }
 
-async function saveLedger(sessionId: string, ledger: CreditLedger): Promise<void> {
+async function saveLedger(
+  sessionId: string,
+  ledger: CreditLedger,
+  expectedUpdateTime?: string,
+): Promise<void> {
   const key = sessionHash(sessionId);
   ledger.updatedAt = new Date().toISOString();
-  memoryLedgers.set(key, ledger);
-  if (!isFirestoreEnabled()) return;
+  if (!isFirestoreEnabled()) {
+    memoryLedgers.set(key, ledger);
+    return;
+  }
   const project = process.env.GOOGLE_CLOUD_PROJECT!;
   const token = await getAccessToken();
-  if (!token) return;
-  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(project)}/databases/(default)/documents/leaderbored_ledgers/${key}`;
-  try {
-    await fetch(url, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fields: {
-          json: { stringValue: JSON.stringify(ledger) },
-          updatedAt: { timestampValue: ledger.updatedAt },
-        },
-      }),
-      signal: AbortSignal.timeout(5000),
-    });
-  } catch {
-    // Non-fatal; memory cache remains authoritative for this instance
+  if (!token) {
+    memoryLedgers.set(key, ledger);
+    return;
   }
+  const precondition = expectedUpdateTime
+    ? `currentDocument.updateTime=${encodeURIComponent(expectedUpdateTime)}`
+    : "currentDocument.exists=false";
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(project)}/databases/(default)/documents/leaderbored_ledgers/${key}?${precondition}`;
+  const res = await fetch(url, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      fields: {
+        json: { stringValue: JSON.stringify(ledger) },
+        updatedAt: { timestampValue: ledger.updatedAt },
+      },
+    }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => "");
+    if (
+      res.status === 409 ||
+      res.status === 412 ||
+      (res.status === 400 && /FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED/i.test(errBody))
+    ) {
+      throw new LedgerConflictError();
+    }
+    throw new Error(`Firestore ledger write failed (HTTP ${res.status})`);
+  }
+  const savedDoc = (await res.json().catch(() => ({}))) as { updateTime?: string };
+  if (savedDoc.updateTime) {
+    memoryUpdateTimes.set(key, savedDoc.updateTime);
+  }
+  memoryLedgers.set(key, ledger);
 }
 
 export function getNativeCategoriesPayload() {
@@ -174,16 +232,16 @@ export async function createNativeCheckout(categoryId: string, baseOrigin: strin
   }
 }
 
-export async function verifyNativeCredits(checkoutSessionId: string) {
-  let ledger = await loadLedger(checkoutSessionId);
-  if (ledger?.creditsGranted) {
+async function verifyNativeCreditsUnlocked(checkoutSessionId: string) {
+  let loaded = await loadLedger(checkoutSessionId);
+  if (loaded?.ledger.creditsGranted) {
     return {
       status: 200,
       body: {
         creditsGranted: true,
-        creditsTotal: ledger.creditsTotal,
-        creditsUsed: ledger.creditsUsed,
-        creditsRemaining: Math.max(0, ledger.creditsTotal - ledger.creditsUsed),
+        creditsTotal: loaded.ledger.creditsTotal,
+        creditsUsed: loaded.ledger.creditsUsed,
+        creditsRemaining: Math.max(0, loaded.ledger.creditsTotal - loaded.ledger.creditsUsed),
       },
     };
   }
@@ -218,23 +276,51 @@ export async function verifyNativeCredits(checkoutSessionId: string) {
     }
     const session = (await res.json()) as { payment_status?: string; status?: string };
     if (session.payment_status === "paid") {
-      ledger = {
-        creditsGranted: true,
-        creditsTotal: 10,
-        creditsUsed: ledger?.creditsUsed ?? 0,
-        ideas: ledger?.ideas ?? [],
-        updatedAt: new Date().toISOString(),
-      };
-      await saveLedger(checkoutSessionId, ledger);
-      return {
-        status: 200,
-        body: {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        loaded = await loadLedger(checkoutSessionId);
+        if (loaded?.ledger.creditsGranted) {
+          return {
+            status: 200,
+            body: {
+              creditsGranted: true,
+              creditsTotal: loaded.ledger.creditsTotal,
+              creditsUsed: loaded.ledger.creditsUsed,
+              creditsRemaining: Math.max(0, loaded.ledger.creditsTotal - loaded.ledger.creditsUsed),
+            },
+          };
+        }
+        const nextLedger: CreditLedger = {
           creditsGranted: true,
-          creditsTotal: ledger.creditsTotal,
-          creditsUsed: ledger.creditsUsed,
-          creditsRemaining: Math.max(0, ledger.creditsTotal - ledger.creditsUsed),
-        },
-      };
+          creditsTotal: loaded?.ledger.creditsTotal ?? 10,
+          creditsUsed: loaded?.ledger.creditsUsed ?? 0,
+          ideas: loaded?.ledger.ideas ? [...loaded.ledger.ideas] : [],
+          updatedAt: new Date().toISOString(),
+        };
+        try {
+          await saveLedger(checkoutSessionId, nextLedger, loaded?.updateTime);
+          return {
+            status: 200,
+            body: {
+              creditsGranted: true,
+              creditsTotal: nextLedger.creditsTotal,
+              creditsUsed: nextLedger.creditsUsed,
+              creditsRemaining: Math.max(0, nextLedger.creditsTotal - nextLedger.creditsUsed),
+            },
+          };
+        } catch (err) {
+          if (err instanceof LedgerConflictError) {
+            if (attempt < 2) continue;
+            return {
+              status: 409,
+              body: { error: "Concurrent ledger update conflicted; retry verification safely.", code: "ledger_conflict" },
+            };
+          }
+          return {
+            status: 503,
+            body: { error: "Could not persist credit ledger right now. Retry verification safely.", code: "ledger_unavailable" },
+          };
+        }
+      }
     }
     return {
       status: 200,
@@ -248,9 +334,13 @@ export async function verifyNativeCredits(checkoutSessionId: string) {
   }
 }
 
+export async function verifyNativeCredits(checkoutSessionId: string) {
+  return withSessionLock(checkoutSessionId, () => verifyNativeCreditsUnlocked(checkoutSessionId));
+}
+
 export async function listNativeHistory(checkoutSessionId: string) {
-  const ledger = await loadLedger(checkoutSessionId);
-  return { status: 200, body: ledger?.ideas ?? [] };
+  const loaded = await loadLedger(checkoutSessionId);
+  return { status: 200, body: loaded?.ledger.ideas ?? [] };
 }
 
 async function generateDistinctIdea(
@@ -331,47 +421,80 @@ export async function claimNativeIdea(args: {
     return { status: 400, body: { error: `Unknown category "${args.categoryId}".`, code: "invalid_category" } };
   }
 
-  // Verify credits first (hydrates from Stripe if newly paid)
-  const creditCheck = await verifyNativeCredits(args.checkoutSessionId);
-  if (creditCheck.status !== 200) return creditCheck;
+  return withSessionLock(args.checkoutSessionId, async () => {
+    // Verify credits first (hydrates from Stripe if newly paid)
+    const creditCheck = await verifyNativeCreditsUnlocked(args.checkoutSessionId);
+    if (creditCheck.status !== 200) return creditCheck;
 
-  const ledger = await loadLedger(args.checkoutSessionId);
-  if (!ledger || !ledger.creditsGranted) {
+    let cachedGenerated: { title: string; concept: string; execution: string; distinction: string } | undefined;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const loaded = await loadLedger(args.checkoutSessionId);
+      const ledger = loaded?.ledger;
+      if (!ledger || !ledger.creditsGranted) {
+        return {
+          status: 402,
+          body: { error: "Payment is not confirmed for this receipt. Complete Stripe checkout and verify credits first.", code: "payment_required" },
+        };
+      }
+
+      // Idempotent replay: return existing idea for the same requestId without charging another credit
+      const existing = ledger.ideas.find((i) => i.requestId === args.requestId);
+      if (existing) {
+        return { status: 200, body: existing };
+      }
+
+      if (ledger.creditsUsed >= ledger.creditsTotal) {
+        return {
+          status: 402,
+          body: { error: "All 10 credits on this receipt have been used. Purchase a new credit pack to generate more ideas.", code: "no_credits_remaining" },
+        };
+      }
+
+      if (!cachedGenerated) {
+        cachedGenerated = await generateDistinctIdea(
+          category,
+          ledger.ideas.map((i) => i.title),
+        );
+      }
+
+      const saved: SavedIdea = {
+        id: `idea_${randomUUID().slice(0, 12)}`,
+        requestId: args.requestId,
+        categoryId: category.id,
+        categoryName: category.name,
+        ...cachedGenerated,
+        createdAt: new Date().toISOString(),
+      };
+      const nextLedger: CreditLedger = {
+        ...ledger,
+        creditsUsed: ledger.creditsUsed + 1,
+        ideas: [saved, ...ledger.ideas],
+      };
+
+      try {
+        await saveLedger(args.checkoutSessionId, nextLedger, loaded?.updateTime);
+        return { status: 200, body: saved };
+      } catch (err) {
+        if (err instanceof LedgerConflictError) {
+          if (attempt < 2) continue;
+          return {
+            status: 409,
+            body: { error: "Concurrent ledger update conflicted; retry with the same requestId.", code: "ledger_conflict" },
+          };
+        }
+        return {
+          status: 503,
+          body: { error: "Could not persist saved idea to ledger; retry with the same requestId.", code: "ledger_unavailable" },
+        };
+      }
+    }
+
     return {
-      status: 402,
-      body: { error: "Payment is not confirmed for this receipt. Complete Stripe checkout and verify credits first.", code: "payment_required" },
+      status: 409,
+      body: { error: "Concurrent ledger update conflicted; retry with the same requestId.", code: "ledger_conflict" },
     };
-  }
-
-  // Idempotent replay: return existing idea for the same requestId without charging another credit
-  const existing = ledger.ideas.find((i) => i.requestId === args.requestId);
-  if (existing) {
-    return { status: 200, body: existing };
-  }
-
-  if (ledger.creditsUsed >= ledger.creditsTotal) {
-    return {
-      status: 402,
-      body: { error: "All 10 credits on this receipt have been used. Purchase a new credit pack to generate more ideas.", code: "no_credits_remaining" },
-    };
-  }
-
-  const generated = await generateDistinctIdea(
-    category,
-    ledger.ideas.map((i) => i.title),
-  );
-  const saved: SavedIdea = {
-    id: `idea_${randomUUID().slice(0, 12)}`,
-    requestId: args.requestId,
-    categoryId: category.id,
-    categoryName: category.name,
-    ...generated,
-    createdAt: new Date().toISOString(),
-  };
-  ledger.creditsUsed += 1;
-  ledger.ideas.unshift(saved);
-  await saveLedger(args.checkoutSessionId, ledger);
-  return { status: 200, body: saved };
+  });
 }
 
 export function buildLeaderboredMcpServer(baseOrigin: string) {

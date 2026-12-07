@@ -66,6 +66,11 @@ const BACK_2_BRAND_BODY = `  <h1>B2A is really Back 2 Brand</h1>
   <p>What came back did not kill B2A. It extended it—and if you are a CMO outside Silicon Valley, the evidence points somewhere far more interesting than marketing to agents with agents.</p>
   <p class="punch">It points Back 2 Brand.</p>
 
+  <figure class="essay-fig">
+    <img src="/lab/back-2-brand/header_back_2_brand.png" alt="Diagram showing the Australian Back 2 Brand loop: Brand (memory, voice, proof, human creator, #ad) drives an 8x prompt lift in the AI agent, which routes 94.6% of unbranded CPG shelf journeys to supermarkets." width="1260" height="709" loading="eager">
+    <figcaption>Exhibit 1 · Brandtech Field Lab (Australian B2A loop: 8× prompt lift from brand memory, 94.6% supermarket shelf routing, and independent creator proof).</figcaption>
+  </figure>
+
   <h2>1. Even when the brand’s in the prompt—who owns the purchase?</h2>
   <p>Profound’s most eye-catching commerce stat is that Instinct bypassed Amazon <strong>57.3%</strong> of the time to buy direct, climbing to <strong>100%</strong> when a brand offered a concrete advantage like Helix’s 100-night sleep trial or Branch’s multi-year warranty.</p>
   <p>Lovely, if you sell mattresses.</p>
@@ -81,8 +86,8 @@ const BACK_2_BRAND_BODY = `  <h1>B2A is really Back 2 Brand</h1>
   <p>Then we checked what happens when you ask the exact same prompt twice. Profound saw <strong>86.6%</strong> identical winners on Instinct’s snippet-heavy search. Across <strong>86 repeated runs</strong> on Meta Muse, we found a sharp split: Muse was rock-solid on <em>where</em> you should shop (<strong>79%</strong> retailer overlap), but <strong>near-chance roulette on which brand won #1</strong>.</p>
 
   <figure class="essay-fig">
-    <img src="/lab/back-2-brand/gif_1_shelf_lock_vs_roulette.gif" alt="Animated chart showing Meta Muse Australia locking in Coles or Woolworths by shopper persona while the number one brand pick spins across repeat runs." width="1200" height="460" loading="eager">
-    <figcaption>Exhibit 1 · Brandtech Field Lab (Meta Muse Australia; n = 245 runs, 86 repeat pairs). Retailer routing locks in by persona while #1 brand selection behaves like near-chance roulette.</figcaption>
+    <img src="/lab/back-2-brand/gif_1_shelf_lock_vs_roulette.gif" alt="Animated chart showing Meta Muse Australia locking in Coles or Woolworths by shopper persona while the number one brand pick spins across repeat runs." width="1200" height="460" loading="lazy">
+    <figcaption>Exhibit 2 · Brandtech Field Lab (Meta Muse Australia; n = 245 runs, 86 repeat pairs). Retailer routing locks in by persona while #1 brand selection behaves like near-chance roulette.</figcaption>
   </figure>
 
   <p class="punch">Profound proved that brand puts you in the prompt. Australia proves that retailers and aggregators still own the shelf.</p>
@@ -103,7 +108,7 @@ const BACK_2_BRAND_BODY = `  <h1>B2A is really Back 2 Brand</h1>
 
   <figure class="essay-fig">
     <img src="/lab/back-2-brand/gif_2_company_you_keep.gif" alt="Animated horizontal bar chart comparing official brand channels (1.9% YouTube, 2.7% brand.com in Meta Muse) against independent creators (96.1% YouTube, 43.2% Instagram creators in Meta Muse)." width="1200" height="460" loading="lazy">
-    <figcaption>Exhibit 2 · Brandtech Field Lab (YouTube AI citations, n = 767 videos; Meta Muse AU grocery, n = 111 unbranded runs). Official channels are sidelined while independent creators supply the proof layer.</figcaption>
+    <figcaption>Exhibit 3 · Brandtech Field Lab (YouTube AI citations, n = 767 videos; Meta Muse AU grocery, n = 111 unbranded runs). Official channels are sidelined while independent creators supply the proof layer.</figcaption>
   </figure>
 
   <p class="punch">In the B2A era, brand is the company you keep.</p>
@@ -119,7 +124,7 @@ const BACK_2_BRAND_BODY = `  <h1>B2A is really Back 2 Brand</h1>
 
   <figure class="essay-fig">
     <img src="/lab/back-2-brand/gif_3_brand_comes_with_budget.gif" alt="Animated horizontal bar chart comparing commercial signal rate inside AI-cited creator videos (26.5%) vs uncited peers (10.7%, 3.0x lift) and explicit paid sponsorships (4.3% vs 0.4%, 12x lift)." width="1200" height="460" loading="lazy">
-    <figcaption>Exhibit 3 · Brandtech Field Lab (creators-only YouTube audit, n = 676 videos). Paid and commercial creators are 3.0× more likely to be cited; explicit sponsorships are 12× more likely.</figcaption>
+    <figcaption>Exhibit 4 · Brandtech Field Lab (creators-only YouTube audit, n = 676 videos). Paid and commercial creators are 3.0× more likely to be cited; explicit sponsorships are 12× more likely.</figcaption>
   </figure>
 
   <p>Put all three parts together and you stop <strong>GEO hacking</strong>. You start implementing <strong>Generative Engine Marketing (GEM)</strong>—and you put real budget behind the three places agents actually look:</p>

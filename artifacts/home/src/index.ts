@@ -11,7 +11,7 @@ import { homeClientScript } from "./home-client.js";
 import { registerExperiments, experimentMarkdown, EXPERIMENTS } from "./experiments.js";
 import { registerWetLab, wetLabMarkdown } from "./wet-lab.js";
 import { registeredEssays } from "./essay.js";
-import { registerTelemetry } from "./telemetry.js";
+import { recordServerCampaignLanding, registerTelemetry } from "./telemetry.js";
 import { registerSelfOpt } from "./self-opt.js";
 import { registerBack2Brand } from "./back-2-brand.js";
 import { registerAiSmoothing } from "./ai-smoothing.js";
@@ -201,11 +201,11 @@ app.get("/.well-known/field-lab-mcp.json", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
   res.json({
     name: "agentic-field-lab",
-    description: "Dedicated Agentic Field Lab MCP for inspecting the active A$100 AUD monthly media-grant cycle, spend & funnel guardrails, submitting CMO research questions, and casting explicitly approved votes.",
+    description: "Dedicated Agentic Field Lab MCP for inspecting the active A$100 AUD monthly media-grant cycle, spend & funnel guardrails, published post-flight verdicts, submitting CMO research questions, and casting explicitly approved votes.",
     transport: "streamable-http",
     url: `${origin(req)}/experiments/field-lab/mcp`,
     authentication: "none",
-    tools: ["field_lab_get_cycle", "field_lab_get_guardrails", "field_lab_cast_vote", "field_lab_submit_question"],
+    tools: ["field_lab_get_cycle", "field_lab_get_guardrails", "field_lab_get_verdicts", "field_lab_cast_vote", "field_lab_submit_question"],
     documentation: `${origin(req)}/experiments/field-lab.md`,
   });
 });
@@ -366,7 +366,7 @@ const SITEMAP_LASTMOD = new Date().toISOString().slice(0, 10);
 app.get("/sitemap.xml", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
   const b = origin(req);
-  const paths = ["/", "/content-or-creator", "/content-or-creator.md", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/privacy", "/llms.txt", "/llms-full.txt", "/agents.md", "/knowledge.json", ...EXPERIMENTS.flatMap(x => [x.path, x.machineContent])];
+  const paths = ["/", "/content-or-creator", "/content-or-creator.md", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/privacy", "/llms.txt", "/llms-full.txt", "/agents.md", "/knowledge.json", "/experiments/field-lab/verdicts/cycle-2026-11.md", ...EXPERIMENTS.flatMap(x => [x.path, x.machineContent])];
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${b}${p}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`).join("")}</urlset>`,
   );
@@ -407,6 +407,7 @@ app.get("/", (req, res) => {
   res.set("Link", `</llms.txt>; rel="describedby"; type="text/plain", </agents.md>; rel="describedby"; type="text/markdown", </.well-known/mcp.json>; rel="mcp", </openapi.json>; rel="service-desc", </.well-known/poppy.json>; rel="describedby"`);
   // Agents asking for markdown get the canonical text version.
   if ((req.headers.accept || "").includes("text/markdown")) { res.type("text/markdown").send(markdown(origin(req))); return; }
+  recordServerCampaignLanding(req);
   res.type("html").send(page(origin(req), undefined, res.locals.nonce));
 });
 app.use(safeError);

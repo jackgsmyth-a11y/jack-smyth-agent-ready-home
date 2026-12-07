@@ -1,141 +1,36 @@
-# Agent accessibility test evidence — 2026-11-21
+# Agent & Dual-Audience Verification Evidence — 2026-12-07
 
-## Current implementation
+## Current architecture & live deployment
 
-The unified experiment version was tested with `NODE_ENV=production` using the
-isolated server started by `pnpm --filter @workspace/home run verify`.
-These are **local execution results, not production accessibility results**.
-Deployment inspection still reported `isDeployed: false`, no successful
-deployment build, and no public origin on November 21, 2026. The source project's
-`home` web artifact is registered. There is no claimed public or hosted-assistant
-connection for this revision.
+- **Production origin:** `https://jacksmyth.fyi`
+- **Hosting:** Google Cloud Run (`gen-lang-client-0199117851`, service `jack-smyth-agent-ready-home`) across three regions (`australia-southeast1`, `europe-west1`, `us-central1`) with Google Cloud Firestore (`FIRESTORE_ENABLED=true`).
+- **Canonical healthcheck:** `GET /api/healthz` (Cloud Run's Google Frontend reserves `/healthz`, so `/api/healthz` is the canonical production probe).
+- **Local full-suite command:** `pnpm --filter @workspace/home run verify` (runs `typecheck`, `build`, and all 10 verification scripts against an isolated `NODE_ENV=production` local server).
 
-| Test | Result | What it proves |
+## Verification suite coverage
+
+| Suite | Scope | What it proves |
 |---|---|---|
-| TypeScript typecheck | PASS | Current source compiles without type errors |
-| Production bundle | PASS | Current server bundle builds |
-| Official MCP client SDK | 26/26 PASS | Initialise, seven tools, annotations, three resources, evidence labels and invalid input |
-| HTTP/protocol script | 50/50 PASS | Real app/HBR content, source attribution, Poppy discovery, OpenAPI/HTTP calls, A2A direct messages, negative cases, CORS, Markdown negotiation and structured data |
-| Native Chromium browser/CDP | 9/9 PASS | 1280px and 390px overflow, app links, working human search, native WebMCP discovery, imperative tool execution, declarative form result, no uncaught exceptions |
-| Native experiment HTTP/security | 46/46 PASS | Actual datasets, provenance, same-origin canonicals, CSP nonces, fixed validated adapters, safe errors, cache/compression, central agent guide, declared gateway ownership and free live child MCP catalog |
-| Experiment browser/accessibility | 33/33 PASS | Three pages at 1280/390px, real fonts, no overflow/CSP errors, zero automated WCAG A/AA violations, explicit fixture-based checkout/claim/failure/retry flows |
-| Official Poppy kit offline validator | 7 PASS, 0 FAIL, 7 SKIP | Discovery JSON schema only; network/HTTPS/redirect checks skipped, not passed |
+| `typecheck` | `tsc -p tsconfig.json --noEmit` | Full TypeScript codebase compiles with zero errors |
+| `build` | `node ./build.mjs` | Bundles `dist/index.mjs` cleanly for production |
+| `mcp-test.mjs` | Official MCP SDK over Streamable HTTP | 7 read-only tools, 3 resources, `SOURCED` vs `GENERATED SYNTHESIS` labels, invalid input handling |
+| `protocol-test.mjs` | HTTP, discovery & A2A 1.0 | `/knowledge.json`, `/llms.txt`, `/llms-full.txt`, `/work/:id.md`, `/.well-known/{poppy,mcp,field-lab-mcp,agent-card}.json`, OpenAPI 3.1, Markdown negotiation, A2A JSON-RPC |
+| `feedback-test.mjs` | Agent Feedback surface | `/feedback/mcp` + `POST /api/feedback` validation, privacy boundary, aggregate pulse |
+| `experiments-test.mjs` | Facts with Flair & Leaderbored | 8 retailer snapshots, `leaderbored-native.ts` (`createNativeCheckout` 503 when Stripe unset, `verifyNativeCredits`, `listNativeHistory`), Facts with Flair non-JSON 404 `upstream_unavailable` handling, Leaderbored MCP (8 tools) |
+| `wet-lab-test.mjs` | Agentic Field Lab | `/experiments/field-lab`, legacy 301s, `/api/experiments/field-lab/{cycle,live,health,verdicts}`, 5-tool Field Lab MCP, auth guards |
+| `self-opt-test.mjs` | Telemetry & Self-Opt | `/telemetry.js`, `POST /api/telemetry`, crawler tracking, `/reflections`, `/reflections.md`, `/api/self-opt/{summary,fitness}` |
+| `browser-test.mjs` | Chromium CDP + WebMCP | 1280px, 393px, 320px zero overflow, human search, native `document.modelContext` imperative & declarative WebMCP |
+| `experiments-browser-test.mjs` | Browser + axe-core WCAG A/AA | 1280px & 390px overflow, fonts, zero WCAG A/AA violations, Glass-Box tabs, fixture-intercepted Facts with Flair & Leaderbored state machines |
+| `editorial-lint.mjs` | EIC gate (`jacksmyth-eic`) | HTML/`.md` parity, exhibit hygiene, prose rules, Field Lab verdict provenance across 1280px/393px/Agent lens |
+| `design-lint.mjs` | Design gate (`jacksmyth-design`) | All key routes (`/`, `/content-or-creator`, `/ai-smoothing`, `/back-2-brand`, `/experiments/field-lab`, `/experiments/leaderbored`, `/reflections`) across 1280px, 768px, 393px in Human & Agent lenses |
 
-The five app suites contain **164 assertions**. The axe result is automated
-rule coverage, not a manual accessibility certification. Paid/provider browser
-flows use intercepted fixtures, explicitly identified in their output; they
-cannot prove real Stripe payment completion or a paid idea claim.
+## External blocker transparency (R3)
 
-### Live Facts with Flair run
+Automated local tests prove internal code, contracts, and failure handling; the following capabilities remain strictly gated on external credentials, human-recorded assets, or third-party upstreams outside repo control:
 
-The opt-in `live-flair-test.mjs` made one draft and one review call through the
-integrated adapter using the existing Flint service. The retailer blocked the
-direct read; its dated excerpt was supplied through the real paste fallback.
-The pipeline returned a narrative, three supported-line records and all six QA
-gates. The returned spec block exactly matched extraction: **zero attributes**.
-QA correctly remained **FAIL** (gates 1, 3, 4 and 5); the UI exposes thin-source
-warnings rather than calling the result ready to publish.
-
-An initial test incorrectly required a nonempty spec block. Inspection of the
-source service and a separate extraction-only check confirmed that this excerpt
-produced zero structured specs. The assertion was corrected to require exact
-preservation, not invention; the bounded full workflow was then rerun and passed
-the execution checks. This is not a claim that the generated copy passed QA.
-Signed intermediate snapshots were neither printed nor stored. No checkout,
-payment or paid idea credit was used.
-
-### Deployment routing
-
-Inspection caught a conflict invisible to localhost tests: a pre-existing
-registered API service owns `/api`. The home service now explicitly declares
-`/api/tools` and `/api/experiments` as more-specific owned paths. A static
-registration regression check verifies longest-prefix ownership and preservation
-of the old health route. This is configuration evidence, not yet a live Replit
-gateway or production smoke test.
-
-Native browser: **Chromium 155.0.8059.79**, headless, experimental features enabled.
-`document.modelContext` existed natively; it was not replaced or mocked.
-Tools discovered: `apply_strategy`, `get_positions`, `get_profile`, `get_style_guide`,
-`get_work`, `list_work`, `search`, `search_knowledge_form`.
-`get_work({id:"w-fwf"})` actually returned the native Facts with Flair experiment
-path, its original service URL and provenance.
-Executing the declarative form with `{q:"Flint"}` returned matching source-backed
-search results through `SubmitEvent.respondWith`.
-
-The test found and fixed a browser compatibility issue: older trial browsers
-pass a ModelContextClient as the execute callback's second argument, rather than
-an AbortSignal. The adapter now forwards a fetch signal only when it is a real
-AbortSignal.
-
-### Reproduce
-
-```
-pnpm --filter @workspace/home run verify
-# Optional separate provider calls (requires an already-running server):
-node artifacts/home/scripts/live-flair-test.mjs http://127.0.0.1:5181 --allow-model-call
-```
-
-The Poppy kit was downloaded from its official implementation-kit URL, with its
-validator unchanged. `check --file` was run against the emitted discovery JSON
-with HTTPS URL generation. It did not perform a public-domain validation.
-
-### Separate public Leaderbored check
-
-Using the official MCP client SDK against
-`https://leaderbored.replit.app/api/agent/mcp`:
-
-```
-Leaderbored public MCP: initialize OK; tools:
-leaderbored_catalog, leaderbored_category, leaderbored_trends,
-leaderbored_checkout, leaderbored_credit_status, leaderbored_claim,
-leaderbored_retrieve, leaderbored_history
-Free catalog call: success; no purchase or credit use attempted
-```
-
-This validates the link to Jack's separate public app, **not** the publication
-of this home site.
-
-### Still not verified
-
-- Public HTTPS origin, redirects and access of the home site after publishing.
-- A connection from a hosted assistant (such as Meta Muse, Gemini or Claude).
-- Native WebMCP on arbitrary browsers without experimental features or a valid
-  origin trial for the production domain.
-- Full A2A conformance; the adapter is a tested, stateless, message-only subset.
-- Poppy account access or session identity (deliberately not implemented).
-- Commerce/payment protocols (UCP/ACP/AP2), not applicable here.
-- HBR's public bylines do not list Jack. His contribution remains owner-reported.
-
-## Archived initial run (before content enrichment)
-
-The following earlier run predates replacing the app placeholders and adding
-the extra protocols. It is retained only as historical evidence.
-
-Command: `pnpm --filter @workspace/home run test:mcp http://127.0.0.1:5173/mcp` (official MCP client SDK, Streamable HTTP)
-Run: 2026-11-21T05:10:47Z
-
-```
-PASS  initialize handshake  — jack-smyth-thinking@0.1.0
-PASS  tools/list exposes 7 tools  — apply_strategy, get_positions, get_profile, get_style_guide, get_work, list_work, search
-PASS  every tool has description + input schema
-PASS  get_profile: identity + 3 bets, sourced
-PASS  get_profile: states limitations
-PASS  get_positions(differentiation): all in-bet, labelled
-PASS  get_positions: synthesis labelled as not Jack's words
-PASS  get_positions: every item has source URLs
-PASS  get_positions(include_synthesis=false) omits synthesis
-PASS  list_work(anticipation) includes Leaderbored placeholder
-PASS  list_work(type filter)
-PASS  get_work returns item with sources
-PASS  get_work unknown id → isError
-PASS  get_style_guide: principles + video briefs
-PASS  search returns relevant, sourced hits
-PASS  search with no match returns empty set
-PASS  apply_strategy labelled as generated synthesis
-PASS  apply_strategy picks relevant bets + sourced principles
-PASS  apply_strategy returns framework questions
-PASS  apply_strategy: no impersonation (no synthesis item marked as quote)
-PASS  input validation rejects too-short brief
-
-21/21 checks passed against http://127.0.0.1:5173/mcp
-```
+1. **Leaderbored live Stripe Checkout:** `STRIPE_SECRET_KEY` is not provisioned in GCP Secret Manager / Cloud Run env (`POST /api/experiments/leaderbored/checkout` truthfully returns HTTP 503 `stripe_not_configured`).
+2. **Automated Field Lab Google Ads API sync:** `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, and `GOOGLE_ADS_REFRESH_TOKEN` are absent from GCP Secret Manager (`/api/experiments/field-lab/sync-google-ads` returns HTTP 503).
+3. **Facts with Flair live URL extraction:** External upstream `https://pencil-product-copy.replit.app` currently returns HTTP 404 (non-JSON); `experiments.ts` surfaces HTTP 503 `upstream_unavailable` cleanly while the 8 local retailer snapshots remain active.
+4. **Field Lab Cycle 02 (`cycle-2026-12`) Variant A creative:** Requires Jack's real human screen-recording + webcam PiP, YouTube upload, and A$100 AUD budget approval before live Google Ads launch in `435-353-5484`.
+5. **Weekly Hillclimb LLM reflection:** Requires `SELF_OPT_CRON_SECRET` in GitHub Actions Secrets to invoke `POST /api/self-opt/reflect`.
+6. **HBR provenance:** Both HBR articles remain `owner-reported` because the public HBR bylines omit Jack Smyth.

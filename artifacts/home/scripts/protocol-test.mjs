@@ -74,7 +74,7 @@ check("Static work Markdown page renders breadcrumb, provenance, sources, and .m
 const mcpGetHint = await fetch(base + "/mcp");
 check("GET /mcp returns 405 with discovery hints", mcpGetHint.status === 405 && (await mcpGetHint.json()).error.data.get_mirrors.search.includes("/api/tools/search"));
 const fieldLabCard = await json("/.well-known/field-lab-mcp.json");
-check("Field Lab MCP server card publishes all 4 tools", Array.isArray(fieldLabCard.tools) && fieldLabCard.tools.length === 4 && fieldLabCard.tools.includes("field_lab_get_cycle"));
+check("Field Lab MCP server card publishes all 5 tools", Array.isArray(fieldLabCard.tools) && fieldLabCard.tools.length === 5 && fieldLabCard.tools.includes("field_lab_get_cycle") && fieldLabCard.tools.includes("field_lab_get_verdicts"));
 response = await post("/api/tools/call", { name: "apply_strategy", arguments: { brief: "x" } });
 check("HTTP validates against actual MCP schema", response.status === 400);
 response = await post("/api/tools/call", { name: "buy_an_idea", arguments: {} });

@@ -1,9 +1,9 @@
 # Google Cloud Build -> Cloud Run deployment for Jack Smyth's Agent-Ready Home + Agentic Field Lab
 # Deploy in Sydney (australia-southeast1) with:
-#   gcloud builds submit --config=cloudbuild.yaml --substitutions=_REGION=australia-southeast1,_SERVICE=jack-smyth-home
+#   gcloud builds submit --config=cloudbuild.yaml --substitutions=_REGION=australia-southeast1,_SERVICE=jack-smyth-agent-ready-home
 substitutions:
   _REGION: australia-southeast1
-  _SERVICE: jack-smyth-home
+  _SERVICE: jack-smyth-agent-ready-home
 
 steps:
   - name: gcr.io/cloud-builders/docker

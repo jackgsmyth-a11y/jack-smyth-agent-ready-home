@@ -85,7 +85,7 @@ export const telemetryScript = `(() => {
   }
 
   // 1. Page view + zero-PII UTM campaign/variant tag (no gclid, no cookies)
-  const cleanTag = (v) => (v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+  const cleanTag = (v) => (v || '').toLowerCase().replace(/-/g, '_').replace(/[^a-z0-9_]/g, '').slice(0, 40);
   let variantKey = '';
   try {
     const params = new URLSearchParams(location.search);

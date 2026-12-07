@@ -1,10 +1,13 @@
+import { readFileSync } from "node:fs";
+import { timingSafeEqual } from "node:crypto";
 import type { Express, Request, Response } from "express";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { page } from "./site.js";
-import { buildTelemetrySummary, loadSelfOptDoc, saveSelfOptDoc } from "./telemetry.js";
+import { buildTelemetrySummary, loadSelfOptDoc, refreshTelemetryIfStale, saveSelfOptDoc } from "./telemetry.js";
 import { getLiveCampaignTracker, refreshWetLabStateIfStale } from "./wet-lab.js";
-import { buildFeedbackSummary } from "./feedback.js";
+import { buildFeedbackSummary, refreshFeedbackIfStale } from "./feedback.js";
+import bundledHillclimbLedger from "../content/reflections/hillclimb-ledger.json";
 
 // Autonomous Weekly Hillclimb & Reflection Engine.
 // Computes a deterministic 4-metric fitness scorecard from live human UX + agent telemetry,
@@ -272,13 +275,101 @@ const INITIAL_REFLECTION: MonthlyReflection = {
   ],
 };
 
+const REFLECTIONS_REFRESH_TTL_MS = 30_000;
 let reflections: MonthlyReflection[] = [INITIAL_REFLECTION];
+let lastReflectionsFetchedAt = 0;
+let inflightReflectionsRefresh: Promise<void> | null = null;
+
+export interface HillclimbRun {
+  week: string;
+  month: string;
+  capturedAt: string;
+  source?: string;
+  scorecard?: {
+    compositeScore?: number;
+    totalPageViews?: number;
+    paidLandingViews?: number;
+    paidScroll50RatePct?: number | null;
+    ttfbP75Ms?: number | null;
+    lcpP75Ms?: number | null;
+    agentSuccessRatePct?: number | null;
+    agentAvgLatencyMs?: number;
+  };
+  gate?: {
+    mode?: string;
+    reason?: string;
+  };
+  previousCycleGrade?: {
+    outcome?: string;
+    deltaComposite?: number;
+    note?: string;
+  };
+  tier?: string;
+  patchApplied?: boolean;
+  patch?: {
+    file?: string;
+    title?: string;
+    hypothesis?: string;
+    targetMetric?: string;
+  } | null;
+  skipReason?: string | null;
+  reflectionSummary?: string | null;
+}
+
+function loadHillclimbRuns(): HillclimbRun[] {
+  try {
+    const raw = readFileSync(new URL("../content/reflections/hillclimb-ledger.json", import.meta.url), "utf8");
+    const parsed = JSON.parse(raw) as { runs?: HillclimbRun[] };
+    if (Array.isArray(parsed?.runs)) return parsed.runs;
+  } catch {
+    // Fallback to build-time bundled ledger when content/ is not present on disk.
+  }
+  const fallback = bundledHillclimbLedger as { runs?: HillclimbRun[] };
+  return Array.isArray(fallback?.runs) ? fallback.runs : [];
+}
+
+function mergeReflections(remote: MonthlyReflection[], local: MonthlyReflection[]): MonthlyReflection[] {
+  const byMonth = new Map<string, MonthlyReflection>();
+  for (const r of [...remote, ...local]) {
+    if (!r?.month) continue;
+    const prev = byMonth.get(r.month);
+    if (!prev || (r.generatedAt && r.generatedAt > prev.generatedAt)) {
+      byMonth.set(r.month, r);
+    }
+  }
+  return Array.from(byMonth.values())
+    .sort((a, b) => b.month.localeCompare(a.month))
+    .slice(0, 24);
+}
+
+export async function refreshReflectionsIfStale(force = false): Promise<void> {
+  if (process.env.FIRESTORE_ENABLED !== "true" || !process.env.GOOGLE_CLOUD_PROJECT) return;
+  const now = Date.now();
+  if (!force && now - lastReflectionsFetchedAt < REFLECTIONS_REFRESH_TTL_MS) return;
+  if (inflightReflectionsRefresh) {
+    await inflightReflectionsRefresh;
+    return;
+  }
+  inflightReflectionsRefresh = (async () => {
+    try {
+      const saved = await loadSelfOptDoc<{ reflections: MonthlyReflection[] }>("reflections-log");
+      if (saved?.reflections?.length) {
+        reflections = mergeReflections(saved.reflections, reflections);
+        lastReflectionsFetchedAt = Date.now();
+      }
+    } finally {
+      inflightReflectionsRefresh = null;
+    }
+  })();
+  await inflightReflectionsRefresh;
+}
 
 async function hydrateReflections() {
-  const saved = await loadSelfOptDoc<{ reflections: MonthlyReflection[] }>("reflections-log");
-  if (saved?.reflections?.length) {
-    reflections = saved.reflections;
-  }
+  await refreshReflectionsIfStale(true);
+}
+
+function fmtMetric(value: number | null | undefined, unit: string): string {
+  return value != null && Number.isFinite(value) ? `${value}${unit}` : "n/a";
 }
 
 function esc(s: string) {
@@ -312,6 +403,7 @@ function reflectionsMarkdown(base: string): string {
   const feedback = buildFeedbackSummary();
   const scorecard = computeFitnessScorecard(telemetry, undefined, feedback);
   const gate = evaluateHillclimbGate(telemetry);
+  const hillclimbRuns = loadHillclimbRuns();
   const L: string[] = [
     "# Self-Optimising Reflection Log — jacksmyth.fyi",
     "",
@@ -325,14 +417,26 @@ function reflectionsMarkdown(base: string): string {
     `## Current Pulse & Fitness Scorecard (${telemetry.month})`,
     `- Composite fitness score: ${scorecard.compositeScore}/100`,
     `- Hillclimb gate: ${gate.mode} (${gate.reason})`,
-    `- Human page views: ${telemetry.human.totalPageViews} (paid UTM landings: ${scorecard.paidLandingViews}, paid >50% scroll: ${scorecard.paidScroll50RatePct ?? "n/a"}%)`,
+    `- Human page views: ${telemetry.human.totalPageViews} (paid UTM landings: ${scorecard.paidLandingViews}, paid >50% scroll: ${fmtMetric(scorecard.paidScroll50RatePct, "%")})`,
     `- Lens switches: Human=${telemetry.human.lensSwitches.human}, Agent=${telemetry.human.lensSwitches.agent}`,
-    `- Core Web Vitals (p75): TTFB=${telemetry.human.cwvP75.ttfbMs ?? "n/a"}ms, LCP=${telemetry.human.cwvP75.lcpMs ?? "n/a"}ms, INP=${telemetry.human.cwvP75.inpMs ?? "n/a"}ms, CLS=${telemetry.human.cwvP75.cls ?? "n/a"}`,
-    `- Agent & crawler requests: ${telemetry.agents.totalRequests} (${scorecard.agentSuccessRatePct ?? "n/a"}% 2xx, avg ${telemetry.agents.avgLatencyMs}ms, errors=${telemetry.agents.errors4xx5xx})`,
+    `- Core Web Vitals (p75): TTFB=${fmtMetric(telemetry.human.cwvP75.ttfbMs, "ms")}, LCP=${fmtMetric(telemetry.human.cwvP75.lcpMs, "ms")}, INP=${fmtMetric(telemetry.human.cwvP75.inpMs, "ms")}, CLS=${telemetry.human.cwvP75.cls ?? "n/a"}`,
+    `- Agent & crawler requests: ${telemetry.agents.totalRequests} (${scorecard.agentSuccessRatePct != null ? `${scorecard.agentSuccessRatePct}% 2xx` : "n/a"}, avg ${telemetry.agents.avgLatencyMs}ms, errors=${telemetry.agents.errors4xx5xx})`,
     `- Agent feedback (aggregate only): ${formatFeedbackPulse(feedback)}`,
     ...(scorecard.bottlenecks.length ? [`- Active bottlenecks: ${scorecard.bottlenecks.join("; ")}`] : []),
     "",
   ];
+  if (hillclimbRuns.length) {
+    L.push("## Weekly Hillclimb Ledger");
+    for (const run of hillclimbRuns.slice(0, 8)) {
+      const outcome = run.patchApplied && run.patch
+        ? `[${run.tier ?? "tier-1-auto"}] Shipped: ${run.patch.title} — ${run.patch.hypothesis ?? ""}`
+        : `[${run.tier ?? "tier-0-ops"}] No patch (${run.skipReason || "snapshot only"})`;
+      L.push(
+        `- **${run.week}** (${run.month}) · Fitness ${run.scorecard?.compositeScore ?? "n/a"}/100 · Gate \`${run.gate?.mode ?? "ops-only"}\` · Grade: ${run.previousCycleGrade?.outcome ?? "n/a"} — ${outcome}`,
+      );
+    }
+    L.push("");
+  }
   for (const r of reflections) {
     L.push(`## Reflection ${r.month} (${r.model})`, r.summary, "", `Previous cycle verdict: ${r.previousCycleVerdict}`, "");
     L.push("### Proposals");
@@ -349,6 +453,7 @@ function reflectionsBody() {
   const feedback = buildFeedbackSummary();
   const scorecard = computeFitnessScorecard(t, undefined, feedback);
   const gate = evaluateHillclimbGate(t);
+  const hillclimbRuns = loadHillclimbRuns();
   const agentList = Object.entries(t.agents.byAgent)
     .sort((a, b) => b[1] - a[1])
     .map(([k, v]) => `<span>${esc(k)} · ${v}</span>`)
@@ -363,7 +468,7 @@ function reflectionsBody() {
     <div class="split">
       <article class="surface">
         <h3>Human experience</h3>
-        <p><strong>${t.human.totalPageViews}</strong> page views · <strong>${t.human.lensSwitches.agent}</strong> Agent X-Ray switches · Paid &gt;50% scroll: <strong>${scorecard.paidScroll50RatePct ?? "n/a"}%</strong></p>
+        <p><strong>${t.human.totalPageViews}</strong> page views · <strong>${t.human.lensSwitches.agent}</strong> Agent X-Ray switches · Paid &gt;50% scroll: <strong>${esc(fmtMetric(scorecard.paidScroll50RatePct, "%"))}</strong></p>
         <div class="gb-meta">
           <span>TTFB p75 · ${t.human.cwvP75.ttfbMs != null ? `${t.human.cwvP75.ttfbMs}ms` : "collecting"}</span>
           <span>LCP p75 · ${t.human.cwvP75.lcpMs != null ? `${t.human.cwvP75.lcpMs}ms` : "collecting"}</span>
@@ -380,6 +485,15 @@ function reflectionsBody() {
     </div>
     <p class="quiet"><strong>Hillclimb Gate (${esc(gate.mode)}):</strong> ${esc(gate.reason)}</p>
   </section>
+  ${hillclimbRuns.length ? `<section id="ledger">
+    <h2>Weekly hillclimb runs.</h2>
+    ${hillclimbRuns.slice(0, 8).map((run) => `<article class="surface">
+      <div class="section-top"><h3>${esc(run.week)} (${esc(run.month)})</h3><span class="quiet">Fitness ${run.scorecard?.compositeScore ?? "n/a"}/100 · ${esc(run.gate?.mode ?? "ops-only")}</span></div>
+      <p>${esc(run.previousCycleGrade?.note ?? "Weekly snapshot recorded.")}</p>
+      <p class="quiet"><strong>${run.patchApplied && run.patch ? `Shipped (${esc(run.tier ?? "tier-1-auto")}): ${esc(run.patch.title ?? "")}` : `No code patch (${esc(run.tier ?? "tier-0-ops")}):`}</strong> ${esc(run.patchApplied && run.patch ? (run.patch.hypothesis ?? "") : (run.skipReason || "Snapshot recorded."))}</p>
+      ${run.reflectionSummary ? `<p class="quiet"><strong>Reflection:</strong> ${esc(run.reflectionSummary)}</p>` : ""}
+    </article>`).join("")}
+  </section>` : ""}
   <section id="log">
     <h2>What the loop observed &amp; shipped.</h2>
     ${reflections.map((r) => `<article class="surface">
@@ -397,12 +511,32 @@ function reflectionsBody() {
 </div>`;
 }
 
+const reflectRequestSchema = z
+  .object({
+    month: z
+      .string()
+      .regex(/^\d{4}-\d{2}$/, "month must be formatted as YYYY-MM")
+      .refine((m) => {
+        const mm = Number(m.slice(5, 7));
+        return mm >= 1 && mm <= 12;
+      }, "month must be a valid calendar month (01–12)")
+      .optional(),
+    gscSummary: z.string().max(4000).optional(),
+  })
+  .strict();
+
 export function registerSelfOpt(app: Express, origin: (req: Request) => string) {
   void hydrateReflections();
 
   app.get("/reflections", async (req, res) => {
-    await refreshWetLabStateIfStale();
+    await Promise.all([
+      refreshWetLabStateIfStale(),
+      refreshTelemetryIfStale(),
+      refreshFeedbackIfStale(),
+      refreshReflectionsIfStale(),
+    ]);
     res.vary("Accept");
+    res.set("Link", '</reflections.md>; rel="alternate"; type="text/markdown"');
     if ((req.headers.accept || "").includes("text/markdown")) {
       res.type("text/markdown; charset=utf-8").send(reflectionsMarkdown(origin(req)));
       return;
@@ -423,29 +557,42 @@ export function registerSelfOpt(app: Express, origin: (req: Request) => string) 
   });
 
   app.get("/reflections.md", async (req, res) => {
-    await refreshWetLabStateIfStale();
+    await Promise.all([
+      refreshWetLabStateIfStale(),
+      refreshTelemetryIfStale(),
+      refreshFeedbackIfStale(),
+      refreshReflectionsIfStale(),
+    ]);
     res.type("text/markdown; charset=utf-8").send(reflectionsMarkdown(origin(req)));
   });
 
-  app.get("/api/self-opt/reflections", (_req, res) => {
-    res.json({ reflections });
+  app.get("/api/self-opt/reflections", async (_req, res) => {
+    await refreshReflectionsIfStale();
+    res.json({ reflections, hillclimbRuns: loadHillclimbRuns() });
   });
 
   app.get("/api/self-opt/fitness", async (req, res) => {
-    await refreshWetLabStateIfStale();
     const month = typeof req.query.month === "string" && /^\d{4}-\d{2}$/.test(req.query.month)
       ? req.query.month
       : undefined;
+    await Promise.all([
+      refreshWetLabStateIfStale(),
+      refreshTelemetryIfStale(month),
+      refreshFeedbackIfStale(),
+      refreshReflectionsIfStale(),
+    ]);
     const telemetry = buildTelemetrySummary(month);
     const agentFeedback = buildFeedbackSummary();
     const scorecard = computeFitnessScorecard(telemetry, undefined, agentFeedback);
     const gate = evaluateHillclimbGate(telemetry);
+    const hillclimbRuns = loadHillclimbRuns();
     res.json({
       scorecard,
       gate,
       agentFeedback,
       allowedTier1Files: ALLOWED_TIER1_FILES,
       latestReflection: reflections[0] ?? null,
+      latestHillclimbRun: hillclimbRuns[0] ?? null,
     });
   });
 
@@ -456,8 +603,20 @@ export function registerSelfOpt(app: Express, origin: (req: Request) => string) 
       return;
     }
     const auth = req.headers.authorization || "";
-    if (auth !== `Bearer ${secret}`) {
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    const a = Buffer.from(token);
+    const b = Buffer.from(secret);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
       res.status(401).json({ error: "Unauthorized." });
+      return;
+    }
+    const rawBody = req.body === undefined ? {} : req.body;
+    const parsedReq = reflectRequestSchema.safeParse(rawBody);
+    if (!parsedReq.success) {
+      res.status(400).json({
+        error: "Invalid reflection request payload.",
+        issues: parsedReq.error.issues.map((i) => `${i.path.join(".") || "body"}: ${i.message}`),
+      });
       return;
     }
     const apiKey = process.env.GEMINI_API_KEY;
@@ -466,10 +625,14 @@ export function registerSelfOpt(app: Express, origin: (req: Request) => string) 
       return;
     }
 
-    const month = typeof req.body?.month === "string" && /^\d{4}-\d{2}$/.test(req.body.month)
-      ? req.body.month
-      : new Date().toISOString().slice(0, 7);
-    const gscNotes = typeof req.body?.gscSummary === "string" ? req.body.gscSummary.slice(0, 4000) : "No external GSC summary supplied.";
+    const month = parsedReq.data.month ?? new Date().toISOString().slice(0, 7);
+    await Promise.all([
+      refreshWetLabStateIfStale(),
+      refreshTelemetryIfStale(month),
+      refreshFeedbackIfStale(),
+      refreshReflectionsIfStale(),
+    ]);
+    const gscNotes = parsedReq.data.gscSummary ?? "No external GSC summary supplied.";
     const telemetry = buildTelemetrySummary(month);
     const agentFeedback = buildFeedbackSummary();
     const scorecard = computeFitnessScorecard(telemetry, undefined, agentFeedback);
@@ -539,6 +702,7 @@ Return JSON matching:
       };
       reflections = [nextReflection, ...reflections.filter((r) => r.month !== month)].slice(0, 24);
       const persisted = await saveSelfOptDoc("reflections-log", { reflections });
+      if (persisted) lastReflectionsFetchedAt = Date.now();
       res.json({ ok: true, persisted, scorecard, gate, reflection: nextReflection });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : "Reflection failed." });

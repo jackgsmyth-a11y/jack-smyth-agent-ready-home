@@ -1,0 +1,19 @@
+{
+  "cycleId": "cycle-2026-12",
+  "variant": "variant-b",
+  "label": "Variant B · Generative-AI Studio Spot Control",
+  "model": "gemini-omni-1.2-flash",
+  "aspectRatio": "9:16",
+  "resolution": "720x1280",
+  "durationSeconds": 22.04,
+  "videoPath": "/lab/cycle-2026-12/variant-b.mp4",
+  "posterPath": "/lab/cycle-2026-12/variant-b.jpg",
+  "videoBytes": 2896582,
+  "posterBytes": 69227,
+  "interactionIds": [
+    "v1_ChdYMkVXYTlENUQ1LUc0dDRQb1lyWGlRcxIXWDJFV2E5RDVENS1HNHQ0UG9ZclhpUXM",
+    "v1_ChdYMkVXYTlENUQ1LUc0dDRQb1lyWGlRcxIXazJFV2EtcURITEdsNjk0UHlMdm4yQVk"
+  ],
+  "generatedAt": "2026-12-07T07:36:35.847Z",
+  "notes": "Generative-AI Studio Spot Control for Team Multimodality (Cycle 02). Variant A (human screen-recording + webcam PiP) is strictly human-recorded and never AI-generated."
+}

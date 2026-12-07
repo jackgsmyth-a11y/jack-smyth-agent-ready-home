@@ -67,9 +67,9 @@ export function experimentMarkdown(id: string, base: string) {
   if (id === "facts-with-flair") {
     lines.push("## Compare before generating", `Read the same dated examples shown to humans: ${base}/api/experiments/facts-with-flair/examples`, flair.methodology, "");
     for (const x of flair.examples) lines.push(`### ${x.productName}`, `Source: ${x.sourceUrl} (checked ${x.sourceCheckedAt})`, `Source excerpt: ${x.sourceExcerpt}`, `Reframing: ${x.description}`, `What changed: ${x.meaningfulChange}`, "");
-    lines.push("## Live workflow", "Human UI: enter a public HTTPS product URL; extract facts, draft, then review six QA gates. A pasted-source fallback appears if the retailer blocks access. No source or output is stored by this core app.", "Do not present automated QA as independent product verification or the generated copy as Jack's own words.");
+    lines.push("## Live workflow", "Human UI: enter a public HTTPS product URL; extract facts, draft, then review six QA gates. A pasted-source fallback appears if the retailer blocks access. No source or output is stored by this core app.", "Do not present automated QA as independent product verification or the generated copy as Jack's own words.", `External service status: Live URL extraction calls ${exp.service} (external Flint/Replit upstream). If that third-party service is offline or returns a non-JSON 404/503, the API surfaces a structured upstream_unavailable diagnostic (HTTP 503) rather than fabricating results, while the eight dated retailer comparisons remain active.`);
   } else {
-    lines.push("## Delegation, with a boundary", "Ten credits cost A$1.00. Each saved idea costs one credit and contains a concept, an execution and a distinction. The human must approve payment and each authorised credit use.", `Transactional MCP (separate from the read-only identity MCP): ${base}/experiments/leaderbored/mcp`, "Use only catalogue/category/trend tools without approval. Checkout and claim require explicit human permission. Receipts are private bearer credentials: never log them or put them in URLs.", `Category reference data: ${base}/api/experiments/leaderbored/categories`, "All category patterns are sample data, not independent advertising research.", "Concepts are not resold inside Leaderbored. Originality elsewhere, IP exclusivity and campaign results are not guaranteed.", "Leaderbored runs natively on Cloud Run, Firestore, Stripe and Gemini. Stripe checkout is a deliberate external hand-off. Return to this experiment to verify and use credits.", "A receipt remains in browser memory for the current page only; back it up privately before leaving.");
+    lines.push("## Delegation, with a boundary", "Ten credits cost A$1.00. Each saved idea costs one credit and contains a concept, an execution and a distinction. The human must approve payment and each authorised credit use.", `Transactional MCP (separate from the read-only identity MCP): ${base}/experiments/leaderbored/mcp`, "Use only catalogue/category/trend tools without approval. Checkout and claim require explicit human permission. Receipts are private bearer credentials: never log them or put them in URLs.", `Category reference data: ${base}/api/experiments/leaderbored/categories`, "All category patterns are sample data, not independent advertising research.", "Concepts are not resold inside Leaderbored. Originality elsewhere, IP exclusivity and campaign results are not guaranteed.", "Leaderbored runs natively on Cloud Run, Firestore, Stripe and Gemini. Stripe checkout is a deliberate external hand-off. Return to this experiment to verify and use credits.", "A receipt remains in browser memory for the current page only; back it up privately before leaving.", "External prerequisite: Live Stripe Checkout creation requires STRIPE_SECRET_KEY in the Cloud Run environment; when unset, checkout returns HTTP 503 (stripe_not_configured) while free category discovery and MCP catalogue tools remain operational.");
   }
   const others = EXPERIMENTS.filter(x => x.id !== id);
   lines.push(
@@ -126,32 +126,7 @@ const operations = {
   "leaderbored/claim": { base: EXPERIMENTS[1].service, path: "/api/ideas/claim/async", schema: z.object({ categoryId: z.string().regex(/^[a-z0-9-]{1,100}$/), checkoutSessionId: receipt, requestId: z.string().uuid(), approved: z.literal(true), poll: z.boolean().optional() }) },
   "leaderbored/history": { base: EXPERIMENTS[1].service, path: "/api/ideas/history", schema: z.object({ checkoutSessionId: receipt }) },
 } as const;
-const categorySchema = z.array(z.object({
-  id: z.string().regex(/^[a-z0-9-]{1,100}$/), name: z.string().max(180),
-  latestMonth: z.string().regex(/^\d{4}-\d{2}$/).nullable().optional(),
-  patterns: z.array(z.object({ theme: z.string().max(600), keywords: z.array(z.string().max(300)).max(100), frequency: z.number().nonnegative().max(1000000) })).max(200),
-})).max(100);
-let categoryCache: { at: number; data: unknown } | undefined;
-let categoryRequest: Promise<unknown> | undefined;
 let inFlightOperations = 0;
-async function getCategories() {
-  if (categoryCache && Date.now() - categoryCache.at < 30000) return categoryCache.data;
-  if (categoryRequest) return categoryRequest;
-  categoryRequest = (async () => {
-    let result;
-    try {
-      const r = await fetch(`${EXPERIMENTS[1].service}/api/categories`, { signal: AbortSignal.timeout(10000) });
-      if (!r.ok) throw Error();
-      const parsed = categorySchema.parse(await r.json());
-      result = { categories: parsed.map(c => ({ ...c, source: "illustrative", sampleData: true })), delivery: "existing-service", sampleData: true, checkedAt: new Date().toISOString() };
-    } catch {
-      result = { categories, delivery: "bundled-october-2026-snapshot", sampleData: true, checkedAt: new Date().toISOString() };
-    }
-    categoryCache = { at: Date.now(), data: result };
-    return result;
-  })();
-  try { return await categoryRequest; } finally { categoryRequest = undefined; }
-}
 export function registerExperiments(app: Express, origin: (r: Request) => string) {
   app.get("/experiments.js", (_req, res) => res.type("text/javascript").send(experimentScript));
   app.get("/api/experiments", (_req, res) => res.json({ experiments: EXPERIMENTS }));
@@ -208,7 +183,18 @@ export function registerExperiments(app: Express, origin: (r: Request) => string
       });
       const text = await upstream.text();
       if (text.length > 2000000) throw Error();
-      const data = JSON.parse(text);
+      let data: unknown;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        const status = upstream.status === 404 || upstream.status >= 500 ? 503 : 502;
+        res.status(status).json({
+          error: `The external Facts with Flair service (${op.base}) returned HTTP ${upstream.status} with a non-JSON response and is currently unavailable. Use the eight dated retailer comparisons above while the external Flint service is offline.`,
+          code: "upstream_unavailable",
+          upstreamStatus: upstream.status,
+        });
+        return;
+      }
       res.status(upstream.status).json(data);
     } catch { res.status(502).json({ error: "The experiment's existing service could not complete this step. No success is assumed; retry safely or return later.", code: "service_unavailable" }); }
     finally { inFlightOperations--; }

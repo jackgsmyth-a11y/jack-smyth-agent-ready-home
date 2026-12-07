@@ -1,5 +1,9 @@
 // Real HTTP & MCP client checks for the optional Agent Feedback surface.
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { createServer } from "node:net";
+import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
@@ -65,8 +69,10 @@ const summaryRes = await fetch(`${base}/api/feedback`);
 const summaryText = await summaryRes.text();
 const summaryJson = JSON.parse(summaryText);
 check(
-  "GET /api/feedback returns aggregate counts and never leaks raw feedback text",
+  "GET /api/feedback returns aggregate counts, no-store/noindex, and never leaks raw feedback text",
   summaryRes.status === 200 &&
+    summaryRes.headers.get("cache-control") === "no-store" &&
+    summaryRes.headers.get("x-robots-tag") === "noindex" &&
     summaryJson.summary.totalSubmissions >= 1 &&
     summaryJson.summary.byCategory.provenance_question >= 1 &&
     !summaryText.includes(sentinel),
@@ -109,6 +115,69 @@ try {
   );
 } finally {
   await client.close();
+}
+
+// 6. Isolated local server check for authenticated /api/feedback/inbox (401 vs 200 JSON & Markdown)
+const distEntry = fileURLToPath(new URL("../dist/index.mjs", import.meta.url));
+if (existsSync(distEntry)) {
+  const probe = createServer();
+  await new Promise((r) => probe.listen(0, "127.0.0.1", r));
+  const isoPort = probe.address().port;
+  await new Promise((r) => probe.close(r));
+
+  const secret = "test-feedback-secret-123456";
+  const isoEnv = { ...process.env, NODE_ENV: "production", PORT: String(isoPort), FEEDBACK_ADMIN_SECRET: secret };
+  delete isoEnv.FIRESTORE_ENABLED;
+  const isoServer = spawn(process.execPath, [distEntry], { env: isoEnv, stdio: "ignore" });
+  const isoBase = `http://127.0.0.1:${isoPort}`;
+  try {
+    let ready = false;
+    for (let i = 0; i < 60; i++) {
+      try {
+        const r = await fetch(`${isoBase}/api/healthz`);
+        if (r.ok) { ready = true; break; }
+      } catch {}
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    check("Isolated feedback server started cleanly", ready);
+
+    const wrongInbox = await fetch(`${isoBase}/api/feedback/inbox`, {
+      headers: { Authorization: "Bearer wrong-secret" },
+    });
+    check("GET /api/feedback/inbox rejects invalid Bearer token (401)", wrongInbox.status === 401);
+
+    const postIso = await fetch(`${isoBase}/api/feedback`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        surface: "/reflections",
+        category: "content_note",
+        severity: "low",
+        summary: "Isolated inbox verification entry.",
+      }),
+    });
+    check("Isolated POST /api/feedback succeeds (201)", postIso.status === 201);
+
+    const authInbox = await fetch(`${isoBase}/api/feedback/inbox`, {
+      headers: { Authorization: `Bearer ${secret}` },
+    });
+    const authJson = await authInbox.json();
+    check(
+      "GET /api/feedback/inbox returns private entries when authorized",
+      authInbox.status === 200 && authJson.total >= 1 && authJson.entries[0]?.summary === "Isolated inbox verification entry.",
+    );
+
+    const mdInbox = await fetch(`${isoBase}/api/feedback/inbox?format=md`, {
+      headers: { Authorization: `Bearer ${secret}` },
+    });
+    const mdText = await mdInbox.text();
+    check(
+      "GET /api/feedback/inbox?format=md renders Markdown inbox",
+      mdInbox.status === 200 && mdText.includes("# jacksmyth.fyi — Agent Feedback Inbox") && mdText.includes("Isolated inbox verification entry."),
+    );
+  } finally {
+    isoServer.kill();
+  }
 }
 
 console.log(`\n${count}/${count} feedback checks passed against ${base}.`);

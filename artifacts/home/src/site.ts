@@ -104,7 +104,7 @@ function renderHomeMultimodalitySpotlight() {
         <div class="mm-panel" data-mm-panel="verdict" hidden>
           <div class="flair-col-label">Why this changes the Field Lab &amp; Share of Model</div>
           <h4>Show the agent working, not just the claim</h4>
-          <p>Brandtech’s Share of Model analysis found YouTube is the platform AI engines recommend most, with about 1 in 7 long-form citations pointing to an exact timestamp. In the Field Lab, Team Multimodality tests that directly: a 20-second screen-recorded YouTube Short against a standard claim ad on A$100 AUD.</p>
+          <p>Brandtech’s Share of Model analysis found YouTube is the platform AI engines recommend most, with about 1 in 7 long-form citations pointing to an exact timestamp. In the Field Lab, Team Multimodality (87/100) leads Cycle 02 testing raw screen-recorded human craft against generative-AI studio polish on Demand Gen video (A$100 AUD)—following Cycle 01’s published benchmark verdict (<a href="https://www.youtube.com/watch?v=bhs_VLUqDkc" rel="noopener">bhs_VLUqDkc ↗</a>).</p>
         </div>
       </div>
     </div>
@@ -149,7 +149,7 @@ function renderHomeLeaderboredSpotlight() {
     ${panels}
     <div class="spotlight-foot">
       <a class="btn" href="/experiments/leaderbored">Try Leaderbored (A$1.00 / 10 credits) →</a>
-      <small>Powered by Flint from Springboards. Category patterns are sample data. Human approves budget.</small>
+      <small>Powered natively by Gemini (<code>gemini-2.5-flash</code>) and Stripe on Google Cloud. Category patterns are sample data. Human approves budget.</small>
     </div>
   </aside>`;
 }
@@ -220,7 +220,7 @@ function betSection(b: Bet) {
       <h3>Writing, talks &amp; research</h3>
       <ul class="work work-grid">${initialWork.map(workCard).join("")}</ul>
       ${moreWork.length ? `<details><summary>Full archive (${archiveWork.length} works · +${moreWork.length} more)</summary><ul class="work work-grid">${moreWork.map(workCard).join("")}</ul></details>` : ""}
-      ${b === "multimodality" ? `<details><summary>Video briefs (planned, not yet produced: ${VIDEO_BRIEFS.length})</summary><ul class="briefs">${VIDEO_BRIEFS.map((v) => `<li><h4>${esc(v.title)}</h4><span class="work-meta">${esc(v.format)}</span><p>${esc(v.brief)}</p></li>`).join("")}</ul></details>` : ""}
+      ${b === "multimodality" ? `<details><summary>Video briefs (${VIDEO_BRIEFS.length} structured briefs · Cycle 01 verdict film live)</summary><ul class="briefs">${VIDEO_BRIEFS.map((v) => `<li><h4>${esc(v.title)}</h4><span class="work-meta">${esc(v.format)}</span><p>${esc(v.brief)}</p></li>`).join("")}</ul></details>` : ""}
     </div>`;
 
   if (b === "differentiation") {
@@ -273,7 +273,7 @@ export function page(base: string, view?: PageView, nonce = "") {
   const pageTitle = view?.title || "Jack Smyth — three bets on agents, video and anticipation";
   const pageDesc = view?.description || SITE.tagline;
   const ogImage = `${base}/og-image.png`;
-  const lastMod = "2026-12-03";
+  const lastMod = "2026-12-07";
   const isFieldLab = !view || view.path === "/experiments/field-lab";
   const isInteractiveApp = view?.path === "/experiments/facts-with-flair" || view?.path === "/experiments/leaderbored";
   const ld = {
@@ -789,7 +789,7 @@ ${view ? view.body : `
 </div>
 <figure class="circuit-wrap" id="signal-circuit">
   <div class="circuit-head">
-    <span class="circuit-title">Agentic Field Lab · Cycle 01 · A$100/mo media grant</span>
+    <span class="circuit-title">Agentic Field Lab · Cycle 02 active (Dec 2026) · A$100/mo media grant</span>
     <button type="button" class="circuit-toggle" id="circuit-motion-btn">Pause motion</button>
   </div>
   <div class="circuit-scroll"><svg class="circuit-svg" viewBox="0 0 960 228" role="group" aria-label="Interactive schematic of the Agentic Field Lab: Industry Pulse branches into three competing agent teams (Differentiation, Multimodality, Anticipation) pitching for a A$100 monthly media grant, converges at the Calibrated Judge and Google Ads spend breaker, and publishes open CMO evidence.">
@@ -810,33 +810,33 @@ ${view ? view.body : `
       </g>
     </a>
 
-    <!-- Node 1: Team Differentiation (Cycle 01 Winner) -->
-    <a href="/#differentiation" data-circuit-info="Team Differentiation (81/100 ★): Independent Benchmark vs. Vendor Case Study on Demand Gen (A$100 AUD).">
-      <g class="node lead">
+    <!-- Node 1: Team Differentiation -->
+    <a href="/#differentiation" data-circuit-info="Team Differentiation (86/100): Human-crafted named sketch card vs. slick generative polish on Demand Gen (Cycle 02 contender).">
+      <g class="node">
         <rect x="324" y="12" width="292" height="60" rx="12"/>
         <text class="n-t" x="342" y="38">Differentiation</text>
-        <text class="n-k" x="598" y="38" text-anchor="end">81/100 ★</text>
-        <text class="n-s" x="342" y="57">Demand Gen · Benchmark vs. case study</text>
+        <text class="n-k" x="598" y="38" text-anchor="end">86/100</text>
+        <text class="n-s" x="342" y="57">Demand Gen · Named sketch vs. AI gloss</text>
       </g>
     </a>
 
-    <!-- Node 2: Team Multimodality -->
-    <a href="/#multimodality" data-circuit-info="Team Multimodality (78/100): Multimodal YouTube Shorts proof vs. standard claim ad (gemini-omni-1.2-flash).">
-      <g class="node">
+    <!-- Node 2: Team Multimodality (Cycle 02 Leader) -->
+    <a href="/#multimodality" data-circuit-info="Team Multimodality (87/100 ★ · Cycle 02 Leader): Raw screen-recorded human craft vs. generative-AI studio polish on Demand Gen Video (A$100 AUD).">
+      <g class="node lead">
         <rect x="324" y="84" width="292" height="60" rx="12"/>
         <text class="n-t" x="342" y="110">Multimodality</text>
-        <text class="n-k" x="598" y="110" text-anchor="end">78/100</text>
-        <text class="n-s" x="342" y="129">YouTube Shorts proof vs. claim ad</text>
+        <text class="n-k" x="598" y="110" text-anchor="end">87/100 ★</text>
+        <text class="n-s" x="342" y="129">Demand Gen Video · Raw screen vs. AI spot</text>
       </g>
     </a>
 
     <!-- Node 3: Team Anticipation -->
-    <a href="/#anticipation" data-circuit-info="Team Anticipation (76/100): Call-to-Agent (CTAi / MCP) Search RSA vs. editorial copy on jacksmyth.fyi.">
+    <a href="/#anticipation" data-circuit-info="Team Anticipation (84/100): Human-sketched agent utility vs. slick generative-AI editorial on Demand Gen (Cycle 02 contender).">
       <g class="node">
         <rect x="324" y="156" width="292" height="60" rx="12"/>
         <text class="n-t" x="342" y="182">Anticipation</text>
-        <text class="n-k" x="598" y="182" text-anchor="end">76/100</text>
-        <text class="n-s" x="342" y="201">CTAi Search hooks on jacksmyth.fyi</text>
+        <text class="n-k" x="598" y="182" text-anchor="end">84/100</text>
+        <text class="n-s" x="342" y="201">Demand Gen · Sketched utility vs. AI</text>
       </g>
     </a>
 
@@ -852,7 +852,7 @@ ${view ? view.body : `
     </a>
   </svg></div>
   <div class="circuit-hint" aria-hidden="true">Swipe schematic →</div>
-  <figcaption class="circuit-readout" id="circuit-readout"><strong>Cycle 01 verdict (Nov 2026):</strong> Independent Benchmark lifted ad CTR +29.4% on A$100.38 spend (upper-funnel creative test, not full-funnel sales scale). <a href="/experiments/field-lab">Inspect full verdict →</a></figcaption>
+  <figcaption class="circuit-readout" id="circuit-readout"><strong>Active Cycle 02 (Dec 2026):</strong> Team Multimodality (87/100) leads — raw screen-recorded human craft vs. generative-AI studio polish. <strong>Cycle 01 verdict (Nov 2026):</strong> Independent Benchmark lifted Demand Gen CTR +29.4% on A$100.38 (<code>bhs_VLUqDkc</code>). <a href="/experiments/field-lab">Inspect Field Lab &amp; verdicts →</a></figcaption>
 </figure>
 </section>
 
@@ -973,7 +973,7 @@ if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scr
     <a class="cmd-item" data-cmd-item href="/content-or-creator"><span>Read Content or creator? (Dec 2026)</span><code>GET /content-or-creator.md</code></a>
     <a class="cmd-item" data-cmd-item href="/ai-smoothing"><span>Read The AI Smoothing Test (Dec 2026)</span><code>GET /ai-smoothing.md</code></a>
     <a class="cmd-item" data-cmd-item href="/back-2-brand"><span>Read B2A is really Back 2 Brand (Dec 2026)</span><code>GET /back-2-brand.md</code></a>
-    <a class="cmd-item" data-cmd-item href="/experiments/field-lab"><span>Inspect Agentic Field Lab (Cycle 01)</span><code>field_lab_get_cycle</code></a>
+    <a class="cmd-item" data-cmd-item href="/experiments/field-lab"><span>Inspect Agentic Field Lab (Cycle 02 · Team Multimodality)</span><code>field_lab_get_cycle</code></a>
     <a class="cmd-item" data-cmd-item href="/experiments/facts-with-flair"><span>Try Facts with Flair (Bet 01)</span><code>get_work("w-fwf")</code></a>
     <a class="cmd-item" data-cmd-item href="/experiments/leaderbored"><span>Try Leaderbored (Bet 03 · Transactional)</span><code>leaderbored_catalog</code></a>
     <button type="button" class="cmd-item" data-cmd-item data-cmd-action="toggle-lens"><span>Toggle Human / Agent X-Ray Lens</span><code>view:dual-vision</code></button>

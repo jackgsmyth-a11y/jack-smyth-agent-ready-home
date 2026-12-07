@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { Express, Request, Response } from "express";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -82,7 +82,10 @@ const PER_CLIENT_MAX = Number(process.env.FEEDBACK_PER_CLIENT_MAX ?? 0);
 const GLOBAL_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 const GLOBAL_MAX = Number(process.env.FEEDBACK_GLOBAL_MAX ?? 0);
 
+const FEEDBACK_REFRESH_TTL_MS = 30_000;
 let entries: FeedbackEntry[] = [];
+let lastFeedbackFetchedAt = 0;
+let inflightFeedbackRefresh: Promise<void> | null = null;
 const clientBuckets = new Map<string, number[]>();
 let globalTimestamps: number[] = [];
 
@@ -153,6 +156,7 @@ async function recordFeedback(input: FeedbackInput, channel: "http" | "mcp"): Pr
     entries,
     updatedAt: entry.createdAt,
   } satisfies FeedbackDoc);
+  if (persisted) lastFeedbackFetchedAt = Date.now();
   return { entry, persisted };
 }
 
@@ -278,19 +282,41 @@ function buildFeedbackMcpServer(rateKey: string) {
       description: "Read aggregate counts of agent feedback by category, surface, and severity. Never returns raw submission text.",
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async () => ({
-      content: [{ type: "text", text: JSON.stringify(buildFeedbackSummary(), null, 2) }],
-    }),
+    async () => {
+      await refreshFeedbackIfStale();
+      return {
+        content: [{ type: "text", text: JSON.stringify(buildFeedbackSummary(), null, 2) }],
+      };
+    },
   );
 
   return server;
 }
 
-export async function hydrateFeedbackFromFirestore() {
-  const saved = await loadSelfOptDoc<FeedbackDoc>("agent-feedback-log");
-  if (saved && Array.isArray(saved.entries)) {
-    entries = saved.entries.slice(0, MAX_STORED_ENTRIES);
+export async function refreshFeedbackIfStale(force = false): Promise<void> {
+  if (process.env.FIRESTORE_ENABLED !== "true" || !process.env.GOOGLE_CLOUD_PROJECT) return;
+  const now = Date.now();
+  if (!force && now - lastFeedbackFetchedAt < FEEDBACK_REFRESH_TTL_MS) return;
+  if (inflightFeedbackRefresh) {
+    await inflightFeedbackRefresh;
+    return;
   }
+  inflightFeedbackRefresh = (async () => {
+    try {
+      const saved = await loadSelfOptDoc<FeedbackDoc>("agent-feedback-log");
+      if (saved && Array.isArray(saved.entries)) {
+        entries = mergeEntries(entries, saved.entries);
+        lastFeedbackFetchedAt = Date.now();
+      }
+    } finally {
+      inflightFeedbackRefresh = null;
+    }
+  })();
+  await inflightFeedbackRefresh;
+}
+
+export async function hydrateFeedbackFromFirestore() {
+  await refreshFeedbackIfStale(true);
 }
 
 export function registerFeedback(app: Express, origin: (req: Request) => string) {
@@ -311,9 +337,10 @@ export function registerFeedback(app: Express, origin: (req: Request) => string)
     });
   });
 
-  app.get("/api/feedback", (req, res) => {
+  app.get("/api/feedback", async (req, res) => {
     res.set("Cache-Control", "no-store");
     res.set("X-Robots-Tag", "noindex");
+    await refreshFeedbackIfStale();
     const base = origin(req);
     res.json({
       optional: true,
@@ -373,7 +400,7 @@ export function registerFeedback(app: Express, origin: (req: Request) => string)
     });
   });
 
-  app.get("/api/feedback/inbox", (req: Request, res: Response) => {
+  app.get("/api/feedback/inbox", async (req: Request, res: Response) => {
     res.set("Cache-Control", "no-store");
     res.set("X-Robots-Tag", "noindex");
     const secret =
@@ -386,10 +413,14 @@ export function registerFeedback(app: Express, origin: (req: Request) => string)
       return;
     }
     const auth = req.headers.authorization || "";
-    if (auth !== `Bearer ${secret}`) {
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    const a = Buffer.from(token);
+    const b = Buffer.from(secret);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
       res.status(401).json({ error: "Unauthorized." });
       return;
     }
+    await refreshFeedbackIfStale();
     const rawLimit = Number(req.query.limit ?? 50);
     const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(200, Math.floor(rawLimit))) : 50;
     const category = typeof req.query.category === "string" ? req.query.category : undefined;

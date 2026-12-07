@@ -1,102 +1,44 @@
 # Engineering and trust boundaries
 
-## Canonical content, not disconnected wrappers
+## Production runtime & canonical content
 
-`knowledge.ts` owns identity, work, positions and evidence labels.
-`experiment-catalog.ts` owns where each experiment fits, its canonical path and
-its existing backing service. Server-rendered HTML, Markdown, JSON-LD, JSON,
-MCP tools/resources, HTTP adapters and WebMCP read those shared definitions.
-The A2A message-only adapter invokes the real identity MCP handlers over the
-official SDK's in-memory transport, rather than maintaining a second tool
-implementation. OpenAPI input schemas also come from the real tools.
+`https://jacksmyth.fyi` runs as a single Node/Express service (`artifacts/home/`) deployed across three Cloud Run regions (`australia-southeast1`, `europe-west1`, `us-central1`) in GCP project `gen-lang-client-0199117851` (service `jack-smyth-agent-ready-home`), backed by Google Cloud Firestore and Gemini models.
 
-The registered home service explicitly owns `/api/tools` and
-`/api/experiments` as well as `/`. These more-specific paths avoid the
-pre-existing API scaffold's `/api` catch-all. The old `/api/healthz` remains
-owned by that service. A regression check verifies these declared ownership
-rules; actual preview/production gateway behaviour still needs checking after
-the merge and publication, not merely against localhost.
-
-The three bets describe a progression: differentiation makes a brand worth
-choosing; multimodality makes its meaning easier to interpret; anticipation
-makes it useful in an agent's workflow. This is editorial framing of Jack's
-brief, not a fabricated quotation. Experiments demonstrate the arguments; they
-are not three separate businesses or guaranteed performance improvements.
+- **Canonical healthcheck:** `/api/healthz` is the canonical production healthcheck across all three Cloud Run regions (note: Cloud Run's Google Frontend reserves `/healthz`, so `/api/healthz` is the reliable production probe while local Express responds on both `/healthz` and `/api/healthz`).
+- **Single source of truth:** `src/knowledge.ts` and `src/experiment-catalog.ts` own identity, work, positions, and evidence labels. Server-rendered HTML, Markdown (`/llms.txt`, `/index.md`, `/llms-full.txt`, `/work/:id.md`), JSON-LD, `/knowledge.json`, MCP tools/resources (`/mcp`), OpenAPI (`/openapi.json`), A2A (`/a2a`), Poppy (`/.well-known/poppy.json`), and WebMCP read those shared definitions.
+- **Shared essay layout:** Empirical essays (`/content-or-creator`, `/ai-smoothing`, `/back-2-brand`) register through `src/essay.ts` (`registerEssay()`) with `.md` siblings, `Accept: text/markdown` negotiation, and `Link` headers.
+- **Protocol fidelity:** The A2A message-only adapter invokes the real identity MCP handlers over the official SDK's in-memory transport, and OpenAPI input schemas are generated directly from the real tool definitions.
 
 ## Read versus act
 
-The identity MCP has seven explicitly read-only, non-destructive, idempotent
-tools and three read-only JSON resources. It never contacts a payment API or
-runs a product operation. `apply_strategy` selects documented principles
-deterministically; another agent supplies its own reasoning model.
+- **Identity MCP (`/mcp`):** Seven explicitly read-only, non-destructive, idempotent tools and three read-only JSON resources. Never contacts a payment API or runs a transactional experiment action. `apply_strategy` selects documented principles deterministically.
+- **Agentic Field Lab MCP (`/experiments/field-lab/mcp`, card `/.well-known/field-lab-mcp.json`):** Five tools (`field_lab_get_cycle`, `field_lab_get_guardrails`, `field_lab_get_verdicts`, `field_lab_cast_vote`, `field_lab_submit_question`) reading/writing Field Lab cycle state (`cycle-2026-12` active, Cycle 01 `bhs_VLUqDkc` archived verdict) in Firestore `wet_lab/*` with hard-coded A$100 AUD monthly media-grant guardrails.
+- **Leaderbored MCP (`/experiments/leaderbored/mcp`):** Eight tools running natively in `src/leaderbored-native.ts` on Cloud Run + Firestore + Stripe + Gemini (`gemini-2.5-flash`). Category discovery, trends, and pricing are free and read-only; checkout and idea claims require explicit `approved: true` caller attestation plus verified Stripe payment.
+- **Agent Feedback (`/api/feedback`, `/feedback/mcp`, card `/.well-known/feedback-mcp.json`):** Optional private intake surface storing structured friction reports in Firestore (`self_opt/agent-feedback-log`) for aggregate self-optimisation fitness scoring.
 
-Leaderbored has a separate nested MCP relay. Its original service enforces
-payment verification, credit ownership, transactional saving and request-ID
-deduplication. The new UI requires explicit approval before requesting a claim.
-An approval boolean is an attestation, not independent verification that a
-human consented. The tools must still be used only with explicit permission.
+## Native vs. external experiment systems
 
-## Retain the original systems of record
+- **Agentic Field Lab (`src/wet-lab.ts`, `src/wet-lab-swarm.ts`, `src/wet-lab-store.ts`):** Runs natively on Cloud Run + Firestore + Gemini (`gemini-4-hydrogen` Scout/Swarm, `gemini-decision-1` Judge, `gemini-nano-banana-2.1` / `gemini-omni-1.2-flash` creative). First-party server UTM landings and `>50%` scroll-depth milestones use atomic Firestore increments (`wet_lab/campaign-counters`). Automated Google Ads API sync (`/api/experiments/field-lab/sync-google-ads`) requires `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, and `GOOGLE_ADS_REFRESH_TOKEN` in GCP Secret Manager (returns HTTP 503 when absent).
+- **Leaderbored (`src/leaderbored-native.ts`):** Runs natively on Cloud Run + Firestore (`leaderbored_ledgers`) + Gemini (`gemini-2.5-flash`) + Stripe Checkout. No external Replit proxy is used. Live checkout creation requires `STRIPE_SECRET_KEY` in GCP Secret Manager (returns HTTP 503 `stripe_not_configured` when absent). Receipts and pending request IDs remain in browser memory only and are never exposed in URLs or logs.
+- **Facts with Flair (`src/experiments.ts`):** Eight dated Australian retailer comparisons are served natively from `src/data/flair.json`. Live URL extraction/draft/review forwards allowlisted operations to the external Flint/Replit service (`https://pencil-product-copy.replit.app`). Non-JSON or HTTP 404/5xx upstream responses return a structured HTTP 503 `upstream_unavailable` diagnostic rather than failing `JSON.parse` or fabricating results.
 
-- Facts with Flair: existing public-page safety, source extraction, signed
-  snapshots, Flint generation and six-gate review.
-- Leaderbored: existing Stripe checkout, production credit ledger, saved ideas
-  and atomic/idempotent claim system.
-- Core home: no new database, model key, Stripe key or copied customer records.
-  Only fixed allowlisted service operations are forwarded.
+## Bounded failure handling & telemetry
 
-The transactional MCP relay and JSON adapters forward neither browser cookies
-nor caller authorization headers. Receipts and signed source/draft tokens are
-sent only in request bodies and remain out of URLs and logs. The browser holds
-receipts and pending request IDs only in memory. Refresh/close loses those
-values; private receipt backup and saved-history recovery are explicit.
-
-## Bounded failure handling
-
-JSON requests are capped at 300 KiB. Operation schemas strip unknown fields.
-Each forwarded JSON operation has a 115-second deadline; at most eight such
-operations run per core instance. This is a per-instance resource bound, not a
-distributed abuse-control or billing cap. The backing services retain their own
-limits and transactional safety. No hidden background generation is introduced.
-
-Public category reads are schema-validated, deduplicated and cached for 30
-seconds per instance. Outages show a labelled October 2026 sample snapshot, not
-fake live data. Counts are sample theme rows, never market share. Timeouts are
-unknown outcomes, not proof that an action failed; claim retries retain the
-same receipt/category/request-ID tuple until a confirmed save.
-
-Source extraction can return no structured attributes for a pasted excerpt,
-even if its prose mentions numeric facts. The UI exposes that gap and its
-warnings; the live check verifies that the returned spec block exactly matches
-extraction rather than inventing missing attributes. QA failure is a valid
-workflow result, not a claim that the copy is ready to publish.
+- JSON requests are capped at 300 KiB. Operation schemas strip unknown fields. Each forwarded Facts with Flair operation has a 115-second timeout and a per-instance concurrency cap of 8.
+- Zero-PII human telemetry (`/telemetry.js`, `POST /api/telemetry`) and AI crawler telemetry write to Firestore (`self_opt/*`) and feed `/reflections`, `/reflections.md`, `/api/self-opt/summary`, and `/api/self-opt/fitness`.
 
 ## Browser and transport protection
 
-- Per-response CSP nonces; no unsafe-inline/eval, no third-party font/script
-  dependency, restricted connect/form/base/object policies.
-- Framing allowed only by self and the Replit editor, not arbitrary websites.
-- No-referrer policy, no-sniff, HTTPS-only HSTS and safe JSON error responses.
-- Per-request correlation IDs; error logs contain only method, route template,
-  status, duration and ID—not raw URLs, queries, bodies or provider output.
-- Content responses default to no-store. Hash-named, OFL-licensed self-hosted
-  font files are immutable-cacheable. Compression excludes MCP streams and
-  experiment POST responses carrying private capability tokens.
-- Forwarded host input cannot rewrite canonical/discovery URLs.
+- Per-response CSP nonces; no `unsafe-inline`/`unsafe-eval`, no third-party font/script dependency, restricted connect/form/base/object policies (`frame-ancestors 'self'`, `frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com`).
+- `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security: max-age=31536000` over HTTPS, and safe JSON error responses.
+- Per-request correlation IDs (`X-Request-ID`); error logs record method, route template, status, duration, and ID—never raw URLs, queries, bodies, receipts, or provider output.
+- Public read-only pages and discovery endpoints use `public, max-age=300, stale-while-revalidate=3600`; transactional/experiment/POST/MCP routes enforce `Cache-Control: no-store`.
+- Forwarded host headers cannot rewrite canonical or discovery URLs.
 
 ## Verification is scoped
 
-MCP uses the official SDK client. WebMCP was exercised in real Chromium with
-experimental features enabled, including imperative calls and a declarative
-form result; it was not mocked as native support. Browser state-machine tests
-do use explicit network fixtures for checkout, credit claims and provider
-failure cases, so they cannot charge or spend credits.
-
-Poppy discovery's document schema is checked with its official offline kit;
-HTTPS hosting, redirects and a real personal-agent connection still need a
-public deployment. A2A is a tested 1.0 message-only subset, not a conformance
-certification. UCP, ACP, AP2 and NLWeb are not implemented. Automated axe checks
-cover WCAG A/AA rules at desktop/mobile sizes; they are not a manual
-accessibility certification.
+- MCP uses the official SDK client. WebMCP was exercised in real Chromium with experimental features enabled, including imperative calls and a declarative form result; it is not mocked as native support.
+- Browser state-machine tests (`experiments-browser-test.mjs`) use explicit network fixtures for checkout, credit claims, and provider failure cases so automated suites never charge cards or spend credits.
+- A2A is a tested 1.0 message-only subset; UCP, ACP, AP2, and NLWeb are not implemented. Automated axe-core checks cover WCAG A/AA rules at desktop/mobile viewports; they are not a manual accessibility certification.
 
 See `TEST-EVIDENCE.md` for actual runs and `CONNECT.md` for repeatable commands.

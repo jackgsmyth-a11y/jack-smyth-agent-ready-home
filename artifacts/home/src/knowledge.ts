@@ -187,7 +187,7 @@ export const SOURCE_GAPS: string[] = [
   "Mi3 coverage: only the December 2024 Share of Model launch article was located; its full text was not read.",
   "The Drum podcast \"As agentic AI dawns, who owns the future?\" was located but not transcribed.",
   "LinkedIn profile caches conflict on location. Country Lead: Australia is corroborated by Brandtech and TrinityP3; Sydney is owner-profile reporting, not an independently verified current location.",
-  "App descriptions were checked against the public Facts with Flair page and Leaderbored agent guide. This profile does not execute their paid tools or claim their commercial results.",
+  "App descriptions were checked against the public Facts with Flair page and Leaderbored agent guide. Facts with Flair's live URL extraction depends on the external pencil-product-copy.replit.app Flint service (currently returning HTTP 404, leaving only the eight dated retailer comparisons active); Leaderbored runs natively on Cloud Run, Firestore, and Gemini, with live Stripe checkout gated on STRIPE_SECRET_KEY configuration. This profile does not execute paid tools or claim commercial results.",
   "Video: the multimodality bet pairs Jack's BRXND LA 2025 public talk and the live Field Lab Cycle 01 verdict film (youtube.com/watch?v=bhs_VLUqDkc) with four structured production briefs.",
 ];
 
