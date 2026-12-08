@@ -13,7 +13,7 @@ export function contentOrCreatorMarkdown(base: string): string {
     "- Datasets: 2,409 Australian AI-cited YouTube videos across 1,732 independent creators and 38 anonymised brands (Grocery & Food, Travel & Airlines, Beauty & Skincare, Liquor & Beverages, Finance & Insurance, Auto & Tech); 6,656 videos from 744 resolved multi-platform creator entities; 403 live-enriched Instagram and TikTok profiles; 113 paired YouTube videos (28 complete within-creator pairs and 25 complete between-creator matched pairs) scored multimodally by Gemini Decision; plus a 20-pair (16 clean long-form) audio-versus-vision pilot in Travel and Auto using Whisper transcription and Qwen2.5-VL keyframe analysis.",
     "",
     "## Premise",
-    "Recently, Ben Jones of Sundogs asked me the question every marketer funding a creator programme is quietly wrestling with: how much of an AI citation is earned by the content itself, and how much is earned by the creator behind it?",
+    "Recently, Ben Jones of [Sundogs](https://sundogs.io/) asked me the question every marketer funding a creator programme is quietly wrestling with: how much of an AI citation is earned by the content itself, and how much is earned by the creator behind it?",
     "",
     "I will confess my bias upfront: I hoped the answer was both. We are scaling our Australian creator graph, and if inherent creator traits—authority, authenticity, or social status across YouTube, Instagram, and TikTok—contribute to citation alongside video craft, you can build a repeatable creator roster rather than playing content roulette every week.",
     "",
@@ -66,7 +66,7 @@ const CONTENT_OR_CREATOR_BODY = `  <h1>Content or creator: what actually wins an
     <a href="/ai-smoothing">Companion: The AI Smoothing Test →</a>
   </div>
 
-  <p>Recently, Ben Jones of Sundogs asked me the question every marketer funding a creator programme is quietly wrestling with: <strong>how much does the content itself—versus the creator behind it—determine whether an AI cites a video?</strong></p>
+  <p>Recently, Ben Jones of <a href="https://sundogs.io/" rel="noopener">Sundogs</a> asked me the question every marketer funding a creator programme is quietly wrestling with: <strong>how much does the content itself—versus the creator behind it—determine whether an AI cites a video?</strong></p>
 
   <p>I will confess my bias before we look at a single chart. I hoped the answer was <em>both</em>. At Brandtech Australia, we have been building an Australian creator graph, and the whole strategic bet rests on whether there are durable, repeatable properties in a creator—authority, authenticity, or cross-platform social status—that lift citation odds alongside the craft of an individual upload. If it were pure content roulette, you could never build a roster. If it were pure celebrity, smaller brands would be locked out.</p>
 
