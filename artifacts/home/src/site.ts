@@ -772,7 +772,7 @@ ${view ? view.body : `
   <div class="research-grid">
     <article class="research-card featured">
       <h3><a href="/content-or-creator">Content or creator?</a></h3>
-      <p>Content is the gatekeeper (<strong>82%</strong> within-creator answer win), cross-platform legitimacy is the multiplier (<strong>2.3×</strong>), and Meta Partnership Ads lift YouTube citations <strong>2.9×</strong>.</p>
+      <p>Content is the gatekeeper (<strong>82%</strong> within-creator answer win), cross-platform legitimacy is the multiplier (<strong>2.3×</strong>), and commercially backed creators show <strong>2.9×</strong> higher citation odds.</p>
       <span class="r-meta">2,409 AU videos · 403 social profiles · 113 Gemini Decision scores</span>
     </article>
     <article class="research-card">
