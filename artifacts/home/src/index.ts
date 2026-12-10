@@ -214,7 +214,7 @@ app.get("/.well-known/mcp.json", (req, res) => {
     transport: "streamable-http",
     url: `${origin(req)}/mcp`,
     authentication: "none",
-    tools: ["get_profile", "get_positions", "list_work", "get_work", "get_style_guide", "search", "apply_strategy"],
+    tools: ["get_profile", "get_positions", "list_work", "get_work", "get_style_guide", "search", "apply_strategy", "see_your_brand"],
     documentation: `${origin(req)}/#mcp`,
   });
 });

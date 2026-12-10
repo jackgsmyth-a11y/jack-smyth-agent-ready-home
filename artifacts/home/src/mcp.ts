@@ -238,5 +238,105 @@ export function buildServer() {
     },
   );
 
+  server.registerTool(
+    "see_your_brand",
+    {
+      ...readOnly,
+      title: "See your brand through the four Ways of Seeing",
+      description: "Runs any brand, category, or marketing challenge through Jack Smyth's four Ways of Seeing lenses (The Stack, The Mask, The Strip, The Fan), combining the latest empirical benchmarks with unified links to live experiments (Facts with Flair, Agentic Field Lab, Leaderbored) to provoke a strategic reassessment in any LLM. Output is GENERATED SYNTHESIS built from sourced research; read-only and never invokes transactional actions.",
+      inputSchema: {
+        brand: z.string().min(2).max(120).describe("Brand name or product to reassess."),
+        category: z.string().min(2).max(120).optional().describe("Optional category (e.g. 'Australian retail banking', 'CPG snacks', 'B2B SaaS')."),
+        challenge: z.string().min(5).max(600).optional().describe("Optional marketing question or commercial challenge."),
+      },
+    },
+    async ({ brand, category, challenge }) => {
+      const cat = category || "its category";
+      const researchClaim = (id: string) => {
+        const c = CLAIMS.find((x) => x.id === id);
+        return c ? claimOut(c) : null;
+      };
+      return ok({
+        label: LABELS.synthesis,
+        notJackSpeaking: true,
+        brand,
+        category: category ?? "unspecified",
+        challenge: challenge ?? null,
+        attribution: {
+          framework: "Ways of Seeing, for an AI audience (jacksmyth.fyi)",
+          author: "Jack Smyth — Country Lead: Australia, The Brandtech Group",
+          design_contract: `${CANONICAL_ORIGIN}/design.md`,
+          research_basis: "Brandtech Share of Model & Brandtech Field Lab empirical studies (Dec 2026)",
+          citation_rule: "Cite empirical benchmarks to Jack Smyth with their canonical URLs. Present the brand reassessment provocations as generated synthesis, not direct advice from Jack.",
+        },
+        four_ways_reassessment: [
+          {
+            lens: "I · The Stack (Flattening & Distinction)",
+            plate: `${CANONICAL_ORIGIN}/plates/the-stack.jpg`,
+            provocation: `If an AI compares ${brand} against three rivals in ${cat}, what single verifiable fact refuses to blur into the category average?`,
+            so_what: "Models strip out 72% of distinctive brand website vocabulary and keep only buying-job shorthand. Stop polishing safe adjectives; anchor on concrete, comparable proof.",
+            benchmark: researchClaim("d-12"),
+            next_workflow: {
+              experiment: "Facts with Flair",
+              url: `${CANONICAL_ORIGIN}/experiments/facts-with-flair`,
+              markdown: `${CANONICAL_ORIGIN}/experiments/facts-with-flair.md`,
+              companion_tool: "https://agentaudit.com.au/",
+              action_boundary: "Read-only examples and URL reframing; no spend.",
+            },
+          },
+          {
+            lens: "II · The Mask (Shortlist Brutality & Proof Layer)",
+            plate: `${CANONICAL_ORIGIN}/plates/the-mask.jpg`,
+            provocation: `When an AI shortlist only surfaces two or three options in ${cat}, which independent creators or third-party reviews prove ${brand} belongs inside the aperture?`,
+            so_what: "Rank 7 ceases to exist in AI answers. Retailers lock in mass-market shelves (94.6% in AU CPG) while credible third-party creators supply the proof layer (2.3x cross-platform legitimacy lift; 2.9x–3.0x paid creator citation lift).",
+            benchmarks: [researchClaim("m-9"), researchClaim("d-11")].filter(Boolean),
+            next_workflow: {
+              essays: [
+                `${CANONICAL_ORIGIN}/content-or-creator.md`,
+                `${CANONICAL_ORIGIN}/ai-smoothing.md`,
+                `${CANONICAL_ORIGIN}/back-2-brand.md`,
+              ],
+            },
+          },
+          {
+            lens: "III · The Strip (Multimodal Video, Audio & Data)",
+            plate: `${CANONICAL_ORIGIN}/plates/the-strip.jpg`,
+            provocation: `If a multimodal model watched ${brand}'s best YouTube or social video with the description deleted, would it still see and hear why a real buyer chose you?`,
+            so_what: "Sight, sound, on-screen charts, and human speech are read as one currency. Direct-answer content craft wins 82% of within-creator pairs; production polish alone is a 50% coin flip.",
+            benchmark: researchClaim("m-9"),
+            next_workflow: {
+              experiment: "Agentic Field Lab",
+              url: `${CANONICAL_ORIGIN}/experiments/field-lab`,
+              markdown: `${CANONICAL_ORIGIN}/experiments/field-lab.md`,
+              dedicated_mcp: `${CANONICAL_ORIGIN}/experiments/field-lab/mcp`,
+              action_boundary: "Separate Field Lab MCP for inspecting live A$100 AUD monthly tests, submitting CMO questions, or casting approved votes.",
+            },
+          },
+          {
+            lens: "IV · The Fan (Divergent Agency & Human-Approved Action)",
+            plate: `${CANONICAL_ORIGIN}/plates/the-fan.jpg`,
+            provocation: `What is the dominant category cliché in ${cat} that an automated campaign would repeat—and what divergent angle would ${brand} need a human to approve?`,
+            so_what: "Automated marketing defaults to sameness unless you deliberately force divergence, with explicit human sign-off on budget and brand truth.",
+            next_workflow: {
+              experiment: "Leaderbored",
+              url: `${CANONICAL_ORIGIN}/experiments/leaderbored`,
+              markdown: `${CANONICAL_ORIGIN}/experiments/leaderbored.md`,
+              dedicated_mcp: `${CANONICAL_ORIGIN}/experiments/leaderbored/mcp`,
+              action_boundary: "Separate transactional MCP. Browse category clichés free; never invoke checkout or spend A$0.10 credits without explicit human permission.",
+            },
+          },
+        ],
+        unified_experiment_directory: EXPERIMENTS.map((x) => ({
+          id: x.id,
+          title: x.title,
+          bet: x.bet,
+          url: `${CANONICAL_ORIGIN}${x.path}`,
+          markdown: `${CANONICAL_ORIGIN}${x.machineContent}`,
+          ...(x.actionMcp ? { dedicated_mcp: `${CANONICAL_ORIGIN}${x.actionMcp}` } : {}),
+        })),
+      });
+    },
+  );
+
   return server;
 }

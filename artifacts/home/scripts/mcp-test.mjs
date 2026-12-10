@@ -15,9 +15,11 @@ check("initialize handshake", info?.name === "jack-smyth-thinking", `${info?.nam
 
 const { tools } = await client.listTools();
 const names = tools.map((t) => t.name).sort();
-const expected = ["apply_strategy", "get_positions", "get_profile", "get_style_guide", "get_work", "list_work", "search"];
-check("tools/list exposes 7 tools", JSON.stringify(names) === JSON.stringify(expected), names.join(", "));
+const expected = ["apply_strategy", "get_positions", "get_profile", "get_style_guide", "get_work", "list_work", "search", "see_your_brand"];
+check("tools/list exposes 8 tools", JSON.stringify(names) === JSON.stringify(expected), names.join(", "));
 check("every tool has description + input schema", tools.every((t) => t.description && t.inputSchema));
+const syb = json(await client.callTool({ name: "see_your_brand", arguments: { brand: "Qantas", category: "Australian airlines" } }));
+check("see_your_brand returns 4 Ways of Seeing lenses + synthesis attribution", syb.notJackSpeaking === true && /GENERATED SYNTHESIS/.test(syb.label) && Array.isArray(syb.four_ways_reassessment) && syb.four_ways_reassessment.length === 4);
 
 const hasSources = (items) => items.every((i) => Array.isArray(i.sources) && i.sources.length > 0 && i.sources.every((s) => /^https?:/.test(s.url)));
 

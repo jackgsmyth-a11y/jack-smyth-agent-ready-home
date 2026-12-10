@@ -228,6 +228,11 @@ export const homeClientScript = String.raw`(() => {
   const demoMeta = document.getElementById("mcp-console-meta");
   const demoBadge = document.getElementById("mcp-console-badge");
   const DEMOS = {
+    brand: {
+      tool: "see_your_brand",
+      args: { brand: "Qantas", category: "Australian airlines", challenge: "How do we stay distinctive when AI models summarise flight options?" },
+      badge: "WAYS OF SEEING · GENERATED SYNTHESIS",
+    },
     profile: {
       tool: "get_profile",
       args: {},
@@ -319,8 +324,7 @@ export const homeClientScript = String.raw`(() => {
         const action = item.getAttribute("data-cmd-action");
         if (action === "toggle-lens") {
           const isAgent = document.body.getAttribute("data-lens") === "agent";
-          const targetBtn = document.querySelector('[data-lens-btn="' + (isAgent ? "human" : "agent") + '"]');
-          if (targetBtn) targetBtn.click();
+          if (typeof window.__setLens === "function") window.__setLens(isAgent ? "human" : "agent", true);
           dlg.close();
         } else if (action === "copy-mcp") {
           if (navigator.clipboard) navigator.clipboard.writeText(location.origin + "/mcp").catch(() => {});

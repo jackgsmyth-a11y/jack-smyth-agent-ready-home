@@ -745,9 +745,15 @@ body[data-lens="agent"] .js-ruler-notch[aria-pressed="true"] {
    ========================================================================== */
 
 .chapter {
-  padding: 72px 0;
+  padding: 80px 0;
   border-top: 2px solid var(--fg);
   scroll-margin-top: 84px;
+}
+
+.chapter-break {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
 }
 
 .chapter-kicker {

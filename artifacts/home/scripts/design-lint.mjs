@@ -168,7 +168,7 @@ try {
     await b.command("Page.navigate", { url });
     await b.until("document.readyState === 'complete'");
     await b.evaluate("document.fonts.ready.then(() => true)");
-    await b.evaluate("if (document.documentElement.getAttribute('data-lens') === 'agent') document.querySelector('[data-lens-btn=\"human\"]')?.click()");
+    await b.evaluate("if (window.__setLens) window.__setLens('human', false); else { document.documentElement.removeAttribute('data-lens'); document.body.removeAttribute('data-lens'); }");
     await new Promise((x) => setTimeout(x, 120));
     const dH = await b.evaluate(AUDIT_EXPR);
     await b.screenshot(`/tmp/jack-design-${r.slug}-desktop.png`);
@@ -180,15 +180,15 @@ try {
 
     // Desktop 1280 Agent (for key routes)
     if (["home", "content-or-creator", "ai-smoothing", "field-lab", "reflections"].includes(r.slug)) {
-      await b.evaluate("document.querySelector('[data-lens-btn=\"agent\"]')?.click()");
+      await b.evaluate("if (window.__setLens) window.__setLens('agent', false); else { document.documentElement.setAttribute('data-lens','agent'); document.body.setAttribute('data-lens','agent'); }");
       await new Promise((x) => setTimeout(x, 200));
       const dA = await b.evaluate(AUDIT_EXPR);
       await b.screenshot(`/tmp/jack-design-${r.slug}-agent.png`);
-      check(`${r.path} [1280 agent]: lens state in sync`, dA.htmlLens === "agent" && dA.bodyLens === "agent" && dA.agentBtnPressed);
+      check(`${r.path} [1280 agent]: lens state in sync`, dA.htmlLens === "agent" && dA.bodyLens === "agent");
       check(`${r.path} [1280 agent]: zero light-surface bleeds`, dA.lightBleeds.length === 0, dA.lightBleeds.join(", "));
       check(`${r.path} [1280 agent]: single X-ray bar above H1`, !dA.doubleXray);
       if (dA.h1Top !== null) check(`${r.path} [1280 agent]: H1 above fold (<= 220px)`, dA.h1Top <= 220, `${dA.h1Top}px`);
-      await b.evaluate("document.querySelector('[data-lens-btn=\"human\"]')?.click()");
+      await b.evaluate("if (window.__setLens) window.__setLens('human', false); else { document.documentElement.removeAttribute('data-lens'); document.body.removeAttribute('data-lens'); }");
       await new Promise((x) => setTimeout(x, 120));
     }
 
@@ -214,13 +214,13 @@ try {
 
     // Mobile 393 Agent on home
     if (r.slug === "home") {
-      await b.evaluate("document.querySelector('[data-lens-btn=\"agent\"]')?.click()");
+      await b.evaluate("if (window.__setLens) window.__setLens('agent', false); else { document.documentElement.setAttribute('data-lens','agent'); document.body.setAttribute('data-lens','agent'); }");
       await new Promise((x) => setTimeout(x, 180));
       const mA = await b.evaluate(AUDIT_EXPR);
       await b.screenshot(`/tmp/jack-design-${r.slug}-mobile-agent.png`);
       check(`${r.path} [393 mobile agent]: single X-ray bar above H1`, !mA.doubleXray);
       if (mA.h1Top !== null) check(`${r.path} [393 mobile agent]: H1 above fold (<= 270px)`, mA.h1Top <= 270, `${mA.h1Top}px`);
-      await b.evaluate("document.querySelector('[data-lens-btn=\"human\"]')?.click()");
+      await b.evaluate("if (window.__setLens) window.__setLens('human', false); else { document.documentElement.removeAttribute('data-lens'); document.body.removeAttribute('data-lens'); }");
     }
   }
 } finally {

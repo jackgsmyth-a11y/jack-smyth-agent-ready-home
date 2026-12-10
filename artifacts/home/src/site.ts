@@ -355,7 +355,11 @@ export function page(base: string, view?: PageView, nonce = "") {
         dateModified: lastMod,
         mainEntity: { "@id": `${base}/#jack` },
         isPartOf: { "@id": `${base}/#site` },
-      }] : []),
+      },
+      { "@type": "ImageObject", contentUrl: `${base}/plates/the-stack.jpg`, width: 1080, height: 810, name: "Plate I · The Stack — Embedding Space & AI Smoothing", creditText: "jacksmyth.fyi" },
+      { "@type": "ImageObject", contentUrl: `${base}/plates/the-mask.jpg`, width: 1080, height: 810, name: "Plate III · The Mask — Context Window & Shortlist Brutality", creditText: "jacksmyth.fyi" },
+      { "@type": "ImageObject", contentUrl: `${base}/plates/the-strip.jpg`, width: 1200, height: 675, name: "Plate II · The Strip — Multimodal Attention", creditText: "jacksmyth.fyi" },
+      { "@type": "ImageObject", contentUrl: `${base}/plates/the-fan.jpg`, width: 1080, height: 810, name: "Plate IV · The Fan — Divergent Agency", creditText: "jacksmyth.fyi" }] : []),
       ...(isFieldLab ? [{
         "@type": "Dataset",
         "@id": `${base}/experiments/field-lab#dataset`,
@@ -733,20 +737,19 @@ footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8
 <a class="sk" href="#main">Skip to content</a>
 <header class="top"><nav aria-label="Primary"><b><a href="/"${!view ? ' aria-current="page"' : ""}>Jack Smyth</a></b>
 <div class="bet-nav"><a href="/#differentiation">Four Ways</a><a href="/#research">Research</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
-<div class="lens-switch" role="group" aria-label="View lens"><button type="button" data-lens-btn="human" aria-pressed="true">Human</button><button type="button" data-lens-btn="agent" aria-pressed="false">Agent</button></div>
 <button type="button" class="cmd-trigger" id="cmd-open" aria-label="⌘K Open command palette">⌘K</button>
-<a class="nav-agent" href="/#mcp">MCP</a></nav></header>
+<a class="nav-agent" href="/#mcp">See Your Brand</a></nav></header>
 <main id="main" tabindex="-1">
-<div class="xray-banner" aria-hidden="true"><span>[ AGENT X-RAY ]  ${esc(view?.agentSpec || "Single-reality surface · JSON-LD: Person + Dataset · 7 Read-Only MCP Tools · /design.md")}</span><a href="${esc(view?.agentHref || "/llms.txt")}">${esc(view?.agentLinkLabel || "Inspect /llms.txt ↗")}</a></div>
+<div class="xray-banner" aria-hidden="true"><span>[ AGENT X-RAY ]  ${esc(view?.agentSpec || "Single-reality surface · JSON-LD: Person + Dataset · 8 Read-Only MCP Tools · /design.md")}</span><a href="${esc(view?.agentHref || "/llms.txt")}">${esc(view?.agentLinkLabel || "Inspect /llms.txt ↗")}</a></div>
 ${view ? view.body : `
 <section class="hero" data-agent-spec="ENTITY: schema.org/Person + Dataset · DISCOVERY: /llms.txt · /design.md · /.well-known/agent-card.json · /mcp">
   <div class="hero-header">
     <h1>How machines see <em>brands</em>.</h1>
     <div class="hero-sub">
-      <p class="lead">In 1972, John Berger’s <strong>Ways of Seeing</strong> showed how images quietly shape what humans value. Fifty years later, a new audience is reading, watching, and shortlisting brands before a buyer ever clicks. This is a living field guide to how AI sees—and what makes a brand impossible to average out.</p>
+      <p class="lead">In 1972, John Berger’s <strong>Ways of Seeing</strong> revealed how images quietly shape what humans value. Today, AI systems are reading, watching, and shortlisting brands before a buyer ever clicks. Here are the four ways they see—and what marketing leaders need to change next.</p>
       <div class="hero-actions">
         <a class="btn" href="/#differentiation">Explore the four ways ↓</a>
-        <a class="btn ghost" href="/experiments/field-lab">Inspect the Field Lab</a>
+        <a class="btn ghost" href="/#mcp">See your brand in any LLM</a>
       </div>
     </div>
   </div>
@@ -754,7 +757,7 @@ ${view ? view.body : `
     <a href="/#differentiation"><span>I · THE STACK</span><strong>Flattening</strong><small>72% of brand vocabulary stripped</small></a>
     <a href="/#research"><span>II · THE MASK</span><strong>Shortlisting</strong><small>Outside 2–3 slots, rank 7 vanishes</small></a>
     <a href="/#multimodality"><span>III · THE STRIP</span><strong>Watching</strong><small>Sight, sound, chart &amp; speech as one</small></a>
-    <a href="/#anticipation"><span>IV · THE FAN</span><strong>Acting</strong><small>Diverging from category clichés</small></a>
+    <a href="/#anticipation"><span>IV · THE FAN</span><strong>Acting</strong><small>Breaking category clichés</small></a>
   </div>
 </section>
 
@@ -762,8 +765,8 @@ ${view ? view.body : `
   <div class="chapter-kicker">
     <div>
       <span class="chapter-num">I · THE STACK</span>
-      <h2 class="chapter-title">AI flattens every brand toward the category average.</h2>
-      <p class="chapter-plate-note"><strong>What you’re looking at:</strong> Five everyday rivals laid on the same light table blur into one muddy grey pile. Only the razor-cut vermilion bottle refuses to register with the stack. <em>Differentiation is misregistration.</em></p>
+      <h2 class="chapter-title">AI flattens safe brands into one grey average.</h2>
+      <p class="chapter-plate-note">Five rivals stacked on a light table blur into a single silhouette; only the razor-cut vermilion bottle refuses to register. <strong>So what:</strong> Stop polishing generic claims—give models one concrete, verifiable point of difference they can’t smooth away.</p>
     </div>
   </div>
   <div class="js-scrubber spotlight" aria-label="Interactive AI Smoothing demonstration">
@@ -773,7 +776,7 @@ ${view ? view.body : `
           <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Four distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before AI smoothing." width="1080" height="810" fetchpriority="high" decoding="async">
           <img class="js-scrubber-plate-top" data-scrubber-plate-top src="/plates/the-stack.jpg" alt="Translucent halftone layers stacked into one muddy grey pile with a single razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" decoding="async">
         </div>
-        <figcaption><span><strong>Plate I · The Stack</strong> — Unstacked distinctness vs. smoothed average.</span><span>Offset halftone</span></figcaption>
+        <figcaption><span><strong>Plate I · The Stack</strong> — Differentiation is misregistration.</span><span>Unstacked ↔ Smoothed</span></figcaption>
       </figure>
       <div class="js-scrubber-copy">
         <div class="js-scrubber-head">
@@ -789,10 +792,10 @@ ${view ? view.body : `
           <label class="sk" for="smoothing-scrubber">Adjust AI smoothing level from 0 to 100 percent</label>
           <input id="smoothing-scrubber" class="js-scrubber-range" type="range" min="0" max="100" value="72" step="1" data-scrubber-range>
         </div>
-        <p class="js-scrubber-note">Across 1,369 live AI answers in ten categories, models stripped out <strong>72%</strong> of signature website vocabulary and kept only buying-job shorthand.</p>
+        <p class="js-scrubber-note">Across 1,369 live AI answers, models stripped out <strong>72%</strong> of signature website vocabulary and kept only buying-job shorthand.</p>
         <div class="spotlight-foot">
           <a class="btn" href="/experiments/facts-with-flair">Try Facts with flair. →</a>
-          <a href="/ai-smoothing">Read The AI Smoothing Test →</a>
+          <a href="/ai-smoothing">Read the study →</a>
         </div>
       </div>
     </div>
@@ -804,7 +807,7 @@ ${view ? view.body : `
     <div>
       <span class="chapter-num">II · THE MASK</span>
       <h2 class="chapter-title">Outside the shortlist, rank 7 ceases to exist.</h2>
-      <p class="chapter-plate-note"><strong>What you’re looking at:</strong> A heavy charcoal crop mask taped over a twelve-frame contact sheet. One razor-cut vermilion aperture lets two or three fragments survive; everything outside drops into shadow.</p>
+      <p class="chapter-plate-note">A charcoal crop mask blacks out the contact sheet; only two or three fragments survive inside the vermilion aperture. <strong>So what:</strong> Winning the AI shortlist takes credible third-party proof—independent creators and trusted publications—not just brand-owned pages.</p>
     </div>
   </div>
   <div class="chapter-spread is-reversed">
@@ -813,7 +816,7 @@ ${view ? view.body : `
         <span class="toc-stat">82%</span>
         <div>
           <h3><a href="/content-or-creator">Content or creator?</a></h3>
-          <p>Content is the gatekeeper (<strong>82%</strong> within-creator answer win), cross-platform legitimacy is the multiplier (<strong>2.3×</strong>), and commercially backed creators earn <strong>2.9×</strong> higher citation odds.</p>
+          <p>Direct-answer content is the gatekeeper (<strong>82%</strong> within-creator win), cross-platform legitimacy is the multiplier (<strong>2.3×</strong>), and commercially backed creators earn <strong>2.9×</strong> higher citation odds.</p>
           <span class="r-meta">2,409 AU videos · 403 social profiles · 113 Gemini decision scores</span>
         </div>
       </article>
@@ -847,8 +850,8 @@ ${view ? view.body : `
   <div class="chapter-kicker">
     <div>
       <span class="chapter-num">III · THE STRIP</span>
-      <h2 class="chapter-title">Sight, sound, data, and speech are one flat currency.</h2>
-      <p class="chapter-plate-note"><strong>What you’re looking at:</strong> Four fragments cut to identical height and spliced edge-to-edge under one cobalt attention bracket. Text tells an AI what a brand claims; video shows it—and a multimodal model reads all four channels at once.</p>
+      <h2 class="chapter-title">AI watches video, hears tone, and reads charts as one.</h2>
+      <p class="chapter-plate-note">Four fragments spliced edge-to-edge under one cobalt bracket: sight, sound, data, and speech are one flat currency. <strong>So what:</strong> Invest in honest, human-led video that proves your product in action—it is now the richest signal AI engines cite.</p>
     </div>
   </div>
   <figure class="js-plate plate-strip">
@@ -858,62 +861,66 @@ ${view ? view.body : `
     <figcaption><span><strong>Plate II · The Strip</strong> — Four multimodal channels read as one continuous surface.</span><span>Multimodal attention</span></figcaption>
   </figure>
   <div class="strip-legend" aria-label="Plate II four-channel key">
-    <div><strong>01 · The Eye</strong>Visual craft, product framing, and physical cues inside the frame.</div>
-    <div><strong>02 · Optical Audio</strong>16mm soundtrack cadence, tone, and unscripted human delivery.</div>
-    <div><strong>03 · The Chart</strong>On-screen data and proof modals—even when omitted from page text.</div>
-    <div><strong>04 · The Voice</strong>A real human explaining why they chose a brand out loud.</div>
+    <div><strong>01 · The Eye</strong>Visual craft and physical product cues inside the frame.</div>
+    <div><strong>02 · Optical Audio</strong>Spoken cadence, tone, and unscripted human delivery.</div>
+    <div><strong>03 · The Chart</strong>On-screen data and proof—even when omitted from page text.</div>
+    <div><strong>04 · The Voice</strong>A real buyer explaining why they chose your brand.</div>
   </div>
-  <div class="js-screening spotlight">
-    <div class="spotlight-bar">
-      <div>
-        <h3>Beyond the metadata.</h3>
-        <p>Three moments Gemini extracted directly from Jack’s 11-minute BRXND LA talk—none of which appear in the 11-word YouTube description.</p>
+  <div class="chapter-break">
+    <div class="js-screening spotlight">
+      <div class="spotlight-bar">
+        <div>
+          <h3>What a model sees in 11 minutes of video.</h3>
+          <p>Three moments Gemini extracted directly from Jack’s BRXND LA talk—none of which appear in the 11-word YouTube description.</p>
+        </div>
+      </div>
+      <div class="js-screening-grid">
+        <div class="js-screening-room">
+          <a class="js-screening-frame" href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener" aria-label="Watch on YouTube · 11 min — Jack Smyth's BRXND LA 2025 talk: The Most Important Audience You'll Never Meet">
+            <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <div class="js-screening-bar">
+            <span>BRXND LA 2025 · 11:22 · Zero third-party embeds</span>
+            <a href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener">Watch full talk ↗</a>
+          </div>
+        </div>
+        <div class="js-screening-pins">
+          <div class="flair-col-label">Annotated 30-second proof pins (0% in YouTube metadata)</div>
+          <div class="js-screening-pin-list" role="group" aria-label="Annotated moments in BRXND LA 2025 talk">
+            <button type="button" class="js-screening-pin" data-screening-pin="p1" aria-pressed="true">05:12 · Shortlist brutality</button>
+            <button type="button" class="js-screening-pin" data-screening-pin="p2" aria-pressed="false">06:01 · Model divergence</button>
+            <button type="button" class="js-screening-pin" data-screening-pin="p3" aria-pressed="false">10:45 · Visual humour</button>
+          </div>
+          <div class="js-screening-excerpt" data-screening-panel="p1">
+            <h4>Delta’s 91% mention rate vs. average rank 7</h4>
+            <p>On-screen Share of Model chart shows Delta mentioned in 91% of airline answers yet averaging position 7—invisible when an AI shortlist surfaces only two or three options.</p>
+            <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=312s" rel="noopener">Jump to 05:12 on YouTube ↗</a>
+          </div>
+          <div class="js-screening-excerpt" data-screening-panel="p2" hidden>
+            <h4>American Airlines’ Llama vs. Gemini gap</h4>
+            <p>Reading the stacked bar chart directly from the video frame reveals a wide share of top recommendations in Meta Llama 3.1 compared to a sliver in Gemini 1.5.</p>
+            <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=361s" rel="noopener">Jump to 06:01 on YouTube ↗</a>
+          </div>
+          <div class="js-screening-excerpt" data-screening-panel="p3" hidden>
+            <h4>Gemini scoring a Bud Light Super Bowl visual gag</h4>
+            <p>Asset Evaluation screen (7.5 overall, 8.0 humour) where Gemini recognises the physical gag of using leaf blowers to shoo guests out of a house party and critiques its timing.</p>
+            <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=645s" rel="noopener">Jump to 10:45 on YouTube ↗</a>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="js-screening-grid">
-      <div class="js-screening-room">
-        <a class="js-screening-frame" href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener" aria-label="Watch on YouTube · 11 min — Jack Smyth's BRXND LA 2025 talk: The Most Important Audience You'll Never Meet">
-          <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="lazy" decoding="async">
-        </a>
-        <div class="js-screening-bar">
-          <span>BRXND LA 2025 · 11:22 · Zero third-party embeds</span>
-          <a href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener">Watch full talk ↗</a>
-        </div>
-      </div>
-      <div class="js-screening-pins">
-        <div class="flair-col-label">Annotated 30-second proof pins (0% present in YouTube metadata)</div>
-        <div class="js-screening-pin-list" role="group" aria-label="Annotated moments in BRXND LA 2025 talk">
-          <button type="button" class="js-screening-pin" data-screening-pin="p1" aria-pressed="true">05:12 · Shortlist brutality</button>
-          <button type="button" class="js-screening-pin" data-screening-pin="p2" aria-pressed="false">06:01 · Model divergence</button>
-          <button type="button" class="js-screening-pin" data-screening-pin="p3" aria-pressed="false">10:45 · Visual humour</button>
-        </div>
-        <div class="js-screening-excerpt" data-screening-panel="p1">
-          <h4>Delta’s 91% mention rate vs. average rank 7</h4>
-          <p>On-screen Share of Model chart shows Delta mentioned in 91% of airline answers yet averaging position 7—effectively invisible when an AI shortlist surfaces only two or three options.</p>
-          <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=312s" rel="noopener">Jump to 05:12 on YouTube ↗</a>
-        </div>
-        <div class="js-screening-excerpt" data-screening-panel="p2" hidden>
-          <h4>American Airlines’ Llama vs. Gemini gap</h4>
-          <p>Reading the stacked bar chart directly from the video frame reveals a wide share of top recommendations in Meta Llama 3.1 compared to a sliver in Gemini 1.5—invisible to any text-only crawler.</p>
-          <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=361s" rel="noopener">Jump to 06:01 on YouTube ↗</a>
-        </div>
-        <div class="js-screening-excerpt" data-screening-panel="p3" hidden>
-          <h4>Gemini scoring a Bud Light Super Bowl visual gag</h4>
-          <p>Asset Evaluation screen (7.5 overall, 8.0 humour) where Gemini recognises the physical gag of using leaf blowers to shoo guests out of a house party and critiques its comedic timing.</p>
-          <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=645s" rel="noopener">Jump to 10:45 on YouTube ↗</a>
-        </div>
-      </div>
-    </div>
   </div>
-  ${renderRulerInstrument()}
+  <div class="chapter-break">
+    ${renderRulerInstrument()}
+  </div>
 </section>
 
 <section class="chapter" id="anticipation" data-bet="anticipation" data-agent-spec='MCP: get_positions({ bet: "anticipation" }) · ACTION MCP: /experiments/leaderbored/mcp'>
   <div class="chapter-kicker">
     <div>
       <span class="chapter-num">IV · THE FAN</span>
-      <h2 class="chapter-title">When agents act, divergence has to be deliberate.</h2>
-      <p class="chapter-plate-note"><strong>What you’re looking at:</strong> A riveted printer’s swatch-fan of eight heavy grey category clichés clustered together, with one crisp Signal-Vermilion slip pulled clear and held open in cobalt brackets.</p>
+      <h2 class="chapter-title">When agents act, sameness is invisible.</h2>
+      <p class="chapter-plate-note">Eight grey cliché strips riveted tightly together; one vermilion slip pulled clear. <strong>So what:</strong> Treat AI as a tool to break category habits, not repeat them faster—with a human approving the spend.</p>
     </div>
   </div>
   <div class="chapter-spread">
@@ -921,7 +928,7 @@ ${view ? view.body : `
       <div class="js-plate-frame">
         <img src="/plates/the-fan.jpg" alt="Riveted printer's swatch-fan of heavy grey cliché strips clustered tightly together with one crisp Signal-Vermilion slip pulled upward in cobalt brackets." width="1080" height="810" loading="lazy" decoding="async">
       </div>
-      <figcaption><span><strong>Plate IV · The Fan</strong> — Pulling one divergent slip out of the cliché cluster.</span><span>Next-token agency</span></figcaption>
+      <figcaption><span><strong>Plate IV · The Fan</strong> — Pulling one divergent slip out of the cliché cluster.</span><span>Divergent agency</span></figcaption>
     </figure>
     <div>${renderHomeLeaderboredSpotlight()}</div>
   </div>
@@ -929,7 +936,7 @@ ${view ? view.body : `
 
 <section class="intro" id="three-bets" data-agent-spec="THESIS: B2A (Brand-to-Agent) + GEM (Generative Engine Marketing) · AUTHOR: Jack Smyth, Country Lead AU, The Brandtech Group">
   <h2>Three bets. One direction.</h2>
-  <p>${esc(CLAIMS.find((c) => c.id === "id-1")!.text)} ${esc(CLAIMS.find((c) => c.id === "id-2")!.text)} Earlier roles include Brandtech Media and Mindshare, with talks at BRXND, DMEXCO, and the ANA. This is a personal monograph and live lab (research powered by Brandtech’s Share of Model platform). ${srcLinks(["s-li", "s-cta"])} · <a href="#work-with-me">Work with me →</a></p>
+  <p>${esc(CLAIMS.find((c) => c.id === "id-1")!.text)} ${esc(CLAIMS.find((c) => c.id === "id-2")!.text)} Earlier roles include Brandtech Media and Mindshare, with talks at BRXND, DMEXCO, and the ANA. Research is powered by Brandtech’s Share of Model platform. ${srcLinks(["s-li", "s-cta"])} · <a href="#work-with-me">Work with me →</a></p>
   <div class="system"><a href="#differentiation"><b>Be worth choosing.</b><small>01 Differentiation → Facts with Flair</small></a><a href="#multimodality"><b>Be understood.</b><small>02 Multimodality → YouTube-in-AI &amp; Field Lab</small></a><a href="#anticipation"><b>Be useful in action.</b><small>03 Anticipation → Leaderbored</small></a></div>
   <div class="ask" role="search"><h2>Ask the knowledge base</h2><p>Runs the exact same deterministic search an agent gets through <code>/mcp</code>. Zero AI-generated filler.</p>
   <form id="f" toolautosubmit toolname="search_knowledge_form" tooldescription="Search Jack Smyth's source-backed positions and work." action="/search" method="get"><label class="sk" for="q">Search</label><input id="q" name="q" toolparamdescription="Keywords for Jack's profile, positions, apps and writing." placeholder="e.g. how do I get agents to recommend my brand?" autocomplete="off" minlength="2" maxlength="200" required><button type="submit">Search</button></form>
@@ -958,9 +965,9 @@ ${view ? view.body : `
   </div>
 </section>
 
-<section id="mcp" data-agent-spec="TRANSPORT: Streamable HTTP · AUTH: none (read-only) · PROTOCOLS: MCP, A2A 1.0, Poppy 1.0, OpenAPI, WebMCP">
-<h2>Use my thinking in your agent</h2>
-<p class="rules">A read-only MCP server over this same knowledge base. Every item says whether it is sourced or generated synthesis, and carries source links. No login, no actions, nothing is stored.</p>
+<section id="mcp" data-agent-spec="TRANSPORT: Streamable HTTP · AUTH: none (read-only) · TOOLS: 8 (including see_your_brand) · PROTOCOLS: MCP, A2A 1.0, Poppy 1.0, OpenAPI, WebMCP">
+<h2>See your brand through this lens in any LLM</h2>
+<p class="rules">Connect this read-only MCP server to Claude, ChatGPT, Gemini, or Cursor and run <code>see_your_brand</code> on your own brand. Every output separates sourced empirical research from generated synthesis, cites canonical URLs, and connects cleanly to the live experiments.</p>
 <aside class="species-pulse" id="species-pulse" aria-label="Live monthly human and AI agent readership">
   <span><strong>Live Readership</strong> · Humans: <strong id="pulse-humans">—</strong> · AI Agents: <strong id="pulse-agents">—</strong></span>
   <span class="pulse-bar" id="pulse-bar" aria-hidden="true">█████░░░░░</span>
@@ -973,6 +980,7 @@ ${view ? view.body : `
     <span class="mcp-console-badge" id="mcp-console-badge">Ready · Streamable HTTP</span>
   </div>
   <div class="mcp-console-btns" role="group" aria-label="Live MCP tool presets">
+    <button type="button" data-mcp-demo="brand" aria-pressed="false">see_your_brand("Qantas")</button>
     <button type="button" data-mcp-demo="profile" aria-pressed="false">get_profile()</button>
     <button type="button" data-mcp-demo="strategy" aria-pressed="false">apply_strategy("Invisible in AI Overviews")</button>
     <button type="button" data-mcp-demo="youtube" aria-pressed="false">search("YouTube")</button>
@@ -989,6 +997,7 @@ ${view ? view.body : `
   }
 }</code></pre>
 <div class="tools">
+<div><b>see_your_brand</b>Runs any brand through all four Ways of Seeing lenses with live benchmarks &amp; experiment links.</div>
 <div><b>get_profile</b>Who Jack is, roles, the three bets, limits.</div>
 <div><b>get_positions</b>Documented positions by bet, labelled by evidence.</div>
 <div><b>list_work / get_work</b>Experiments, apps, writing, talks.</div>
@@ -1018,7 +1027,7 @@ ${view ? view.body : `
 `}
 </main>
 <footer>
-${view ? `<h3>Three bets. One body of work.</h3><p><a href="/#research">Latest Research</a> · <a href="/#differentiation">Differentiation</a> · <a href="/#multimodality">Multimodality</a> · <a href="/#anticipation">Anticipation</a> · <a href="/design.md">Design Canon</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">Use the thinking in your agent</a></p><p>Live research and experiments from Jack Smyth’s Brandtech Field Lab. Examples are dated snapshots; review generated copy before publishing.</p>` : `
+${view ? `<h3>Three bets. One body of work.</h3><p><a href="/#research">Latest Research</a> · <a href="/#differentiation">Differentiation</a> · <a href="/#multimodality">Multimodality</a> · <a href="/#anticipation">Anticipation</a> · <a href="/design.md">Design Canon</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">See your brand (MCP)</a></p><p>Live research and experiments from Jack Smyth’s Brandtech Field Lab. Examples are dated snapshots; review generated copy before publishing.</p>` : `
 <details id="sources"><summary>Sources, evidence and limitations</summary><h3>Sources</h3>
 <ul>${SOURCES.filter((s) => s.id !== "s-owner").map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a> — ${esc(s.publisher)}${s.date ? `, ${esc(s.date)}` : ""}</li>`).join("")}</ul>
 <h3>Known gaps</h3><ul>${SOURCE_GAPS.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
@@ -1038,12 +1047,11 @@ a.innerHTML=d.results.map(h=>{const i=h.item;const t=h.type==='source'?i.title:h
 return '<div class="hit"><small>'+h.type+(i.label?' · '+i.label:'')+'</small><div>'+t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])+'</div><small>'+s+'</small></div>'}).join('');return d}catch(err){a.textContent='Search failed.';return {error:'Search failed'}}}
 if(f)f.addEventListener('submit',e=>{e.preventDefault();const result=runSearch();if(e.agentInvoked&&typeof e.respondWith==='function')e.respondWith(result)});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.origin+'/mcp');b.textContent='Copied';}catch{b.textContent='Select endpoint to copy';}setTimeout(()=>b.textContent='Copy',1800)}));
-const lBtns=document.querySelectorAll('[data-lens-btn]');
-function setLens(mode,persist=true){if(mode==='agent'){document.documentElement.setAttribute('data-lens','agent');document.body.setAttribute('data-lens','agent')}else{document.documentElement.removeAttribute('data-lens');document.body.removeAttribute('data-lens')}lBtns.forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-lens-btn')===mode?'true':'false'));if(persist){try{if(mode==='agent')localStorage.setItem('js-lens','agent');else localStorage.removeItem('js-lens')}catch{}}}
+function setLens(mode,persist=true){if(mode==='agent'){document.documentElement.setAttribute('data-lens','agent');document.body.setAttribute('data-lens','agent')}else{document.documentElement.removeAttribute('data-lens');document.body.removeAttribute('data-lens')}if(persist){try{if(mode==='agent')localStorage.setItem('js-lens','agent');else localStorage.removeItem('js-lens')}catch{}}}
+window.__setLens=setLens;
 try{if(localStorage.getItem('js-lens')==='agent')setLens('agent',false)}catch{}
-lBtns.forEach(b=>b.addEventListener('click',()=>setLens(b.getAttribute('data-lens-btn')||'human',true)));
-const secs=[...document.querySelectorAll('#research,#three-bets,.bet,#mcp')],links=[...document.querySelectorAll('nav a')];
-if ('IntersectionObserver' in window) { const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const target=(e.target.id==='three-bets'||e.target.classList.contains('bet'))?'/#three-bets':'/#'+e.target.id;links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')===target))}}),{rootMargin:'-40% 0px -55% 0px'}); secs.forEach(s=>observer.observe(s)); }
+const secs=[...document.querySelectorAll('#differentiation,#research,#multimodality,#anticipation,#mcp')],links=[...document.querySelectorAll('header nav a')];
+if ('IntersectionObserver' in window) { const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const target=(e.target.id==='differentiation'||e.target.id==='multimodality'||e.target.id==='anticipation')?'/#differentiation':'/#'+e.target.id;links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')===target))}}),{rootMargin:'-40% 0px -55% 0px'}); secs.forEach(s=>observer.observe(s)); }
 const topHdr=document.querySelector('header.top');
 if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scrolled','true');else topHdr.removeAttribute('data-scrolled')};onScroll();window.addEventListener('scroll',onScroll,{passive:true})}
 </script>

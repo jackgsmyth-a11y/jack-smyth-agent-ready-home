@@ -22,7 +22,7 @@ export async function withTools<T>(fn: (client: Client) => Promise<T>): Promise<
 }
 
 export const PROTOCOL_MATRIX = [
-  { protocol: "MCP", scope: "Stateless Streamable HTTP; seven read-only tools", endpoint: "/mcp", status: "implemented" },
+  { protocol: "MCP", scope: "Stateless Streamable HTTP; eight read-only tools including see_your_brand", endpoint: "/mcp", status: "implemented" },
   { protocol: "Agentic Field Lab MCP", scope: "Separate experiment MCP for reading the active A$100 AUD monthly media-grant cycle, inspecting hard-coded spend guardrails, submitting CMO research questions, and casting explicitly approved votes.", endpoint: "/experiments/field-lab/mcp", status: "implemented" },
   { protocol: "Leaderbored experiment MCP", scope: "Separate transactional relay to the existing service. Human permission required for payment and credit use. Never invoked by identity tools.", endpoint: "/experiments/leaderbored/mcp", status: "implemented" },
   { protocol: "Agent Feedback (HTTP & MCP)", scope: "Separate, optional write surface for reporting missing facts, schema gaps, ambiguity, broken references, or experience friction. Stored privately for site-owner review; never rendered raw into public HTML or automated prompts.", endpoint: "/feedback/mcp", status: "implemented" },
@@ -75,6 +75,18 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
     const result = await withTools((c) => c.callTool({ name: "apply_strategy", arguments: args }));
     res.status(result.isError ? 400 : 200).json(result);
   });
+  app.get("/api/tools/see_your_brand", async (req, res) => {
+    res.set("X-Robots-Tag", "noindex");
+    res.set("Cache-Control", "no-store");
+    const brand = String(req.query.brand || "");
+    const category = typeof req.query.category === "string" && req.query.category ? req.query.category : undefined;
+    const challenge = typeof req.query.challenge === "string" && req.query.challenge ? req.query.challenge : undefined;
+    const args: Record<string, unknown> = { brand };
+    if (category) args.category = category;
+    if (challenge) args.challenge = challenge;
+    const result = await withTools((c) => c.callTool({ name: "see_your_brand", arguments: args }));
+    res.status(result.isError ? 400 : 200).json(result);
+  });
   app.get("/api/tools/call", (req, res) => {
     const base = origin(req);
     res.status(405).set("Allow", "POST").json({
@@ -85,6 +97,7 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
       get_mirrors: {
         search: `${base}/api/tools/search?q=YouTube`,
         apply_strategy: `${base}/api/tools/apply_strategy?brief=How+should+a+brand+prepare+for+AI+agents`,
+        see_your_brand: `${base}/api/tools/see_your_brand?brand=Qantas&category=Airlines`,
       },
       static_surfaces: {
         knowledge: `${base}/knowledge.json`,
