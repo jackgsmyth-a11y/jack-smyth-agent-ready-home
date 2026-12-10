@@ -30,7 +30,7 @@ for (const slug of ["facts-with-flair", "leaderbored"]) {
   check(`${slug}: native, not an iframe or embedded standalone site`, html.includes('data-experiment="' + slug + '"') && !html.includes("<iframe"));
   check(`${slug}: shared home navigation and brand`, html.includes('class="bet-nav"') && html.includes('href="/#multimodality"') && html.includes(">Jack Smyth</a>"));
   check(`${slug}: canonical URL is inside core app`, html.includes('rel="canonical" href="' + base + path + '"'));
-  check(`${slug}: shared paper-and-lemon tokens and self-hosted fonts`, html.includes("--bg:#f6f4ee") && html.includes('--lemon:#f2f64a') && html.includes('/fonts/spacegrotesk-0640890476.woff2'));
+  check(`${slug}: shared Ways of Seeing /brand.css tokens and self-hosted fonts`, html.includes('<link rel="stylesheet" href="/brand.css">') && html.includes('/fonts/spacegrotesk-0640890476.woff2'));
   check(`${slug}: no third-party font request required`, !html.includes("fonts.googleapis.com") && !html.includes("fonts.gstatic.com"));
   const md = await (await get(path + ".md")).text();
   check(`${slug}: same experiment exposed in Markdown`, md.includes(base + path) && (slug === "leaderbored" ? md.includes("Gemini") : md.includes("Flint from Springboards")));

@@ -12,7 +12,7 @@ try {
   for (const width of [1280, 390]) for (const path of ["/", "/experiments/facts-with-flair", "/experiments/leaderbored", "/experiments/field-lab"]) {
     await b.navigate(base + path, width); await wait(300);
     check(`${path} ${width}px: no horizontal overflow`, await b.evaluate("document.documentElement.scrollWidth <= innerWidth"));
-    check(`${path} ${width}px: shared paper theme and actual display font`, await b.evaluate("getComputedStyle(document.body).backgroundColor==='rgb(246, 244, 238)' && document.fonts.check('600 40px \"Space Grotesk\"')"));
+    check(`${path} ${width}px: shared paper theme and actual display font`, await b.evaluate("getComputedStyle(document.body).backgroundColor==='rgb(245, 240, 230)' && document.fonts.check('600 40px \"Space Grotesk\"')"));
     await b.evaluate(axe);
     const violations = await b.evaluate("(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}});return r.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));})()");
     if (violations.length) console.log("Accessibility findings:", JSON.stringify(violations));

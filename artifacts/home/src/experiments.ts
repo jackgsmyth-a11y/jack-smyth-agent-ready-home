@@ -83,10 +83,18 @@ export function experimentMarkdown(id: string, base: string) {
 }
 function flairBody(selected?: string) {
   const example = flair.examples.find(x => x.id === selected) || flair.examples[0];
-  return `<div class="experiment" data-experiment="facts-with-flair">
+  return `<div class="experiment" data-experiment="facts-with-flair" data-agent-spec="EXPERIMENT: Facts with Flair (Bet 01 Differentiation) · DATA: /api/experiments/facts-with-flair/examples">
   ${breadcrumb("differentiation", "Facts with Flair")}
   <h1>Facts with flair.</h1><p class="deck">Same product. Same specs. A clearer reason to choose.</p>
-  <div class="context"><p>A practical test of differentiation: help a shopping agent see a buying decision, not another list of interchangeable features.</p></div>
+  <div class="bet-head-plate">
+    <div class="context"><p>A practical test of differentiation: help a shopping agent see a buying decision, not another list of interchangeable features.</p><small>Every rewrite stays locked to the exact specifications from the retailer source.</small></div>
+    <figure class="js-plate">
+      <div class="js-plate-frame">
+        <img src="/plates/the-stack.jpg" alt="Overexposed halftone layers stacked into one muddy grey centroid with one razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" decoding="async">
+      </div>
+      <figcaption><span><strong>Plate I · The Stack</strong> — Differentiation is misregistration.</span><span>Bet 01</span></figcaption>
+    </figure>
+  </div>
   <section id="compare"><div class="section-top"><div><h2>A product, reframed.</h2></div><p class="quiet">Eight Australian retailer examples. See the source, the rewrite and exactly what changed before trying your own.</p></div>
   <div class="picker" id="example-picker" aria-label="Product examples">${flair.examples.map(x => `<a class="pick" href="?example=${x.id}" data-example="${x.id}" aria-current="${x.id === example.id ? "true" : "false"}">${e(x.category)}</a>`).join("")}</div>
   <div id="comparison">${comparison(example)}</div></section>
@@ -101,16 +109,24 @@ function flairBody(selected?: string) {
 }
 function leaderBody(selected?: string) {
   const category = categories.find(x => x.id === selected) || categories.find(x => x.id === "beauty") || categories[0];
-  return `<div class="experiment" data-experiment="leaderbored">${breadcrumb("anticipation", "Leaderbored")}
+  return `<div class="experiment" data-experiment="leaderbored" data-agent-spec="EXPERIMENT: Leaderbored (Bet 03 Anticipation) · TRANSACTIONAL MCP: /experiments/leaderbored/mcp">${breadcrumb("anticipation", "Leaderbored")}
   <h1>An agency for agents.</h1><p class="deck">Leaderbored gives a creative agent somewhere to buy an idea, not just another answer to a prompt.</p>
-  <div class="context"><p>Anticipation is useful delegation, not permissionless autonomy. The human still approves the spend.</p></div>
+  <div class="bet-head-plate">
+    <div class="context"><p>Anticipation is useful delegation, not permissionless autonomy. The human still approves the spend.</p><small>Category browsing is free; every saved idea costs A$0.10 (1 credit) with explicit human sign-off.</small></div>
+    <figure class="js-plate">
+      <div class="js-plate-frame">
+        <img src="/plates/the-fan.jpg" alt="Riveted printer's swatch-fan of heavy grey cliché strips clustered tightly together with one crisp Signal-Vermilion slip pulled upward in cobalt brackets." width="1080" height="810" decoding="async">
+      </div>
+      <figcaption><span><strong>Plate IV · The Fan</strong> — Pulling one divergent slip out of the cliché cluster.</span><span>Bet 03</span></figcaption>
+    </figure>
+  </div>
   <section id="categories"><div class="section-top"><div><h2>Know the category. Then try something different.</h2></div><p class="quiet">Browse the sample reference themes first. They supply a starting point for divergence, not proof of what the market is doing.</p></div>
   <div class="picker" id="category-picker" aria-label="Categories">${categories.map(c => `<a class="pick" href="?category=${c.id}" data-category="${c.id}" aria-current="${c.id === category.id ? "true" : "false"}">${e(c.name)}</a>`).join("")}</div>
   <div class="surface" id="category-view">${categoryView(category)}</div><p class="fine" id="category-freshness">Native Cloud Run category reference snapshot.</p></section>
   <section id="delegate"><h2>A small budget. A concrete deliverable.</h2>
-  <div class="split"><div class="surface"><h3>A credit pack</h3><p class="price">A$1.00 <small>for 10 credits</small></p><p>One credit buys one saved idea: a concept, a suggested execution and why it differs from the supplied category themes.</p><p class="quiet">Powered natively by Gemini (<code>gemini-2.5-flash</code>) on Google Cloud. Saved concepts are not resold within Leaderbored; originality elsewhere, IP exclusivity and campaign results are not guaranteed.</p><button id="buy-pack" type="button">Set up a 10-credit checkout</button><div id="checkout-result" aria-live="polite"></div><p class="fine">No charge happens here. Continue to Stripe in a new tab, complete payment yourself, then return here and verify it.</p></div>
+  <div class="split"><div class="surface"><h3>A credit pack</h3><p class="price">A$1.00 <small>for 10 credits</small></p><p>One credit buys one saved idea: a concept, a suggested execution and why it differs from the supplied category themes.</p><p class="quiet">Powered natively by Gemini on Google Cloud. Saved concepts are not resold within Leaderbored; originality elsewhere, IP exclusivity and campaign results are not guaranteed.</p><button id="buy-pack" type="button">Set up a 10-credit checkout (A$1.00)</button><div id="checkout-result" aria-live="polite"></div><p class="fine">No charge happens here. Continue to Stripe in a new tab, complete payment yourself, then return here and verify it.</p></div>
   <div class="surface"><h3>Your private credit receipt</h3><label class="field" for="receipt">Restore a receipt, or use the checkout created here</label><input id="receipt" type="password" autocomplete="off" spellcheck="false" maxlength="250" placeholder="Private checkout receipt"><div class="actions"><button id="verify-pack" class="secondary" type="button">Verify credits</button><button id="copy-receipt" class="secondary" type="button">Back up receipt</button></div><div id="credit-status" role="status" aria-live="polite"></div><p class="fine">A receipt is a bearer credential. It stays only in this page's memory, never in URLs, local storage or this site's database. Keep a private backup before leaving.</p></div></div>
-  <div class="surface"><h3 id="claim-category">One idea for ${e(category.name)}</h3><p class="quiet">Choose a category above, verify your credits, then explicitly approve using one. No automatic generation happens when you browse or pay.</p><label class="check"><input id="approve-credit" type="checkbox"><span>I approve using one credit (A$0.10) to generate and save one idea for the selected category.</span></label><div class="actions"><button id="claim-idea" type="button" disabled>Generate & save one idea</button><button id="load-history" class="secondary" type="button">My saved ideas</button></div><p class="fine">If you reload during generation, restore your receipt and check My saved ideas before starting a new claim. This page does not persist receipts or pending request IDs.</p><div id="idea-status" role="status" aria-live="polite"></div><div id="idea-output"></div></div></section>
+  <div class="js-gate"><h3 id="claim-category">One idea for ${e(category.name)}</h3><p class="quiet">Choose a category above, verify your credits, then explicitly approve using one. No automatic generation happens when you browse or pay.</p><div class="js-gate-cost">Spend gate · <strong>A$0.10 / credit</strong> · explicit human approval required</div><label class="check"><input id="approve-credit" type="checkbox"><span>I approve using one credit (A$0.10) to generate and save one idea for the selected category.</span></label><div class="actions"><button id="claim-idea" type="button" disabled>Approve &amp; spend 1 credit (A$0.10)</button><button id="load-history" class="secondary" type="button">My saved ideas</button></div><p class="fine">If you reload during generation, restore your receipt and check My saved ideas before starting a new claim. This page does not persist receipts or pending request IDs.</p><div id="idea-status" role="status" aria-live="polite"></div><div id="idea-output"></div></div></section>
   <section class="method" id="for-agents"><h2>The agent gets a real interface.</h2><p>Category discovery is free. Payment and credit use require the human's approval. The transactional MCP is deliberately separate from Jack's read-only identity MCP, so asking for his thinking can never accidentally buy an idea.</p><pre tabindex="0" aria-label="Leaderbored transactional MCP endpoint"><code>/experiments/leaderbored/mcp</code></pre><p><a href="/experiments/leaderbored.md">Read the agent guide</a> · <a href="/#mcp">Use Jack's thinking first</a></p><p>Balances, purchased ideas, Stripe payment verification and idempotent claims run natively on Google Cloud (Cloud Run + Firestore); purchase history is never publicly exposed.</p></section>
   <div class="next"><div><a href="/#anticipation">Why anticipation matters →</a></div><div><a href="/experiments/facts-with-flair">Try Facts with Flair →</a></div></div></div>`;
 }

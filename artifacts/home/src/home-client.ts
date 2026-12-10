@@ -1,116 +1,159 @@
-// Client-side interactive layer for jacksmyth.fyi:
-// 1. Three Bets living Gemma-style ASCII emblems (reduced-motion & viewport aware)
-// 2. Live Humans-vs-Agents Dual-Species Pulse strip (from /api/self-opt/summary)
-// 3. Live "Try My MCP" interactive console (real POST /mcp JSON-RPC calls)
-// 4. Native <dialog> Command Palette (⌘K) mapped 1:1 to WebMCP/MCP tools
+// Client-side interactive layer for jacksmyth.fyi (Ways of Seeing Canon):
+// 1. .js-scrubber — Unstacked -> The Stack pixel-locked plate crossfade + copy dissolution
+// 2. .js-ruler    — 28-day physical slide-rule with AUD spend odometer & phase notches
+// 3. .js-screening — Warm-framed dark cinema room with annotated 30s proof pins
+// 4. .js-gate / segmented tabs — Facts with Flair & Leaderbored interactive previews
+// 5. Live Humans-vs-Agents Dual-Species Pulse strip (from /api/self-opt/summary)
+// 6. Live "Try My MCP" interactive console (real POST /mcp JSON-RPC calls)
+// 7. Native <dialog> Command Palette (⌘K) mapped 1:1 to WebMCP/MCP tools
 
 export const homeClientScript = String.raw`(() => {
-  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // 1. Three Bets Living ASCII Emblems (aria-hidden="true", ~10fps, paused off-screen)
-  const betEls = Array.from(document.querySelectorAll("[data-bet-ascii]"));
-  if (betEls.length) {
-    let frame = 0;
-    let paused = prefersReduced;
-    const visible = new Set();
-
-    function drawDifferentiation(t) {
-      const scan = Math.floor((t * 0.4) % 5);
-      const rows = [
-        "  ==== commodity copy ====",
-        "  ==== vague claim    ====",
-        "  [SPEC|PROOF · 89% CITED]",
-        "  ==== generic hype   ====",
-        "  ==== me-too feature ====",
-      ];
-      return rows.map((r, i) => {
-        if (i === 2) return (scan === 2 ? ">>" : " >") + r.slice(2) + (scan === 2 ? " <<" : " <");
-        return (scan === i ? " ·" : "  ") + r.slice(2);
-      }).join("\n");
-    }
-
-    function drawMultimodality(t) {
-      const W = 28, H = 5;
-      const ramp = " .:+*#@";
-      const lines = [];
-      for (let y = 0; y < H; y++) {
-        let row = "";
-        for (let x = 0; x < W; x++) {
-          if (x < 17) {
-            const wave = Math.sin(x * 0.48 - t * 0.32) * 1.8 + 2;
-            const d = Math.abs(y - wave);
-            row += d < 0.55 ? "@" : d < 1.15 ? "*" : d < 1.7 ? ":" : " ";
-          } else if (y === 2) {
-            const head = 17 + Math.floor((t * 0.6) % 10);
-            row += x === head ? ">" : x === 27 ? "★" : "-";
-          } else if (y === 1 && x === 19) {
-            row += "[▶ VIDEO]";
-            break;
-          } else if (y === 3 && x === 19) {
-            row += "AI CITED";
-            break;
-          } else {
-            row += " ";
-          }
-        }
-        lines.push(row);
+  // 1. Tactile Instrument: .js-scrubber (Unstacked -> The Stack)
+  const scrubRange = document.querySelector("[data-scrubber-range]");
+  if (scrubRange) {
+    const bottomPlate = document.querySelector("[data-scrubber-plate-bottom]");
+    const topPlate = document.querySelector("[data-scrubber-plate-top]");
+    const metricEl = document.querySelector("[data-scrubber-metric]");
+    const readoutEl = document.querySelector("[data-scrubber-readout]");
+    const TOKENS = [
+      { distinct: "Cold-pressed", smoothed: "Quality", at: 15 },
+      { distinct: "Barossa Grenache", smoothed: "red wine", at: 28 },
+      { distinct: "fermented on skins for 18 days", smoothed: "crafted with care", at: 44 },
+      { distinct: "with wild fennel and crushed granite", smoothed: "with a smooth, balanced finish", at: 60 },
+      { distinct: "bottled unfined by three sisters in Marananga.", smoothed: "trusted by customers who value great taste.", at: 76 },
+    ];
+    function renderScrub(val) {
+      const pct = Math.max(0, Math.min(100, Number(val) || 0));
+      const ratio = pct / 100;
+      if (bottomPlate) bottomPlate.style.opacity = String((1 - ratio).toFixed(2));
+      if (topPlate) topPlate.style.opacity = String(ratio.toFixed(2));
+      if (metricEl) {
+        metricEl.textContent = pct === 0
+          ? "0% smoothed · distinct brand voice"
+          : pct >= 70 && pct <= 75
+          ? pct + "% smoothed · empirical AI average"
+          : pct + "% smoothed · blurring into the average";
       }
-      return lines.join("\n");
-    }
-
-    function drawAnticipation(t) {
-      const p = Math.floor((t * 0.45) % 14);
-      const track = Array(14).fill("-");
-      if (p < 6) {
-        track[p] = ">";
-      } else if (p < 9) {
-        track[6] = "✓";
-      } else {
-        track[6] = "✓";
-        track[Math.min(13, p)] = "=";
+      if (readoutEl) {
+        readoutEl.innerHTML = TOKENS.map((tok) => {
+          if (pct >= tok.at) return '<span class="tok-smoothed">' + tok.smoothed + "</span>";
+          return '<span class="tok-distinct">' + tok.distinct + "</span>";
+        }).join(" ");
       }
-      return [
-        "  [HUMAN]        [AGENT]",
-        "     |  approve     |",
-        "     +--" + track.slice(0, 7).join("") + "+" + track.slice(7).join("") + "> [IDEA]",
-        "        gate: " + (p >= 6 ? "OK ✓" : "WAIT") + "  A$0.10",
-        "   MCP: /leaderbored/mcp",
-      ].join("\n");
+    }
+    scrubRange.addEventListener("input", () => renderScrub(scrubRange.value));
+    renderScrub(scrubRange.value);
+  }
+
+  // 2. Tactile Instrument: .js-ruler (28-day Field Lab slide-rule + AUD odometer)
+  const rulerRange = document.querySelector("[data-ruler-range]");
+  if (rulerRange) {
+    const dayOut = document.querySelector("[data-ruler-day-out]");
+    const spendOut = document.querySelector("[data-ruler-spend-out]");
+    const titleOut = document.querySelector("[data-ruler-title-out]");
+    const bodyOut = document.querySelector("[data-ruler-body-out]");
+    const metaOut = document.querySelector("[data-ruler-meta-out]");
+    const notches = Array.from(document.querySelectorAll("[data-ruler-day]"));
+
+    const PHASES = [
+      {
+        day: 1,
+        maxDay: 4,
+        spend: 0,
+        title: "Day 1–4 · Industry Pulse sets the monthly CMO brief",
+        body: "Search and trends grounding surfaces the sharpest live marketer debate—no vanity prompts. In Cycle 02 (Dec 2026): does visibly human-crafted B2B creative beat slick generative-AI polish on Demand Gen CTR and >50% scroll depth?",
+        metaLabel: "Active cycle · Dec 2026",
+        metaValue: "A$0.00 spent · 3 teams preparing pitches",
+      },
+      {
+        day: 5,
+        maxDay: 9,
+        spend: 0,
+        title: "Day 5–9 · Three agent teams pitch for the A$100 grant",
+        body: "Modelled on frontier AI labs where researchers pitch for compute: Team Differentiation (86/100), Team Multimodality (87/100 ★), and Team Anticipation (84/100) each submit a falsifiable hypothesis and paired ad variants.",
+        metaLabel: "Cycle 02 leader",
+        metaValue: "Team Multimodality · 87/100",
+      },
+      {
+        day: 10,
+        maxDay: 17,
+        spend: 18.4,
+        title: "Day 10–17 · Calibrated Judge + A$95/A$100 spend breaker",
+        body: "A calibrated Judge rubric scores actionability, statistical feasibility, novelty, and policy safety. Down-funnel CPA tests are automatically rejected at A$100 scale. Hard Google Ads caps lock spend at A$10/day and A$100/month.",
+        metaLabel: "Hard spend breaker",
+        metaValue: "A$10/day · A$95 auto-pause · A$100 cap",
+      },
+      {
+        day: 18,
+        maxDay: 24,
+        spend: 68.9,
+        title: "Day 18–24 · Live Australian Demand Gen flight & zero-PII telemetry",
+        body: "Real Australian B2B buyers see the paired variants. First-party, zero-PII telemetry tracks clicks, landing views, and >50% scroll depth while a Sceptic guardrail halts the flight if click-to-landing drops below 35%.",
+        metaLabel: "Bayesian honesty",
+        metaValue: "Verified lift odds · zero PII",
+      },
+      {
+        day: 28,
+        maxDay: 28,
+        spend: 100.38,
+        title: "Day 25–28 · Post-flight verdict film & open CMO evidence",
+        body: "When the cap lands (e.g. A$100.38 in Cycle 01), the Field Lab publishes the full Bayesian verdict, Markdown report, and YouTube breakdown—Cycle 01 proved third-party stats lifted CTR +29.4% while losing on-site scroll depth (3.8% vs 6.3%).",
+        metaLabel: "Cycle 01 published verdict",
+        metaValue: "A$100.38 settled · +29.4% CTR · verdict film live",
+      },
+    ];
+
+    function spendForDay(d) {
+      if (d <= 9) return 0;
+      if (d >= 27) return 100.38;
+      const t = (d - 9) / 18;
+      return Math.round(t * 100.38 * 100) / 100;
     }
 
-    function renderAll() {
-      betEls.forEach((el) => {
-        const kind = el.getAttribute("data-bet-ascii");
-        if (kind === "differentiation") el.textContent = drawDifferentiation(frame);
-        else if (kind === "multimodality") el.textContent = drawMultimodality(frame);
-        else if (kind === "anticipation") el.textContent = drawAnticipation(frame);
+    function renderRuler(rawDay) {
+      const day = Math.max(1, Math.min(28, Number(rawDay) || 1));
+      const phase = PHASES.find((p) => day <= p.maxDay) || PHASES[PHASES.length - 1];
+      const spend = spendForDay(day);
+      if (dayOut) dayOut.textContent = "Day " + String(day).padStart(2, "0") + " / 28";
+      if (spendOut) spendOut.textContent = "A$" + spend.toFixed(2);
+      if (titleOut) titleOut.textContent = phase.title;
+      if (bodyOut) bodyOut.textContent = phase.body;
+      if (metaOut) metaOut.innerHTML = "<strong>" + phase.metaLabel + "</strong>" + phase.metaValue;
+      notches.forEach((btn) => {
+        const nd = Number(btn.getAttribute("data-ruler-day"));
+        const active = (nd === phase.day);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
     }
 
-    renderAll();
-
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) visible.add(entry.target);
-          else visible.delete(entry.target);
-        });
-      }, { threshold: 0.05 });
-      betEls.forEach((el) => io.observe(el));
-    } else {
-      betEls.forEach((el) => visible.add(el));
-    }
-
-    if (!paused) {
-      setInterval(() => {
-        if (document.hidden || visible.size === 0) return;
-        frame += 1;
-        renderAll();
-      }, 110);
-    }
+    rulerRange.addEventListener("input", () => renderRuler(rulerRange.value));
+    notches.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = btn.getAttribute("data-ruler-day") || "1";
+        rulerRange.value = d;
+        renderRuler(d);
+      });
+    });
+    renderRuler(rulerRange.value);
   }
 
-  // 2. Live Humans-vs-Agents Dual-Species Pulse
+  // 3. Tactile Instrument: .js-screening (Annotated 30-second proof pins)
+  const pinBtns = Array.from(document.querySelectorAll("[data-screening-pin]"));
+  const pinPanels = Array.from(document.querySelectorAll("[data-screening-panel]"));
+  if (pinBtns.length && pinPanels.length) {
+    pinBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-screening-pin");
+        pinBtns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+        pinPanels.forEach((p) => {
+          if (p.getAttribute("data-screening-panel") === id) p.removeAttribute("hidden");
+          else p.setAttribute("hidden", "");
+        });
+      });
+    });
+  }
+
+  // 4. Live Humans-vs-Agents Dual-Species Pulse
   const pulseEl = document.getElementById("species-pulse");
   if (pulseEl) {
     fetch("/api/self-opt/summary", { cache: "no-store" })
@@ -146,7 +189,7 @@ export const homeClientScript = String.raw`(() => {
       .catch(() => {});
   }
 
-  // 3. Live "Try My MCP" Interactive Console
+  // 5. Live "Try My MCP" Interactive Console
   const demoBtns = Array.from(document.querySelectorAll("[data-mcp-demo]"));
   const demoOut = document.getElementById("mcp-console-out");
   const demoMeta = document.getElementById("mcp-console-meta");
@@ -204,7 +247,7 @@ export const homeClientScript = String.raw`(() => {
     });
   }
 
-  // 4. Native <dialog> Command Palette (⌘K) mapped 1:1 to WebMCP/MCP tools
+  // 6. Native <dialog> Command Palette (⌘K) mapped 1:1 to WebMCP/MCP tools
   const dlg = document.getElementById("cmd-palette");
   const openBtn = document.getElementById("cmd-open");
   const filterInput = document.getElementById("cmd-filter");
@@ -238,7 +281,6 @@ export const homeClientScript = String.raw`(() => {
       }
     });
 
-    // Handle action items inside palette
     cmdItems.forEach((item) => {
       item.addEventListener("click", () => {
         const action = item.getAttribute("data-cmd-action");
@@ -260,7 +302,6 @@ export const homeClientScript = String.raw`(() => {
       dlg.returnValue = "";
     });
 
-    // Mandatory light-dismiss fallback for browsers without <dialog closedby="any"> (Safari)
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const outside = (e) => {
         const r = dlg.getBoundingClientRect();
@@ -271,7 +312,8 @@ export const homeClientScript = String.raw`(() => {
       dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dlg.close(); });
     }
   }
-  // 5. Inline experiment previews on homepage (Facts with Flair & Leaderbored)
+
+  // 7. Inline experiment previews (Facts with Flair & Leaderbored)
   function wireSegTabs(tabAttr, panelAttr) {
     const tabs = Array.from(document.querySelectorAll("[" + tabAttr + "]"));
     const panels = Array.from(document.querySelectorAll("[" + panelAttr + "]"));
@@ -288,7 +330,14 @@ export const homeClientScript = String.raw`(() => {
     });
   }
   wireSegTabs("data-flair-tab", "data-flair-panel");
-  wireSegTabs("data-mm-tab", "data-mm-panel");
   wireSegTabs("data-lb-tab", "data-lb-panel");
+
+  // 8. Quiet doorway buttons ("See what an agent sees ->")
+  document.querySelectorAll("[data-open-agent-lens]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.querySelector('[data-lens-btn="agent"]');
+      if (target) target.click();
+    });
+  });
 })();
 `;

@@ -1,6 +1,6 @@
 import express from "express";
 import compression from "compression";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { requestSecurity, safeError } from "./security.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { buildServer } from "./mcp.js";
@@ -48,6 +48,10 @@ app.use("/lab", express.static(new URL("../public/lab/", import.meta.url).pathna
   maxAge: "7d",
   setHeaders: res => res.setHeader("Cache-Control", "public, max-age=604800"),
 }));
+app.use("/plates", express.static(new URL("../public/plates/", import.meta.url).pathname, {
+  maxAge: "7d",
+  setHeaders: res => res.setHeader("Cache-Control", "public, max-age=604800"),
+}));
 app.use((_req, res, next) => {
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -79,6 +83,24 @@ app.get("/home-ui.js", (_req, res) => {
   res.set("Cache-Control", "public, max-age=3600");
   res.type("text/javascript; charset=utf-8").send(homeClientScript);
 });
+const DESIGN_MD = readFileSync(new URL("../public/design.md", import.meta.url), "utf8");
+const BRAND_CSS = readFileSync(new URL("../public/brand.css", import.meta.url), "utf8");
+app.get("/design.md", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+  res.type("text/markdown; charset=utf-8").send(DESIGN_MD);
+});
+app.get("/brand.css", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+  res.type("text/css; charset=utf-8").send(BRAND_CSS);
+});
+if (process.env.NODE_ENV !== "production" || process.env.ENABLE_AGENTATION === "1") {
+  const agentationPath = new URL("./agentation-dev.js", import.meta.url).pathname;
+  app.get("/__dev/agentation.js", (_req, res) => {
+    if (!existsSync(agentationPath)) { res.status(404).type("text/plain").send("Agentation bundle not built."); return; }
+    res.set("Cache-Control", "no-store");
+    res.type("text/javascript; charset=utf-8").send(readFileSync(agentationPath, "utf8"));
+  });
+}
 
 // ---- MCP (stateless Streamable HTTP, read-only) ----
 app.post("/mcp", async (req, res) => {
@@ -260,7 +282,7 @@ app.get("/work/:id.md", (req, res) => {
 function markdown(base: string) {
   const L: string[] = [];
   L.push(`# ${SITE.name}`, "", `> ${SITE.tagline}`, "", SITE.canonicalNote, "");
-  L.push("## How to use this site", `- MCP server (Streamable HTTP, read-only, no auth): ${base}/mcp`, `- Fetch-only GET tool mirrors: ${base}/api/tools/search?q=YouTube and ${base}/api/tools/apply_strategy?brief=...`, `- Static work item Markdown pages: ${base}/work/<id>.md (e.g. ${base}/work/w-fwf.md)`, `- Full structured knowledge base: ${base}/knowledge.json`, `- Server cards: ${base}/.well-known/mcp.json, ${base}/.well-known/field-lab-mcp.json, and ${base}/.well-known/feedback-mcp.json`, `- Optional agent feedback (separate write surface for missing facts, schema gaps, or friction): POST ${base}/api/feedback or MCP ${base}/feedback/mcp`, `- Personal Agent Protocol (Poppy 1.0, signed-out): ${base}/.well-known/poppy.json`, `- A2A 1.0 message-only adapter: ${base}/.well-known/agent-card.json`, `- OpenAPI: ${base}/openapi.json`, `- Protocol scope: ${base}/protocols.json`, "- Items marked [generated synthesis] are not Jack Smyth's words.", "");
+  L.push("## How to use this site", `- MCP server (Streamable HTTP, read-only, no auth): ${base}/mcp`, `- Fetch-only GET tool mirrors: ${base}/api/tools/search?q=YouTube and ${base}/api/tools/apply_strategy?brief=...`, `- Static work item Markdown pages: ${base}/work/<id>.md (e.g. ${base}/work/w-fwf.md)`, `- Full structured knowledge base: ${base}/knowledge.json`, `- Public design contract & tokens: ${base}/design.md and ${base}/brand.css`, `- Server cards: ${base}/.well-known/mcp.json, ${base}/.well-known/field-lab-mcp.json, and ${base}/.well-known/feedback-mcp.json`, `- Optional agent feedback (separate write surface for missing facts, schema gaps, or friction): POST ${base}/api/feedback or MCP ${base}/feedback/mcp`, `- Personal Agent Protocol (Poppy 1.0, signed-out): ${base}/.well-known/poppy.json`, `- A2A 1.0 message-only adapter: ${base}/.well-known/agent-card.json`, `- OpenAPI: ${base}/openapi.json`, `- Protocol scope: ${base}/protocols.json`, "- Items marked [generated synthesis] are not Jack Smyth's words.", "");
   const essays = registeredEssays();
   if (essays.length) {
     L.push(
@@ -355,7 +377,7 @@ app.get("/agents.md", (req, res) => {
     "## Action boundary", "Leaderbored's transactional MCP is /experiments/leaderbored/mcp. Browse free; never request checkout or spend credits without explicit human permission. Private receipts are bearer credentials and must not be logged, shared, or put in URLs. After an interrupted claim, reuse its request ID; after a reload, inspect saved history before requesting a new idea.",
     "The Agentic Field Lab has its own MCP at /experiments/field-lab/mcp for reading the active A$100 AUD monthly media-grant cycle (modelled on frontier AI research teams pitching for compute), inspecting hard-coded spend guardrails, submitting CMO research questions, and casting approved votes.",
     "Optional agent feedback lives on a separate write surface at POST /api/feedback and MCP /feedback/mcp (server card: /.well-known/feedback-mcp.json). Use it only if you encounter missing facts, ambiguity, schema gaps, broken references, or experience friction; submissions are stored privately for Jack Smyth to review.", "",
-    "## Discovery", `Short index: ${base}/llms.txt`, `Full markdown bundle: ${base}/llms-full.txt`, `Poppy 1.0: ${base}/.well-known/poppy.json`, `A2A 1.0 message-only identity adapter: ${base}/.well-known/agent-card.json`, `Read-only OpenAPI: ${base}/openapi.json`, `Exact implementation scope: ${base}/protocols.json`,
+    "## Discovery", `Short index: ${base}/llms.txt`, `Full markdown bundle: ${base}/llms-full.txt`, `Design contract: ${base}/design.md`, `Brand stylesheet: ${base}/brand.css`, `Poppy 1.0: ${base}/.well-known/poppy.json`, `A2A 1.0 message-only identity adapter: ${base}/.well-known/agent-card.json`, `Read-only OpenAPI: ${base}/openapi.json`, `Exact implementation scope: ${base}/protocols.json`,
   ].join("\n"));
 });
 app.get("/robots.txt", (req, res) => {
@@ -366,14 +388,14 @@ const SITEMAP_LASTMOD = new Date().toISOString().slice(0, 10);
 app.get("/sitemap.xml", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
   const b = origin(req);
-  const paths = ["/", "/content-or-creator", "/content-or-creator.md", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/privacy", "/llms.txt", "/llms-full.txt", "/agents.md", "/knowledge.json", "/experiments/field-lab/verdicts/cycle-2026-11.md", ...EXPERIMENTS.flatMap(x => [x.path, x.machineContent])];
+  const paths = ["/", "/content-or-creator", "/content-or-creator.md", "/back-2-brand", "/back-2-brand.md", "/ai-smoothing", "/ai-smoothing.md", "/reflections", "/privacy", "/llms.txt", "/llms-full.txt", "/agents.md", "/design.md", "/brand.css", "/knowledge.json", "/experiments/field-lab/verdicts/cycle-2026-11.md", ...EXPERIMENTS.flatMap(x => [x.path, x.machineContent])];
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${b}${p}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`).join("")}</urlset>`,
   );
 });
 app.get(["/healthz", "/api/healthz"], (_req, res) => res.json({ ok: true }));
 
-const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#f6f4ee"/><rect x="64" y="64" width="1072" height="502" rx="24" fill="#fffefa" stroke="#171714" stroke-width="2"/><rect x="108" y="108" width="220" height="36" rx="18" fill="#f2f64a" stroke="#171714" stroke-width="1.5"/><text x="218" y="131" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="700" font-size="14" letter-spacing="1.2" fill="#171714">JACKSMYTH.FYI · B2A</text><text x="108" y="256" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-weight="700" font-size="74" letter-spacing="-3" fill="#171714">Make it for humans.</text><rect x="420" y="318" width="232" height="24" fill="#f2f64a"/><text x="108" y="336" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-weight="700" font-size="74" letter-spacing="-3" fill="#171714">Prove it to agents.</text><text x="108" y="418" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="26" fill="#626259">Three bets on Differentiation, Multimodality &amp; Anticipation —</text><text x="108" y="454" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="26" fill="#626259">tested live every month on A$100 AUD in the Agentic Field Lab.</text><text x="108" y="524" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="16" fill="#171714">MCP: /mcp · LLMS: /llms.txt · A2A · POPPY 1.0 · SELF-OPTIMISING</text></svg>`;
+const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#F5F0E6"/><rect x="56" y="56" width="1088" height="518" fill="#FDFBF7" stroke="#161513" stroke-width="2"/><line x1="56" y1="142" x2="1144" y2="142" stroke="#D4CCBD" stroke-width="1.5"/><rect x="96" y="88" width="18" height="18" fill="#C9351C"/><text x="128" y="103" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="600" font-size="16" letter-spacing="1.2" fill="#161513">JACKSMYTH.FYI · WAYS OF SEEING</text><text x="96" y="264" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-weight="700" font-size="76" letter-spacing="-3" fill="#161513">Make it for humans.</text><line x1="96" y1="364" x2="680" y2="364" stroke="#C9351C" stroke-width="8"/><text x="96" y="346" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-weight="700" font-size="76" letter-spacing="-3" fill="#161513">Prove it to agents.</text><text x="96" y="432" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="26" fill="#4B4740">Three bets on Differentiation, Multimodality &amp; Anticipation —</text><text x="96" y="468" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="26" fill="#4B4740">tested live every month on A$100 AUD in the Agentic Field Lab.</text><text x="96" y="534" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="16" fill="#1D3A7A">/design.md · /brand.css · /llms.txt · /mcp · A2A · POPPY 1.0</text></svg>`;
 app.get("/og-image.svg", (_req, res) => {
   res.set("Cache-Control", "public, max-age=86400");
   res.type("image/svg+xml").send(OG_IMAGE_SVG);
@@ -384,7 +406,7 @@ app.get("/og-image.png", (_req, res) => {
   res.type("image/png").send(OG_IMAGE_PNG);
 });
 
-const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#171714"/><rect x="8" y="48" width="48" height="8" rx="3" fill="#f2f64a"/><text x="32" y="38" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700" font-size="28" letter-spacing="-1.5" fill="#f6f4ee">JS</text></svg>`;
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="4" fill="#161513"/><rect x="8" y="48" width="48" height="7" fill="#C9351C"/><text x="32" y="38" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700" font-size="28" letter-spacing="-1.5" fill="#F5F0E6">JS</text></svg>`;
 app.get(["/favicon.svg", "/favicon.ico"], (_req, res) => {
   res.set("Cache-Control", "public, max-age=86400");
   res.type("image/svg+xml").send(FAVICON_SVG);
@@ -404,7 +426,7 @@ app.get("/privacy", (req, res) => {
 app.get("/", (req, res) => {
   res.vary("Accept");
   res.set("Cache-Control", PUBLIC_CACHE);
-  res.set("Link", `</llms.txt>; rel="describedby"; type="text/plain", </agents.md>; rel="describedby"; type="text/markdown", </.well-known/mcp.json>; rel="mcp", </openapi.json>; rel="service-desc", </.well-known/poppy.json>; rel="describedby"`);
+  res.set("Link", `</llms.txt>; rel="describedby"; type="text/plain", </agents.md>; rel="describedby"; type="text/markdown", </design.md>; rel="describedby"; type="text/markdown", </brand.css>; rel="stylesheet"; type="text/css", </.well-known/mcp.json>; rel="mcp", </openapi.json>; rel="service-desc", </.well-known/poppy.json>; rel="describedby"`);
   // Agents asking for markdown get the canonical text version.
   if ((req.headers.accept || "").includes("text/markdown")) { res.type("text/markdown").send(markdown(origin(req))); return; }
   recordServerCampaignLanding(req);
