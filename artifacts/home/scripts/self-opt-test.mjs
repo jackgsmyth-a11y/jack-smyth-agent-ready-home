@@ -83,8 +83,8 @@ const serverUtmRes = await fetch(
 assert.equal(serverUtmRes.status, 200);
 
 // Trigger agent crawler hits preserving exact keys ("Google-Extended", "/content-or-creator")
-await fetch(`${base}/llms.txt`, { headers: { "User-Agent": "Google-Extended/1.0" } });
-await fetch(`${base}/content-or-creator`, { headers: { "User-Agent": "Google-Extended/1.0" } });
+await (await fetch(`${base}/llms.txt`, { headers: { "User-Agent": "Google-Extended/1.0" } })).text();
+await (await fetch(`${base}/content-or-creator`, { headers: { "User-Agent": "Google-Extended/1.0" } })).text();
 
 const sumRes = await fetch(`${base}/api/self-opt/summary`);
 assert.equal(sumRes.status, 200);

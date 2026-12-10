@@ -1547,13 +1547,14 @@ function renderCreativesSection(c: LabCycle): string {
 
 function fieldLabInlineStyles(nonce?: string): string {
   return `<style nonce="${e(nonce || "")}">
-.fl-proof-callout{margin:24px 0 32px;padding:22px 24px;border:1px solid var(--line);border-left:4px solid var(--lemon);border-radius:14px;background:var(--surface-alt)}
+.fl-proof-callout{margin:24px 0 32px;padding:22px 24px;border:1px solid var(--fg);border-left:4px solid var(--vermilion-plate);border-radius:2px;background:var(--plate)}
 .fl-proof-callout h2{font-size:var(--text-body);font-weight:700;margin:0 0 8px;color:var(--fg)}
-.fl-proof-callout p{margin:0 0 12px;color:var(--fg);font-size:var(--text-body);line-height:1.6}
-.fl-proof-links{display:flex;flex-wrap:wrap;gap:14px;font:600 var(--text-sm) var(--sans)}
+.fl-proof-callout p{margin:0 0 12px;color:var(--body-ink);font-size:var(--text-body);line-height:1.6}
+.fl-proof-callout p strong{color:var(--fg)}
+.fl-proof-links{display:flex;flex-wrap:wrap;gap:14px;font:600 var(--text-sm) var(--mono)}
 .fl-proof-links a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
-.fl-proof-links a:hover{border-bottom-color:var(--fg)}
-.creative-video{width:100%;max-height:460px;height:auto;border-radius:10px;display:block;margin-bottom:14px;border:1px solid var(--line);background:#11110f;object-fit:contain}
+.fl-proof-links a:hover{border-bottom-color:var(--vermilion)}
+.creative-video{width:100%;max-height:460px;height:auto;border-radius:2px;display:block;margin-bottom:14px;border:1px solid var(--fg);background:#161513;object-fit:contain}
 .creative-stage h3{margin:10px 0}
 </style>`;
 }
@@ -1570,6 +1571,13 @@ function wetLabBody(base: string, nonce?: string) {
     <p>Think of it as a research compute grant applied to real media spend: an autonomous Scout reads live industry pulse via Google Search &amp; Trends, three competing teams pitch falsifiable tests, a calibrated Judge scores every proposal, and hard-coded spend guardrails run the winner in the field with no synthetic panels and no black boxes.</p>
     <small>Status: ${e(c.status)} (${e(c.mode)}) · ${e(c.month)}. Autonomous via Industry Pulse + Judge Agent; community votes act as an advisory signal.</small>
   </div>
+
+  <figure class="js-plate plate-strip">
+    <div class="js-plate-frame">
+      <img src="/plates/the-strip.jpg" alt="Editorial halftone collage splicing a human eye, a 16mm optical audio waveform, a vermilion bar chart, and a mouth mid-sentence under one cobalt attention bracket." width="1200" height="675" decoding="async">
+    </div>
+    <figcaption><span><strong>Plate II · The Strip</strong> — Sight, sound, data, and speech tested on real A$100 AUD media spend.</span><span>Field Lab · ${e(cycleLabel)}</span></figcaption>
+  </figure>
 
   <aside class="fl-proof-callout" id="cycle-02-proof" aria-label="Cycle 02 raw test notes and Cycle 01 proof">
     <h2>${e(cycleLabel)} raw test notes · ${e(leader.team)} (${leader.judge.total}/100)</h2>

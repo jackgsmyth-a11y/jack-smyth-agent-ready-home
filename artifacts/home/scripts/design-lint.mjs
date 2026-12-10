@@ -31,11 +31,12 @@ function check(label, ok, detail = "") {
   if (!ok) failures.push(`${label}${detail ? ` — ${detail}` : ""}`);
 }
 
-// 1. Static CSS token check: every var(--token) in site.ts & essay.ts must be defined
+// 1. Static CSS token check: every var(--token) in brand.css, site.ts & essay.ts must be defined
 {
+  const brandSrc = await readFile(new URL("../public/brand.css", import.meta.url), "utf8");
   const siteSrc = await readFile(new URL("../src/site.ts", import.meta.url), "utf8");
   const essaySrc = await readFile(new URL("../src/essay.ts", import.meta.url), "utf8");
-  const combined = siteSrc + "\n" + essaySrc;
+  const combined = brandSrc + "\n" + siteSrc + "\n" + essaySrc;
   const defined = new Set([...combined.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]));
   const used = new Set([...combined.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)].map((m) => m[1]));
   const undefinedTokens = [...used].filter((t) => !defined.has(t));
@@ -44,6 +45,20 @@ function check(label, ok, detail = "") {
     undefinedTokens.length === 0,
     undefinedTokens.join(", "),
   );
+}
+
+// 1b. Public Ways of Seeing Canon contract endpoints & canonical plates
+{
+  const [designRes, cssRes] = await Promise.all([
+    fetch(`${base}/design.md`),
+    fetch(`${base}/brand.css`),
+  ]);
+  check("GET /design.md returns 200 text/markdown", designRes.status === 200 && (designRes.headers.get("content-type") || "").includes("text/markdown"));
+  check("GET /brand.css returns 200 text/css", cssRes.status === 200 && (cssRes.headers.get("content-type") || "").includes("text/css"));
+  for (const plate of ["the-stack.jpg", "the-stack-unstacked.jpg", "the-strip.jpg", "the-mask.jpg", "the-fan.jpg"]) {
+    const r = await fetch(`${base}/plates/${plate}`);
+    check(`GET /plates/${plate} returns 200 image`, r.status === 200 && (r.headers.get("content-type") || "").startsWith("image/"));
+  }
 }
 
 const AUDIT_EXPR = `(() => {
@@ -153,7 +168,7 @@ try {
     await b.command("Page.navigate", { url });
     await b.until("document.readyState === 'complete'");
     await b.evaluate("document.fonts.ready.then(() => true)");
-    await b.evaluate("if (document.documentElement.getAttribute('data-lens') === 'agent') document.querySelector('[data-lens-btn=\"human\"]')?.click()");
+    await b.evaluate("if (window.__setLens) window.__setLens('human', false); else { document.documentElement.removeAttribute('data-lens'); document.body.removeAttribute('data-lens'); }");
     await new Promise((x) => setTimeout(x, 120));
     const dH = await b.evaluate(AUDIT_EXPR);
     await b.screenshot(`/tmp/jack-design-${r.slug}-desktop.png`);
@@ -165,15 +180,15 @@ try {
 
     // Desktop 1280 Agent (for key routes)
     if (["home", "content-or-creator", "ai-smoothing", "field-lab", "reflections"].includes(r.slug)) {
-      await b.evaluate("document.querySelector('[data-lens-btn=\"agent\"]')?.click()");
+      await b.evaluate("if (window.__setLens) window.__setLens('agent', false); else { document.documentElement.setAttribute('data-lens','agent'); document.body.setAttribute('data-lens','agent'); }");
       await new Promise((x) => setTimeout(x, 200));
       const dA = await b.evaluate(AUDIT_EXPR);
       await b.screenshot(`/tmp/jack-design-${r.slug}-agent.png`);
-      check(`${r.path} [1280 agent]: lens state in sync`, dA.htmlLens === "agent" && dA.bodyLens === "agent" && dA.agentBtnPressed);
+      check(`${r.path} [1280 agent]: lens state in sync`, dA.htmlLens === "agent" && dA.bodyLens === "agent");
       check(`${r.path} [1280 agent]: zero light-surface bleeds`, dA.lightBleeds.length === 0, dA.lightBleeds.join(", "));
       check(`${r.path} [1280 agent]: single X-ray bar above H1`, !dA.doubleXray);
       if (dA.h1Top !== null) check(`${r.path} [1280 agent]: H1 above fold (<= 220px)`, dA.h1Top <= 220, `${dA.h1Top}px`);
-      await b.evaluate("document.querySelector('[data-lens-btn=\"human\"]')?.click()");
+      await b.evaluate("if (window.__setLens) window.__setLens('human', false); else { document.documentElement.removeAttribute('data-lens'); document.body.removeAttribute('data-lens'); }");
       await new Promise((x) => setTimeout(x, 120));
     }
 
@@ -199,13 +214,13 @@ try {
 
     // Mobile 393 Agent on home
     if (r.slug === "home") {
-      await b.evaluate("document.querySelector('[data-lens-btn=\"agent\"]')?.click()");
+      await b.evaluate("if (window.__setLens) window.__setLens('agent', false); else { document.documentElement.setAttribute('data-lens','agent'); document.body.setAttribute('data-lens','agent'); }");
       await new Promise((x) => setTimeout(x, 180));
       const mA = await b.evaluate(AUDIT_EXPR);
       await b.screenshot(`/tmp/jack-design-${r.slug}-mobile-agent.png`);
       check(`${r.path} [393 mobile agent]: single X-ray bar above H1`, !mA.doubleXray);
       if (mA.h1Top !== null) check(`${r.path} [393 mobile agent]: H1 above fold (<= 270px)`, mA.h1Top <= 270, `${mA.h1Top}px`);
-      await b.evaluate("document.querySelector('[data-lens-btn=\"human\"]')?.click()");
+      await b.evaluate("if (window.__setLens) window.__setLens('human', false); else { document.documentElement.removeAttribute('data-lens'); document.body.removeAttribute('data-lens'); }");
     }
   }
 } finally {

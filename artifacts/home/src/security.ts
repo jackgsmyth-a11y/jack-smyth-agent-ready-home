@@ -15,13 +15,15 @@ export function requestSecurity(req: Request, res: Response, next: NextFunction)
       status: res.statusCode, durationMs: Number(process.hrtime.bigint() - started) / 1000000,
     }));
   });
+  const agentationEnabled = process.env.NODE_ENV !== "production" || process.env.ENABLE_AGENTATION === "1";
   res.set({
     "X-Request-ID": res.locals.requestId,
     "Content-Security-Policy": [
       "default-src 'self'", `script-src 'self' 'nonce-${nonce}'`,
-      `style-src 'self' 'nonce-${nonce}'`, "font-src 'self'",
+      agentationEnabled ? `style-src 'self' 'unsafe-inline'` : `style-src 'self' 'nonce-${nonce}'`,
+      "font-src 'self'",
       "img-src 'self' data:", "connect-src 'self'", "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com", "object-src 'none'",
-      "base-uri 'none'", "frame-ancestors 'self'", "form-action 'self'",
+      "base-uri 'none'", agentationEnabled ? "frame-ancestors *" : "frame-ancestors 'self'", "form-action 'self'",
     ].join("; "),
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",

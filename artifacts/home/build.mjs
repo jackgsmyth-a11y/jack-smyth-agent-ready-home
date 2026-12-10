@@ -6,3 +6,14 @@ await build({
   outfile: "dist/index.mjs", logLevel: "info",
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
 });
+if (process.env.NODE_ENV !== "production" || process.env.ENABLE_AGENTATION === "1") {
+  await build({
+    entryPoints: ["src/agentation-dev.tsx"],
+    bundle: true,
+    platform: "browser",
+    format: "iife",
+    outfile: "dist/agentation-dev.js",
+    logLevel: "info",
+    define: { "process.env.NODE_ENV": '"development"' },
+  });
+}
