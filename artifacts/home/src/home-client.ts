@@ -41,7 +41,40 @@ export const homeClientScript = String.raw`(() => {
         }).join(" ");
       }
     }
-    scrubRange.addEventListener("input", () => renderScrub(scrubRange.value));
+    scrubRange.addEventListener("input", () => {
+      stopFlicker();
+      renderScrub(scrubRange.value);
+    });
+    const flickerBtn = document.querySelector("[data-scrubber-flicker]");
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let flickerTimer = null;
+    const STEPS = [0, 35, 72, 100];
+    let stepIdx = 2;
+    function stopFlicker() {
+      if (flickerTimer) { clearInterval(flickerTimer); flickerTimer = null; }
+      if (flickerBtn) {
+        flickerBtn.setAttribute("aria-pressed", "false");
+        flickerBtn.textContent = "Flicker 4fps";
+      }
+    }
+    if (flickerBtn) {
+      flickerBtn.addEventListener("click", () => {
+        if (flickerTimer) { stopFlicker(); return; }
+        if (reduced) {
+          const next = Number(scrubRange.value) < 50 ? 100 : 0;
+          scrubRange.value = String(next);
+          renderScrub(next);
+          return;
+        }
+        flickerBtn.setAttribute("aria-pressed", "true");
+        flickerBtn.textContent = "Stop flicker";
+        flickerTimer = setInterval(() => {
+          stepIdx = (stepIdx + 1) % STEPS.length;
+          scrubRange.value = String(STEPS[stepIdx]);
+          renderScrub(STEPS[stepIdx]);
+        }, 320);
+      });
+    }
     renderScrub(scrubRange.value);
   }
 

@@ -740,13 +740,177 @@ body[data-lens="agent"] .js-ruler-notch[aria-pressed="true"] {
   color: var(--mut);
 }
 
-/* Responsive collapse for all four instruments */
+/* ==========================================================================
+   Monograph Chapters — 4 Ways an AI Sees (Berger 1972 -> 2026)
+   ========================================================================== */
+
+.chapter {
+  padding: 72px 0;
+  border-top: 2px solid var(--fg);
+  scroll-margin-top: 84px;
+}
+
+.chapter-kicker {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.chapter-num {
+  font: 700 clamp(1.1rem, 1.8vw, 1.35rem) var(--mono);
+  color: var(--vermilion);
+  letter-spacing: 0.04em;
+}
+
+.chapter-title {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--fg);
+}
+
+.chapter-plate-note {
+  margin: 14px 0 0;
+  font: 400 var(--text-body)/1.6 var(--sans);
+  color: var(--body-ink);
+  max-width: 58ch;
+}
+
+.chapter-plate-note strong {
+  color: var(--fg);
+}
+
+.chapter-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 32px 48px;
+  align-items: center;
+}
+
+.chapter-spread.is-reversed {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+}
+
+/* Plate II panoramic 4-frame aligned legend (zero text over image) */
+.strip-legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 14px 0 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.strip-legend div {
+  font: 400 var(--text-sm)/1.5 var(--sans);
+  color: var(--body-ink);
+}
+
+.strip-legend strong {
+  display: block;
+  font: 600 0.8125rem var(--mono);
+  color: var(--cobalt);
+  margin-bottom: 3px;
+}
+
+/* Penguin 1972 Table-of-Contents research list */
+.toc-research {
+  display: flex;
+  flex-direction: column;
+}
+
+.toc-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  align-items: baseline;
+}
+
+.toc-row:first-child {
+  border-top: 1.5px solid var(--fg);
+}
+
+.toc-stat {
+  font: 700 clamp(1.65rem, 2.8vw, 2.2rem)/1 var(--display);
+  letter-spacing: -0.04em;
+  color: var(--vermilion);
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-row h3 {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.toc-row h3 a {
+  text-decoration: none;
+  color: var(--fg);
+}
+
+.toc-row h3 a:hover {
+  color: var(--vermilion);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.toc-row p {
+  margin: 0 0 6px;
+  font: 400 0.96rem/1.55 var(--sans);
+  color: var(--body-ink);
+}
+
+/* Stop-motion 4fps flicker button for .js-scrubber */
+.js-flicker-btn {
+  background: transparent !important;
+  color: var(--fg) !important;
+  border: 1px solid var(--fg) !important;
+  border-radius: 2px !important;
+  padding: 6px 12px !important;
+  min-height: 34px;
+  margin: 0 !important;
+  font: 600 0.8125rem var(--mono) !important;
+  cursor: pointer;
+}
+
+.js-flicker-btn[aria-pressed="true"] {
+  background: var(--vermilion-plate) !important;
+  border-color: var(--vermilion-plate) !important;
+  color: #FDFBF7 !important;
+}
+
+/* Responsive collapse for all four instruments & monograph chapters */
 @media (max-width: 820px) {
   .js-scrubber-grid,
   .js-ruler-readout,
   .js-screening-grid,
-  .js-gate-split {
+  .js-gate-split,
+  .chapter-spread,
+  .chapter-spread.is-reversed {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .strip-legend {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .toc-row {
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 8px 14px;
+  }
+
+  .chapter {
+    padding: 48px 0;
   }
 
   .js-ruler {

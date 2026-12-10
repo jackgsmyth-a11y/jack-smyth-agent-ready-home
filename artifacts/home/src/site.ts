@@ -451,14 +451,27 @@ nav a{text-decoration:none;color:var(--mut);transition:color 160ms var(--ease);d
 nav b a{color:var(--fg)}.bet-nav{display:flex;gap:22px;align-items:center}
 .nav-agent{border:1px solid var(--line);border-radius:2px;padding:3px 10px;font:600 0.8125rem var(--mono);background:var(--surface)}.nav-agent:hover,.nav-agent.on{border-color:var(--fg);color:var(--fg)}
 main{max-width:1180px;margin:auto;padding:0 20px}
-.hero{padding:36px 0 28px}
-.hero-header{margin-bottom:20px}
-.hero h1{font-size:clamp(2.85rem,6.6vw,5.5rem);line-height:.95;letter-spacing:-.055em;margin:0 0 18px;font-weight:600;max-width:16ch}
+.hero{padding:36px 0 36px}
+.hero-header{margin-bottom:28px}
+.hero h1{font-size:clamp(3rem,6.8vw,5.75rem);line-height:.94;letter-spacing:-.055em;margin:0 0 20px;font-weight:600;max-width:14ch}
 .hero h1 em{font-style:normal;color:var(--fg);box-shadow:inset 0 -0.11em 0 var(--vermilion-plate);padding-bottom:2px}
 body[data-lens=agent] .hero h1 em{color:var(--cobalt);box-shadow:inset 0 -0.11em 0 var(--cobalt)}
-.hero-sub{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.hero p.lead{font-size:1.0625rem;max-width:54ch;color:var(--body-ink);margin:0;line-height:1.6}
+.hero-sub{display:grid;grid-template-columns:minmax(0,1.25fr) auto;gap:20px 36px;align-items:end}
+.hero p.lead{font-size:1.125rem;max-width:58ch;color:var(--body-ink);margin:0;line-height:1.6}
+.hero p.lead strong{color:var(--fg)}
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.hero-actions a.btn{text-decoration:none}
+.hero-index{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px;padding-top:18px;border-top:1.5px solid var(--fg)}
+.hero-index a{text-decoration:none;display:flex;flex-direction:column;gap:4px;padding:6px 0;transition:color 160ms var(--ease)}
+.hero-index a:hover{color:var(--vermilion)}
+.hero-index span{font:600 0.8125rem var(--mono);color:var(--vermilion)}
+body[data-lens=agent] .hero-index span{color:var(--cobalt)}
+.hero-index strong{font:600 1.05rem var(--display);color:var(--fg);letter-spacing:-.02em}
+.hero-index small{font:400 0.875rem/1.4 var(--sans);color:var(--mut)}
+.archive-drawer{margin-top:28px;border-top:1px solid var(--line);padding-top:8px}
+.archive-drawer>details{border-bottom:1px solid var(--line);padding:6px 0}
+.archive-drawer>details>summary{font:600 1rem var(--display);color:var(--fg);padding:12px 0}
+.archive-drawer-inner{padding:12px 0 24px;display:flex;flex-direction:column;gap:28px}
+@media (max-width:820px){.hero-sub{grid-template-columns:1fr}.hero-index{grid-template-columns:1fr 1fr}}
 .lens-switch{display:inline-flex;border:1px solid var(--line);border-radius:2px;padding:2px;background:var(--surface);gap:2px}
 .lens-switch button{background:transparent!important;color:var(--mut)!important;border:0!important;border-radius:2px!important;padding:5px 12px!important;min-height:32px;font:600 0.8125rem var(--sans)!important;margin:0!important;line-height:1.1;transition:background-color 160ms var(--ease),color 160ms var(--ease)}
 .lens-switch button[aria-pressed=true]{background:var(--fg)!important;color:var(--paper)!important}
@@ -719,98 +732,231 @@ footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8
 <body>
 <a class="sk" href="#main">Skip to content</a>
 <header class="top"><nav aria-label="Primary"><b><a href="/"${!view ? ' aria-current="page"' : ""}>Jack Smyth</a></b>
-<div class="bet-nav"><a href="/#research">Research</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a><a href="/#three-bets">Three Bets</a></div>
+<div class="bet-nav"><a href="/#differentiation">Four Ways</a><a href="/#research">Research</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
 <div class="lens-switch" role="group" aria-label="View lens"><button type="button" data-lens-btn="human" aria-pressed="true">Human</button><button type="button" data-lens-btn="agent" aria-pressed="false">Agent</button></div>
 <button type="button" class="cmd-trigger" id="cmd-open" aria-label="⌘K Open command palette">⌘K</button>
 <a class="nav-agent" href="/#mcp">MCP</a></nav></header>
 <main id="main" tabindex="-1">
-<div class="xray-banner" aria-hidden="true"><span>[ AGENT X-RAY ]  ${esc(view?.agentSpec || "Dual-audience surface · JSON-LD: Person + Dataset · 7 Read-Only MCP Tools · /design.md")}</span><a href="${esc(view?.agentHref || "/llms.txt")}">${esc(view?.agentLinkLabel || "Inspect /llms.txt ↗")}</a></div>
+<div class="xray-banner" aria-hidden="true"><span>[ AGENT X-RAY ]  ${esc(view?.agentSpec || "Single-reality surface · JSON-LD: Person + Dataset · 7 Read-Only MCP Tools · /design.md")}</span><a href="${esc(view?.agentHref || "/llms.txt")}">${esc(view?.agentLinkLabel || "Inspect /llms.txt ↗")}</a></div>
 ${view ? view.body : `
 <section class="hero" data-agent-spec="ENTITY: schema.org/Person + Dataset · DISCOVERY: /llms.txt · /design.md · /.well-known/agent-card.json · /mcp">
-<div class="hero-header">
-  <h1>Make it for humans. Prove it to <em>agents</em>.</h1>
-  <div class="hero-sub">
-    <p class="lead">How AI agents choose brands—and what real buyers do next. Original empirical research, live Google Ads experiments, and one quiet doorway for your agent.</p>
-    <div class="hero-actions">
-      <a class="btn" href="/#research">Read latest research →</a>
-      <button type="button" class="btn ghost" data-open-agent-lens>See what an agent sees →</button>
+  <div class="hero-header">
+    <h1>How machines see <em>brands</em>.</h1>
+    <div class="hero-sub">
+      <p class="lead">In 1972, John Berger’s <strong>Ways of Seeing</strong> showed how images quietly shape what humans value. Fifty years later, a new audience is reading, watching, and shortlisting brands before a buyer ever clicks. This is a living field guide to how AI sees—and what makes a brand impossible to average out.</p>
+      <div class="hero-actions">
+        <a class="btn" href="/#differentiation">Explore the four ways ↓</a>
+        <a class="btn ghost" href="/experiments/field-lab">Inspect the Field Lab</a>
+      </div>
     </div>
   </div>
-</div>
+  <div class="hero-index" role="navigation" aria-label="Four ways an AI sees">
+    <a href="/#differentiation"><span>I · THE STACK</span><strong>Flattening</strong><small>72% of brand vocabulary stripped</small></a>
+    <a href="/#research"><span>II · THE MASK</span><strong>Shortlisting</strong><small>Outside 2–3 slots, rank 7 vanishes</small></a>
+    <a href="/#multimodality"><span>III · THE STRIP</span><strong>Watching</strong><small>Sight, sound, chart &amp; speech as one</small></a>
+    <a href="/#anticipation"><span>IV · THE FAN</span><strong>Acting</strong><small>Diverging from category clichés</small></a>
+  </div>
+</section>
 
-<div class="js-scrubber" aria-label="Interactive AI Smoothing demonstration">
-  <div class="js-scrubber-grid">
-    <figure class="js-plate">
-      <div class="js-scrubber-stage">
-        <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Four distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before AI smoothing." width="1080" height="810" fetchpriority="high" decoding="async">
-        <img class="js-scrubber-plate-top" data-scrubber-plate-top src="/plates/the-stack.jpg" alt="Translucent halftone layers stacked into one muddy grey centroid with a single razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" decoding="async">
-      </div>
-      <figcaption><span><strong>Plate I · The Stack</strong> — Differentiation is misregistration.</span><span>Unstacked ↔ Smoothed</span></figcaption>
-    </figure>
-    <div class="js-scrubber-copy">
-      <div class="js-scrubber-head">
-        <h2>Drag to see what AI smoothing does to a brand.</h2>
+<section class="chapter" id="differentiation" data-bet="differentiation" data-agent-spec='MCP: get_positions({ bet: "differentiation" }) · BUILD: /experiments/facts-with-flair'>
+  <div class="chapter-kicker">
+    <div>
+      <span class="chapter-num">I · THE STACK</span>
+      <h2 class="chapter-title">AI flattens every brand toward the category average.</h2>
+      <p class="chapter-plate-note"><strong>What you’re looking at:</strong> Five everyday rivals laid on the same light table blur into one muddy grey pile. Only the razor-cut vermilion bottle refuses to register with the stack. <em>Differentiation is misregistration.</em></p>
+    </div>
+  </div>
+  <div class="js-scrubber spotlight" aria-label="Interactive AI Smoothing demonstration">
+    <div class="js-scrubber-grid">
+      <figure class="js-plate">
+        <div class="js-scrubber-stage">
+          <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Four distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before AI smoothing." width="1080" height="810" fetchpriority="high" decoding="async">
+          <img class="js-scrubber-plate-top" data-scrubber-plate-top src="/plates/the-stack.jpg" alt="Translucent halftone layers stacked into one muddy grey pile with a single razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" decoding="async">
+        </div>
+        <figcaption><span><strong>Plate I · The Stack</strong> — Unstacked distinctness vs. smoothed average.</span><span>Offset halftone</span></figcaption>
+      </figure>
+      <div class="js-scrubber-copy">
+        <div class="js-scrubber-head">
+          <h3>Drag the pin to watch distinction dissolve.</h3>
+          <button type="button" class="js-flicker-btn" data-scrubber-flicker aria-pressed="false">Flicker 4fps</button>
+        </div>
         <span class="js-scrubber-metric" data-scrubber-metric aria-live="polite">72% smoothed · empirical AI average</span>
+        <div class="js-scrubber-readout" data-scrubber-readout aria-live="polite">
+          <span class="tok-smoothed">Quality</span> <span class="tok-smoothed">red wine</span> <span class="tok-smoothed">crafted with care</span> <span class="tok-smoothed">with a smooth, balanced finish</span> <span class="tok-distinct">bottled unfined by three sisters in Marananga.</span>
+        </div>
+        <div class="js-scrubber-control">
+          <div class="js-scrubber-labels"><span>Unstacked · distinct</span><span>72% empirical average</span><span>The Stack · category average</span></div>
+          <label class="sk" for="smoothing-scrubber">Adjust AI smoothing level from 0 to 100 percent</label>
+          <input id="smoothing-scrubber" class="js-scrubber-range" type="range" min="0" max="100" value="72" step="1" data-scrubber-range>
+        </div>
+        <p class="js-scrubber-note">Across 1,369 live AI answers in ten categories, models stripped out <strong>72%</strong> of signature website vocabulary and kept only buying-job shorthand.</p>
+        <div class="spotlight-foot">
+          <a class="btn" href="/experiments/facts-with-flair">Try Facts with flair. →</a>
+          <a href="/ai-smoothing">Read The AI Smoothing Test →</a>
+        </div>
       </div>
-      <div class="js-scrubber-readout" data-scrubber-readout aria-live="polite">
-        <span class="tok-smoothed">Quality</span> <span class="tok-smoothed">red wine</span> <span class="tok-smoothed">crafted with care</span> <span class="tok-smoothed">with a smooth, balanced finish</span> <span class="tok-distinct">bottled unfined by three sisters in Marananga.</span>
-      </div>
-      <div class="js-scrubber-control">
-        <div class="js-scrubber-labels"><span>Unstacked · distinct</span><span>72% empirical average</span><span>The Stack · category average</span></div>
-        <label class="sk" for="smoothing-scrubber">Adjust AI smoothing level from 0 to 100 percent</label>
-        <input id="smoothing-scrubber" class="js-scrubber-range" type="range" min="0" max="100" value="72" step="1" data-scrubber-range>
-      </div>
-      <p class="js-scrubber-note">Across 1,369 live AI answers in ten categories, models stripped out <strong>72%</strong> of signature website vocabulary and kept only buying-job shorthand. <a href="/ai-smoothing">Read The AI Smoothing Test →</a></p>
     </div>
   </div>
-</div>
+</section>
 
-<div class="research-strip" id="research" data-agent-spec="LATEST RESEARCH: /content-or-creator (.md) · /ai-smoothing (.md) · /back-2-brand (.md)">
-  <div class="research-head">
-    <h2>Latest empirical research</h2>
-    <span class="r-meta">Brandtech Field Lab · December 2026</span>
+<section class="chapter" id="research" data-agent-spec="LATEST RESEARCH: /content-or-creator (.md) · /ai-smoothing (.md) · /back-2-brand (.md)">
+  <div class="chapter-kicker">
+    <div>
+      <span class="chapter-num">II · THE MASK</span>
+      <h2 class="chapter-title">Outside the shortlist, rank 7 ceases to exist.</h2>
+      <p class="chapter-plate-note"><strong>What you’re looking at:</strong> A heavy charcoal crop mask taped over a twelve-frame contact sheet. One razor-cut vermilion aperture lets two or three fragments survive; everything outside drops into shadow.</p>
+    </div>
   </div>
-  <div class="research-spread">
-    <div class="research-list">
-      <article class="research-item featured">
-        <h3><a href="/content-or-creator">Content or creator?</a></h3>
-        <p>Content is the gatekeeper (<strong>82%</strong> within-creator answer win), cross-platform legitimacy is the multiplier (<strong>2.3×</strong>), and commercially backed creators show <strong>2.9×</strong> higher citation odds.</p>
-        <span class="r-meta">2,409 AU videos · 403 social profiles · 113 Gemini decision scores</span>
+  <div class="chapter-spread is-reversed">
+    <div class="toc-research">
+      <article class="toc-row">
+        <span class="toc-stat">82%</span>
+        <div>
+          <h3><a href="/content-or-creator">Content or creator?</a></h3>
+          <p>Content is the gatekeeper (<strong>82%</strong> within-creator answer win), cross-platform legitimacy is the multiplier (<strong>2.3×</strong>), and commercially backed creators earn <strong>2.9×</strong> higher citation odds.</p>
+          <span class="r-meta">2,409 AU videos · 403 social profiles · 113 Gemini decision scores</span>
+        </div>
       </article>
-      <article class="research-item">
-        <h3><a href="/ai-smoothing">The AI Smoothing Test</a></h3>
-        <p>Brands spend millions sounding distinct. AI strips out <strong>72%</strong> of signature website vocabulary and keeps only buying-job shorthand.</p>
-        <span class="r-meta">1,369 live AI answers · 10 categories · 44 rival pairs</span>
+      <article class="toc-row">
+        <span class="toc-stat">72%</span>
+        <div>
+          <h3><a href="/ai-smoothing">The AI Smoothing Test</a></h3>
+          <p>Brands spend millions sounding distinct. AI strips out <strong>72%</strong> of signature website vocabulary and keeps only buying-job shorthand.</p>
+          <span class="r-meta">1,369 live AI answers · 10 categories · 44 rival pairs</span>
+        </div>
       </article>
-      <article class="research-item">
-        <h3><a href="/back-2-brand">B2A is really Back 2 Brand</a></h3>
-        <p>Retailers lock in <strong>94.6%</strong> of CPG agent journeys, independent creators supply the proof layer, and paid creators earn a <strong>3.0×</strong> citation lift.</p>
-        <span class="r-meta">767 YouTube videos · 245 Australian Meta Muse journeys</span>
+      <article class="toc-row">
+        <span class="toc-stat">94.6%</span>
+        <div>
+          <h3><a href="/back-2-brand">B2A is really Back 2 Brand</a></h3>
+          <p>Retailers lock in <strong>94.6%</strong> of CPG agent journeys, independent creators supply the proof layer, and paid creators earn a <strong>3.0×</strong> citation lift.</p>
+          <span class="r-meta">767 YouTube videos · 245 Australian Meta Muse journeys</span>
+        </div>
       </article>
     </div>
     <figure class="js-plate">
       <div class="js-plate-frame">
         <img src="/plates/the-mask.jpg" alt="Heavy charcoal-black masking-tape crop overlay obscuring a crowded halftone contact sheet except for one razor-cut vermilion aperture revealing two sharp fragments." width="1080" height="810" loading="lazy" decoding="async">
       </div>
-      <figcaption><span><strong>Plate III · The Mask</strong> — Outside the shortlist, rank 7 ceases to exist.</span><span>Context window</span></figcaption>
+      <figcaption><span><strong>Plate III · The Mask</strong> — Context window &amp; shortlist brutality.</span><span>Brandtech Field Lab · Dec 2026</span></figcaption>
     </figure>
   </div>
-</div>
-
-${renderRulerInstrument()}
 </section>
 
-<section class="intro" id="three-bets" data-agent-spec="THESIS: B2A (Brand-to-Agent) + GEM (Generative Engine Marketing) · AUTHOR: Jack Smyth, Country Lead AU, The Brandtech Group"><h2>Three bets. One direction.</h2>
-<p>Agents compare, watch, and act before a human ever clicks. Three bets (<strong>Differentiation</strong>, <strong>Multimodality</strong>, and <strong>Anticipation</strong>) are tested live every month on an A$100 AUD Google Ads grant in the <a href="/experiments/field-lab">Agentic Field Lab</a>.</p>
-<div class="system"><a href="#differentiation"><b>Be worth choosing.</b><small>01 Differentiation → Facts with Flair</small></a><a href="#multimodality"><b>Be understood.</b><small>02 Multimodality → YouTube-in-AI &amp; Field Lab</small></a><a href="#anticipation"><b>Be useful in action.</b><small>03 Anticipation → Leaderbored</small></a></div>
-<h2>The person behind the bets</h2>
-<p>${esc(CLAIMS.find((c) => c.id === "id-1")!.text)} ${esc(CLAIMS.find((c) => c.id === "id-2")!.text)} Earlier roles include Brandtech Media and Mindshare, with talks at BRXND, DMEXCO, and the ANA. This is a personal site and live lab (research powered by Brandtech’s Share of Model platform). ${srcLinks(["s-li", "s-cta"])} · <a href="#work-with-me">Work with me →</a></p>
-<div class="ask" role="search"><h2>Ask the knowledge base</h2><p>Runs the exact same deterministic search your agent gets through <code>/mcp</code>. Zero AI-generated filler.</p>
-<form id="f" toolautosubmit toolname="search_knowledge_form" tooldescription="Search Jack Smyth's source-backed positions and work." action="/search" method="get"><label class="sk" for="q">Search</label><input id="q" name="q" toolparamdescription="Keywords for Jack's profile, positions, apps and writing." placeholder="e.g. how do I get agents to recommend my brand?" autocomplete="off" minlength="2" maxlength="200" required><button type="submit">Search</button></form>
-<div id="answer" aria-live="polite"></div></div>
+<section class="chapter" id="multimodality" data-bet="multimodality" data-agent-spec='MCP: get_positions({ bet: "multimodality" }) · LAB: /experiments/field-lab/mcp'>
+  <div class="chapter-kicker">
+    <div>
+      <span class="chapter-num">III · THE STRIP</span>
+      <h2 class="chapter-title">Sight, sound, data, and speech are one flat currency.</h2>
+      <p class="chapter-plate-note"><strong>What you’re looking at:</strong> Four fragments cut to identical height and spliced edge-to-edge under one cobalt attention bracket. Text tells an AI what a brand claims; video shows it—and a multimodal model reads all four channels at once.</p>
+    </div>
+  </div>
+  <figure class="js-plate plate-strip">
+    <div class="js-plate-frame">
+      <img src="/plates/the-strip.jpg" alt="Editorial halftone collage splicing a human eye, a 16mm optical audio waveform, a vermilion bar chart, and a mouth mid-sentence under one cobalt attention bracket." width="1200" height="675" loading="lazy" decoding="async">
+    </div>
+    <figcaption><span><strong>Plate II · The Strip</strong> — Four multimodal channels read as one continuous surface.</span><span>Multimodal attention</span></figcaption>
+  </figure>
+  <div class="strip-legend" aria-label="Plate II four-channel key">
+    <div><strong>01 · The Eye</strong>Visual craft, product framing, and physical cues inside the frame.</div>
+    <div><strong>02 · Optical Audio</strong>16mm soundtrack cadence, tone, and unscripted human delivery.</div>
+    <div><strong>03 · The Chart</strong>On-screen data and proof modals—even when omitted from page text.</div>
+    <div><strong>04 · The Voice</strong>A real human explaining why they chose a brand out loud.</div>
+  </div>
+  <div class="js-screening spotlight">
+    <div class="spotlight-bar">
+      <div>
+        <h3>Beyond the metadata.</h3>
+        <p>Three moments Gemini extracted directly from Jack’s 11-minute BRXND LA talk—none of which appear in the 11-word YouTube description.</p>
+      </div>
+    </div>
+    <div class="js-screening-grid">
+      <div class="js-screening-room">
+        <a class="js-screening-frame" href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener" aria-label="Watch on YouTube · 11 min — Jack Smyth's BRXND LA 2025 talk: The Most Important Audience You'll Never Meet">
+          <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="lazy" decoding="async">
+        </a>
+        <div class="js-screening-bar">
+          <span>BRXND LA 2025 · 11:22 · Zero third-party embeds</span>
+          <a href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener">Watch full talk ↗</a>
+        </div>
+      </div>
+      <div class="js-screening-pins">
+        <div class="flair-col-label">Annotated 30-second proof pins (0% present in YouTube metadata)</div>
+        <div class="js-screening-pin-list" role="group" aria-label="Annotated moments in BRXND LA 2025 talk">
+          <button type="button" class="js-screening-pin" data-screening-pin="p1" aria-pressed="true">05:12 · Shortlist brutality</button>
+          <button type="button" class="js-screening-pin" data-screening-pin="p2" aria-pressed="false">06:01 · Model divergence</button>
+          <button type="button" class="js-screening-pin" data-screening-pin="p3" aria-pressed="false">10:45 · Visual humour</button>
+        </div>
+        <div class="js-screening-excerpt" data-screening-panel="p1">
+          <h4>Delta’s 91% mention rate vs. average rank 7</h4>
+          <p>On-screen Share of Model chart shows Delta mentioned in 91% of airline answers yet averaging position 7—effectively invisible when an AI shortlist surfaces only two or three options.</p>
+          <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=312s" rel="noopener">Jump to 05:12 on YouTube ↗</a>
+        </div>
+        <div class="js-screening-excerpt" data-screening-panel="p2" hidden>
+          <h4>American Airlines’ Llama vs. Gemini gap</h4>
+          <p>Reading the stacked bar chart directly from the video frame reveals a wide share of top recommendations in Meta Llama 3.1 compared to a sliver in Gemini 1.5—invisible to any text-only crawler.</p>
+          <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=361s" rel="noopener">Jump to 06:01 on YouTube ↗</a>
+        </div>
+        <div class="js-screening-excerpt" data-screening-panel="p3" hidden>
+          <h4>Gemini scoring a Bud Light Super Bowl visual gag</h4>
+          <p>Asset Evaluation screen (7.5 overall, 8.0 humour) where Gemini recognises the physical gag of using leaf blowers to shoo guests out of a house party and critiques its comedic timing.</p>
+          <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=645s" rel="noopener">Jump to 10:45 on YouTube ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  ${renderRulerInstrument()}
 </section>
 
-${bets.map(betSection).join("\n")}
+<section class="chapter" id="anticipation" data-bet="anticipation" data-agent-spec='MCP: get_positions({ bet: "anticipation" }) · ACTION MCP: /experiments/leaderbored/mcp'>
+  <div class="chapter-kicker">
+    <div>
+      <span class="chapter-num">IV · THE FAN</span>
+      <h2 class="chapter-title">When agents act, divergence has to be deliberate.</h2>
+      <p class="chapter-plate-note"><strong>What you’re looking at:</strong> A riveted printer’s swatch-fan of eight heavy grey category clichés clustered together, with one crisp Signal-Vermilion slip pulled clear and held open in cobalt brackets.</p>
+    </div>
+  </div>
+  <div class="chapter-spread">
+    <figure class="js-plate">
+      <div class="js-plate-frame">
+        <img src="/plates/the-fan.jpg" alt="Riveted printer's swatch-fan of heavy grey cliché strips clustered tightly together with one crisp Signal-Vermilion slip pulled upward in cobalt brackets." width="1080" height="810" loading="lazy" decoding="async">
+      </div>
+      <figcaption><span><strong>Plate IV · The Fan</strong> — Pulling one divergent slip out of the cliché cluster.</span><span>Next-token agency</span></figcaption>
+    </figure>
+    <div>${renderHomeLeaderboredSpotlight()}</div>
+  </div>
+</section>
+
+<section class="intro" id="three-bets" data-agent-spec="THESIS: B2A (Brand-to-Agent) + GEM (Generative Engine Marketing) · AUTHOR: Jack Smyth, Country Lead AU, The Brandtech Group">
+  <h2>Three bets. One direction.</h2>
+  <p>${esc(CLAIMS.find((c) => c.id === "id-1")!.text)} ${esc(CLAIMS.find((c) => c.id === "id-2")!.text)} Earlier roles include Brandtech Media and Mindshare, with talks at BRXND, DMEXCO, and the ANA. This is a personal monograph and live lab (research powered by Brandtech’s Share of Model platform). ${srcLinks(["s-li", "s-cta"])} · <a href="#work-with-me">Work with me →</a></p>
+  <div class="system"><a href="#differentiation"><b>Be worth choosing.</b><small>01 Differentiation → Facts with Flair</small></a><a href="#multimodality"><b>Be understood.</b><small>02 Multimodality → YouTube-in-AI &amp; Field Lab</small></a><a href="#anticipation"><b>Be useful in action.</b><small>03 Anticipation → Leaderbored</small></a></div>
+  <div class="ask" role="search"><h2>Ask the knowledge base</h2><p>Runs the exact same deterministic search an agent gets through <code>/mcp</code>. Zero AI-generated filler.</p>
+  <form id="f" toolautosubmit toolname="search_knowledge_form" tooldescription="Search Jack Smyth's source-backed positions and work." action="/search" method="get"><label class="sk" for="q">Search</label><input id="q" name="q" toolparamdescription="Keywords for Jack's profile, positions, apps and writing." placeholder="e.g. how do I get agents to recommend my brand?" autocomplete="off" minlength="2" maxlength="200" required><button type="submit">Search</button></form>
+  <div id="answer" aria-live="polite"></div></div>
+  <div class="archive-drawer">
+    <details>
+      <summary>Full sourced positions &amp; archive (${CLAIMS.length} positions · ${WORKS.length} works · ${VIDEO_BRIEFS.length} video briefs)</summary>
+      <div class="archive-drawer-inner">
+        ${bets.map((b) => {
+          const B = BETS[b];
+          const betClaims = CLAIMS.filter((c) => c.bet === b);
+          const archiveWork = WORKS.filter((w) => w.bet === b && !w.experiment);
+          return `<div>
+            <h3>0${B.n} · ${B.title} — ${esc(B.question)}</h3>
+            <p class="thesis">${esc(B.thesis)}</p>
+            <ul class="claims claims-grid">${betClaims.map(claimLi).join("")}</ul>
+            <ul class="work work-grid">${archiveWork.map(workCard).join("")}</ul>
+          </div>`;
+        }).join("\n")}
+        <div>
+          <h3>Structured video briefs</h3>
+          <ul class="briefs">${VIDEO_BRIEFS.map((v) => `<li><h4>${esc(v.title)}</h4><span class="work-meta">${esc(v.format)}</span><p>${esc(v.brief)}</p></li>`).join("")}</ul>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
 
 <section id="mcp" data-agent-spec="TRANSPORT: Streamable HTTP · AUTH: none (read-only) · PROTOCOLS: MCP, A2A 1.0, Poppy 1.0, OpenAPI, WebMCP">
 <h2>Use my thinking in your agent</h2>
