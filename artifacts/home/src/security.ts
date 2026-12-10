@@ -23,7 +23,7 @@ export function requestSecurity(req: Request, res: Response, next: NextFunction)
       agentationEnabled ? `style-src 'self' 'unsafe-inline'` : `style-src 'self' 'nonce-${nonce}'`,
       "font-src 'self'",
       "img-src 'self' data:", "connect-src 'self'", "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com", "object-src 'none'",
-      "base-uri 'none'", "frame-ancestors 'self'", "form-action 'self'",
+      "base-uri 'none'", agentationEnabled ? "frame-ancestors *" : "frame-ancestors 'self'", "form-action 'self'",
     ].join("; "),
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
