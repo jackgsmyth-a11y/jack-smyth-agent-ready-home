@@ -738,25 +738,30 @@ footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8
 <body>
 <a class="sk" href="#main">Skip to content</a>
 <header class="top"><nav aria-label="Primary"><b><a href="/"${!view ? ' aria-current="page"' : ""}>Jack Smyth</a></b>
-<div class="bet-nav"><a href="/#differentiation">The Essay</a><a href="/research"${view?.path === "/research" ? ' aria-current="page" class="on"' : ""}>Studies</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
+<div class="bet-nav"><a href="/#differentiation">The Essay</a><a href="/research"${view?.path === "/research" ? ' aria-current="page" class="on"' : ""}>Studies</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Living Lab</a></div>
 <button type="button" class="cmd-trigger" id="cmd-open" aria-label="⌘K Open command palette">⌘K</button>
 <a class="nav-agent" href="/#mcp">Bring a question</a></nav></header>
 <main id="main" tabindex="-1">
 <div class="xray-banner" aria-hidden="true"><span>[ AGENT X-RAY ]  ${esc(view?.agentSpec || "Single-reality surface · JSON-LD: Person + Dataset · 8 Read-Only MCP Tools · /design.md")}</span><a href="${esc(view?.agentHref || "/llms.txt")}">${esc(view?.agentLinkLabel || "Inspect /llms.txt ↗")}</a></div>
 ${view ? view.body : `
 <section class="hero" data-agent-spec="ENTITY: schema.org/Person + Dataset · DISCOVERY: /llms.txt · /design.md · /.well-known/agent-card.json · /mcp">
-  <div class="hero-header">
-    <h1>How machines see <em>brands</em>.</h1>
-    <div class="hero-sub">
-      <div>
-        <p class="lead">In 1972, John Berger asked us to look again at the images around us—and at how the frame around an image quietly changes what we value. Today, when someone asks a machine to help them find something they want, what does it actually see in the brands we have built? What gets lost along the way—and what might become visible for the first time?</p>
-        <p class="hero-byline">By Jack Smyth, Country Lead: Australia at <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a>. Much of the evidence below is enabled by Brandtech’s Share of Model platform, alongside small experiments I build to test what I’m still trying to understand.</p>
+  <div class="hero-frontispiece">
+    <div class="hero-head">
+      <h1>How machines see <em>brands</em>.</h1>
+      <p class="lead">In 1972, John Berger asked us to look again at the images around us—and at how the frame around an image quietly changes what we value. Today, when someone asks a machine to help them find something they want, what does it actually see in the brands we have built? What gets lost along the way—and what might become visible for the first time?</p>
+    </div>
+    <figure class="js-plate hero-plate">
+      <div class="js-plate-frame">
+        <img src="/plates/the-stack.jpg" alt="Halftone frontispiece: five translucent everyday layers compressed into one silhouette with a single Signal-Vermilion cut refusing to register." width="1080" height="810" fetchpriority="high" decoding="async">
       </div>
+      <figcaption>Before writing a word, I asked a model how it sees. Together we made four halftone plates—visual metaphors for four ways meaning shifts, not literal diagrams of what happens inside a model.</figcaption>
+    </figure>
+    <div class="hero-meta">
       <div class="hero-actions">
         <a class="btn ghost" href="/#differentiation">Read the essay ↓</a>
       </div>
+      <p class="hero-byline">By Jack Smyth, Country Lead: Australia at <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a>. Much of the evidence below is enabled by Brandtech’s Share of Model platform, alongside small experiments I build to test what I’m still trying to understand.</p>
     </div>
-    <p class="hero-provenance">Before writing a word, I asked a model how it sees. Together we made four halftone plates—visual metaphors for four ways meaning shifts, not literal diagrams of what happens inside a model.</p>
   </div>
   <div class="hero-index" role="navigation" aria-label="Four transformations of meaning">
     <a href="/#differentiation"><span>I · THE STACK</span><strong>Compression</strong><small>What survives?</small></a>
@@ -786,8 +791,8 @@ ${view ? view.body : `
     <div class="js-scrubber-grid">
       <figure class="js-plate">
         <div class="js-scrubber-stage">
-          <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Four distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before compression." width="1080" height="810" fetchpriority="high" decoding="async">
-          <img class="js-scrubber-plate-top" data-scrubber-plate-top src="/plates/the-stack.jpg" alt="Translucent halftone layers stacked into one muddy grey pile with a single razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" decoding="async">
+          <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Four distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before compression." width="1080" height="810" loading="lazy" decoding="async">
+          <img class="js-scrubber-plate-top" data-scrubber-plate-top src="/plates/the-stack.jpg" alt="Translucent halftone layers stacked into one muddy grey pile with a single razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" loading="lazy" decoding="async">
         </div>
         <figcaption><span><strong>Plate I · The Stack</strong> — Five layers blur toward one silhouette; only a distinct cut refuses to register.</span><span>Unstacked ↔ Stacked</span></figcaption>
       </figure>
@@ -823,11 +828,11 @@ ${view ? view.body : `
   </div>
   <div class="essay-rhythm">
     <p>Being talked about in a category is one thing; surviving the shortlist is another. In a Share of Model airline sample I showed at BRXND LA, Delta Airlines appeared in <strong>91%</strong> of responses yet averaged <strong>rank 7</strong>—meaning when a buyer only sees two or three options, you can be everywhere in the background and still miss the cut.</p>
-    <p>And when a model goes looking for proof to narrow that list, it rarely takes a brand’s own word for it. Across 2,409 AI-cited Australian YouTube videos, independent creators held <strong>96.1%</strong> of sampled citations while official brand channels held just <strong>1.9%</strong>. Even for the same creator, videos that answered a buyer’s question directly beat peers on production polish (<strong>82%</strong> vs. <strong>50%</strong> in matched pairs). The human consequence is blunt: if the only place your case is made is your own website, you are hoping a machine trusts your brochure over an independent witness.</p>
+    <p>And when a model goes looking for proof to narrow that list, it rarely takes a brand’s own word for it. In a separate audit of 767 Australian YouTube videos, independent creators accounted for <strong>96.1%</strong> of the 412 videos cited by AI; official brand channels accounted for just <strong>1.9%</strong>. In a separate creator-graph study holding the creator constant across 28 matched pairs, direct-answer structure aligned with citation (<strong>82%</strong> pair win rate) while production polish sat flat (<strong>50%</strong>). The human consequence is blunt: if the only place your case is made is your own website, you are hoping a machine trusts your brochure over an independent witness.</p>
     <p class="essay-bridge">So far, machine mediation looks mostly like a filter—compressing language and tightening shortlists. What changed my mind was seeing what happens when a model stops reading text and starts watching video.</p>
     <details class="method-note">
-      <summary>Method, secondary measures &amp; caveats (AU creator graph · Gemini Decision · Meta Muse)</summary>
-      <p>The Australian creator graph covers 2,409 AI-cited YouTube videos across 38 anonymised brands and 6 verticals, 744 resolved 4-platform entities (779 with ad-library checks), 403 live-verified IG/TikTok profiles, and 113 paired videos scored natively via <code>gemini-decision-1</code> (28 complete within-creator pairs). Raw YouTube subscriber count showed no positive lift (0.84× odds), whereas multi-platform presence showed 2.3× odds. In observational commercial-creator checks, commercial signals appeared in 26.5% of cited vs. 10.7% of uncited independent creator videos (3.0× odds ratio, n = 676), and creators running Meta Partnership Ads showed 2.9× higher YouTube citation odds controlling for subscribers and platform count (n = 779 entities)—an observational association, not proof that models access or reward ads. Separately, across 245 Australian Meta Muse runs, 94.6% of sampled unbranded grocery journeys routed to supermarkets; across 86 repeat runs, retailer routing held steady (79% overlap) while #1 brand agreement was low (Cohen’s κ = 0.24). Full methods, nulls, and counterarguments: <a href="/research#selection">Research Catalogue</a>.</p>
+      <summary>Method, secondary measures &amp; caveats (767-video audit · AU creator graph · Meta Muse)</summary>
+      <p><strong>Two separate YouTube datasets:</strong> (1) The channel-share audit covers 767 Australian YouTube videos across 7 brands and 6 categories (412 AI-cited, 355 uncited; independent creators 396/412 = 96.1%, official brand channels 8/412 = 1.9%). <em>Supply-side confound:</em> independent creators publish far more total YouTube videos than official brand channels, so citation share reflects both supply volume and selection. (2) The separate Australian creator-graph study covers 2,409 AI-cited independent-creator YouTube videos across 38 anonymised brands and 6 verticals, 744 resolved 4-platform entities (779 with ad-library checks), 403 live-verified IG/TikTok profiles, and 113 paired videos scored natively via <code>gemini-decision-1</code> (28 complete within-creator pairs: direct-answer structure 82% win rate vs. production polish 50%—an observational comparison, not a randomised treatment). Raw YouTube subscriber count showed no positive lift (0.84× odds), whereas multi-platform presence showed 2.3× odds. In observational commercial-creator checks, commercial signals appeared in 26.5% of cited vs. 10.7% of uncited independent creator videos (3.0× odds ratio, n = 676), and creators running Meta Partnership Ads showed 2.9× higher YouTube citation odds controlling for subscribers and platform count (n = 779 entities)—an observational association, not proof that models access or reward ads. Separately, across 245 Australian Meta Muse runs, 94.6% of sampled unbranded grocery journeys routed to supermarkets; across 86 repeat runs, retailer routing held steady (79% overlap) while #1 brand agreement was low (Cohen’s κ = 0.24). Full methods, nulls, and counterarguments: <a href="/research#selection">Research Catalogue</a>.</p>
     </details>
   </div>
   <div class="chapter-spread is-reversed">
@@ -880,7 +885,12 @@ ${view ? view.body : `
   <div class="essay-rhythm">
     <p>When I first started writing about this shift—calling it two audiences, or a funhouse mirror—I mostly noticed what machines compressed and cut out. What turned my own thinking around was watching a model stop reading text and start watching video. When I passed an 11-minute recording of my BRXND LA talk into Gemini, the YouTube description was eleven words long. None of the evidence sat in the metadata. Yet directly from the frames, Gemini read an on-screen stacked bar chart comparing American Airlines across models—and at 10:45 it caught a Bud Light Super Bowl visual gag, recognising guests being shooed out of a house party with leaf blowers and critiquing the comedic timing.</p>
     <p>That is one model’s video capability, not proof that every multimodal system interprets video the same way—and capability is not the same thing as live retrieval. When we separated spoken audio from visual keyframes in a 16-pair long-form Travel and Auto pilot, spoken comparison language (“compared to”, “worth it”, “pros and cons”) ran <strong>2.3×</strong> higher in cited videos by the same creator, while visual B-roll and on-screen overlays showed no separation at pilot size. Earlier, in a small thought experiment—<a href="https://www.linkedin.com/pulse/slop-seminal-different-pov-ai-video-jack-smyth-mcare/" rel="noopener"><em>Slop or seminal?</em> (AI Critics Cinema) ↗</a>, asking models to comment on 1888’s <em>Roundhay Garden Scene</em>—I saw the same curious tension: models can attend to layers of craft we rarely put into words, even when we are still figuring out what that means.</p>
-    <p>This is where the inquiry genuinely turns from loss to possibility. Marketing still has one human audience, increasingly mediated by a new membrane rather than a second separate buyer. If that medium can connect a spoken caveat, a passing visual detail, and a product cue across scales and fragments, it opens an unproven question I cannot shake: could coherent brand identity work fractally across modalities—deepening brand meaning rather than only flattening it?</p>
+    <p class="essay-bridge">This is where the inquiry turns from loss to possibility. Marketing still has one human audience, increasingly mediated by a new membrane rather than a second separate buyer.</p>
+    <blockquote class="fractal-callout">
+      <span class="fractal-kicker">Open, unproven question</span>
+      <p>If a machine can connect a spoken caveat, a passing visual detail, and a product cue across scales and fragments, could <strong>fractal brand equity</strong>—a coherent identity recognisable from any angle—deepen brand meaning rather than only flatten it?</p>
+      <footer>Unproven hypothesis · <a href="/experiments/field-lab#exp-fractal-fragments">Proposed fragment-recognition protocol →</a> · <a href="/research#expansion">Expansion evidence &amp; nulls →</a></footer>
+    </blockquote>
   </div>
   <figure class="js-plate plate-strip" data-motion-plate>
     <div class="js-plate-frame">
@@ -939,7 +949,7 @@ ${view ? view.body : `
     </div>
     <div class="lab-bridge">
       <p><strong>Curious how these ideas hold up in live tests?</strong> The Living Lab runs small, open, falsifiable experiments—and publishes the results whether the hypothesis wins or fails.</p>
-      <a class="btn ghost" href="/experiments/field-lab">Visit the Field Lab →</a>
+      <a class="btn ghost" href="/experiments/field-lab">Visit the Living Lab →</a>
     </div>
   </div>
 </section>
@@ -987,31 +997,40 @@ ${view ? view.body : `
 
 <section id="mcp" data-agent-spec="TRANSPORT: Streamable HTTP · AUTH: none (read-only) · TOOLS: 8 (including see_your_brand) · PROTOCOLS: MCP, A2A 1.0, Poppy 1.0, OpenAPI, WebMCP">
 <h2>Bring a brand, a question, or a counterexample.</h2>
-<p class="rules">This essay is an open notebook, not a finished doctrine. Test how these lenses hold up on a brand you care about inside your own AI—using either the public <a href="/research">Research Catalogue</a> (no setup required) or this site’s read-only MCP companion (<code>${esc(base)}/mcp</code>)—or search every finding and counterargument directly below.</p>
+<p class="rules">This essay is an open notebook, not a finished doctrine. Bring any brand you care about into your own AI—using the public <a href="/research">Research Catalogue</a> with zero setup—or search every finding and counterargument directly below.</p>
 
 <div class="mcp-console">
   <div class="mcp-console-top">
-    <strong>Run a grounded brand inquiry in your own AI</strong>
-    <span class="mcp-console-badge">Read-only · Free · Works with or without MCP</span>
+    <strong>Test these lenses on a brand you care about</strong>
+    <span class="mcp-console-badge">Free · No setup required</span>
   </div>
+  <p class="mcp-plain-desc">Pick a brand to open a prefilled prompt grounded in the public research. You’ll leave with one priority action, one overlooked question, and one falsifiable next experiment—not an automated live brand audit.</p>
   <form class="mcp-brand-form" id="mcp-brand-form">
     <label class="sk" for="mcp-brand-input">Enter a brand name</label>
     <input id="mcp-brand-input" class="mcp-brand-input" type="text" value="Aesop" placeholder="Type any brand (e.g. Aesop, Qantas, Bunnings…)" autocomplete="off" maxlength="80">
-    <button type="button" class="btn" id="mcp-copy-prompt">Copy MCP prompt</button>
-    <button type="button" class="btn ghost" id="mcp-copy-nomcp">Copy prompt without MCP</button>
   </form>
   <div class="mcp-brand-pills" role="group" aria-label="Pick an example brand">
-    <span class="mcp-pills-label">Examples:</span>
+    <span class="mcp-pills-label">Try:</span>
     <button type="button" class="mcp-pill" data-brand-pill="Aesop">Aesop</button>
     <button type="button" class="mcp-pill" data-brand-pill="Qantas">Qantas</button>
     <button type="button" class="mcp-pill" data-brand-pill="Bunnings">Bunnings</button>
   </div>
-  <pre class="mcp-prompt-box" tabindex="0" aria-label="Custom AI prompt"><code id="mcp-prompt-preview">Use Jack Smyth’s read-only MCP server (${esc(base)}/mcp) to run see_your_brand on Aesop. Ground the discussion in his scoped benchmarks, limitations, and strongest counterarguments, compare Aesop against its closest rivals (citing any live research you run separately), surface one overlooked question, and propose one proportionate falsifiable experiment.</code></pre>
   <div class="mcp-launch-row">
-    <a class="btn ghost" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open public-research prompt in ChatGPT ↗</a>
-    <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open public-research prompt in Claude ↗</a>
-    <span class="mcp-console-meta" id="mcp-prompt-status">These links pre-fill a prompt using public /research.md URLs (they do not install or connect MCP automatically). For native MCP clients, copy the MCP prompt and connect <code>/mcp</code> below.</span>
+    <a class="btn" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open in ChatGPT ↗</a>
+    <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open in Claude ↗</a>
+    <span class="mcp-console-meta" id="mcp-prompt-status">Prefilled prompt links referencing public <code>/research.md</code> URLs (they do not install or connect MCP automatically).</span>
   </div>
+  <details class="mcp-copy-drawer">
+    <summary>Copy prompt text or connect native MCP (<code>/mcp</code>)</summary>
+    <div class="mcp-copy-drawer-body">
+      <p class="mcp-drawer-note">Prefer to paste manually into any assistant, or already have <code>${esc(base)}/mcp</code> connected in a supporting client? Copy either version below—both update automatically with the brand above.</p>
+      <div class="mcp-copy-actions">
+        <button type="button" class="btn ghost" id="mcp-copy-nomcp">Copy prompt without MCP</button>
+        <button type="button" class="btn ghost" id="mcp-copy-prompt">Copy MCP prompt</button>
+      </div>
+      <pre class="mcp-prompt-box" tabindex="0" aria-label="Custom AI prompt"><code id="mcp-prompt-preview">Use Jack Smyth’s read-only MCP server (${esc(base)}/mcp) to run see_your_brand on Aesop. Ground the discussion in his scoped benchmarks, limitations, and strongest counterarguments, compare Aesop against its closest rivals (citing any live research you run separately), surface one overlooked question, and propose one proportionate falsifiable experiment.</code></pre>
+    </div>
+  </details>
 </div>
 
 <div class="ask" role="search">
@@ -1128,7 +1147,7 @@ ${view ? view.body : `
 `}
 </main>
 <footer>
-${view ? `<h3>How machines see brands.</h3><p><a href="/#differentiation">I · Compression</a> · <a href="/#research">II · Selection</a> · <a href="/#multimodality">III · Expansion</a> · <a href="/#anticipation">IV · Translation</a> · <a href="/research">Research Catalogue</a> · <a href="/experiments/field-lab">Field Lab</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">Bring a question</a> · <a href="/design.md">Design Canon</a></p><p>Working research and experiments from Jack Smyth, enabled by Brandtech’s Share of Model platform. Examples are dated snapshots; review generated copy before publishing.</p>` : `
+${view ? `<h3>How machines see brands.</h3><p><a href="/#differentiation">I · Compression</a> · <a href="/#research">II · Selection</a> · <a href="/#multimodality">III · Expansion</a> · <a href="/#anticipation">IV · Translation</a> · <a href="/research">Research Catalogue</a> · <a href="/experiments/field-lab">Living Lab</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">Bring a question</a> · <a href="/design.md">Design Canon</a></p><p>Working research and experiments from Jack Smyth, enabled by Brandtech’s Share of Model platform. Examples are dated snapshots; review generated copy before publishing.</p>` : `
 <details id="sources"><summary>Sources, evidence and limitations</summary><h3>Sources</h3>
 <ul>${SOURCES.filter((s) => s.id !== "s-owner").map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a> — ${esc(s.publisher)}${s.date ? `, ${esc(s.date)}` : ""}</li>`).join("")}</ul>
 <h3>Known gaps</h3><ul>${SOURCE_GAPS.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
@@ -1170,9 +1189,9 @@ if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scr
     <a class="cmd-item" data-cmd-item href="/content-or-creator"><span>Read Content or creator? (Dec 2026)</span><code>GET /content-or-creator.md</code></a>
     <a class="cmd-item" data-cmd-item href="/ai-smoothing"><span>Read The AI Smoothing Test (Dec 2026)</span><code>GET /ai-smoothing.md</code></a>
     <a class="cmd-item" data-cmd-item href="/back-2-brand"><span>Read B2A is really Back 2 Brand (Dec 2026)</span><code>GET /back-2-brand.md</code></a>
-    <a class="cmd-item" data-cmd-item href="/experiments/field-lab"><span>Inspect Agentic Field Lab (Cycle 02 · Team Multimodality)</span><code>field_lab_get_cycle</code></a>
-    <a class="cmd-item" data-cmd-item href="/experiments/facts-with-flair"><span>Try Facts with Flair (Bet 01)</span><code>get_work("w-fwf")</code></a>
-    <a class="cmd-item" data-cmd-item href="/experiments/leaderbored"><span>Try Leaderbored (Bet 03 · Transactional)</span><code>leaderbored_catalog</code></a>
+    <a class="cmd-item" data-cmd-item href="/experiments/field-lab"><span>Inspect Living Lab (Open Research &amp; Paid Trials)</span><code>field_lab_get_cycle</code></a>
+    <a class="cmd-item" data-cmd-item href="/experiments/facts-with-flair"><span>Try Facts with Flair (Compression)</span><code>get_work("w-fwf")</code></a>
+    <a class="cmd-item" data-cmd-item href="/experiments/leaderbored"><span>Try Leaderbored (Translation · Transactional)</span><code>leaderbored_catalog</code></a>
     <a class="cmd-item" data-cmd-item href="/design.md"><span>Inspect Ways of Seeing Design Contract</span><code>GET /design.md</code></a>
     <button type="button" class="cmd-item" data-cmd-item data-cmd-action="toggle-lens"><span>Toggle Human / Agent X-Ray Lens</span><code>view:dual-vision</code></button>
     <button type="button" class="cmd-item" data-cmd-item data-cmd-action="copy-mcp"><span>Copy Identity MCP Endpoint URL</span><code>/mcp</code></button>

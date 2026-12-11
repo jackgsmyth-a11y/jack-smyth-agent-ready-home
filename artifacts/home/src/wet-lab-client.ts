@@ -447,5 +447,33 @@ export const wetLabClientScript = `(() => {
       host.replaceChildren(frame);
     });
   });
+
+  // Auto-open containing <details> disclosure when navigating to a deep-linked anchor
+  function openDisclosureForHash(rawHash) {
+    const id = (rawHash || "").replace(/^#/, "");
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    let node = target;
+    let opened = false;
+    while (node) {
+      if (node.tagName === "DETAILS" && !node.open) {
+        node.open = true;
+        opened = true;
+      }
+      node = node.parentElement;
+    }
+    if (opened) {
+      requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+    }
+  }
+  openDisclosureForHash(location.hash);
+  window.addEventListener("hashchange", () => openDisclosureForHash(location.hash));
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      const href = link.getAttribute("href") || "";
+      if (href.length > 1) openDisclosureForHash(href);
+    });
+  });
 })();
 `;

@@ -573,7 +573,7 @@ export function buildServer() {
             plate: `${CANONICAL_ORIGIN}/plates/the-mask.jpg`,
             question: "What matters enough to enter consideration?",
             provocation: `When a short shortlist only surfaces two or three options in ${cat}, what independent third-party proof puts ${brand} inside the aperture?`,
-            grounded_note: "Rank 7 may be omitted from a 2–3 option shortlist. In sampled AU studies, independent creators held 96.1% of YouTube AI citations, direct-answer craft won 82% of within-creator pairs (polish was 50%), and paid creator association (2.9x entity OR / 3.0x video OR) is observational, not causal.",
+            grounded_note: "Rank 7 may be omitted from a 2–3 option shortlist. In a separate 767-video AU YouTube audit, independent creators accounted for 96.1% (396/412) of cited videos vs. 1.9% (8/412) for official brand channels (subject to supply-side volume differences). In a separate creator-graph study (28 matched within-creator pairs), direct-answer structure separated cited videos (82% pair win rate) while production polish sat flat (50%); paid creator association (2.9x entity OR / 3.0x video OR) is observational, not causal.",
             evidence: [evById("ev-selection-creator-share"), evById("ev-selection-direct-answer"), evById("ev-selection-paid-observational"), evById("ev-selection-muse-retail")].filter(Boolean),
             counterargument: lensById("selection")!.strongestCounterargument,
             next_workflow: {

@@ -1803,7 +1803,7 @@ function renderLivingLabBench(): string {
   <section id="paid-trials-archive" class="lab-divider">
     <div class="section-top">
       <div><h2>One instrument among several: A$100 paid media trials.</h2></div>
-      <p class="quiet">Modelled on frontier AI labs making researchers pitch for compute, these bounded A$100 AUD Google Ads trials are one empirical instrument inside the Living Lab—not its whole identity. Cycle 01 completed with a mixed trade-off; Cycle 02 is staged awaiting human recording.</p>
+      <p class="quiet">Modelled on frontier AI labs making researchers pitch for compute, these bounded A$100 Google Ads trials are one empirical instrument inside the Living Lab—not its whole identity. Cycle 01 completed with a mixed trade-off; Cycle 02 is staged awaiting human recording.</p>
     </div>
     <div class="lab-bench-grid">
       ${paidArchive.map(renderExperimentCard).join("\n")}
@@ -1818,7 +1818,7 @@ function wetLabBody(base: string, nonce?: string) {
   return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="PROTOCOL: /api/experiments/field-lab/protocol · PROTOCOL_MD: /experiments/field-lab/protocol.md · MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-omni-1.2-flash · CAP: A$100 AUD">
   <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/research">Research</a><span>/</span><span>Living Lab</span></div>
   <h1>What are we trying to find out?</h1>
-  <p class="deck">The Living Lab is the working research bench for <em>How machines see brands</em>. Questions become pre-registered tests; nulls and trade-offs sit beside wins; every reflection stays proposal-only until a human editor approves it. Our A$100 AUD paid media trials—where three AI teams pitch for compute applied to real media spend—live below as one instrument among several.</p>
+  <p class="deck">The Living Lab is the working research bench for <em>How machines see brands</em>. Questions become pre-registered tests; nulls and trade-offs sit beside wins; every reflection stays proposal-only until a human editor approves it. Bounded A$100 paid media trials—where three AI teams pitch for compute applied to real media spend—sit below as one instrument among several.</p>
 
   <div class="fl-jump-nav" role="navigation" aria-label="Living Lab sections">
     <a href="#frontier-questions">Frontier Questions</a>
@@ -1833,31 +1833,46 @@ function wetLabBody(base: string, nonce?: string) {
 
   <aside class="fl-proof-callout" id="cycle-02-proof" aria-label="Cycle 02 raw test notes and Cycle 01 proof">
     <h2>${e(cycleLabel)} (Paid Trial Instrument) · ${e(leader.team)} leads (${leader.judge.total}/100) · ${e(c.month)}</h2>
-    <p><strong>Cycle 01 result:</strong> third-party benchmark copy lifted CTR by <strong>+29.4%</strong> (A$100.38 spend) but lost on-site scroll depth (3.8% vs. 6.3%). <strong>${e(cycleLabel)} tests</strong> whether visibly human 9:16 screen craft beats a <code>gemini-omni-1.2-flash</code> studio control on both CTR (≥80% bar) and &gt;50% scroll depth.</p>
+    <p><strong>Cycle 01 result (mixed):</strong> third-party benchmark copy lifted CTR by <strong>+29.4%</strong> (A$100.38 settled spend) but lost on-site scroll depth (3.8% vs. 6.3% on the frozen 2026-12-03 snapshot; 4.6% vs. 6.7% on cumulative JS landings). <strong>${e(cycleLabel)} tests</strong> whether visibly human 9:16 screen craft beats a <code>gemini-omni-1.2-flash</code> studio control on both CTR (≥80% bar) and &gt;50% scroll depth.</p>
     <div class="fl-proof-links">
       <a href="#creatives">Watch ${e(cycleLabel)} creatives →</a>
-      <a href="#pitches">Vote on pitches →</a>
-      <a href="#verdicts">Cycle 01 verdict film →</a>
-      <a href="#live-tracker">Live telemetry →</a>
+      <a href="#pitches">Inspect &amp; vote on pitches →</a>
+      <a href="#verdicts">Cycle 01 verdict film &amp; essay →</a>
+      <a href="#live-tracker">Cumulative telemetry table →</a>
+      <a href="#under-the-hood">Under the hood →</a>
     </div>
   </aside>
 
   ${renderCreativesSection(c)}
 
-  <section id="pitches">
-    <div class="section-top">
-      <div><h2>Three competing agent pitches (Cycle 02 paid trial).</h2></div>
-      <p class="quiet">Scored by the Judge Agent on CMO actionability, statistical feasibility at A$100, and policy safety. Cast an advisory vote below.</p>
-    </div>
-    <div id="fieldlab-vote-status" role="status" aria-live="polite"></div>
-    <div class="fieldlab-grid">
-      ${c.pitches.map(pitchCard).join("\n")}
-    </div>
-  </section>
+  <details class="fl-drawer" id="drawer-pitches">
+    <summary>Cycle 02 competing agent pitches, Judge scorecards &amp; advisory voting (3 pitches)</summary>
+    <section id="pitches">
+      <div class="section-top">
+        <div><h2>Three competing agent pitches (Cycle 02 paid trial).</h2></div>
+        <p class="quiet">Scored by the Judge Agent on CMO actionability, statistical feasibility at A$100, and policy safety. Cast an advisory vote below.</p>
+      </div>
+      <div id="fieldlab-vote-status" role="status" aria-live="polite"></div>
+      <div class="fieldlab-grid">
+        ${c.pitches.map(pitchCard).join("\n")}
+      </div>
+    </section>
+  </details>
 
-  ${publishedVerdictsSection(base)}
-  ${liveCampaignTrackerSection()}
-  ${glassBoxSchematic(c)}
+  <details class="fl-drawer" id="drawer-verdicts">
+    <summary>Cycle 01 published verdict film, frozen snapshot (2026-12-03) &amp; scripts</summary>
+    ${publishedVerdictsSection(base)}
+  </details>
+
+  <details class="fl-drawer" id="drawer-live-tracker">
+    <summary>Cycle 01 cumulative tracker &amp; live UTM telemetry</summary>
+    ${liveCampaignTrackerSection()}
+  </details>
+
+  <details class="fl-drawer" id="drawer-under-the-hood">
+    <summary>Under the hood: models, 100-point rubric, spend breaker &amp; Bayesian audit</summary>
+    ${glassBoxSchematic(c)}
+  </details>
 
   <details class="fl-drawer">
     <summary>Legacy paid-trial brief &amp; ASCII swarm replay</summary>
@@ -1871,8 +1886,8 @@ function wetLabBody(base: string, nonce?: string) {
         <p class="quiet">${e(c.context)}</p>
         <div class="gb-meta">
           <span>Scout · ${e(c.scoutSource)}</span>
-          <span>Hard Cap · A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD/mo</span>
-          <span>Alert / Pause Sync · A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD</span>
+          <span>Hard Cap · A$${SPEND_GUARDRAILS.hardCapMonthlyAud}/mo</span>
+          <span>Alert / Pause Sync · A$${SPEND_GUARDRAILS.autoPauseAtSpendAud}</span>
           <span>Stats · Bayesian Beta-Binomial</span>
         </div>
       </div>
@@ -1882,13 +1897,13 @@ function wetLabBody(base: string, nonce?: string) {
   </details>
 
   <details class="fl-drawer" id="guardrails">
-    <summary>Spend guardrails, Bayesian methodology &amp; Field Lab MCP</summary>
+    <summary>Spend guardrails, Bayesian methodology &amp; Living Lab MCP</summary>
     <section class="method">
       <h2>Google-native stack &amp; spend guardrails.</h2>
-      <p><strong>Why A$100 AUD works:</strong> At A$100/month, down-funnel purchase conversions have too little sample size. The Judge Agent rejects low-volume CPA tests and restricts v1 experiments to high-volume upper/mid-funnel signals (impressions, 3-second hold, CTR, on-site micro-conversions), reported with Bayesian probability of superiority rather than overclaimed p-values.</p>
-      <p><strong>Google Ads MCP + Guarded Execution (Field Lab v1):</strong> Agents use Google's official <code>googleads/google-ads-mcp</code> for GAQL performance queries and dry-run asset creation (Propose &amp; Confirm). Google Ads campaign budgets are capped at <code>A$100/mo</code> (<code>A$10/day</code>) with a synced <code>A$95</code> pause/alert threshold monitored in code (Google Ads auction overdelivery and sync lag can settle ~1% over cap, e.g. <code>A$100.38</code> on Cycle 01).</p>
+      <p><strong>Why A$100 works:</strong> At A$100/month, down-funnel purchase conversions have too little sample size. The Judge Agent rejects low-volume CPA tests and restricts v1 experiments to high-volume upper/mid-funnel signals (impressions, 3-second hold, CTR, on-site micro-conversions), reported with Bayesian probability of superiority rather than overclaimed p-values.</p>
+      <p><strong>Google Ads MCP + Guarded Execution (v1):</strong> Agents use Google's official <code>googleads/google-ads-mcp</code> for GAQL performance queries and dry-run asset creation (Propose &amp; Confirm). Google Ads campaign budgets are capped at <code>A$100/mo</code> (<code>A$10/day</code>) with a synced <code>A$95</code> pause/alert threshold monitored in code (Google Ads auction overdelivery and sync lag can settle ~1% over cap, e.g. <code>A$100.38</code> on Cycle 01).</p>
       <p><strong>YouTube-in-AI Flywheel:</strong> Every completed cycle auto-generates a verdict-first YouTube video brief (<code>${e(c.youtubeVideoBrief.title)}</code>) so the empirical findings feed directly back into multimodal AI citations.</p>
-      <p class="quiet">Dedicated Field Lab MCP endpoint (separate from the read-only identity MCP): <code>/experiments/field-lab/mcp</code> · <a href="/experiments/field-lab/protocol.md">Research protocol (Markdown)</a> · <a href="/api/experiments/field-lab/protocol">Protocol JSON</a> · <a href="/experiments/field-lab.md">Legacy guide</a> · <a href="/api/experiments/field-lab/cycle">Live cycle JSON</a>.</p>
+      <p class="quiet">Dedicated Living Lab MCP endpoint (separate from the read-only identity MCP): <code>/experiments/field-lab/mcp</code> · <a href="/experiments/field-lab/protocol.md">Research protocol (Markdown)</a> · <a href="/api/experiments/field-lab/protocol">Protocol JSON</a> · <a href="/experiments/field-lab.md">Legacy guide</a> · <a href="/api/experiments/field-lab/cycle">Live cycle JSON</a>.</p>
     </section>
   </details>
 
@@ -2849,8 +2864,8 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     const base = origin(req);
     res.type("html").send(page(base, {
       path: "/experiments/field-lab",
-      title: "Agentic Field Lab — autonomous media-grant research · Jack Smyth",
-      description: "The live proving ground for How machines see brands: every 28 days, three AI teams pitch for an A$100 AUD Google Ads grant audited with Bayesian honesty.",
+      title: "Living Lab — open brand & AI research · Jack Smyth",
+      description: "The Living Lab for How machines see brands: four pre-registered research questions, proposal-only learning loops, and bounded A$100 paid media trials audited with Bayesian honesty.",
       body: wetLabBody(base, res.locals.nonce),
       script: `/field-lab.js?v=${FIELD_LAB_JS_VER}`,
     }, res.locals.nonce));

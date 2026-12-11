@@ -35,7 +35,7 @@ function highlight(text: string, highlights: { phrase: string }[]) {
   return out + e(text.slice(cursor));
 }
 const provider = `<a href="https://springboards.ai/models/flint-alpha" rel="noopener">Flint from Springboards</a>`;
-const breadcrumb = (bet: string, name: string) => `<div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#${bet}">${bet[0].toUpperCase() + bet.slice(1)}</a><span>/</span><span>${name}</span></div>`;
+const breadcrumb = (anchor: string, label: string, name: string) => `<div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#${anchor}">${label}</a><span>/</span><span>${name}</span></div>`;
 function comparison(example: typeof flair.examples[number]) {
   return `<div class="section-top"><h3 id="example-title">${e(example.productName)}</h3><span class="quiet">${e(example.retailer)} · checked ${e(example.sourceCheckedAt)}</span></div>
   <div class="split"><article class="surface"><div class="flair-col-label">The source</div><p class="source-copy" id="source-copy">${e(example.sourceExcerpt)}</p><a id="source-link" class="quiet" href="${e(example.sourceUrl)}" rel="noopener">Open the retailer source ↗</a></article>
@@ -47,6 +47,7 @@ function categoryView(category: typeof categories[number]) {
 }
 export function experimentMarkdown(id: string, base: string) {
   const exp = EXPERIMENTS.find(x => x.id === id)!;
+  const lensLabel = id === "facts-with-flair" ? "Compression" : "Translation";
   const modelLine = id === "leaderbored"
     ? "Powered natively on Google Cloud with Gemini (gemini-2.5-flash) and Stripe."
     : "Powered by Flint from Springboards: https://springboards.ai/models/flint-alpha";
@@ -55,6 +56,7 @@ export function experimentMarkdown(id: string, base: string) {
     "",
     `# ${exp.title}`,
     "",
+    `Lens: ${lensLabel}`,
     `Bet: ${exp.bet}`,
     `Canonical experience: ${base}${exp.path}`,
     "",
@@ -83,16 +85,16 @@ export function experimentMarkdown(id: string, base: string) {
 }
 function flairBody(selected?: string) {
   const example = flair.examples.find(x => x.id === selected) || flair.examples[0];
-  return `<div class="experiment" data-experiment="facts-with-flair" data-agent-spec="EXPERIMENT: Facts with Flair (Bet 01 Differentiation) · DATA: /api/experiments/facts-with-flair/examples">
-  ${breadcrumb("differentiation", "Facts with Flair")}
+  return `<div class="experiment" data-experiment="facts-with-flair" data-agent-spec="EXPERIMENT: Facts with Flair (Compression · legacy Bet 01) · DATA: /api/experiments/facts-with-flair/examples">
+  ${breadcrumb("differentiation", "Compression", "Facts with Flair")}
   <h1>Facts with flair.</h1><p class="deck">Same product. Same specs. A clearer reason to choose.</p>
   <div class="bet-head-plate">
-    <div class="context"><p>A practical test of differentiation: help a shopping agent see a buying decision, not another list of interchangeable features.</p><small>Every rewrite stays locked to the exact specifications from the retailer source.</small></div>
+    <div class="context"><p>A practical test of compression and distinction: help a shopping agent see a concrete buying decision, not another list of interchangeable features.</p><small>Every rewrite stays locked to the exact specifications from the retailer source.</small></div>
     <figure class="js-plate">
       <div class="js-plate-frame">
         <img src="/plates/the-stack.jpg" alt="Overexposed halftone layers stacked into one muddy grey centroid with one razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" decoding="async">
       </div>
-      <figcaption><span><strong>Plate I · The Stack</strong> — Differentiation is misregistration.</span><span>Bet 01</span></figcaption>
+      <figcaption><span><strong>Plate I · The Stack</strong> — What survives compression.</span><span>Compression</span></figcaption>
     </figure>
   </div>
   <section id="compare"><div class="section-top"><div><h2>A product, reframed.</h2></div><p class="quiet">Eight Australian retailer examples. See the source, the rewrite and exactly what changed before trying your own.</p></div>
@@ -105,19 +107,19 @@ function flairBody(selected?: string) {
   <div id="flair-output" hidden></div></section>
   <section class="method" id="method"><h2>The method is part of the point.</h2><p>The examples are dated source snapshots, not live prices or stock. Flint drafted; editorial refinement and a separate Flint review improved the framing. No retailer endorsement, market-uniqueness proof or ranking uplift is implied.</p><p>Live runs preserve exact source values and return specifications, narrative, three “Why this one” lines, agent-readable attributes and six QA gates. A failed gate stays visible. Automated QA checks the extracted source; it is not independent verification. Page reads and generated output are not persisted by this core app.</p><p>The experiment runs here; the existing Facts with Flair service handles page extraction, model calls and signed snapshots. ${provider} provides the generative model. <a href="https://openai.com/index/chatgpt-shopping-research">Shopping research</a> and <a href="https://arxiv.org/html/2511.22978">ShoppingComp</a> inform the emphasis on explicit, comparable facts, not a claim that a phrasing change causes better rankings.</p></section>
   <details class="agent-box"><summary>Use this experiment with your agent</summary><p class="quiet">The identity MCP's <code>get_work</code> tool, id <code>w-fwf</code>, explains the experiment. The <a href="/experiments/facts-with-flair.md">Markdown guide</a> and <a href="/api/experiments/facts-with-flair/examples">example data</a> expose exactly the same source-backed comparisons.</p></details>
-  <div class="next"><div><a href="/#differentiation">Why differentiation matters →</a></div><div><a href="/#multimodality">Now make it understood →</a></div></div></div>`;
+  <div class="next"><div><a href="/#differentiation">Why compression matters →</a></div><div><a href="/#multimodality">Explore Expansion →</a></div></div></div>`;
 }
 function leaderBody(selected?: string) {
   const category = categories.find(x => x.id === selected) || categories.find(x => x.id === "beauty") || categories[0];
-  return `<div class="experiment" data-experiment="leaderbored" data-agent-spec="EXPERIMENT: Leaderbored (Bet 03 Anticipation) · TRANSACTIONAL MCP: /experiments/leaderbored/mcp">${breadcrumb("anticipation", "Leaderbored")}
+  return `<div class="experiment" data-experiment="leaderbored" data-agent-spec="EXPERIMENT: Leaderbored (Translation · legacy Bet 03) · TRANSACTIONAL MCP: /experiments/leaderbored/mcp">${breadcrumb("anticipation", "Translation", "Leaderbored")}
   <h1>An agency for agents.</h1><p class="deck">Leaderbored gives a creative agent somewhere to buy an idea, not just another answer to a prompt.</p>
   <div class="bet-head-plate">
-    <div class="context"><p>Anticipation is useful delegation, not permissionless autonomy. The human still approves the spend.</p><small>Category browsing is free; every saved idea costs A$0.10 (1 credit) with explicit human sign-off.</small></div>
+    <div class="context"><p>Translation from human desire to action requires useful delegation, not permissionless autonomy. The human still approves the spend.</p><small>Category browsing is free; every saved idea costs A$0.10 (1 credit) with explicit human sign-off.</small></div>
     <figure class="js-plate">
       <div class="js-plate-frame">
         <img src="/plates/the-fan.jpg" alt="Riveted printer's swatch-fan of heavy grey cliché strips clustered tightly together with one crisp Signal-Vermilion slip pulled upward in cobalt brackets." width="1080" height="810" decoding="async">
       </div>
-      <figcaption><span><strong>Plate IV · The Fan</strong> — Pulling one divergent slip out of the cliché cluster.</span><span>Bet 03</span></figcaption>
+      <figcaption><span><strong>Plate IV · The Fan</strong> — Pulling one distinct slip clear of category habit.</span><span>Translation</span></figcaption>
     </figure>
   </div>
   <section id="categories"><div class="section-top"><div><h2>Know the category. Then try something different.</h2></div><p class="quiet">Browse the sample reference themes first. They supply a starting point for divergence, not proof of what the market is doing.</p></div>
@@ -128,7 +130,7 @@ function leaderBody(selected?: string) {
   <div class="surface"><h3>Your private credit receipt</h3><label class="field" for="receipt">Restore a receipt, or use the checkout created here</label><input id="receipt" type="password" autocomplete="off" spellcheck="false" maxlength="250" placeholder="Private checkout receipt"><div class="actions"><button id="verify-pack" class="secondary" type="button">Verify credits</button><button id="copy-receipt" class="secondary" type="button">Back up receipt</button></div><div id="credit-status" role="status" aria-live="polite"></div><p class="fine">A receipt is a bearer credential. It stays only in this page's memory, never in URLs, local storage or this site's database. Keep a private backup before leaving.</p></div></div>
   <div class="js-gate"><h3 id="claim-category">One idea for ${e(category.name)}</h3><p class="quiet">Choose a category above, verify your credits, then explicitly approve using one. No automatic generation happens when you browse or pay.</p><div class="js-gate-cost">Spend gate · <strong>A$0.10 / credit</strong> · explicit human approval required</div><label class="check"><input id="approve-credit" type="checkbox"><span>I approve using one credit (A$0.10) to generate and save one idea for the selected category.</span></label><div class="actions"><button id="claim-idea" type="button" disabled>Approve &amp; spend 1 credit (A$0.10)</button><button id="load-history" class="secondary" type="button">My saved ideas</button></div><p class="fine">If you reload during generation, restore your receipt and check My saved ideas before starting a new claim. This page does not persist receipts or pending request IDs.</p><div id="idea-status" role="status" aria-live="polite"></div><div id="idea-output"></div></div></section>
   <section class="method" id="for-agents"><h2>The agent gets a real interface.</h2><p>Category discovery is free. Payment and credit use require the human's approval. The transactional MCP is deliberately separate from Jack's read-only identity MCP, so asking for his thinking can never accidentally buy an idea.</p><pre tabindex="0" aria-label="Leaderbored transactional MCP endpoint"><code>/experiments/leaderbored/mcp</code></pre><p><a href="/experiments/leaderbored.md">Read the agent guide</a> · <a href="/#mcp">Use Jack's thinking first</a></p><p>Balances, purchased ideas, Stripe payment verification and idempotent claims run natively on Google Cloud (Cloud Run + Firestore); purchase history is never publicly exposed.</p></section>
-  <div class="next"><div><a href="/#anticipation">Why anticipation matters →</a></div><div><a href="/experiments/facts-with-flair">Try Facts with Flair →</a></div></div></div>`;
+  <div class="next"><div><a href="/#anticipation">Why translation matters →</a></div><div><a href="/experiments/facts-with-flair">Try Facts with Flair →</a></div></div></div>`;
 }
 
 const token = z.string().min(8).max(230000);
@@ -238,8 +240,9 @@ export function registerExperiments(app: Express, origin: (r: Request) => string
       if (req.accepts(["html", "text/markdown"]) === "text/markdown") { res.type("text/markdown").send(experimentMarkdown(exp.id, origin(req))); return; }
       const nonce = res.locals.nonce as string;
       const body = exp.id === "facts-with-flair" ? flairBody(String(req.query.example || "")) : leaderBody(String(req.query.category || ""));
+      const lensTitle = exp.id === "facts-with-flair" ? "Compression" : "Translation";
       res.type("html").send(page(origin(req), {
-        path: exp.path, title: `${exp.title} — ${exp.bet} in practice · Jack Smyth`,
+        path: exp.path, title: `${exp.title} — ${lensTitle} in practice · Jack Smyth`,
         description: exp.question,
         body,
         script: "/experiments.js",

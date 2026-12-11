@@ -43,7 +43,7 @@ const HUMAN_HEADLINES: Record<string, string> = {
   "ev-expansion-spoken-tradeoffs": "Spoken trade-offs separate cited videos by the same creator (pilot)",
   "ev-expansion-visual-null": "Null finding: visual B-roll and overlays showed no citation separation at pilot size",
   "ev-expansion-brxnd-video": "One multimodal model extracted charts and visual gags absent from video metadata",
-  "ev-translation-profound-named": "External reported US finding: named-brand mentions show far higher click-through (unverified here)",
+  "ev-translation-profound-named": "External reported US finding: higher agent selection win rate when a brand is named (untested in AU)",
   "ev-legacy-b2a-conversion": "External reported US finding: AI-referred retail sessions converted higher (unverified here)",
 };
 

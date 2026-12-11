@@ -277,7 +277,8 @@ export const homeClientScript = String.raw`(() => {
   if (brandForm) {
     brandForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (copyPromptBtn) copyPromptBtn.click();
+      syncPrompt(brandInput ? brandInput.value : "Aesop");
+      if (openChatGpt) openChatGpt.focus();
     });
   }
   brandPills.forEach((pill) => {
