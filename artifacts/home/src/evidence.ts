@@ -463,7 +463,7 @@ export const EVIDENCE: EvidenceObject[] = [
     epistemic_status: "OBSERVED",
     provenance: "brandtech-enabled",
     provenance_note: "Brandtech Field Lab Inside the Frame audio-vs-vision pilot (Dec 2026).",
-    statement: "In a 16-pair clean long-form Travel and Auto within-creator pilot (transcribed via openai/whisper-large-v3-turbo), spoken comparison cues ('versus', 'compared to', 'worth it', 'pros and cons') ran 2.3x higher in cited videos (0.30/min vs. 0.13/min; 80% non-tied pair win rate, sign test p = 0.035; full 20 pairs: 84% win, p = 0.004).",
+    statement: "In a 16-pair clean long-form Travel and Auto within-creator pilot (transcribed via openai/whisper-large-v3-turbo), spoken comparison cues ('versus', 'compared to', 'worth it', 'pros and cons') appeared roughly 2.3 times as often in cited videos (0.30 vs. 0.13 per minute; 80% non-tied pair win rate, sign test p = 0.035; full 20 pairs: 84% win, p = 0.004).",
     metric: "Spoken comparison cue rate per minute and paired sign test win rate",
     value: "2.3x rate (0.30/min vs. 0.13/min; 80% win, p = 0.035)",
     denominator_and_sample: "16 clean long-form matched within-creator pairs (32 videos >= 3 min; 20 total pairs / 40 videos in Travel & Auto)",

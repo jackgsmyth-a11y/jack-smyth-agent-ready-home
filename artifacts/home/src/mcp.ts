@@ -590,7 +590,7 @@ export function buildServer() {
             plate: `${CANONICAL_ORIGIN}/plates/the-strip.jpg`,
             question: "What else becomes visible when machines watch and listen?",
             provocation: `If a multimodal model watched ${brand}'s best video without the description, what spoken trade-offs or visual proof would it actually extract?`,
-            grounded_note: "Different multimodal models attend to different cues. Spoken comparison language ran 2.3x higher in cited long-form videos (16-pair AU pilot), while visual B-roll/overlays showed no separation at pilot sample size.",
+            grounded_note: "Different multimodal models attend to different cues. Spoken comparison language appeared roughly 2.3 times as often in cited long-form videos (0.30 vs. 0.13 per minute; 16-pair AU pilot), while visual B-roll/overlays showed no separation at pilot sample size.",
             evidence: [evById("ev-expansion-spoken-tradeoffs"), evById("ev-expansion-visual-null"), evById("ev-expansion-brxnd-video")].filter(Boolean),
             counterargument: lensById("expansion")!.strongestCounterargument,
             next_workflow: {

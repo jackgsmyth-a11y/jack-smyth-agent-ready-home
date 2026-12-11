@@ -44,7 +44,7 @@ const HUMAN_HEADLINES: Record<string, string> = {
   "ev-expansion-visual-null": "Null finding: visual B-roll and overlays showed no citation separation at pilot size",
   "ev-expansion-brxnd-video": "One multimodal model extracted charts and visual gags absent from video metadata",
   "ev-translation-profound-named": "External reported US finding: higher agent selection win rate when a brand is named (untested in AU)",
-  "ev-legacy-b2a-conversion": "External reported US finding: AI-referred retail sessions converted higher (unverified here)",
+  "ev-legacy-b2a-conversion": "Historical reported figure (The Drum, June 2025): browsing-agent conversion lift and 2026 agent forecast (unverified denominator)",
 };
 
 function renderEvidenceHeadline(ev: EvidenceObject): string {

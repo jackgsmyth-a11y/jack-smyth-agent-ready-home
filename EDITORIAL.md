@@ -100,6 +100,8 @@ Flag and rewrite on sight:
 - **2026-12-03 (`ai-smoothing`):** Never publish raw HBR crimson/white charts on `jacksmyth.fyi`; always restyle exhibits to `artifacts/home/scripts/exhibits/style.json` before publishing.
 - **2026-12-03 (`ai-smoothing`):** Cross-check prose cadence against Jack's latest published LinkedIn/site voice before first review.
 - **2026-12-10 (fresh-eyes EIC pass):** Lead each homepage lens with one unexpected concrete finding and its human consequence—never a wall of stats. Keep lexical absence distinct from semantic loss, odds ratios distinct from probability/causality, external US findings distinct from Australian observations, and frozen verdicts distinct from cumulative trackers.
+- **2026-12-10 (final EIC line-edit gate):** Editorial North Star / internal brief language (such as `"the sandwich makes the complex familiar; the film makes the familiar strange"`) is coaching guidance for how Jack writes, never reader-facing copy pasted into public prose or metadata.
+- **2026-12-10 (final EIC line-edit gate):** *"Evidence in the notes, insight in the essay"* — lead public chapters with meaningful human implications and a single clear finding, moving full sample denominators, sub-scores, and technical caveats into supporting Method drawers and canonical `/research` records without losing uncertainty or HTML/Markdown/JSON/MCP semantic parity.
 
 ---
 

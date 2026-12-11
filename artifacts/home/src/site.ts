@@ -86,7 +86,7 @@ function renderHomeMultimodalitySpotlight() {
             <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="lazy" decoding="async">
           </a>
           <div class="js-screening-bar">
-            <span>BRXND LA 2025 · 11:22 · Zero third-party embeds</span>
+            <span>BRXND LA 2025 · 11:22</span>
             <a href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener">Watch full talk ↗</a>
           </div>
         </div>
@@ -800,15 +800,15 @@ ${view ? view.body : `
         <div class="js-scrubber-head">
           <h3>Watch distinctive detail give way to category shorthand.</h3>
         </div>
-        <p class="illustrative-note"><strong>Illustrative toy, not a live model:</strong> the study found 72% lexical absence across sampled answers; dragging below simply demonstrates how specific wine copy flattens into category shorthand.</p>
+        <p class="illustrative-note"><strong>Illustrative sketch, not a live model:</strong> our study found 72% lexical absence across sampled answers; the slider starts at 72% simply to illustrate how specific wine copy flattens into category shorthand.</p>
         <span class="js-scrubber-metric" data-scrubber-metric aria-live="polite">Illustrative slider: 72% · 4 of 5 distinctive phrases flattened</span>
         <div class="js-scrubber-readout" data-scrubber-readout aria-live="polite">
           <span class="tok-smoothed">Quality</span> <span class="tok-smoothed">red wine</span> <span class="tok-smoothed">crafted with care</span> <span class="tok-smoothed">with a smooth, balanced finish</span> <span class="tok-distinct">bottled unfined by three sisters in Marananga.</span>
         </div>
         <div class="js-scrubber-control">
-          <label class="js-scrubber-hint" for="smoothing-scrubber">Drag the vermilion pin to test compression (0% original → 100% shorthand)</label>
+          <label class="js-scrubber-hint" for="smoothing-scrubber">Drag to see which details survive.</label>
           <input id="smoothing-scrubber" class="js-scrubber-range" type="range" min="0" max="100" value="72" step="1" data-scrubber-range>
-          <div class="js-scrubber-labels"><span>0% · Original copy</span><span>72% · Study benchmark</span><span>100% · Shorthand</span></div>
+          <div class="js-scrubber-labels"><span>0% · Original copy</span><span>100% · Shorthand</span></div>
         </div>
         <div class="spotlight-foot">
           <a class="btn" href="/ai-smoothing">Read The AI Smoothing Test →</a>
@@ -827,8 +827,10 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p>When a model narrows a category to two or three options, it rarely takes a brand’s own word for it. In our recent Australian audit of <strong>767 YouTube videos</strong> across 7 brands and 6 categories, independent creators accounted for <strong>96.1%</strong> of the 412 videos cited by AI (396 videos), while official brand channels accounted for just <strong>1.9%</strong> (8 videos). Independent creators also publish far more videos than brand channels—a real supply-side confound—yet the practical reality for a marketer is blunt: if your case only lives on your own website, you are hoping a machine trusts your brochure over an independent witness.</p>
-    <p>In a separate Australian creator-graph study (<strong>2,409</strong> AI-cited videos across 38 anonymised brands), we held the creator constant across <strong>28 matched observational pairs</strong>: <strong>direct-answer structure</strong> won <strong>82%</strong> of pairs, while <strong>production polish and audio-visual clarity</strong> sat at a <strong>50%</strong> pair win rate on its own rubric (78.8% vs. 77.8%). And being mentioned in the background is no guarantee of making the cut: in a dated 2025 Share of Model airline sample I showed at BRXND LA, Delta Airlines appeared in <strong>91%</strong> of responses yet averaged <strong>rank 7</strong>—effectively invisible whenever a buyer only sees two or three options.</p>
+    <p>Of the 412 YouTube videos cited by AI in our recent Australian study, just eight came from official brand channels.</p>
+    <p class="essay-beat">Perhaps the most useful thing a brand can say is something worth having someone else say.</p>
+    <p>Independent creators publish far more videos than official brand channels, so that split reflects supply as well as selection—it is citation composition, not proof that models prefer or reward creators. Yet in a separate set of 28 matched pairs from the same creators, cited videos more often scored higher for direct-answer structure (<strong>82%</strong>), while production polish did not distinguish them (<strong>50%</strong> pair wins on its own rubric).</p>
+    <p>Being mentioned in the background is no guarantee of making a short list either: in a dated 2025 airline sample I showed at BRXND LA, Delta Airlines appeared in <strong>91%</strong> of answers yet averaged <strong>rank 7</strong>—easy to miss whenever a buyer only sees two or three options.</p>
     <p class="essay-bridge">So far, machine mediation looks mostly like a filter—compressing language and tightening shortlists. What changed my mind was testing what happens when a model stops reading text and starts listening to—and watching—video.</p>
     <details class="method-note">
       <summary>Method, secondary measures &amp; caveats (767-video audit · 2,409 creator graph · Meta Muse)</summary>
@@ -883,8 +885,9 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p>To test what actually drives AI retrieval inside video—not just what a model is capable of seeing in a demo—we split spoken audio from visual keyframes across <strong>16 matched long-form Australian Travel and Auto video pairs</strong> (same creator, cited vs. uncited, both uploads three minutes or longer). Spoken comparison language (“versus”, “compared to”, “worth it”, “pros and cons”) ran at <strong>0.30 cues per minute vs. 0.13 per minute</strong> (<strong>2.3×</strong> higher, winning <strong>80%</strong> of non-tied pairs), while <strong>visual B-roll, brand visibility, and on-screen spec overlays showed no separation at pilot sample size</strong>.</p>
-    <p>That null is the point: multimodal capability does not establish live retrieval impact. Yet the capability itself is what changed my own thinking. Earlier, when I was still framing this shift as two separate audiences or a funhouse mirror, I passed an 11-minute recording of my 2025 BRXND LA talk into Gemini with only an 11-word YouTube description—and watched it pull an on-screen chart and critique a Bud Light leaf-blower visual gag directly from the frames. Together with a small thought experiment asking AI critics to review 1888’s <em>Roundhay Garden Scene</em> (<a href="https://www.linkedin.com/pulse/slop-seminal-different-pov-ai-video-jack-smyth-mcare/" rel="noopener"><em>Slop or seminal?</em> ↗</a>), it shifted how I see the whole field: if a sandwich makes the complex familiar, film makes the familiar strange—and marketing still has one human audience, increasingly mediated by a new membrane rather than a second separate buyer.</p>
+    <p class="essay-beat">Machines can increasingly watch video. But does that mean what they see influences what they recommend?</p>
+    <p>In a small study of Australian travel and automotive videos, the more interesting differences emerged not in the imagery, but in what people said. Across 16 matched pairs of cited and uncited uploads by the same creators, spoken comparison cues (“versus”, “compared to”, “worth it”, “pros and cons”) appeared roughly <strong>2.3 times as often</strong> in cited videos (<strong>0.30 vs. 0.13 per minute</strong>), while visual measures showed no clear separation at this pilot size—an observational association, not a causal test.</p>
+    <p>Still, watching models interpret video is what shifted my own thinking from two separate audiences to one human audience increasingly mediated by machines. In a 2025 test, Gemini read an on-screen chart and critiqued a Bud Light leaf-blower visual gag directly from my 11-minute BRXND LA talk despite an 11-word description—a reminder, alongside my small <em>AI Critics Cinema</em> thought experiment (<a href="https://www.linkedin.com/pulse/slop-seminal-different-pov-ai-video-jack-smyth-mcare/" rel="noopener"><em>Slop or seminal?</em> ↗</a>), that models can attend to layers of craft we rarely put into words.</p>
     <blockquote class="fractal-callout">
       <span class="fractal-kicker">Open, unproven hypothesis</span>
       <p>If a machine can connect a spoken caveat, a passing visual detail, and a product cue across scales and fragments, could <strong>fractal brand equity</strong>—a coherent identity recognisable from any angle—deepen brand meaning rather than only flatten it?</p>
@@ -909,7 +912,7 @@ ${view ? view.body : `
   </div>
   <div class="chapter-break">
     <details class="exhibit-drawer" id="brxnd-exhibit">
-      <summary>Dated historical exhibit (BRXND LA, 2025): three moments Gemini extracted from an 11-minute talk with an 11-word description</summary>
+      <summary>Earlier observation: what Gemini noticed in my 2025 BRXND talk</summary>
       <div class="js-screening spotlight">
         <div class="spotlight-bar">
           <div>
@@ -923,7 +926,7 @@ ${view ? view.body : `
               <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="lazy" decoding="async">
             </a>
             <div class="js-screening-bar">
-              <span>BRXND LA 2025 · 11:22 · Zero third-party embeds</span>
+              <span>BRXND LA 2025 · 11:22</span>
               <a href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener">Watch full talk ↗</a>
             </div>
           </div>
@@ -1021,7 +1024,7 @@ ${view ? view.body : `
     <button type="button" class="mcp-pill" data-brand-pill="Qantas" aria-pressed="false">Qantas</button>
     <button type="button" class="mcp-pill" data-brand-pill="Bunnings" aria-pressed="false">Bunnings</button>
   </div>
-  <div class="mcp-step-label">2. Open prefilled prompt in your assistant</div>
+  <div class="mcp-step-label">2. Open in your assistant</div>
   <div class="mcp-launch-row">
     <a class="btn" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open in ChatGPT ↗</a>
     <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open in Claude ↗</a>

@@ -1416,6 +1416,19 @@ body[data-lens="agent"] .fl-drawer[open] {
   font-weight: 500;
 }
 
+.essay-rhythm .essay-beat {
+  margin: 4px 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--vermilion-plate);
+  font: 500 clamp(1.12rem, 1.8vw, 1.28rem)/1.42 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+body[data-lens="agent"] .essay-rhythm .essay-beat {
+  border-left-color: var(--cobalt);
+}
+
 .studies-anchor {
   scroll-margin-top: 92px;
 }
