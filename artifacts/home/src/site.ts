@@ -336,9 +336,9 @@ function renderRulerInstrument() {
 export function page(base: string, view?: PageView, nonce = "") {
   const pageUrl = `${base}${view?.path || "/"}`;
   const pageTitle = view?.title || "Jack Smyth — How machines see brands";
-  const pageDesc = view?.description || SITE.tagline;
-  const ogImage = `${base}/og-image.png`;
-  const lastMod = "2026-12-10";
+  const pageDesc = view?.description || "How machines see brands: build brands that people want and machines understand. Essay, empirical research catalogue, and Living Lab by Jack Smyth.";
+  const ogImage = `${base}/og-image-v2.png`;
+  const lastMod = "2026-12-11";
   const isFieldLab = !view || view.path === "/experiments/field-lab";
   const isInteractiveApp = view?.path === "/experiments/facts-with-flair" || view?.path === "/experiments/leaderbored";
   const agentationEnabled = process.env.ENABLE_AGENTATION === "1";
@@ -350,7 +350,7 @@ export function page(base: string, view?: PageView, nonce = "") {
         jobTitle: "Country Lead: Australia", worksFor: { "@type": "Organization", name: "The Brandtech Group", url: "https://thebrandtechgroup.com" },
         sameAs: ["https://linkedin.com/in/jtsmyth"],
         knowsAbout: ["Generative engine marketing", "Brand-to-agent (B2A) marketing", "Share of Model", "Agentic AI", "Agentic marketing", "Multimodal brand content", "YouTube AI citations", "Google Ads automation"],
-        description: SITE.tagline,
+        description: "Country Lead: Australia at The Brandtech Group. Author of How machines see brands — research on building brands that people want and machines understand.",
       },
       { "@type": "WebSite", "@id": `${base}/#site`, url: base, name: "Jack Smyth", about: { "@id": `${base}/#jack` } },
       ...(!view ? [{
@@ -415,7 +415,7 @@ export function page(base: string, view?: PageView, nonce = "") {
         return {
           "@type": "Article",
           headline: w.title,
-          url: w.url,
+          url: w.url!.startsWith("/") ? `${base}${w.url}` : w.url,
           ...(primarySrc?.publisher ? { publisher: { "@type": "Organization", name: primarySrc.publisher } } : {}),
           ...(primarySrc?.date ? { datePublished: primarySrc.date } : {}),
           ...(w.authors ? { author: w.authors.map((name) => name === "Jack Smyth" ? { "@id": `${base}/#jack` } : { "@type": "Person", name }) } : {}),
@@ -434,14 +434,17 @@ export function page(base: string, view?: PageView, nonce = "") {
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(pageDesc)}">
 <link rel="canonical" href="${esc(pageUrl)}">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/spacegrotesk-0640890476.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dmsans-9fea608a94.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" type="text/markdown" href="/index.md"><link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt"><link rel="describedby" type="text/markdown" title="Ways of Seeing Design Contract" href="/design.md">
 <meta property="og:type" content="${view ? "article" : "website"}"><meta property="og:site_name" content="Jack Smyth"><meta property="og:url" content="${esc(pageUrl)}">
 <meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(pageDesc)}">
-<meta property="og:image" content="${esc(ogImage)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Jack Smyth — How machines see brands: four ways AI reads, shortlists, watches, and acts on brands.">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(pageTitle)}"><meta name="twitter:description" content="${esc(pageDesc)}"><meta name="twitter:image" content="${esc(ogImage)}">
+<meta property="og:image" content="${esc(ogImage)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How machines see brands — Build brands that people want and machines understand. Jack Smyth.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(pageTitle)}"><meta name="twitter:description" content="${esc(pageDesc)}"><meta name="twitter:image" content="${esc(ogImage)}"><meta name="twitter:image:alt" content="How machines see brands — Build brands that people want and machines understand. Jack Smyth.">
 <script nonce="${nonce}" type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="stylesheet" href="/brand.css">
 <style nonce="${nonce}">

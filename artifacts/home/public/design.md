@@ -1,6 +1,6 @@
 # jacksmyth.fyi — Ways of Seeing Canon (`design.md`)
 
-> **Thesis:** Make it for humans. Prove it to agents.  
+> **Thesis:** How machines see brands — build brands that people want and machines understand.  
 > **Creative North Star:** John Berger & Richard Hollis's *Ways of Seeing* (1972 Penguin paperback) evolved into a living medium for making invisible 2020s AI spaces visible to human eyes.  
 > **Stylesheet Contract:** `/brand.css`  
 > **Agent Index:** `/llms.txt` · `/agents.md` · `/mcp`

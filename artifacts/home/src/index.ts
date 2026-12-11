@@ -412,10 +412,10 @@ app.get("/robots.txt", (req, res) => {
   res.type("text/plain").send(`User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n\nSitemap: ${origin(req)}/sitemap.xml\n`);
 });
 const SITEMAP_ENTRIES: Array<[string, string]> = [
-  ["/", "2026-12-10"],
-  ["/research", "2026-12-10"],
-  ["/research.md", "2026-12-10"],
-  ["/experiments/field-lab/protocol.md", "2026-12-10"],
+  ["/", "2026-12-11"],
+  ["/research", "2026-12-11"],
+  ["/research.md", "2026-12-11"],
+  ["/experiments/field-lab/protocol.md", "2026-12-11"],
   ["/content-or-creator", "2026-12-06"],
   ["/content-or-creator.md", "2026-12-06"],
   ["/back-2-brand", "2026-12-03"],
@@ -427,10 +427,10 @@ const SITEMAP_ENTRIES: Array<[string, string]> = [
   ["/llms.txt", "2026-12-10"],
   ["/llms-full.txt", "2026-12-10"],
   ["/agents.md", "2026-12-10"],
-  ["/design.md", "2026-12-08"],
+  ["/design.md", "2026-12-11"],
   ["/knowledge.json", "2026-12-10"],
   ["/experiments/field-lab/verdicts/cycle-2026-11.md", "2026-12-01"],
-  ...EXPERIMENTS.flatMap((x): Array<[string, string]> => [[x.path, "2026-12-10"], [x.machineContent, "2026-12-10"]]),
+  ...EXPERIMENTS.flatMap((x): Array<[string, string]> => [[x.path, x.path === "/experiments/field-lab" ? "2026-12-11" : "2026-12-10"], [x.machineContent, x.path === "/experiments/field-lab" ? "2026-12-11" : "2026-12-10"]]),
 ];
 app.get("/sitemap.xml", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);
@@ -441,21 +441,36 @@ app.get("/sitemap.xml", (req, res) => {
 });
 app.get(["/healthz", "/api/healthz"], (_req, res) => res.json({ ok: true }));
 
-const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#F5F0E6"/><rect x="56" y="56" width="1088" height="518" fill="#FDFBF7" stroke="#161513" stroke-width="2"/><line x1="56" y1="142" x2="1144" y2="142" stroke="#D4CCBD" stroke-width="1.5"/><rect x="96" y="88" width="18" height="18" fill="#C9351C"/><text x="128" y="103" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="600" font-size="16" letter-spacing="1.2" fill="#161513">JACKSMYTH.FYI · WAYS OF SEEING</text><text x="96" y="264" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-weight="700" font-size="76" letter-spacing="-3" fill="#161513">Make it for humans.</text><line x1="96" y1="364" x2="680" y2="364" stroke="#C9351C" stroke-width="8"/><text x="96" y="346" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-weight="700" font-size="76" letter-spacing="-3" fill="#161513">Prove it to agents.</text><text x="96" y="432" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="26" fill="#4B4740">Three bets on Differentiation, Multimodality &amp; Anticipation —</text><text x="96" y="468" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="26" fill="#4B4740">tested live every month on A$100 AUD in the Agentic Field Lab.</text><text x="96" y="534" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="16" fill="#1D3A7A">/design.md · /brand.css · /llms.txt · /mcp · A2A · POPPY 1.0</text></svg>`;
+const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#F5F0E6"/><rect x="52" y="52" width="1096" height="526" fill="#FAF7F0" stroke="#161513" stroke-width="2"/><line x1="52" y1="130" x2="1148" y2="130" stroke="#D8D0C1" stroke-width="1.5"/><rect x="104" y="83" width="16" height="16" fill="#C9351C"/><text x="134" y="97" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="600" font-size="16" letter-spacing="1.2" fill="#161513">JACKSMYTH.FYI · WAYS OF SEEING</text><text x="1096" y="97" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" letter-spacing="0.8" fill="#57524A">JACK SMYTH</text><text x="104" y="264" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-weight="700" font-size="82" letter-spacing="-3" fill="#161513">How machines see</text><text x="104" y="348" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-weight="700" font-size="82" letter-spacing="-3" fill="#161513">brands.</text><rect x="104" y="382" width="96" height="6" fill="#C9351C"/><text x="104" y="446" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="30" fill="#2E2B26">Build brands that people want and machines understand.</text><line x1="52" y1="514" x2="1148" y2="514" stroke="#E2DBD0" stroke-width="1"/><text x="104" y="551" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" letter-spacing="0.8" fill="#57524A">ESSAY · RESEARCH CATALOGUE · LIVING LAB</text><text x="1096" y="551" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" fill="#161513">/research.md · /llms.txt · /mcp</text></svg>`;
 app.get("/og-image.svg", (_req, res) => {
   res.set("Cache-Control", "public, max-age=86400");
   res.type("image/svg+xml").send(OG_IMAGE_SVG);
 });
-const OG_IMAGE_PNG = readFileSync(new URL("../public/og-image.png", import.meta.url));
-app.get("/og-image.png", (_req, res) => {
+const OG_IMAGE_PNG = readFileSync(new URL("../public/og-image-v2.png", import.meta.url));
+app.get(["/og-image-v2.png", "/og-image.png"], (_req, res) => {
   res.set("Cache-Control", "public, max-age=86400");
   res.type("image/png").send(OG_IMAGE_PNG);
 });
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="4" fill="#161513"/><rect x="8" y="48" width="48" height="7" fill="#C9351C"/><text x="32" y="38" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700" font-size="28" letter-spacing="-1.5" fill="#F5F0E6">JS</text></svg>`;
-app.get(["/favicon.svg", "/favicon.ico"], (_req, res) => {
+const FAVICON_ICO = readFileSync(new URL("../public/favicon.ico", import.meta.url));
+const FAVICON_48_PNG = readFileSync(new URL("../public/favicon-48.png", import.meta.url));
+const APPLE_TOUCH_ICON_PNG = readFileSync(new URL("../public/apple-touch-icon.png", import.meta.url));
+app.get("/favicon.svg", (_req, res) => {
   res.set("Cache-Control", "public, max-age=86400");
   res.type("image/svg+xml").send(FAVICON_SVG);
+});
+app.get("/favicon.ico", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=86400");
+  res.type("image/x-icon").send(FAVICON_ICO);
+});
+app.get("/favicon-48.png", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=86400");
+  res.type("image/png").send(FAVICON_48_PNG);
+});
+app.get("/apple-touch-icon.png", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=86400");
+  res.type("image/png").send(APPLE_TOUCH_ICON_PNG);
 });
 
 app.get("/privacy", (req, res) => {

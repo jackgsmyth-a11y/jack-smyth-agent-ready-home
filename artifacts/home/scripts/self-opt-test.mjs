@@ -11,18 +11,38 @@ const homeRes = await fetch(`${base}/`);
 assert.equal(homeRes.status, 200);
 const homeHtml = await homeRes.text();
 assert.match(homeHtml, /max-image-preview:large/, "Missing max-image-preview:large robots meta");
-assert.match(homeHtml, /og:image" content="[^"]+\/og-image\.png"/, "Missing og:image meta");
-const ogPngRes = await fetch(`${base}/og-image.png`);
-assert.equal(ogPngRes.status, 200, "og-image.png must return 200");
-assert.match(ogPngRes.headers.get("content-type") || "", /image\/png/, "og-image.png content-type");
+assert.match(homeHtml, /og:image" content="[^"]+\/og-image-v2\.png"/, "Missing versioned og-image-v2.png meta");
+assert.match(homeHtml, /twitter:image:alt" content="[^"]*How machines see brands/, "Missing twitter:image:alt meta");
+for (const ogPath of ["/og-image-v2.png", "/og-image.png"]) {
+  const ogPngRes = await fetch(`${base}${ogPath}`);
+  assert.equal(ogPngRes.status, 200, `${ogPath} must return 200`);
+  assert.match(ogPngRes.headers.get("content-type") || "", /image\/png/, `${ogPath} content-type`);
+}
 assert.match(homeHtml, /twitter:card" content="summary_large_image"/, "Missing summary_large_image");
 assert.match(homeHtml, /"@type":"ProfilePage"/, "Missing ProfilePage JSON-LD on homepage");
 assert.match(homeHtml, /<script src="\/telemetry\.js" defer><\/script>/, "Missing telemetry.js script");
 
-// 2. Check /og-image.svg
+// 2. Check /og-image.svg, real binary favicons, and zero retired two-audience slogan
 const ogRes = await fetch(`${base}/og-image.svg`);
 assert.equal(ogRes.status, 200);
 assert.match(ogRes.headers.get("content-type") || "", /image\/svg\+xml/);
+const ogSvgText = await ogRes.text();
+assert.ok(!/Make it for humans|Prove it to agents/i.test(ogSvgText), "og-image.svg must not contain retired two-audience slogan");
+assert.ok(!/Make it for humans|Prove it to agents/i.test(homeHtml), "Homepage HTML must not contain retired two-audience slogan");
+for (const pubText of ["/design.md", "/brand.css"]) {
+  const txt = await (await fetch(`${base}${pubText}`)).text();
+  assert.ok(!/Make it for humans|Prove it to agents/i.test(txt), `${pubText} must not contain retired two-audience slogan`);
+}
+const icoRes = await fetch(`${base}/favicon.ico`);
+assert.equal(icoRes.status, 200, "favicon.ico must return 200");
+assert.match(icoRes.headers.get("content-type") || "", /image\/(x-icon|vnd\.microsoft\.icon)/, "favicon.ico must serve ICO content-type, not SVG");
+const icoBytes = Buffer.from(await icoRes.arrayBuffer());
+assert.ok(icoBytes[0] === 0 && icoBytes[1] === 0 && icoBytes[2] === 1 && icoBytes[3] === 0, "favicon.ico must have valid ICO binary header");
+for (const iconPath of ["/favicon-48.png", "/apple-touch-icon.png"]) {
+  const r = await fetch(`${base}${iconPath}`);
+  assert.equal(r.status, 200, `${iconPath} must return 200`);
+  assert.match(r.headers.get("content-type") || "", /image\/png/, `${iconPath} must serve image/png`);
+}
 
 // 3. Check /sitemap.xml includes <lastmod> and /reflections
 const smRes = await fetch(`${base}/sitemap.xml`);

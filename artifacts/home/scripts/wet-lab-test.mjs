@@ -200,7 +200,7 @@ check("Homepage HTML & JSON-LD Dataset use Agentic Field Lab with zero Wet Lab r
 check("llms.txt & agents.md advertise /experiments/field-lab and /experiments/field-lab/mcp", llmsTxt.includes("/experiments/field-lab/mcp") && agentsMd.includes("/experiments/field-lab/mcp") && !/wet lab/i.test(llmsTxt) && !/wet lab/i.test(agentsMd));
 check("sitemap.xml lists /experiments/field-lab and not /experiments/wet-lab", sitemapXml.includes("/experiments/field-lab</loc>") && !sitemapXml.includes("/experiments/wet-lab"));
 check("Poppy 1.0 & protocols.json advertise Agentic Field Lab MCP", poppyJson.apis.some((a) => a.url.endsWith("/experiments/field-lab/mcp")) && protocolsJson.protocols.some((p) => p.endpoint === "/experiments/field-lab/mcp"));
-check("OG image SVG reflects Agentic Field Lab", ogSvg.includes("Agentic Field Lab") && !/wet lab/i.test(ogSvg));
+check("OG image SVG reflects Living Lab & How machines see brands with zero Wet Lab references", /LIVING LAB/i.test(ogSvg) && ogSvg.includes("How machines see") && !/wet lab|Make it for humans/i.test(ogSvg));
 
 const client = new Client({ name: "field-lab-mcp-test", version: "1.0.0" });
 try {
