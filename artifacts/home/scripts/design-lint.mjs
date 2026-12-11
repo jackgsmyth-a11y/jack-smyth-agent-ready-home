@@ -55,7 +55,7 @@ function check(label, ok, detail = "") {
   ]);
   check("GET /design.md returns 200 text/markdown", designRes.status === 200 && (designRes.headers.get("content-type") || "").includes("text/markdown"));
   check("GET /brand.css returns 200 text/css", cssRes.status === 200 && (cssRes.headers.get("content-type") || "").includes("text/css"));
-  for (const plate of ["the-stack.jpg", "the-stack-unstacked.jpg", "the-strip.jpg", "the-mask.jpg", "the-fan.jpg"]) {
+  for (const plate of ["the-stack.jpg", "the-stack-unstacked.jpg", "the-strip.jpg", "the-strip-animated.webp", "the-mask.jpg", "the-mask-animated.webp", "the-fan.jpg"]) {
     const r = await fetch(`${base}/plates/${plate}`);
     check(`GET /plates/${plate} returns 200 image`, r.status === 200 && (r.headers.get("content-type") || "").startsWith("image/"));
   }

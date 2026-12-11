@@ -837,11 +837,11 @@ ${view ? view.body : `
         </div>
       </article>
     </div>
-    <figure class="js-plate">
+    <figure class="js-plate" data-motion-plate>
       <div class="js-plate-frame">
-        <img src="/plates/the-mask.jpg" alt="Heavy charcoal-black masking-tape crop overlay obscuring a crowded halftone contact sheet except for one razor-cut vermilion aperture revealing two sharp fragments." width="1080" height="810" loading="lazy" decoding="async">
+        <img src="/plates/the-mask.jpg" data-static-src="/plates/the-mask.jpg" data-animated-src="/plates/the-mask-animated.webp" alt="Heavy charcoal-black masking-tape crop overlay obscuring a crowded halftone contact sheet except for one razor-cut vermilion aperture revealing two sharp fragments." width="1080" height="810" loading="lazy" decoding="async">
       </div>
-      <figcaption><span><strong>Plate III · The Mask</strong> — Context window &amp; shortlist brutality.</span><span>Brandtech Field Lab · Dec 2026</span></figcaption>
+      <figcaption><span><strong>Plate III · The Mask</strong> — Context window &amp; shortlist brutality.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
     </figure>
   </div>
 </section>
@@ -854,11 +854,11 @@ ${view ? view.body : `
       <p class="chapter-plate-note">Four fragments spliced edge-to-edge under one cobalt bracket: sight, sound, data, and speech are one flat currency. <strong>So what:</strong> Invest in honest, human-led video that proves your product in action—it is now the richest signal AI engines cite.</p>
     </div>
   </div>
-  <figure class="js-plate plate-strip">
+  <figure class="js-plate plate-strip" data-motion-plate>
     <div class="js-plate-frame">
-      <img src="/plates/the-strip.jpg" alt="Editorial halftone collage splicing a human eye, a 16mm optical audio waveform, a vermilion bar chart, and a mouth mid-sentence under one cobalt attention bracket." width="1200" height="675" loading="lazy" decoding="async">
+      <img src="/plates/the-strip.jpg" data-static-src="/plates/the-strip.jpg" data-animated-src="/plates/the-strip-animated.webp" alt="Editorial halftone collage splicing a human eye, a 16mm optical audio waveform, a vermilion bar chart, and a mouth mid-sentence under one cobalt attention bracket." width="1200" height="675" loading="lazy" decoding="async">
     </div>
-    <figcaption><span><strong>Plate II · The Strip</strong> — Four multimodal channels read as one continuous surface.</span><span>Multimodal attention</span></figcaption>
+    <figcaption><span><strong>Plate II · The Strip</strong> — Four multimodal channels read as one continuous surface.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
   </figure>
   <div class="strip-legend" aria-label="Plate II four-channel key">
     <div><strong>01 · The Eye</strong>Visual craft and physical product cues inside the frame.</div>

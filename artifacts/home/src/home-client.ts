@@ -372,9 +372,54 @@ export const homeClientScript = String.raw`(() => {
   // 8. Quiet doorway buttons ("See what an agent sees ->")
   document.querySelectorAll("[data-open-agent-lens]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const target = document.querySelector('[data-lens-btn="agent"]');
-      if (target) target.click();
+      if (typeof window.__setLens === "function") window.__setLens("agent", true);
     });
   });
+
+  // 9. Progressive-enhancement stop-motion plates (Plate II 2fps & Plate III 1.5fps)
+  const motionPlates = Array.from(document.querySelectorAll("[data-motion-plate]"));
+  if (motionPlates.length) {
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    motionPlates.forEach((fig) => {
+      const img = fig.querySelector("img[data-animated-src]");
+      const btn = fig.querySelector("[data-plate-motion]");
+      if (!img) return;
+      const staticSrc = img.getAttribute("data-static-src") || img.getAttribute("src") || "";
+      const animSrc = img.getAttribute("data-animated-src") || "";
+      let userPaused = prefersReduced;
+      let inView = false;
+
+      function sync() {
+        const shouldPlay = !userPaused && inView && !document.hidden;
+        const target = shouldPlay ? animSrc : staticSrc;
+        if (target && img.getAttribute("src") !== target) img.setAttribute("src", target);
+        if (btn) {
+          btn.setAttribute("aria-pressed", userPaused ? "true" : "false");
+          btn.textContent = userPaused ? "Play motion" : "Pause motion";
+        }
+      }
+
+      if (btn) {
+        btn.addEventListener("click", () => {
+          userPaused = !userPaused;
+          sync();
+        });
+      }
+
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          inView = entries.some((e) => e.isIntersecting);
+          sync();
+        }, { threshold: 0.15 });
+        io.observe(fig);
+      } else {
+        inView = true;
+        sync();
+      }
+
+      document.addEventListener("visibilitychange", sync);
+      sync();
+    });
+  }
 })();
 `;

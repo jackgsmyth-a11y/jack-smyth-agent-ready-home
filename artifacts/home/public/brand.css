@@ -148,6 +148,23 @@ body[data-lens="agent"] {
   font-weight: 600;
 }
 
+.plate-motion-btn {
+  background: transparent !important;
+  color: var(--mut) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  padding: 2px 8px !important;
+  min-height: 28px;
+  margin: 0 !important;
+  font: 500 0.75rem var(--mono) !important;
+  cursor: pointer;
+}
+
+.plate-motion-btn:hover {
+  color: var(--fg) !important;
+  border-color: var(--fg) !important;
+}
+
 /* In Agent lens, render plates as dark-calibrated light-table negatives */
 body[data-lens="agent"] .js-plate-frame {
   border: 1px solid var(--line);
@@ -832,7 +849,7 @@ body[data-lens="agent"] .js-ruler-notch[aria-pressed="true"] {
 
 .toc-row {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr);
   gap: 12px 20px;
   padding: 20px 0;
   border-top: 1px solid var(--line);
@@ -848,6 +865,7 @@ body[data-lens="agent"] .js-ruler-notch[aria-pressed="true"] {
   letter-spacing: -0.04em;
   color: var(--vermilion);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .toc-row h3 {
