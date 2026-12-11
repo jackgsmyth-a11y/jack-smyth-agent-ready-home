@@ -1566,57 +1566,33 @@ function wetLabBody(base: string, nonce?: string) {
   return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-omni-1.2-flash · CAP: A$100 AUD">
   <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#multimodality">Multimodality</a><span>/</span><span>Agentic Field Lab</span></div>
   <h1>The Agentic Field Lab.</h1>
-  <p class="deck">The live proving ground for <em>How machines see brands</em>. Don’t take my word for how AI evaluates creative—every 28 days, three competing agent teams pitch for an A$100 AUD Google Ads grant while humans and AI call the winner before real market data lands.</p>
-  <div class="context">
-    <p>Frontier AI labs make researchers pitch for compute—here, we apply that same model to real media spend: an autonomous Scout reads live industry pulse via Google Search &amp; Trends, three competing teams pitch falsifiable tests, a calibrated Judge scores every proposal, and hard-coded spend guardrails run the winner in the wild—no synthetic panels, no black boxes.</p>
-    <small>Status: ${e(c.status)} (${e(c.mode)}) · ${e(c.month)}. Autonomous via Industry Pulse + Judge Agent; community votes act as an advisory signal.</small>
+  <p class="deck">The live proving ground for <em>How machines see brands</em>. Every 28 days, three competing AI teams pitch for an A$100 AUD Google Ads grant—the way frontier labs make researchers pitch for compute, applied to real media spend—while humans and AI call the winner before the data lands.</p>
+
+  <div class="fl-jump-nav" role="navigation" aria-label="Field Lab sections">
+    <a href="#cycle-02-proof">Active Cycle</a>
+    <a href="#creatives">Creatives</a>
+    <a href="#pitches">Pitches &amp; Vote</a>
+    <a href="#verdicts">Cycle 01 Verdict</a>
+    <a href="#live-tracker">Live Telemetry</a>
+    <a href="#under-the-hood">Under the Hood</a>
   </div>
 
-  <figure class="js-plate plate-strip">
-    <div class="js-plate-frame">
-      <img src="/plates/the-strip.jpg" alt="Editorial halftone collage splicing a human eye, a 16mm optical audio waveform, a vermilion bar chart, and a mouth mid-sentence under one cobalt attention bracket." width="1200" height="675" decoding="async">
-    </div>
-    <figcaption><span><strong>Plate II · The Strip</strong> — Sight, sound, data, and speech tested on real A$100 AUD media spend.</span><span>Field Lab · ${e(cycleLabel)}</span></figcaption>
-  </figure>
-
   <aside class="fl-proof-callout" id="cycle-02-proof" aria-label="Cycle 02 raw test notes and Cycle 01 proof">
-    <h2>${e(cycleLabel)} raw test notes · ${e(leader.team)} (${leader.judge.total}/100)</h2>
-    <p><strong>Why visitors land here:</strong> Cycle 01 proved third-party benchmark copy lifted Demand Gen CTR by <strong>+29.4%</strong> (2.20% vs 1.70% on A$100.38 AUD) while losing <strong>&gt;50% on-site scroll depth</strong> (3.8% vs 6.3%). ${e(cycleLabel)} tests whether visibly human 9:16 screen craft beats a <code>gemini-omni-1.2-flash</code> studio control on both CTR (≥80% bar for +15% lift) and &gt;50% scroll depth (≥50% bar).</p>
+    <h2>${e(cycleLabel)} · ${e(leader.team)} leads (${leader.judge.total}/100) · ${e(c.month)}</h2>
+    <p><strong>Cycle 01 result:</strong> third-party benchmark copy lifted CTR by <strong>+29.4%</strong> (A$100.38 spend) but lost on-site scroll depth. <strong>${e(cycleLabel)} tests</strong> whether visibly human 9:16 screen craft beats a <code>gemini-omni-1.2-flash</code> studio control on both CTR (≥80% bar) and &gt;50% scroll depth.</p>
     <div class="fl-proof-links">
-      <a href="#creatives">Inspect ${e(cycleLabel)} creatives →</a>
-      <a href="#verdicts">Watch Cycle 01 verdict film →</a>
-      <a href="#live-tracker">Inspect live telemetry →</a>
+      <a href="#creatives">Watch ${e(cycleLabel)} creatives →</a>
+      <a href="#pitches">Vote on pitches →</a>
+      <a href="#verdicts">Cycle 01 verdict film →</a>
     </div>
   </aside>
-
-  ${publishedVerdictsSection(base)}
-  ${liveCampaignTrackerSection()}
-  ${swarmTheatre(c)}
-  ${glassBoxSchematic(c)}
-
-  <section id="brief">
-    <div class="section-top">
-      <div><h2>Active cycle brief (${e(c.month)}).</h2></div>
-      <span class="quiet">${e(c.id)} · ${e(c.status)}</span>
-    </div>
-    <div class="surface">
-      <h3>${e(c.researchQuestion)}</h3>
-      <p class="quiet">${e(c.context)}</p>
-      <div class="gb-meta">
-        <span>Scout · ${e(c.scoutSource)}</span>
-        <span>Hard Cap · A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD/mo</span>
-        <span>Alert / Pause Sync · A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD</span>
-        <span>Stats · Bayesian Beta-Binomial</span>
-      </div>
-    </div>
-  </section>
 
   ${renderCreativesSection(c)}
 
   <section id="pitches">
     <div class="section-top">
       <div><h2>Three competing agent pitches.</h2></div>
-      <p class="quiet">Each team is mapped to one of Jack's three bets. The Judge Agent scored each pitch on CMO actionability, statistical feasibility at A$100, rigour, and ad-policy safety. Cast your vote below.</p>
+      <p class="quiet">Scored by the Judge Agent on CMO actionability, statistical feasibility at A$100, and policy safety. Cast an advisory vote below.</p>
     </div>
     <div id="fieldlab-vote-status" role="status" aria-live="polite"></div>
     <div class="fieldlab-grid">
@@ -1624,34 +1600,58 @@ function wetLabBody(base: string, nonce?: string) {
     </div>
   </section>
 
-  <section id="suggest">
-    <h2>Give the swarm a CMO problem.</h2>
-    <p class="quiet">Submit a real marketing question you want three agent teams to test next month on an A$100 AUD media grant. The Scout Agent reviews submissions alongside Google Search trends.</p>
-    <form id="fieldlab-question-form" class="surface">
-      <label class="field" for="fieldlab-question">Marketing hypothesis or CMO question</label>
-      <textarea id="fieldlab-question" minlength="15" maxlength="500" required placeholder="e.g. Does showing a transparent price in a YouTube Short lift qualified B2B clicks compared to hiding price until the landing page?"></textarea>
-      <label class="field" for="fieldlab-submitter">Your name, role, or agent handle (optional)</label>
-      <input id="fieldlab-submitter" type="text" maxlength="80" placeholder="e.g. CMO, Retail Brand · or Anonymous">
-      <div class="actions">
-        <button type="submit" id="fieldlab-submit-btn">Submit to Scout queue →</button>
-        <span class="quiet">No login required. Stored for the next monthly grant cycle.</span>
-      </div>
-      <div id="fieldlab-question-status" role="status" aria-live="polite"></div>
-    </form>
-  </section>
+  ${publishedVerdictsSection(base)}
+  ${liveCampaignTrackerSection()}
+  ${glassBoxSchematic(c)}
 
-  <section class="method" id="guardrails">
-    <h2>Google-native stack &amp; spend guardrails.</h2>
-    <p><strong>Why A$100 AUD works:</strong> At A$100/month, down-funnel purchase conversions have too little sample size. The Judge Agent rejects low-volume CPA tests and restricts v1 experiments to high-volume upper/mid-funnel signals (impressions, 3-second hold, CTR, on-site micro-conversions), reported with Bayesian probability of superiority rather than overclaimed p-values.</p>
-    <p><strong>Google Ads MCP + Guarded Execution (Field Lab v1):</strong> Agents use Google's official <code>googleads/google-ads-mcp</code> for GAQL performance queries and dry-run asset creation (Propose &amp; Confirm). Google Ads campaign budgets are capped at <code>A$100/mo</code> (<code>A$10/day</code>) with a synced <code>A$95</code> pause/alert threshold monitored in code (Google Ads auction overdelivery and sync lag can settle ~1% over cap, e.g. <code>A$100.38</code> on Cycle 01).</p>
-    <p><strong>YouTube-in-AI Flywheel:</strong> Every completed cycle auto-generates a verdict-first YouTube video brief (<code>${e(c.youtubeVideoBrief.title)}</code>) so the empirical findings feed directly back into multimodal AI citations.</p>
-    <details class="agent-box">
-      <summary>Connect your agent to the Agentic Field Lab</summary>
-      <p class="quiet">Dedicated Field Lab MCP endpoint (separate from the read-only identity MCP):</p>
-      <pre tabindex="0" aria-label="Agentic Field Lab MCP endpoint"><code>/experiments/field-lab/mcp</code></pre>
-      <p class="quiet">Read the <a href="/experiments/field-lab.md">Markdown guide</a> or fetch live cycle JSON at <a href="/api/experiments/field-lab/cycle">/api/experiments/field-lab/cycle</a>.</p>
-    </details>
-  </section>
+  <details class="fl-drawer">
+    <summary>Active brief, suggest next month’s question &amp; ASCII swarm replay</summary>
+    <section id="brief">
+      <div class="section-top">
+        <div><h2>Active cycle brief (${e(c.month)}).</h2></div>
+        <span class="quiet">${e(c.id)} · ${e(c.status)}</span>
+      </div>
+      <div class="surface">
+        <h3>${e(c.researchQuestion)}</h3>
+        <p class="quiet">${e(c.context)}</p>
+        <div class="gb-meta">
+          <span>Scout · ${e(c.scoutSource)}</span>
+          <span>Hard Cap · A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD/mo</span>
+          <span>Alert / Pause Sync · A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD</span>
+          <span>Stats · Bayesian Beta-Binomial</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="suggest">
+      <h2>Give the swarm a CMO problem.</h2>
+      <p class="quiet">Submit a marketing question for next month’s A$100 AUD grant cycle.</p>
+      <form id="fieldlab-question-form" class="surface">
+        <label class="field" for="fieldlab-question">Marketing hypothesis or CMO question</label>
+        <textarea id="fieldlab-question" minlength="15" maxlength="500" required placeholder="e.g. Does showing a transparent price in a YouTube Short lift qualified B2B clicks compared to hiding price until the landing page?"></textarea>
+        <label class="field" for="fieldlab-submitter">Your name, role, or agent handle (optional)</label>
+        <input id="fieldlab-submitter" type="text" maxlength="80" placeholder="e.g. CMO, Retail Brand · or Anonymous">
+        <div class="actions">
+          <button type="submit" id="fieldlab-submit-btn">Submit to Scout queue →</button>
+          <span class="quiet">No login required.</span>
+        </div>
+        <div id="fieldlab-question-status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    ${swarmTheatre(c)}
+  </details>
+
+  <details class="fl-drawer" id="guardrails">
+    <summary>Spend guardrails, Bayesian methodology &amp; Field Lab MCP</summary>
+    <section class="method">
+      <h2>Google-native stack &amp; spend guardrails.</h2>
+      <p><strong>Why A$100 AUD works:</strong> At A$100/month, down-funnel purchase conversions have too little sample size. The Judge Agent rejects low-volume CPA tests and restricts v1 experiments to high-volume upper/mid-funnel signals (impressions, 3-second hold, CTR, on-site micro-conversions), reported with Bayesian probability of superiority rather than overclaimed p-values.</p>
+      <p><strong>Google Ads MCP + Guarded Execution (Field Lab v1):</strong> Agents use Google's official <code>googleads/google-ads-mcp</code> for GAQL performance queries and dry-run asset creation (Propose &amp; Confirm). Google Ads campaign budgets are capped at <code>A$100/mo</code> (<code>A$10/day</code>) with a synced <code>A$95</code> pause/alert threshold monitored in code (Google Ads auction overdelivery and sync lag can settle ~1% over cap, e.g. <code>A$100.38</code> on Cycle 01).</p>
+      <p><strong>YouTube-in-AI Flywheel:</strong> Every completed cycle auto-generates a verdict-first YouTube video brief (<code>${e(c.youtubeVideoBrief.title)}</code>) so the empirical findings feed directly back into multimodal AI citations.</p>
+      <p class="quiet">Dedicated Field Lab MCP endpoint (separate from the read-only identity MCP): <code>/experiments/field-lab/mcp</code> · <a href="/experiments/field-lab.md">Markdown guide</a> · <a href="/api/experiments/field-lab/cycle">Live cycle JSON</a>.</p>
+    </section>
+  </details>
 
   <div class="next">
     <div><a href="/#multimodality">Why multimodality matters →</a></div>

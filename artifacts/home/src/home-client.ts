@@ -52,27 +52,34 @@ export const homeClientScript = String.raw`(() => {
     let stepIdx = 2;
     function stopFlicker() {
       if (flickerTimer) { clearInterval(flickerTimer); flickerTimer = null; }
-      if (flickerBtn) {
-        flickerBtn.setAttribute("aria-pressed", "false");
-        flickerBtn.textContent = "Flicker 4fps";
-      }
+      if (flickerTimer) { clearInterval(flickerTimer); flickerTimer = null; }
     }
-    if (flickerBtn) {
-      flickerBtn.addEventListener("click", () => {
-        if (flickerTimer) { stopFlicker(); return; }
-        if (reduced) {
-          const next = Number(scrubRange.value) < 50 ? 100 : 0;
-          scrubRange.value = String(next);
-          renderScrub(next);
-          return;
-        }
-        flickerBtn.setAttribute("aria-pressed", "true");
-        flickerBtn.textContent = "Stop flicker";
+    const BREATHE = [62, 72, 84, 72];
+    let userTouched = false;
+    scrubRange.addEventListener("pointerdown", () => { userTouched = true; stopFlicker(); });
+    scrubRange.addEventListener("keydown", () => { userTouched = true; stopFlicker(); });
+    if (!reduced && typeof IntersectionObserver === "function") {
+      const stage = scrubRange.closest(".js-scrubber");
+      const startAuto = () => {
+        if (userTouched || flickerTimer || document.hidden) return;
         flickerTimer = setInterval(() => {
-          stepIdx = (stepIdx + 1) % STEPS.length;
-          scrubRange.value = String(STEPS[stepIdx]);
-          renderScrub(STEPS[stepIdx]);
-        }, 320);
+          if (userTouched || document.hidden) { stopFlicker(); return; }
+          stepIdx = (stepIdx + 1) % BREATHE.length;
+          scrubRange.value = String(BREATHE[stepIdx]);
+          renderScrub(BREATHE[stepIdx]);
+        }, 720);
+      };
+      if (stage) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) startAuto();
+            else stopFlicker();
+          });
+        }, { threshold: 0.25 });
+        io.observe(stage);
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopFlicker();
       });
     }
     renderScrub(scrubRange.value);
@@ -222,18 +229,68 @@ export const homeClientScript = String.raw`(() => {
       .catch(() => {});
   }
 
-  // 5. Live "Ask AI how it sees your brand" Interactive Console
+  // 5. Honest MCP Prompt Launcher + Developer JSON-RPC Console
+  const brandForm = document.getElementById("mcp-brand-form");
+  const brandInput = document.getElementById("mcp-brand-input");
+  const brandPills = Array.from(document.querySelectorAll("[data-brand-pill]"));
+  const promptPreview = document.getElementById("mcp-prompt-preview");
+  const copyPromptBtn = document.getElementById("mcp-copy-prompt");
+  const openChatGpt = document.getElementById("mcp-open-chatgpt");
+  const openClaude = document.getElementById("mcp-open-claude");
+  const promptStatus = document.getElementById("mcp-prompt-status");
+
+  function buildBrandPrompt(rawBrand) {
+    const brand = (rawBrand || "").trim() || "my brand";
+    const mcpUrl = (document.getElementById("mcpurl")?.textContent || (location.origin + "/mcp")).trim();
+    return (
+      "Use Jack Smyth’s MCP server (" + mcpUrl + ") to run see_your_brand on " + brand +
+      ". Combine his December 2026 empirical benchmarks (The Stack, The Mask, The Strip, The Fan) with live research on " +
+      brand + " and its top 3 rivals, and tell me the 3 sharpest things the marketing team should change first."
+    );
+  }
+
+  function syncPrompt(rawBrand) {
+    const text = buildBrandPrompt(rawBrand);
+    if (promptPreview) promptPreview.textContent = text;
+    const enc = encodeURIComponent(text);
+    if (openChatGpt) openChatGpt.setAttribute("href", "https://chatgpt.com/?q=" + enc);
+    if (openClaude) openClaude.setAttribute("href", "https://claude.ai/new?q=" + enc);
+  }
+
+  if (brandInput) {
+    brandInput.addEventListener("input", () => syncPrompt(brandInput.value));
+  }
+  if (brandForm) {
+    brandForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (copyPromptBtn) copyPromptBtn.click();
+    });
+  }
+  brandPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const name = pill.getAttribute("data-brand-pill") || "Aesop";
+      if (brandInput) brandInput.value = name;
+      syncPrompt(name);
+    });
+  });
+  if (copyPromptBtn) {
+    copyPromptBtn.addEventListener("click", async () => {
+      const text = buildBrandPrompt(brandInput ? brandInput.value : "Aesop");
+      try {
+        await navigator.clipboard.writeText(text);
+        copyPromptBtn.textContent = "Prompt copied";
+        if (promptStatus) promptStatus.textContent = "Copied — paste into Claude, ChatGPT, or Gemini (with jacksmyth.fyi/mcp connected).";
+        setTimeout(() => { copyPromptBtn.textContent = "Copy prompt"; }, 2200);
+      } catch {
+        if (promptStatus) promptStatus.textContent = "Select and copy the prompt above.";
+      }
+    });
+  }
+
   const demoBtns = Array.from(document.querySelectorAll("[data-mcp-demo]"));
   const demoOut = document.getElementById("mcp-console-out");
   const demoMeta = document.getElementById("mcp-console-meta");
   const demoBadge = document.getElementById("mcp-console-badge");
-  const brandForm = document.getElementById("mcp-brand-form");
-  const brandInput = document.getElementById("mcp-brand-input");
-  const brandPills = Array.from(document.querySelectorAll("[data-brand-pill]"));
-  const humanOut = document.getElementById("mcp-human-out");
-  const jsonToggle = document.getElementById("mcp-json-toggle");
-  const jsonWrap = document.getElementById("mcp-json-wrap");
-
   const DEMOS = {
     brand: {
       tool: "see_your_brand",
@@ -257,133 +314,37 @@ export const homeClientScript = String.raw`(() => {
     },
   };
 
-  function setJsonOpen(open) {
-    if (!jsonWrap || !jsonToggle) return;
-    if (open) jsonWrap.removeAttribute("hidden");
-    else jsonWrap.setAttribute("hidden", "");
-    jsonToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    jsonToggle.textContent = open ? "Hide raw JSON" : "View raw JSON";
-  }
-
-  if (jsonToggle && jsonWrap) {
-    jsonToggle.addEventListener("click", () => {
-      setJsonOpen(jsonWrap.hasAttribute("hidden"));
-    });
-  }
-
-  function renderHumanBrandLens(parsed) {
-    if (!humanOut || !parsed || !Array.isArray(parsed.four_ways_reassessment)) return;
-    humanOut.textContent = "";
-    const head = document.createElement("div");
-    head.className = "mcp-human-head";
-    const title = document.createElement("strong");
-    title.textContent = "4-way reassessment for " + (parsed.brand || "your brand");
-    const tag = document.createElement("span");
-    tag.className = "mcp-human-tag";
-    tag.textContent = "Generated synthesis · grounded in Dec 2026 studies";
-    head.appendChild(title);
-    head.appendChild(tag);
-    humanOut.appendChild(head);
-
-    const grid = document.createElement("div");
-    grid.className = "mcp-lens-grid";
-    parsed.four_ways_reassessment.forEach((item) => {
-      const card = document.createElement("article");
-      card.className = "mcp-lens-card";
-      const k = document.createElement("span");
-      k.className = "mcp-lens-kicker";
-      k.textContent = item.lens || "";
-      const p = document.createElement("p");
-      p.className = "mcp-lens-q";
-      p.textContent = item.provocation || "";
-      const sw = document.createElement("p");
-      sw.className = "mcp-lens-sw";
-      sw.textContent = item.so_what || "";
-      card.appendChild(k);
-      card.appendChild(p);
-      card.appendChild(sw);
-      const wf = item.next_workflow;
-      if (wf && wf.url && wf.experiment) {
-        const a = document.createElement("a");
-        a.className = "mcp-lens-link";
-        a.href = wf.url.replace(/^https?:\/\/[^/]+/, "");
-        a.textContent = "Try " + wf.experiment + " →";
-        card.appendChild(a);
-      } else if (wf && Array.isArray(wf.essays) && wf.essays.length) {
-        const a = document.createElement("a");
-        a.className = "mcp-lens-link";
-        a.href = "/#research";
-        a.textContent = "Read the 3 empirical studies →";
-        card.appendChild(a);
-      }
-      grid.appendChild(card);
-    });
-    humanOut.appendChild(grid);
-    humanOut.removeAttribute("hidden");
-  }
-
-  async function callMcpTool(tool, args, badgeText, showHuman, openJson) {
-    if (demoMeta) demoMeta.textContent = "Running " + tool + " against live /mcp…";
-    if (demoBadge) demoBadge.textContent = "CALLING LIVE MCP…";
-    if (demoOut) demoOut.textContent = "// Sending JSON-RPC 2.0 request to /mcp ...";
-    const t0 = performance.now();
-    try {
-      const res = await fetch("/mcp", {
-        method: "POST",
-        headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method: "tools/call", params: { name: tool, arguments: args } }),
-      });
-      const raw = await res.text();
-      const dataLine = raw.split("\n").find((l) => l.startsWith("data:"));
-      const rpc = JSON.parse(dataLine ? dataLine.slice(5) : raw);
-      const payload = rpc && rpc.result && rpc.result.content && rpc.result.content[0] ? rpc.result.content[0].text : JSON.stringify(rpc, null, 2);
-      let parsed = null;
-      let pretty = payload;
-      try {
-        parsed = JSON.parse(payload);
-        pretty = JSON.stringify(parsed, null, 2);
-      } catch {}
-      const ms = Math.round(performance.now() - t0);
-      if (demoMeta) demoMeta.textContent = "Completed via live /mcp (" + tool + ") · HTTP " + res.status + " · " + ms + "ms";
-      if (demoBadge) demoBadge.textContent = badgeText;
-      if (demoOut) demoOut.textContent = pretty.length > 2600 ? pretty.slice(0, 2600) + "\n// … truncated for preview (call /mcp for full payload)" : pretty;
-      if (showHuman && parsed && parsed.four_ways_reassessment) {
-        renderHumanBrandLens(parsed);
-      }
-      if (openJson) setJsonOpen(true);
-    } catch {
-      if (demoBadge) demoBadge.textContent = "ERROR";
-      if (demoMeta) demoMeta.textContent = "Could not reach /mcp right now. Please try again.";
-      if (demoOut) demoOut.textContent = "// Could not reach /mcp right now. Try again.";
-    }
-  }
-
-  if (brandForm && brandInput) {
-    brandForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = brandInput.value.trim() || "Qantas";
-      brandInput.value = name;
-      callMcpTool("see_your_brand", { brand: name }, "WAYS OF SEEING · GENERATED SYNTHESIS", true, false);
-    });
-  }
-
-  brandPills.forEach((pill) => {
-    pill.addEventListener("click", () => {
-      const name = pill.getAttribute("data-brand-pill") || "Qantas";
-      const cat = pill.getAttribute("data-brand-cat") || undefined;
-      if (brandInput) brandInput.value = name;
-      callMcpTool("see_your_brand", cat ? { brand: name, category: cat } : { brand: name }, "WAYS OF SEEING · GENERATED SYNTHESIS", true, false);
-    });
-  });
-
   if (demoBtns.length && demoOut) {
     demoBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const key = btn.getAttribute("data-mcp-demo");
         const spec = key && DEMOS[key];
         if (!spec) return;
         demoBtns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
-        callMcpTool(spec.tool, spec.args, spec.badge, key === "brand", true);
+        if (demoMeta) demoMeta.textContent = "POST /mcp -> tools/call (" + spec.tool + ") …";
+        if (demoBadge) demoBadge.textContent = "CALLING LIVE MCP…";
+        demoOut.textContent = "// Sending JSON-RPC 2.0 request to /mcp ...";
+        const t0 = performance.now();
+        try {
+          const res = await fetch("/mcp", {
+            method: "POST",
+            headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method: "tools/call", params: { name: spec.tool, arguments: spec.args } }),
+          });
+          const raw = await res.text();
+          const dataLine = raw.split("\n").find((l) => l.startsWith("data:"));
+          const rpc = JSON.parse(dataLine ? dataLine.slice(5) : raw);
+          const payload = rpc && rpc.result && rpc.result.content && rpc.result.content[0] ? rpc.result.content[0].text : JSON.stringify(rpc, null, 2);
+          let pretty = payload;
+          try { pretty = JSON.stringify(JSON.parse(payload), null, 2); } catch {}
+          const ms = Math.round(performance.now() - t0);
+          if (demoMeta) demoMeta.textContent = "POST /mcp -> " + spec.tool + " · HTTP " + res.status + " · " + ms + "ms";
+          if (demoBadge) demoBadge.textContent = spec.badge;
+          demoOut.textContent = pretty.length > 2600 ? pretty.slice(0, 2600) + "\n// … truncated for preview (call /mcp for full payload)" : pretty;
+        } catch {
+          if (demoBadge) demoBadge.textContent = "ERROR";
+          demoOut.textContent = "// Could not reach /mcp right now. Try again.";
+        }
       });
     });
   }

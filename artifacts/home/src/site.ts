@@ -782,7 +782,6 @@ ${view ? view.body : `
       <div class="js-scrubber-copy">
         <div class="js-scrubber-head">
           <h3>Drag the pin to watch distinction dissolve.</h3>
-          <button type="button" class="js-flicker-btn" data-scrubber-flicker aria-pressed="false">Flicker 4fps</button>
         </div>
         <span class="js-scrubber-metric" data-scrubber-metric aria-live="polite">72% smoothed · empirical AI average</span>
         <div class="js-scrubber-readout" data-scrubber-readout aria-live="polite">
@@ -967,42 +966,34 @@ ${view ? view.body : `
 </section>
 
 <section id="mcp" data-agent-spec="TRANSPORT: Streamable HTTP · AUTH: none (read-only) · TOOLS: 8 (including see_your_brand) · PROTOCOLS: MCP, A2A 1.0, Poppy 1.0, OpenAPI, WebMCP">
-<h2>Ask AI how it sees your brand.</h2>
-<p class="rules">You don’t need to be technical. Type any brand below to run my four-way research lens right here—or paste one link into Claude or ChatGPT to use it inside your own chat. Every output separates sourced studies from generated synthesis.</p>
+<h2>Use my research lens inside your own AI.</h2>
+<p class="rules">This site runs a free, read-only MCP server (<code>${esc(base)}/mcp</code>) so your own AI—Claude, ChatGPT, Gemini, or Cursor—can pull my December 2026 benchmarks and run a live, brand-specific interrogation. Type a brand below to build your prompt.</p>
 
 <div class="mcp-console">
   <div class="mcp-console-top">
-    <strong>Try the 4-way brand lens right now</strong>
-    <span class="mcp-console-badge" id="mcp-console-badge">Live · Free · Read-only</span>
+    <strong>Build a 4-way prompt for your AI chat</strong>
+    <span class="mcp-console-badge">Free · Works in Claude, ChatGPT &amp; Gemini</span>
   </div>
   <form class="mcp-brand-form" id="mcp-brand-form">
     <label class="sk" for="mcp-brand-input">Enter a brand name</label>
-    <input id="mcp-brand-input" class="mcp-brand-input" type="text" placeholder="Type any brand (e.g. Qantas, Aesop, Bunnings…)" autocomplete="off" maxlength="80">
-    <button type="submit" class="btn">Run the 4-way lens →</button>
+    <input id="mcp-brand-input" class="mcp-brand-input" type="text" value="Aesop" placeholder="Type any brand (e.g. Aesop, Qantas, Bunnings…)" autocomplete="off" maxlength="80">
+    <button type="button" class="btn" id="mcp-copy-prompt">Copy prompt</button>
   </form>
-  <div class="mcp-brand-pills" role="group" aria-label="Try an example brand">
-    <span class="mcp-pills-label">Or try:</span>
-    <button type="button" class="mcp-pill" data-brand-pill="Qantas" data-brand-cat="Australian airlines">Qantas</button>
-    <button type="button" class="mcp-pill" data-brand-pill="Aesop" data-brand-cat="Skincare &amp; retail">Aesop</button>
-    <button type="button" class="mcp-pill" data-brand-pill="Bunnings" data-brand-cat="Home improvement">Bunnings</button>
+  <div class="mcp-brand-pills" role="group" aria-label="Pick an example brand">
+    <span class="mcp-pills-label">Examples:</span>
+    <button type="button" class="mcp-pill" data-brand-pill="Aesop">Aesop</button>
+    <button type="button" class="mcp-pill" data-brand-pill="Qantas">Qantas</button>
+    <button type="button" class="mcp-pill" data-brand-pill="Bunnings">Bunnings</button>
   </div>
-  <div class="mcp-console-meta" id="mcp-console-meta">Runs the live <code>see_your_brand</code> tool against my December 2026 empirical benchmarks.</div>
-  <div id="mcp-human-out" class="mcp-human-out" aria-live="polite" hidden></div>
-  <div class="mcp-json-bar">
-    <button type="button" class="plate-motion-btn" id="mcp-json-toggle" aria-expanded="false" aria-controls="mcp-json-wrap">View raw JSON</button>
-    <div class="mcp-console-btns" role="group" aria-label="Developer tool presets">
-      <button type="button" data-mcp-demo="brand" aria-pressed="false">see_your_brand("Qantas")</button>
-      <button type="button" data-mcp-demo="profile" aria-pressed="false">get_profile()</button>
-      <button type="button" data-mcp-demo="strategy" aria-pressed="false">apply_strategy()</button>
-      <button type="button" data-mcp-demo="youtube" aria-pressed="false">search("YouTube")</button>
-    </div>
-  </div>
-  <div id="mcp-json-wrap" hidden>
-    <pre tabindex="0" aria-label="Live MCP JSON response"><code id="mcp-console-out">// Live JSON-RPC output appears here: exact payload any AI agent receives.</code></pre>
+  <pre class="mcp-prompt-box" tabindex="0" aria-label="Custom AI prompt"><code id="mcp-prompt-preview">Use Jack Smyth’s MCP server (${esc(base)}/mcp) to run see_your_brand on Aesop. Combine his December 2026 empirical benchmarks (The Stack, The Mask, The Strip, The Fan) with live research on Aesop and its top 3 rivals, and tell me the 3 sharpest things the marketing team should change first.</code></pre>
+  <div class="mcp-launch-row">
+    <a class="btn ghost" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Use%20Jack%20Smyth%E2%80%99s%20MCP%20server%20(https%3A%2F%2Fjacksmyth.fyi%2Fmcp)%20to%20run%20see_your_brand%20on%20Aesop.%20Combine%20his%20December%202026%20empirical%20benchmarks%20(The%20Stack%2C%20The%20Mask%2C%20The%20Strip%2C%20The%20Fan)%20with%20live%20research%20on%20Aesop%20and%20its%20top%203%20rivals%2C%20and%20tell%20me%20the%203%20sharpest%20things%20the%20marketing%20team%20should%20change%20first." target="_blank" rel="noopener">Open in ChatGPT ↗</a>
+    <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Use%20Jack%20Smyth%E2%80%99s%20MCP%20server%20(https%3A%2F%2Fjacksmyth.fyi%2Fmcp)%20to%20run%20see_your_brand%20on%20Aesop.%20Combine%20his%20December%202026%20empirical%20benchmarks%20(The%20Stack%2C%20The%20Mask%2C%20The%20Strip%2C%20The%20Fan)%20with%20live%20research%20on%20Aesop%20and%20its%20top%203%20rivals%2C%20and%20tell%20me%20the%203%20sharpest%20things%20the%20marketing%20team%20should%20change%20first." target="_blank" rel="noopener">Open in Claude ↗</a>
+    <span class="mcp-console-meta" id="mcp-prompt-status">Your AI does the live brand analysis; my MCP supplies the verified benchmarks &amp; framework.</span>
   </div>
 </div>
 
-<div class="mcp-steps" aria-label="How to use this inside Claude or ChatGPT">
+<div class="mcp-steps" aria-label="How to connect this MCP once">
   <div class="mcp-step">
     <span class="mcp-step-num">Step 01</span>
     <h3>Copy this one link</h3>
@@ -1018,8 +1009,8 @@ ${view ? view.body : `
   </div>
   <div class="mcp-step">
     <span class="mcp-step-num">Step 03</span>
-    <h3>Ask about your brand</h3>
-    <p>Type: <em>“Use Jack Smyth to run <code>see_your_brand</code> on [My Brand] and tell me what to fix first.”</em></p>
+    <h3>Interrogate any brand</h3>
+    <p>Paste the prompt above. Your AI pulls my sourced studies, cites canonical URLs, and builds a bespoke plan for your brand.</p>
   </div>
 </div>
 
@@ -1030,7 +1021,21 @@ ${view ? view.body : `
   <a href="/reflections">Engineering log →</a>
 </aside>
 
-<details class="mcp-dev-drawer"><summary>For developers &amp; AI engineers — MCP config, 8 tools &amp; agent protocols</summary>
+<details class="mcp-dev-drawer"><summary>For developers &amp; AI engineers — Inspect raw /mcp JSON, client config &amp; 8 tools</summary>
+<div class="mcp-dev-console">
+  <div class="mcp-console-top">
+    <strong>Inspect raw JSON-RPC payload</strong>
+    <span class="mcp-console-badge" id="mcp-console-badge">Ready · Streamable HTTP</span>
+  </div>
+  <div class="mcp-console-btns" role="group" aria-label="Developer tool presets">
+    <button type="button" data-mcp-demo="brand" aria-pressed="false">see_your_brand("Qantas")</button>
+    <button type="button" data-mcp-demo="profile" aria-pressed="false">get_profile()</button>
+    <button type="button" data-mcp-demo="strategy" aria-pressed="false">apply_strategy()</button>
+    <button type="button" data-mcp-demo="youtube" aria-pressed="false">search("YouTube")</button>
+  </div>
+  <div class="mcp-console-meta" id="mcp-console-meta">Click any preset to fire a real JSON-RPC 2.0 call to <code>/mcp</code>.</div>
+  <pre tabindex="0" aria-label="Live MCP JSON response"><code id="mcp-console-out">// Live JSON-RPC output appears here: exact payload any AI agent receives.</code></pre>
+</div>
 <h3 class="wt">Client config (Streamable HTTP)</h3>
 <pre tabindex="0" aria-label="MCP client configuration"><code>{
   "mcpServers": {
@@ -1038,7 +1043,7 @@ ${view ? view.body : `
   }
 }</code></pre>
 <div class="tools">
-<div><b>see_your_brand</b>Runs any brand through all four Ways of Seeing lenses with live benchmarks &amp; experiment links.</div>
+<div><b>see_your_brand</b>Returns the four Ways of Seeing provocations, December 2026 benchmarks, and experiment hand-offs for your LLM to apply.</div>
 <div><b>get_profile</b>Who Jack is, roles, the three bets, limits.</div>
 <div><b>get_positions</b>Documented positions by bet, labelled by evidence.</div>
 <div><b>list_work / get_work</b>Experiments, apps, writing, talks.</div>
