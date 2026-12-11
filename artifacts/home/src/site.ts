@@ -283,8 +283,8 @@ function renderRulerInstrument() {
   return `<section class="js-ruler" id="field-lab-ruler" aria-label="28-day Agentic Field Lab slide-rule">
     <div class="js-ruler-top">
       <div>
-        <h2 class="js-ruler-title">The 28-day Field Lab slide-rule.</h2>
-        <p class="js-ruler-sub">Three agent teams pitch for an A$100 AUD monthly Google Ads grant. Drag the vermilion shuttle or pick a phase notch to inspect the cycle from brief to verdict.</p>
+        <h2 class="js-ruler-title">The live proving ground: testing whether AI and humans agree.</h2>
+        <p class="js-ruler-sub">Don’t take my word for how machines see—watch us bet real media money on it every month. Every 28 days, three AI teams pitch for an A$100 AUD Google Ads grant while humans and agents call the winner before the data lands.</p>
       </div>
       <div class="js-ruler-odometer" aria-live="polite">
         <div class="js-ruler-odo-item">
@@ -327,10 +327,10 @@ function renderRulerInstrument() {
 
 export function page(base: string, view?: PageView, nonce = "") {
   const pageUrl = `${base}${view?.path || "/"}`;
-  const pageTitle = view?.title || "Jack Smyth — three bets on agents, video and anticipation";
+  const pageTitle = view?.title || "Jack Smyth — How machines see brands";
   const pageDesc = view?.description || SITE.tagline;
   const ogImage = `${base}/og-image.png`;
-  const lastMod = "2026-12-09";
+  const lastMod = "2026-12-10";
   const isFieldLab = !view || view.path === "/experiments/field-lab";
   const isInteractiveApp = view?.path === "/experiments/facts-with-flair" || view?.path === "/experiments/leaderbored";
   const agentationEnabled = process.env.NODE_ENV !== "production" || process.env.ENABLE_AGENTATION === "1";
@@ -356,10 +356,10 @@ export function page(base: string, view?: PageView, nonce = "") {
         mainEntity: { "@id": `${base}/#jack` },
         isPartOf: { "@id": `${base}/#site` },
       },
-      { "@type": "ImageObject", contentUrl: `${base}/plates/the-stack.jpg`, width: 1080, height: 810, name: "Plate I · The Stack — Embedding Space & AI Smoothing", creditText: "jacksmyth.fyi" },
-      { "@type": "ImageObject", contentUrl: `${base}/plates/the-mask.jpg`, width: 1080, height: 810, name: "Plate III · The Mask — Context Window & Shortlist Brutality", creditText: "jacksmyth.fyi" },
-      { "@type": "ImageObject", contentUrl: `${base}/plates/the-strip.jpg`, width: 1200, height: 675, name: "Plate II · The Strip — Multimodal Attention", creditText: "jacksmyth.fyi" },
-      { "@type": "ImageObject", contentUrl: `${base}/plates/the-fan.jpg`, width: 1080, height: 810, name: "Plate IV · The Fan — Divergent Agency", creditText: "jacksmyth.fyi" }] : []),
+      { "@type": "ImageObject", contentUrl: `${base}/plates/the-stack.jpg`, width: 1080, height: 810, name: "Plate I · The Stack — Embedding Space & AI Smoothing", caption: "Five rivals stacked on a light table blur into a single silhouette; only the razor-cut vermilion bottle refuses to register.", creator: { "@id": `${base}/#jack` }, creditText: "Jack Smyth (jacksmyth.fyi)", copyrightNotice: "Jack Smyth", license: `${base}/design.md` },
+      { "@type": "ImageObject", contentUrl: `${base}/plates/the-mask.jpg`, width: 1080, height: 810, name: "Plate III · The Mask — Context Window & Shortlist Brutality", caption: "A charcoal crop mask blacks out the contact sheet; only two or three fragments survive inside the vermilion aperture.", creator: { "@id": `${base}/#jack` }, creditText: "Jack Smyth (jacksmyth.fyi)", copyrightNotice: "Jack Smyth", license: `${base}/design.md` },
+      { "@type": "ImageObject", contentUrl: `${base}/plates/the-strip.jpg`, width: 1200, height: 675, name: "Plate II · The Strip — Multimodal Attention", caption: "Four fragments spliced edge-to-edge under one cobalt bracket: sight, sound, data, and speech read as one continuous surface.", creator: { "@id": `${base}/#jack` }, creditText: "Jack Smyth (jacksmyth.fyi)", copyrightNotice: "Jack Smyth", license: `${base}/design.md` },
+      { "@type": "ImageObject", contentUrl: `${base}/plates/the-fan.jpg`, width: 1080, height: 810, name: "Plate IV · The Fan — Divergent Agency", caption: "Twelve archival prints fanned around one brass pin: breaking category clichés before they harden into default answers.", creator: { "@id": `${base}/#jack` }, creditText: "Jack Smyth (jacksmyth.fyi)", copyrightNotice: "Jack Smyth", license: `${base}/design.md` }] : []),
       ...(isFieldLab ? [{
         "@type": "Dataset",
         "@id": `${base}/experiments/field-lab#dataset`,
@@ -420,6 +420,8 @@ export function page(base: string, view?: PageView, nonce = "") {
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F5F0E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0E14" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(pageDesc)}">
@@ -430,7 +432,7 @@ export function page(base: string, view?: PageView, nonce = "") {
 <link rel="alternate" type="text/markdown" href="/index.md"><link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt"><link rel="describedby" type="text/markdown" title="Ways of Seeing Design Contract" href="/design.md">
 <meta property="og:type" content="${view ? "article" : "website"}"><meta property="og:site_name" content="Jack Smyth"><meta property="og:url" content="${esc(pageUrl)}">
 <meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(pageDesc)}">
-<meta property="og:image" content="${esc(ogImage)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="${esc(ogImage)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Jack Smyth — How machines see brands: four ways AI reads, shortlists, watches, and acts on brands.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(pageTitle)}"><meta name="twitter:description" content="${esc(pageDesc)}"><meta name="twitter:image" content="${esc(ogImage)}">
 <script nonce="${nonce}">try{if(localStorage.getItem('js-lens')==='agent')document.documentElement.setAttribute('data-lens','agent')}catch{}</script>
 <script nonce="${nonce}" type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -736,7 +738,7 @@ footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8
 <body>
 <a class="sk" href="#main">Skip to content</a>
 <header class="top"><nav aria-label="Primary"><b><a href="/"${!view ? ' aria-current="page"' : ""}>Jack Smyth</a></b>
-<div class="bet-nav"><a href="/#differentiation">Four Ways</a><a href="/#research">Research</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
+<div class="bet-nav"><a href="/#differentiation">Four Ways</a><a href="/#research">Studies</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
 <button type="button" class="cmd-trigger" id="cmd-open" aria-label="⌘K Open command palette">⌘K</button>
 <a class="nav-agent" href="/#mcp">See Your Brand</a></nav></header>
 <main id="main" tabindex="-1">
@@ -748,8 +750,7 @@ ${view ? view.body : `
     <div class="hero-sub">
       <p class="lead">In 1972, John Berger’s <strong>Ways of Seeing</strong> revealed how images quietly shape what humans value. Today, AI systems are reading, watching, and shortlisting brands before a buyer ever clicks. Here are the four ways they see—and what marketing leaders need to change next.</p>
       <div class="hero-actions">
-        <a class="btn" href="/#differentiation">Explore the four ways ↓</a>
-        <a class="btn ghost" href="/#mcp">See your brand in any LLM</a>
+        <a class="btn" href="/#mcp">See your brand through AI →</a>
       </div>
     </div>
   </div>
@@ -966,30 +967,70 @@ ${view ? view.body : `
 </section>
 
 <section id="mcp" data-agent-spec="TRANSPORT: Streamable HTTP · AUTH: none (read-only) · TOOLS: 8 (including see_your_brand) · PROTOCOLS: MCP, A2A 1.0, Poppy 1.0, OpenAPI, WebMCP">
-<h2>See your brand through this lens in any LLM</h2>
-<p class="rules">Connect this read-only MCP server to Claude, ChatGPT, Gemini, or Cursor and run <code>see_your_brand</code> on your own brand. Every output separates sourced empirical research from generated synthesis, cites canonical URLs, and connects cleanly to the live experiments.</p>
+<h2>Ask AI how it sees your brand.</h2>
+<p class="rules">You don’t need to be technical. Type any brand below to run my four-way research lens right here—or paste one link into Claude or ChatGPT to use it inside your own chat. Every output separates sourced studies from generated synthesis.</p>
+
+<div class="mcp-console">
+  <div class="mcp-console-top">
+    <strong>Try the 4-way brand lens right now</strong>
+    <span class="mcp-console-badge" id="mcp-console-badge">Live · Free · Read-only</span>
+  </div>
+  <form class="mcp-brand-form" id="mcp-brand-form">
+    <label class="sk" for="mcp-brand-input">Enter a brand name</label>
+    <input id="mcp-brand-input" class="mcp-brand-input" type="text" placeholder="Type any brand (e.g. Qantas, Aesop, Bunnings…)" autocomplete="off" maxlength="80">
+    <button type="submit" class="btn">Run the 4-way lens →</button>
+  </form>
+  <div class="mcp-brand-pills" role="group" aria-label="Try an example brand">
+    <span class="mcp-pills-label">Or try:</span>
+    <button type="button" class="mcp-pill" data-brand-pill="Qantas" data-brand-cat="Australian airlines">Qantas</button>
+    <button type="button" class="mcp-pill" data-brand-pill="Aesop" data-brand-cat="Skincare &amp; retail">Aesop</button>
+    <button type="button" class="mcp-pill" data-brand-pill="Bunnings" data-brand-cat="Home improvement">Bunnings</button>
+  </div>
+  <div class="mcp-console-meta" id="mcp-console-meta">Runs the live <code>see_your_brand</code> tool against my December 2026 empirical benchmarks.</div>
+  <div id="mcp-human-out" class="mcp-human-out" aria-live="polite" hidden></div>
+  <div class="mcp-json-bar">
+    <button type="button" class="plate-motion-btn" id="mcp-json-toggle" aria-expanded="false" aria-controls="mcp-json-wrap">View raw JSON</button>
+    <div class="mcp-console-btns" role="group" aria-label="Developer tool presets">
+      <button type="button" data-mcp-demo="brand" aria-pressed="false">see_your_brand("Qantas")</button>
+      <button type="button" data-mcp-demo="profile" aria-pressed="false">get_profile()</button>
+      <button type="button" data-mcp-demo="strategy" aria-pressed="false">apply_strategy()</button>
+      <button type="button" data-mcp-demo="youtube" aria-pressed="false">search("YouTube")</button>
+    </div>
+  </div>
+  <div id="mcp-json-wrap" hidden>
+    <pre tabindex="0" aria-label="Live MCP JSON response"><code id="mcp-console-out">// Live JSON-RPC output appears here: exact payload any AI agent receives.</code></pre>
+  </div>
+</div>
+
+<div class="mcp-steps" aria-label="How to use this inside Claude or ChatGPT">
+  <div class="mcp-step">
+    <span class="mcp-step-num">Step 01</span>
+    <h3>Copy this one link</h3>
+    <div class="mcp-copy-row">
+      <code id="mcpurl">${esc(base)}/mcp</code>
+      <button class="btn ghost copy" data-copy="MCP_URL" type="button">Copy link</button>
+    </div>
+  </div>
+  <div class="mcp-step">
+    <span class="mcp-step-num">Step 02</span>
+    <h3>Add it to Claude or ChatGPT</h3>
+    <p>Open <strong>Settings → Connectors</strong> (or MCP) in Claude, ChatGPT, or Cursor and paste the link above. No login or API key needed.</p>
+  </div>
+  <div class="mcp-step">
+    <span class="mcp-step-num">Step 03</span>
+    <h3>Ask about your brand</h3>
+    <p>Type: <em>“Use Jack Smyth to run <code>see_your_brand</code> on [My Brand] and tell me what to fix first.”</em></p>
+  </div>
+</div>
+
 <aside class="species-pulse" id="species-pulse" aria-label="Live monthly human and AI agent readership">
   <span><strong>Live Readership</strong> · Humans: <strong id="pulse-humans">—</strong> · AI Agents: <strong id="pulse-agents">—</strong></span>
   <span class="pulse-bar" id="pulse-bar" aria-hidden="true">█████░░░░░</span>
   <span>Top agents: <strong id="pulse-bots">Listening…</strong> · <span id="pulse-cwv">Zero-PII telemetry</span></span>
   <a href="/reflections">Engineering log →</a>
 </aside>
-<div class="mcp-console">
-  <div class="mcp-console-top">
-    <strong>Try the live MCP right now</strong>
-    <span class="mcp-console-badge" id="mcp-console-badge">Ready · Streamable HTTP</span>
-  </div>
-  <div class="mcp-console-btns" role="group" aria-label="Live MCP tool presets">
-    <button type="button" data-mcp-demo="brand" aria-pressed="false">see_your_brand("Qantas")</button>
-    <button type="button" data-mcp-demo="profile" aria-pressed="false">get_profile()</button>
-    <button type="button" data-mcp-demo="strategy" aria-pressed="false">apply_strategy("Invisible in AI Overviews")</button>
-    <button type="button" data-mcp-demo="youtube" aria-pressed="false">search("YouTube")</button>
-  </div>
-  <div class="mcp-console-meta" id="mcp-console-meta">Click any preset to fire a real JSON-RPC 2.0 call to <code>/mcp</code>.</div>
-  <pre tabindex="0" aria-label="Live MCP JSON response"><code id="mcp-console-out">// Live JSON-RPC output appears here: exact payload any AI agent receives.</code></pre>
-</div>
-<h3 class="wt">Endpoint <button class="btn ghost copy" data-copy="MCP_URL" type="button">Copy</button></h3>
-<pre tabindex="0" aria-label="MCP endpoint"><code id="mcpurl">${esc(base)}/mcp</code></pre>
+
+<details class="mcp-dev-drawer"><summary>For developers &amp; AI engineers — MCP config, 8 tools &amp; agent protocols</summary>
 <h3 class="wt">Client config (Streamable HTTP)</h3>
 <pre tabindex="0" aria-label="MCP client configuration"><code>{
   "mcpServers": {
@@ -1005,11 +1046,10 @@ ${view ? view.body : `
 <div><b>search</b>Keyword search across everything.</div>
 <div><b>apply_strategy</b>Runs a brief through the framework. Output is generated synthesis.</div>
 </div>
-<p class="rules">Also for agents: <a href="/llms.txt">llms.txt</a>, <a href="/index.md">index.md</a>, <a href="/design.md">design.md</a>, <a href="/brand.css">brand.css</a>, <a href="/knowledge.json">knowledge.json</a>, <a href="/.well-known/mcp.json">server card</a>. Sending <code>Accept: text/markdown</code> to <code>/</code> returns the markdown version.</p>
-<details><summary>More protocols (Poppy 1.0, A2A 1.0, OpenAPI, WebMCP)</summary>
-<p class="rules">Personal agents can discover this service through <a href="/.well-known/poppy.json">Poppy 1.0</a>, or use the same tools through <a href="/openapi.json">OpenAPI / HTTP</a>. An <a href="/.well-known/agent-card.json">A2A 1.0 agent card</a> advertises a message-only adapter; it does not speak as Jack or store a conversation.</p>
+<p class="rules">Agent discovery files: <a href="/llms.txt">llms.txt</a>, <a href="/index.md">index.md</a>, <a href="/design.md">design.md</a>, <a href="/brand.css">brand.css</a>, <a href="/knowledge.json">knowledge.json</a>, <a href="/.well-known/mcp.json">server card</a>. Sending <code>Accept: text/markdown</code> to <code>/</code> returns the markdown version.</p>
+<p class="rules">Personal agents can also discover this service through <a href="/.well-known/poppy.json">Poppy 1.0</a>, <a href="/openapi.json">OpenAPI / HTTP</a>, or the <a href="/.well-known/agent-card.json">A2A 1.0 agent card</a> (message-only; never speaks as Jack). <a href="/protocols.json">Protocol scope &amp; limitations</a>.</p>
 <p class="rules" id="webmcp-state" role="status">WebMCP requires a supporting browser with JavaScript enabled; remote MCP (<code>/mcp</code>) and HTTP (<code>/openapi.json</code>) work everywhere.</p>
-<p class="rules"><a href="/protocols.json">Protocol scope and limitations</a>. This identity MCP stays read-only. Separately, the <a href="/experiments/field-lab#guardrails">Agentic Field Lab MCP</a> (<code>/experiments/field-lab/mcp</code>) exposes live A$100 media-grant cycles and voting, <a href="/experiments/leaderbored#for-agents">Leaderbored’s MCP</a> (<code>/experiments/leaderbored/mcp</code>) supports human-approved purchases and credit use, and an optional <a href="/.well-known/feedback-mcp.json">Agent Feedback surface</a> (<code>POST /api/feedback</code> · <code>/feedback/mcp</code>) accepts structured friction and content notes privately for review.</p>
+<p class="rules">This identity MCP stays read-only. Separately, the <a href="/experiments/field-lab#guardrails">Agentic Field Lab MCP</a> (<code>/experiments/field-lab/mcp</code>) exposes live A$100 media-grant cycles and voting, <a href="/experiments/leaderbored#for-agents">Leaderbored’s MCP</a> (<code>/experiments/leaderbored/mcp</code>) supports human-approved purchases and credit use, and an optional <a href="/.well-known/feedback-mcp.json">Agent Feedback surface</a> (<code>POST /api/feedback</code> · <code>/feedback/mcp</code>) accepts structured friction and content notes privately for review.</p>
 </details>
 </section>
 

@@ -1566,9 +1566,9 @@ function wetLabBody(base: string, nonce?: string) {
   return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-omni-1.2-flash · CAP: A$100 AUD">
   <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#multimodality">Multimodality</a><span>/</span><span>Agentic Field Lab</span></div>
   <h1>The Agentic Field Lab.</h1>
-  <p class="deck">Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for an A$100 AUD monthly Google Ads grant, testing hypotheses in the live market and publishing honest Bayesian evidence for CMOs.</p>
+  <p class="deck">The live proving ground for <em>How machines see brands</em>. Don’t take my word for how AI evaluates creative—every 28 days, three competing agent teams pitch for an A$100 AUD Google Ads grant while humans and AI call the winner before real market data lands.</p>
   <div class="context">
-    <p>Think of it as a research compute grant applied to real media spend: an autonomous Scout reads live industry pulse via Google Search &amp; Trends, three competing teams pitch falsifiable tests, a calibrated Judge scores every proposal, and hard-coded spend guardrails run the winner in the field with no synthetic panels and no black boxes.</p>
+    <p>Frontier AI labs make researchers pitch for compute—here, we apply that same model to real media spend: an autonomous Scout reads live industry pulse via Google Search &amp; Trends, three competing teams pitch falsifiable tests, a calibrated Judge scores every proposal, and hard-coded spend guardrails run the winner in the wild—no synthetic panels, no black boxes.</p>
     <small>Status: ${e(c.status)} (${e(c.mode)}) · ${e(c.month)}. Autonomous via Industry Pulse + Judge Agent; community votes act as an advisory signal.</small>
   </div>
 
@@ -2573,7 +2573,7 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     res.type("html").send(page(base, {
       path: "/experiments/field-lab",
       title: "Agentic Field Lab — autonomous media-grant research · Jack Smyth",
-      description: "Frontier AI labs make researchers pitch for compute. Here, three competing agent teams pitch for an A$100 AUD monthly Google Ads grant, scored by a calibrated Judge Agent and audited with Bayesian honesty.",
+      description: "The live proving ground for How machines see brands: every 28 days, three AI teams pitch for an A$100 AUD Google Ads grant audited with Bayesian honesty.",
       body: wetLabBody(base, res.locals.nonce),
       script: `/field-lab.js?v=${FIELD_LAB_JS_VER}`,
     }, res.locals.nonce));

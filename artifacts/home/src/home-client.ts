@@ -222,11 +222,18 @@ export const homeClientScript = String.raw`(() => {
       .catch(() => {});
   }
 
-  // 5. Live "Try My MCP" Interactive Console
+  // 5. Live "Ask AI how it sees your brand" Interactive Console
   const demoBtns = Array.from(document.querySelectorAll("[data-mcp-demo]"));
   const demoOut = document.getElementById("mcp-console-out");
   const demoMeta = document.getElementById("mcp-console-meta");
   const demoBadge = document.getElementById("mcp-console-badge");
+  const brandForm = document.getElementById("mcp-brand-form");
+  const brandInput = document.getElementById("mcp-brand-input");
+  const brandPills = Array.from(document.querySelectorAll("[data-brand-pill]"));
+  const humanOut = document.getElementById("mcp-human-out");
+  const jsonToggle = document.getElementById("mcp-json-toggle");
+  const jsonWrap = document.getElementById("mcp-json-wrap");
+
   const DEMOS = {
     brand: {
       tool: "see_your_brand",
@@ -250,37 +257,133 @@ export const homeClientScript = String.raw`(() => {
     },
   };
 
+  function setJsonOpen(open) {
+    if (!jsonWrap || !jsonToggle) return;
+    if (open) jsonWrap.removeAttribute("hidden");
+    else jsonWrap.setAttribute("hidden", "");
+    jsonToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    jsonToggle.textContent = open ? "Hide raw JSON" : "View raw JSON";
+  }
+
+  if (jsonToggle && jsonWrap) {
+    jsonToggle.addEventListener("click", () => {
+      setJsonOpen(jsonWrap.hasAttribute("hidden"));
+    });
+  }
+
+  function renderHumanBrandLens(parsed) {
+    if (!humanOut || !parsed || !Array.isArray(parsed.four_ways_reassessment)) return;
+    humanOut.textContent = "";
+    const head = document.createElement("div");
+    head.className = "mcp-human-head";
+    const title = document.createElement("strong");
+    title.textContent = "4-way reassessment for " + (parsed.brand || "your brand");
+    const tag = document.createElement("span");
+    tag.className = "mcp-human-tag";
+    tag.textContent = "Generated synthesis · grounded in Dec 2026 studies";
+    head.appendChild(title);
+    head.appendChild(tag);
+    humanOut.appendChild(head);
+
+    const grid = document.createElement("div");
+    grid.className = "mcp-lens-grid";
+    parsed.four_ways_reassessment.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "mcp-lens-card";
+      const k = document.createElement("span");
+      k.className = "mcp-lens-kicker";
+      k.textContent = item.lens || "";
+      const p = document.createElement("p");
+      p.className = "mcp-lens-q";
+      p.textContent = item.provocation || "";
+      const sw = document.createElement("p");
+      sw.className = "mcp-lens-sw";
+      sw.textContent = item.so_what || "";
+      card.appendChild(k);
+      card.appendChild(p);
+      card.appendChild(sw);
+      const wf = item.next_workflow;
+      if (wf && wf.url && wf.experiment) {
+        const a = document.createElement("a");
+        a.className = "mcp-lens-link";
+        a.href = wf.url.replace(/^https?:\/\/[^/]+/, "");
+        a.textContent = "Try " + wf.experiment + " →";
+        card.appendChild(a);
+      } else if (wf && Array.isArray(wf.essays) && wf.essays.length) {
+        const a = document.createElement("a");
+        a.className = "mcp-lens-link";
+        a.href = "/#research";
+        a.textContent = "Read the 3 empirical studies →";
+        card.appendChild(a);
+      }
+      grid.appendChild(card);
+    });
+    humanOut.appendChild(grid);
+    humanOut.removeAttribute("hidden");
+  }
+
+  async function callMcpTool(tool, args, badgeText, showHuman, openJson) {
+    if (demoMeta) demoMeta.textContent = "Running " + tool + " against live /mcp…";
+    if (demoBadge) demoBadge.textContent = "CALLING LIVE MCP…";
+    if (demoOut) demoOut.textContent = "// Sending JSON-RPC 2.0 request to /mcp ...";
+    const t0 = performance.now();
+    try {
+      const res = await fetch("/mcp", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method: "tools/call", params: { name: tool, arguments: args } }),
+      });
+      const raw = await res.text();
+      const dataLine = raw.split("\n").find((l) => l.startsWith("data:"));
+      const rpc = JSON.parse(dataLine ? dataLine.slice(5) : raw);
+      const payload = rpc && rpc.result && rpc.result.content && rpc.result.content[0] ? rpc.result.content[0].text : JSON.stringify(rpc, null, 2);
+      let parsed = null;
+      let pretty = payload;
+      try {
+        parsed = JSON.parse(payload);
+        pretty = JSON.stringify(parsed, null, 2);
+      } catch {}
+      const ms = Math.round(performance.now() - t0);
+      if (demoMeta) demoMeta.textContent = "Completed via live /mcp (" + tool + ") · HTTP " + res.status + " · " + ms + "ms";
+      if (demoBadge) demoBadge.textContent = badgeText;
+      if (demoOut) demoOut.textContent = pretty.length > 2600 ? pretty.slice(0, 2600) + "\n// … truncated for preview (call /mcp for full payload)" : pretty;
+      if (showHuman && parsed && parsed.four_ways_reassessment) {
+        renderHumanBrandLens(parsed);
+      }
+      if (openJson) setJsonOpen(true);
+    } catch {
+      if (demoBadge) demoBadge.textContent = "ERROR";
+      if (demoMeta) demoMeta.textContent = "Could not reach /mcp right now. Please try again.";
+      if (demoOut) demoOut.textContent = "// Could not reach /mcp right now. Try again.";
+    }
+  }
+
+  if (brandForm && brandInput) {
+    brandForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = brandInput.value.trim() || "Qantas";
+      brandInput.value = name;
+      callMcpTool("see_your_brand", { brand: name }, "WAYS OF SEEING · GENERATED SYNTHESIS", true, false);
+    });
+  }
+
+  brandPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const name = pill.getAttribute("data-brand-pill") || "Qantas";
+      const cat = pill.getAttribute("data-brand-cat") || undefined;
+      if (brandInput) brandInput.value = name;
+      callMcpTool("see_your_brand", cat ? { brand: name, category: cat } : { brand: name }, "WAYS OF SEEING · GENERATED SYNTHESIS", true, false);
+    });
+  });
+
   if (demoBtns.length && demoOut) {
     demoBtns.forEach((btn) => {
-      btn.addEventListener("click", async () => {
+      btn.addEventListener("click", () => {
         const key = btn.getAttribute("data-mcp-demo");
         const spec = key && DEMOS[key];
         if (!spec) return;
         demoBtns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
-        if (demoMeta) demoMeta.textContent = "POST /mcp -> tools/call (" + spec.tool + ") …";
-        if (demoBadge) demoBadge.textContent = "CALLING LIVE MCP…";
-        demoOut.textContent = "// Sending JSON-RPC 2.0 request to /mcp ...";
-        const t0 = performance.now();
-        try {
-          const res = await fetch("/mcp", {
-            method: "POST",
-            headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
-            body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method: "tools/call", params: { name: spec.tool, arguments: spec.args } }),
-          });
-          const raw = await res.text();
-          const dataLine = raw.split("\n").find((l) => l.startsWith("data:"));
-          const rpc = JSON.parse(dataLine ? dataLine.slice(5) : raw);
-          const payload = rpc && rpc.result && rpc.result.content && rpc.result.content[0] ? rpc.result.content[0].text : JSON.stringify(rpc, null, 2);
-          let pretty = payload;
-          try { pretty = JSON.stringify(JSON.parse(payload), null, 2); } catch {}
-          const ms = Math.round(performance.now() - t0);
-          if (demoMeta) demoMeta.textContent = "POST /mcp -> " + spec.tool + " · HTTP " + res.status + " · " + ms + "ms";
-          if (demoBadge) demoBadge.textContent = spec.badge;
-          demoOut.textContent = pretty.length > 2600 ? pretty.slice(0, 2600) + "\n// … truncated for preview (call /mcp for full payload)" : pretty;
-        } catch {
-          if (demoBadge) demoBadge.textContent = "ERROR";
-          demoOut.textContent = "// Could not reach /mcp right now. Try again.";
-        }
+        callMcpTool(spec.tool, spec.args, spec.badge, key === "brand", true);
       });
     });
   }
