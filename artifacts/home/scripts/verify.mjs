@@ -23,7 +23,7 @@ try {
   }
   if (!ready) throw Error("Test server did not become healthy");
   for (const [script, origin] of [
-    ["mcp-test.mjs", base + "/mcp"], ["protocol-test.mjs", base], ["feedback-test.mjs", base],
+    ["mcp-test.mjs", base + "/mcp"], ["protocol-test.mjs", base], ["phase2-test.mjs", base], ["feedback-test.mjs", base],
     ["experiments-test.mjs", base], ["wet-lab-test.mjs", base], ["self-opt-test.mjs", base],
     ["browser-test.mjs", base], ["experiments-browser-test.mjs", base],
     ["editorial-lint.mjs", base], ["design-lint.mjs", base],

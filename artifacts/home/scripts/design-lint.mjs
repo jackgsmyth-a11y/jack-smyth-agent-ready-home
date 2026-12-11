@@ -16,6 +16,7 @@ assert(base, "Usage: node artifacts/home/scripts/design-lint.mjs <baseOrigin>");
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const ROUTES = [
   { slug: "home", path: "/" },
+  { slug: "research", path: "/research" },
   { slug: "content-or-creator", path: "/content-or-creator" },
   { slug: "ai-smoothing", path: "/ai-smoothing" },
   { slug: "back-2-brand", path: "/back-2-brand" },

@@ -81,9 +81,11 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
     const brand = String(req.query.brand || "");
     const category = typeof req.query.category === "string" && req.query.category ? req.query.category : undefined;
     const challenge = typeof req.query.challenge === "string" && req.query.challenge ? req.query.challenge : undefined;
+    const context = typeof req.query.context === "string" && req.query.context ? req.query.context : undefined;
     const args: Record<string, unknown> = { brand };
     if (category) args.category = category;
     if (challenge) args.challenge = challenge;
+    if (context) args.context = context;
     const result = await withTools((c) => c.callTool({ name: "see_your_brand", arguments: args }));
     res.status(result.isError ? 400 : 200).json(result);
   });

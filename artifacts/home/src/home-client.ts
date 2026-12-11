@@ -239,20 +239,34 @@ export const homeClientScript = String.raw`(() => {
   const openClaude = document.getElementById("mcp-open-claude");
   const promptStatus = document.getElementById("mcp-prompt-status");
 
+  const copyNoMcpBtn = document.getElementById("mcp-copy-nomcp");
+
   function buildBrandPrompt(rawBrand) {
     const brand = (rawBrand || "").trim() || "my brand";
     const mcpUrl = (document.getElementById("mcpurl")?.textContent || (location.origin + "/mcp")).trim();
     return (
-      "Use Jack Smyth’s MCP server (" + mcpUrl + ") to run see_your_brand on " + brand +
-      ". Ground the analysis in his four lenses (Compression, Selection, Expansion, Translation) and bounded benchmarks, compare " +
-      brand + " with its closest rivals, surface one overlooked question, and suggest one proportionate experiment worth testing."
+      "Use Jack Smyth’s read-only MCP server (" + mcpUrl + ") to run see_your_brand on " + brand +
+      ". Ground the discussion in his scoped benchmarks, limitations, and strongest counterarguments, compare " +
+      brand + " against its closest rivals (citing any live research you run separately), surface one overlooked question, and propose one proportionate falsifiable experiment."
+    );
+  }
+
+  function buildNoMcpPrompt(rawBrand) {
+    const brand = (rawBrand || "").trim() || "my brand";
+    const origin = location.origin;
+    return (
+      "Read Jack Smyth’s public research catalogue (" + origin + "/research.md) and empirical studies (" +
+      origin + "/ai-smoothing.md, " + origin + "/content-or-creator.md, " + origin + "/back-2-brand.md). " +
+      "Using only the relevant lenses (Compression, Selection, Expansion, Translation) and keeping all sample caveats and counterarguments intact, examine " +
+      brand + " alongside its closest rivals (citing any live external research separately), give one concrete priority action, one overlooked question, and one falsifiable next experiment."
     );
   }
 
   function syncPrompt(rawBrand) {
     const text = buildBrandPrompt(rawBrand);
+    const noMcpText = buildNoMcpPrompt(rawBrand);
     if (promptPreview) promptPreview.textContent = text;
-    const enc = encodeURIComponent(text);
+    const enc = encodeURIComponent(noMcpText);
     if (openChatGpt) openChatGpt.setAttribute("href", "https://chatgpt.com/?q=" + enc);
     if (openClaude) openClaude.setAttribute("href", "https://claude.ai/new?q=" + enc);
   }
@@ -278,11 +292,24 @@ export const homeClientScript = String.raw`(() => {
       const text = buildBrandPrompt(brandInput ? brandInput.value : "Aesop");
       try {
         await navigator.clipboard.writeText(text);
-        copyPromptBtn.textContent = "Prompt copied";
-        if (promptStatus) promptStatus.textContent = "Copied — paste into Claude, ChatGPT, or Gemini (with jacksmyth.fyi/mcp connected).";
-        setTimeout(() => { copyPromptBtn.textContent = "Copy prompt"; }, 2200);
+        copyPromptBtn.textContent = "MCP prompt copied";
+        if (promptStatus) promptStatus.textContent = "Copied MCP prompt — requires jacksmyth.fyi/mcp connected in your client (setup below).";
+        setTimeout(() => { copyPromptBtn.textContent = "Copy MCP prompt"; }, 2200);
       } catch {
         if (promptStatus) promptStatus.textContent = "Select and copy the prompt above.";
+      }
+    });
+  }
+  if (copyNoMcpBtn) {
+    copyNoMcpBtn.addEventListener("click", async () => {
+      const text = buildNoMcpPrompt(brandInput ? brandInput.value : "Aesop");
+      try {
+        await navigator.clipboard.writeText(text);
+        copyNoMcpBtn.textContent = "Public-research prompt copied";
+        if (promptStatus) promptStatus.textContent = "Copied source-backed prompt using public /research.md URLs — works without installing MCP.";
+        setTimeout(() => { copyNoMcpBtn.textContent = "Copy prompt without MCP"; }, 2400);
+      } catch {
+        if (promptStatus) promptStatus.textContent = "Could not copy automatically — see /research.md for direct links.";
       }
     });
   }

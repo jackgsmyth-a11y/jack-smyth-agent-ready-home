@@ -775,9 +775,12 @@ ${view ? view.body : `
   </div>
   <div class="essay-rhythm">
     <p>A quiet worry has started doing the rounds in marketing teams: if everyone rewrites their website for AI, do we accidentally sand our categories into grey sameness? Before worrying about what marketers might do over the next five years, I wanted to know whether models were already compressing brand language today.</p>
-    <p>We paired 1,369 live responses from ChatGPT, Claude, Gemini, and Perplexity—collected via generic public category prompts in Share of Model—against 33 QA-verified brand websites across 10 categories (44 head-to-head rival pairs). Every brand name, sub-brand alias, and domain was masked before scoring, sentences co-mentioning rivals were excluded, and passages were length-matched across a 200× bootstrap so we measured positioning rather than brand strings.</p>
-    <p>What came back was not a simple story of loss. Across those 33 brands, <strong>72% of identified distinctive website vocabulary was absent in sampled responses</strong>, and in <strong>66%</strong> of competitor pairs a model’s description sat closer to a direct rival than to the brand’s own site. Yet functional software went the other way: Design Tools (Canva, Figma, Affinity) became <strong>50% more distinct</strong> in AI answers, and UK Baby Care sharpened by <strong>28%</strong>, because models walked straight past interchangeable mission wallpaper and anchored each product to its concrete buying job. Regulated utilities like UK Breakdown Cover, meanwhile, were already nearly indistinguishable on their own homepages before an AI arrived.</p>
-    <p class="essay-bridge">Compression edits out what only we believed about ourselves. The harder question comes next: once a category is compressed, what decides which two or three brands make the cut?</p>
+    <p>Across 1,369 live responses from ChatGPT, Claude, Gemini, and Perplexity—paired against 33 brand websites in 10 categories (44 head-to-head rival pairs)—what came back was not a simple story of loss. <strong>72% of identified distinctive website vocabulary was absent in sampled responses</strong>, and in <strong>66%</strong> of competitor pairs a model’s description sat closer to a direct rival than to the brand’s own site. Yet functional software went the other way: Design Tools (Canva, Figma, Affinity) became <strong>50% more distinct</strong> in AI answers, and UK Baby Care sharpened by <strong>28%</strong>, because models walked past interchangeable mission wallpaper and anchored each product to its concrete buying job. Regulated utilities like UK Breakdown Cover, meanwhile, were already nearly indistinguishable on their own homepages before an AI arrived.</p>
+    <p class="essay-bridge">Lexical absence is not proof of semantic loss—a model can capture a brand’s meaning in different words. Still, it leaves an open question: how much of what we call brand voice survives the journey, and how much only mattered to us? And once a category is compressed, what decides which two or three brands make the cut?</p>
+    <details class="method-note">
+      <summary>Method &amp; sample note (n = 1,369 responses · 33 brands)</summary>
+      <p>Responses were collected via generic public category prompts in Brandtech’s Share of Model platform (Aug–Dec 2026) across ChatGPT, Claude, Gemini, and Perplexity. Every brand name, sub-brand alias, and domain was masked before scoring, sentences co-mentioning rivals were excluded, and passages were length-matched across a 200× bootstrap. Full protocol and limitations: <a href="/ai-smoothing">The AI Smoothing Test</a> · <a href="/research#compression">Research Catalogue</a>.</p>
+    </details>
   </div>
   <div class="js-scrubber spotlight" aria-label="Illustrative compression sketch">
     <div class="js-scrubber-grid">
@@ -792,7 +795,7 @@ ${view ? view.body : `
         <div class="js-scrubber-head">
           <h3>Watch distinctive detail give way to category shorthand.</h3>
         </div>
-        <p class="illustrative-note">Illustrative sketch only—not a literal model mechanism. Models do not turn a dial; they compress toward whatever buying-job shorthand is clearest across their sources.</p>
+        <p class="illustrative-note">Illustrative sketch only—not a literal or universal model mechanism. Different models summarise differently; this slider simply shows how specific wording can give way to category shorthand.</p>
         <span class="js-scrubber-metric" data-scrubber-metric aria-live="polite">72% · illustrative (matches sampled absence rate)</span>
         <div class="js-scrubber-readout" data-scrubber-readout aria-live="polite">
           <span class="tok-smoothed">Quality</span> <span class="tok-smoothed">red wine</span> <span class="tok-smoothed">crafted with care</span> <span class="tok-smoothed">with a smooth, balanced finish</span> <span class="tok-distinct">bottled unfined by three sisters in Marananga.</span>
@@ -811,7 +814,7 @@ ${view ? view.body : `
   </div>
 </section>
 
-<section class="chapter" id="research" data-agent-spec="LATEST RESEARCH: /content-or-creator (.md) · /ai-smoothing (.md) · /back-2-brand (.md)">
+<section class="chapter" id="research" data-agent-spec="LATEST RESEARCH: /research (.md) · /content-or-creator (.md) · /ai-smoothing (.md) · /back-2-brand (.md)">
   <div class="chapter-kicker">
     <div>
       <span class="chapter-num">II · THE MASK · SELECTION</span>
@@ -820,9 +823,13 @@ ${view ? view.body : `
   </div>
   <div class="essay-rhythm">
     <p>Summarising a category is one thing; narrowing it for a person who just wants an answer is another. A brand can show up often in broad responses and still be omitted from a short shortlist—averaging rank 7 may never surface when a buyer only sees two or three options.</p>
-    <p>To see what earns a place inside that narrow aperture, we looked at Australia’s real discovery layer: 2,409 Australian AI-cited YouTube videos across 38 anonymised brands, 403 live-verified Instagram and TikTok profiles, 113 paired videos scored multimodally by Gemini Decision, plus a 767-video audit and 245 live Australian shopping journeys inside Meta Muse.</p>
-    <p>One pattern stood out immediately: machines rarely take a brand’s own word for it. Independent creators held <strong>96.1%</strong> of sampled YouTube AI citations in our 767-video audit (official brand channels held <strong>1.9%</strong>). Holding the creator constant across matched video pairs, direct-answer structure won <strong>82%</strong> of the time, while production polish (<strong>50%</strong>) and perceived unscripted authenticity stayed flat. Raw YouTube subscriber count showed no positive lift (<strong>0.84×</strong> odds), whereas multi-platform legitimacy did (<strong>2.3×</strong>). Commercially backed creators also appeared <strong>2.9×–3.0×</strong> more often in cited cohorts—an <em>observational</em> signal of who brands already vet and fund, not evidence that models read or reward ads. Meanwhile, <strong>94.6%</strong> of sampled unbranded Australian grocery journeys in Meta Muse routed straight to supermarkets, staying steady on retailer across repeat runs (<strong>79%</strong> overlap) while behaving like near-chance roulette on the #1 brand.</p>
+    <p>Across our Australian studies—2,409 AI-cited YouTube videos, 403 social profiles, 113 paired videos scored by Gemini Decision, a 767-video channel audit, and 245 Meta Muse shopping runs—one pattern stood out: machines rarely take a brand’s own word for it. Independent creators held <strong>96.1%</strong> of sampled YouTube AI citations (official brand channels held <strong>1.9%</strong>). Holding the creator constant, direct-answer structure won <strong>82%</strong> of matched video pairs, while production polish (<strong>50%</strong>) and perceived unscripted authenticity stayed flat. Raw YouTube subscriber count showed no positive lift (<strong>0.84×</strong> odds), whereas multi-platform presence did (<strong>2.3×</strong> odds).</p>
+    <p>Commercially backed creators also appeared more frequently in cited cohorts: in the 676-video independent creator audit, commercial signals appeared in <strong>26.5%</strong> of cited videos versus <strong>10.7%</strong> of uncited peers (<strong>3.0×</strong> odds ratio), and across 779 resolved creator entities, creators running Meta Partnership Ads showed <strong>2.9×</strong> higher YouTube citation odds controlling for subscribers and platform count. One plausible interpretation is that brands are already vetting and funding the same multi-platform specialists—not that models read or reward ads—though that remains an observational pattern, not an established causal mechanism. Meanwhile, <strong>94.6%</strong> of sampled unbranded Australian grocery journeys in Meta Muse routed straight to supermarkets; across 86 repeated runs, retailer routing stayed steady (<strong>79%</strong> overlap) while #1 brand agreement was low (<strong>Cohen’s κ = 0.24</strong>, indicating high run-to-run instability).</p>
     <p class="essay-bridge">So far, machine mediation looks mostly like a filter—compressing language and narrowing shortlists. It is tempting to stop there and treat the medium as pure loss. What changed my mind was seeing what happens when a model stops reading text and starts watching video.</p>
+    <details class="method-note">
+      <summary>Method &amp; sample note (AU creator graph · Gemini Decision · Meta Muse)</summary>
+      <p>The Australian creator graph covers 2,409 AI-cited YouTube videos across 38 anonymised brands and 6 verticals, 744 resolved 4-platform entities (779 with ad-library checks), 403 live-verified IG/TikTok profiles, and 113 paired videos scored natively via <code>gemini-decision-1</code> (28 complete within-creator pairs). Meta Muse covers 245 Australian runs (176 unique unbranded runs; 86 repeat Pass 1/Pass 2 pairs). Full methods, nulls, and counterarguments: <a href="/research#selection">Research Catalogue</a>.</p>
+    </details>
   </div>
   <div class="chapter-spread is-reversed">
     <div class="toc-research studies-anchor" id="studies">
@@ -831,7 +838,7 @@ ${view ? view.body : `
         <span class="toc-stat">82%</span>
         <div>
           <h3><a href="/content-or-creator">Content or creator?</a></h3>
-          <p>Direct-answer structure won <strong>82%</strong> of matched within-creator video pairs; multi-platform legitimacy multiplied odds <strong>2.3×</strong>; paid creator association (<strong>2.9×</strong>) is observational, not causal.</p>
+          <p>Direct-answer structure won <strong>82%</strong> of matched within-creator video pairs (polish was <strong>50%</strong>); multi-platform presence showed <strong>2.3×</strong> odds; Meta Partnership Ads association (<strong>2.9×</strong> entity odds ratio) is observational, not causal.</p>
           <span class="r-meta">2,409 AU videos · 403 social profiles · 113 Gemini Decision scores</span>
         </div>
       </article>
@@ -839,7 +846,7 @@ ${view ? view.body : `
         <span class="toc-stat">72%</span>
         <div>
           <h3><a href="/ai-smoothing">The AI Smoothing Test</a></h3>
-          <p><strong>72%</strong> of identified distinctive website vocabulary was absent in sampled LLM responses—yet functional categories sharpened around concrete buying jobs.</p>
+          <p><strong>72%</strong> of identified distinctive website vocabulary was absent in sampled LLM responses—yet functional Design Tools became <strong>50%</strong> more distinct around concrete buying jobs.</p>
           <span class="r-meta">1,369 live AI answers · 10 categories · 44 rival pairs</span>
         </div>
       </article>
@@ -847,10 +854,13 @@ ${view ? view.body : `
         <span class="toc-stat">94.6%</span>
         <div>
           <h3><a href="/back-2-brand">B2A is really Back 2 Brand</a></h3>
-          <p><strong>94.6%</strong> of sampled unbranded Australian grocery journeys routed to supermarkets; independent creators supplied the proof layer (<strong>96.1%</strong> of sampled YouTube citations).</p>
+          <p><strong>94.6%</strong> of sampled unbranded Australian grocery journeys routed to supermarkets; independent creators held <strong>96.1%</strong> of sampled YouTube citations.</p>
           <span class="r-meta">767 YouTube videos · 245 Australian Meta Muse journeys</span>
         </div>
       </article>
+      <div class="studies-foot">
+        <a href="/research">Browse the full Research Catalogue (evidence, nulls &amp; counterarguments) →</a>
+      </div>
     </div>
     <figure class="js-plate" data-motion-plate>
       <div class="js-plate-frame">
@@ -978,17 +988,18 @@ ${view ? view.body : `
 
 <section id="mcp" data-agent-spec="TRANSPORT: Streamable HTTP · AUTH: none (read-only) · TOOLS: 8 (including see_your_brand) · PROTOCOLS: MCP, A2A 1.0, Poppy 1.0, OpenAPI, WebMCP">
 <h2>Bring a brand, a question, or a counterexample.</h2>
-<p class="rules">This essay is an open notebook, not a finished doctrine. If you’re curious how these four lenses hold up on a brand you care about, you can test them inside your own AI via this site’s read-only MCP endpoint (<code>${esc(base)}/mcp</code>)—or search every study and working note directly below.</p>
+<p class="rules">This essay is an open notebook, not a finished doctrine. Test how these lenses hold up on a brand you care about inside your own AI—using either the public <a href="/research">Research Catalogue</a> (no setup required) or this site’s read-only MCP companion (<code>${esc(base)}/mcp</code>)—or search every finding and counterargument directly below.</p>
 
 <div class="mcp-console">
   <div class="mcp-console-top">
-    <strong>Try the four lenses in your own AI</strong>
-    <span class="mcp-console-badge">Read-only · Free · Works in Claude, ChatGPT &amp; Gemini</span>
+    <strong>Run a grounded brand inquiry in your own AI</strong>
+    <span class="mcp-console-badge">Read-only · Free · Works with or without MCP</span>
   </div>
   <form class="mcp-brand-form" id="mcp-brand-form">
     <label class="sk" for="mcp-brand-input">Enter a brand name</label>
     <input id="mcp-brand-input" class="mcp-brand-input" type="text" value="Aesop" placeholder="Type any brand (e.g. Aesop, Qantas, Bunnings…)" autocomplete="off" maxlength="80">
-    <button type="button" class="btn" id="mcp-copy-prompt">Copy prompt</button>
+    <button type="button" class="btn" id="mcp-copy-prompt">Copy MCP prompt</button>
+    <button type="button" class="btn ghost" id="mcp-copy-nomcp">Copy prompt without MCP</button>
   </form>
   <div class="mcp-brand-pills" role="group" aria-label="Pick an example brand">
     <span class="mcp-pills-label">Examples:</span>
@@ -996,18 +1007,18 @@ ${view ? view.body : `
     <button type="button" class="mcp-pill" data-brand-pill="Qantas">Qantas</button>
     <button type="button" class="mcp-pill" data-brand-pill="Bunnings">Bunnings</button>
   </div>
-  <pre class="mcp-prompt-box" tabindex="0" aria-label="Custom AI prompt"><code id="mcp-prompt-preview">Use Jack Smyth’s MCP server (${esc(base)}/mcp) to run see_your_brand on Aesop. Ground the analysis in his four lenses (Compression, Selection, Expansion, Translation) and bounded benchmarks, compare Aesop with its closest rivals, surface one overlooked question, and suggest one proportionate experiment worth testing.</code></pre>
+  <pre class="mcp-prompt-box" tabindex="0" aria-label="Custom AI prompt"><code id="mcp-prompt-preview">Use Jack Smyth’s read-only MCP server (${esc(base)}/mcp) to run see_your_brand on Aesop. Ground the discussion in his scoped benchmarks, limitations, and strongest counterarguments, compare Aesop against its closest rivals (citing any live research you run separately), surface one overlooked question, and propose one proportionate falsifiable experiment.</code></pre>
   <div class="mcp-launch-row">
-    <a class="btn ghost" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Use%20Jack%20Smyth%E2%80%99s%20MCP%20server%20(https%3A%2F%2Fjacksmyth.fyi%2Fmcp)%20to%20run%20see_your_brand%20on%20Aesop.%20Ground%20the%20analysis%20in%20his%20four%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20bounded%20benchmarks%2C%20compare%20Aesop%20with%20its%20closest%20rivals%2C%20surface%20one%20overlooked%20question%2C%20and%20suggest%20one%20proportionate%20experiment%20worth%20testing." target="_blank" rel="noopener">Open in ChatGPT ↗</a>
-    <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Use%20Jack%20Smyth%E2%80%99s%20MCP%20server%20(https%3A%2F%2Fjacksmyth.fyi%2Fmcp)%20to%20run%20see_your_brand%20on%20Aesop.%20Ground%20the%20analysis%20in%20his%20four%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20bounded%20benchmarks%2C%20compare%20Aesop%20with%20its%20closest%20rivals%2C%20surface%20one%20overlooked%20question%2C%20and%20suggest%20one%20proportionate%20experiment%20worth%20testing." target="_blank" rel="noopener">Open in Claude ↗</a>
-    <span class="mcp-console-meta" id="mcp-prompt-status">Your AI runs the live brand inquiry; this endpoint supplies the grounded research and limits.</span>
+    <a class="btn ghost" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open public-research prompt in ChatGPT ↗</a>
+    <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open public-research prompt in Claude ↗</a>
+    <span class="mcp-console-meta" id="mcp-prompt-status">These links pre-fill a prompt using public /research.md URLs (they do not install or connect MCP automatically). For native MCP clients, copy the MCP prompt and connect <code>/mcp</code> below.</span>
   </div>
 </div>
 
 <div class="ask" role="search">
-  <h2>Search the working notes &amp; studies</h2>
-  <p>Runs the exact same deterministic search an agent gets through <code>/mcp</code>. Source-backed results only.</p>
-  <form id="f" toolautosubmit toolname="search_knowledge_form" tooldescription="Search Jack Smyth's source-backed positions and work." action="/search" method="get"><label class="sk" for="q">Search</label><input id="q" name="q" toolparamdescription="Keywords for Jack's profile, positions, apps and writing." placeholder="e.g. YouTube, smoothing, creator, Flint…" autocomplete="off" minlength="2" maxlength="200" required><button type="submit">Search</button></form>
+  <h2>Search the working notes, evidence &amp; counterarguments</h2>
+  <p>Runs the exact same deterministic search an agent gets through <code>/mcp</code>. Try “where might Jack be wrong”, “fractal equity”, “smoothing”, or “YouTube”.</p>
+  <form id="f" toolautosubmit toolname="search_knowledge_form" tooldescription="Search Jack Smyth's source-backed evidence, counterarguments, positions and work." action="/search" method="get"><label class="sk" for="q">Search</label><input id="q" name="q" toolparamdescription="Keywords for Jack's evidence, counterarguments, profile, positions, apps and writing." placeholder="e.g. evidence against compression, fractal equity, YouTube, Flint…" autocomplete="off" minlength="2" maxlength="200" required><button type="submit">Search</button></form>
   <div id="answer" aria-live="polite"></div>
 </div>
 
@@ -1015,7 +1026,7 @@ ${view ? view.body : `
   <details id="three-bets">
     <summary>Archive, experiments &amp; legacy research index (${CLAIMS.length} sourced positions · ${WORKS.length} works · ${VIDEO_BRIEFS.length} video briefs)</summary>
     <div class="archive-drawer-inner">
-      <p class="rules">Earlier versions of this site organised this body of work into three bets—Differentiation, Multimodality, and Anticipation. That underlying evidence, writing archive, and machine-readable structure remains intact below and via <code>/mcp</code>.</p>
+      <p class="rules">Earlier versions of this site organised this body of work into three bets—Differentiation, Multimodality, and Anticipation. That underlying evidence, writing archive, and machine-readable structure remains intact below, in the <a href="/research">Research Catalogue</a>, and via <code>/mcp</code>.</p>
       ${bets.map((b) => {
         const B = BETS[b];
         const betClaims = CLAIMS.filter((c) => c.bet === b);
@@ -1048,13 +1059,13 @@ ${view ? view.body : `
         </div>
         <div class="mcp-step">
           <span class="mcp-step-num">Step 02</span>
-          <h3>Add it to your AI client</h3>
-          <p>Where your client supports remote Streamable HTTP MCP servers, paste the URL above. No login or API key is required.</p>
+          <h3>Add it to a supporting client</h3>
+          <p>Remote Streamable HTTP MCP support varies by client and plan. Where supported, paste the URL above—no login or API key is required. Without MCP, use <a href="/research.md">/research.md</a> or <a href="/llms.txt">/llms.txt</a>.</p>
         </div>
         <div class="mcp-step">
           <span class="mcp-step-num">Step 03</span>
           <h3>Run a grounded inquiry</h3>
-          <p>Your AI can pull sourced studies, canonical URLs, and limitations directly from this server.</p>
+          <p>Your AI pulls scoped evidence objects, limits, and counterarguments from this server while conducting any live external brand research separately.</p>
         </div>
       </div>
       <div class="mcp-dev-console">
@@ -1080,12 +1091,12 @@ ${view ? view.body : `
 }</code></pre>
       </div>
       <div class="tools">
-        <div><b>see_your_brand</b>Returns the four Ways of Seeing lenses, December 2026 benchmarks, and experiment hand-offs for your LLM to apply.</div>
-        <div><b>get_profile</b>Who Jack is, roles, positions, limits.</div>
-        <div><b>get_positions</b>Documented positions by theme, labelled by evidence.</div>
-        <div><b>list_work / get_work</b>Experiments, apps, writing, talks.</div>
+        <div><b>see_your_brand</b>Research companion: selects relevant lenses, grounds in scoped evidence + counterarguments, returns a priority action, overlooked question, and falsifiable experiment.</div>
+        <div><b>get_profile</b>Who Jack is, roles, four enduring questions, worldview vs. hypotheses, and limits.</div>
+        <div><b>get_positions</b>Documented positions, evidence objects, nulls, and counterarguments by lens or legacy bet.</div>
+        <div><b>list_work / get_work</b>Experiments, apps, writing, talks, and linked evidence.</div>
         <div><b>get_style_guide</b>Observed writing principles and video briefs.</div>
-        <div><b>search</b>Keyword search across everything.</div>
+        <div><b>search</b>Keyword search across evidence, counterarguments, hypotheses, positions, work, and sources.</div>
         <div><b>apply_strategy</b>Runs a brief through the framework. Output is generated synthesis.</div>
       </div>
       <aside class="species-pulse" id="species-pulse" aria-label="Live monthly human and AI agent readership">
@@ -1094,7 +1105,7 @@ ${view ? view.body : `
         <span>Top agents: <strong id="pulse-bots">Listening…</strong> · <span id="pulse-cwv">Zero-PII telemetry</span></span>
         <a href="/reflections">Engineering log →</a>
       </aside>
-      <p class="rules">Agent discovery files: <a href="/llms.txt">llms.txt</a>, <a href="/index.md">index.md</a>, <a href="/design.md">design.md</a>, <a href="/brand.css">brand.css</a>, <a href="/knowledge.json">knowledge.json</a>, <a href="/.well-known/mcp.json">server card</a>. Sending <code>Accept: text/markdown</code> to <code>/</code> returns the markdown version.</p>
+      <p class="rules">Agent discovery files: <a href="/research.md">research.md</a>, <a href="/llms.txt">llms.txt</a>, <a href="/index.md">index.md</a>, <a href="/design.md">design.md</a>, <a href="/brand.css">brand.css</a>, <a href="/knowledge.json">knowledge.json</a>, <a href="/.well-known/mcp.json">server card</a>. Sending <code>Accept: text/markdown</code> to <code>/</code> or <code>/research</code> returns Markdown.</p>
       <p class="rules">Personal agents can also discover this service through <a href="/.well-known/poppy.json">Poppy 1.0</a>, <a href="/openapi.json">OpenAPI / HTTP</a>, or the <a href="/.well-known/agent-card.json">A2A 1.0 agent card</a> (message-only; never speaks as Jack). <a href="/protocols.json">Protocol scope &amp; limitations</a>.</p>
       <p class="rules" id="webmcp-state" role="status">WebMCP requires a supporting browser with JavaScript enabled; remote MCP (<code>/mcp</code>) and HTTP (<code>/openapi.json</code>) work everywhere.</p>
       <p class="rules">This identity MCP stays read-only. Separately, the <a href="/experiments/field-lab#guardrails">Agentic Field Lab MCP</a> (<code>/experiments/field-lab/mcp</code>) exposes live media-grant cycles and voting, <a href="/experiments/leaderbored#for-agents">Leaderbored’s MCP</a> (<code>/experiments/leaderbored/mcp</code>) supports human-approved purchases and credit use, and an optional <a href="/.well-known/feedback-mcp.json">Agent Feedback surface</a> (<code>POST /api/feedback</code> · <code>/feedback/mcp</code>) accepts structured friction and content notes privately for review.</p>
@@ -1111,20 +1122,20 @@ ${view ? view.body : `
     </div>
     <div class="actions">
       <a class="btn" href="https://linkedin.com/in/jtsmyth" rel="noopener">Write to me on LinkedIn →</a>
-      <a class="btn ghost" href="/experiments/field-lab">Explore the Field Lab →</a>
+      <a class="btn ghost" href="/research">Explore Research Catalogue →</a>
     </div>
   </div>
 </section>
 `}
 </main>
 <footer>
-${view ? `<h3>How machines see brands.</h3><p><a href="/#differentiation">I · Compression</a> · <a href="/#research">II · Selection</a> · <a href="/#multimodality">III · Expansion</a> · <a href="/#anticipation">IV · Translation</a> · <a href="/#studies">Studies</a> · <a href="/experiments/field-lab">Field Lab</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">Bring a question</a> · <a href="/design.md">Design Canon</a></p><p>Working research and experiments from Jack Smyth, enabled by Brandtech’s Share of Model platform. Examples are dated snapshots; review generated copy before publishing.</p>` : `
+${view ? `<h3>How machines see brands.</h3><p><a href="/#differentiation">I · Compression</a> · <a href="/#research">II · Selection</a> · <a href="/#multimodality">III · Expansion</a> · <a href="/#anticipation">IV · Translation</a> · <a href="/research">Research Catalogue</a> · <a href="/experiments/field-lab">Field Lab</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">Bring a question</a> · <a href="/design.md">Design Canon</a></p><p>Working research and experiments from Jack Smyth, enabled by Brandtech’s Share of Model platform. Examples are dated snapshots; review generated copy before publishing.</p>` : `
 <details id="sources"><summary>Sources, evidence and limitations</summary><h3>Sources</h3>
 <ul>${SOURCES.filter((s) => s.id !== "s-owner").map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a> — ${esc(s.publisher)}${s.date ? `, ${esc(s.date)}` : ""}</li>`).join("")}</ul>
 <h3>Known gaps</h3><ul>${SOURCE_GAPS.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
 <h3>Style principles (generated synthesis from published work)</h3>
 <ul>${STYLE_PRINCIPLES.map((p) => `<li>${esc(p.principle)}</li>`).join("")}</ul>
-<p>Jack's home for essays, experiments and research, built from public sources. Generated synthesis is labelled and is not Jack Smyth's own words. Structured data and agent endpoints help discoverability; they do not guarantee inclusion in AI answers. <a href="/design.md">Design Canon (/design.md)</a> · <a href="/brand.css">Brand Tokens (/brand.css)</a> · <a href="/reflections">Self-Optimising Reflections</a>.</p>
+<p>Jack's home for essays, experiments and research, built from public sources. Generated synthesis is labelled and is not Jack Smyth's own words. Structured data and agent endpoints help discoverability; they do not guarantee inclusion in AI answers. <a href="/research">Research Catalogue (/research)</a> · <a href="/design.md">Design Canon (/design.md)</a> · <a href="/brand.css">Brand Tokens (/brand.css)</a> · <a href="/reflections">Self-Optimising Reflections</a>.</p>
 </details>
 `}
 </footer>
@@ -1134,8 +1145,8 @@ async function rpc(method,params){const r=await fetch('/mcp',{method:'POST',head
 async function runSearch(){a.style.display='block';a.textContent='Searching…';
 try{const r=await rpc('tools/call',{name:'search',arguments:{query:f.q.value,limit:6}});const d=JSON.parse(r.result.content[0].text);
 if(!d.results.length){a.textContent='No matches. Try broader terms.';return d}
-a.innerHTML=d.results.map(h=>{const i=h.item;const t=h.type==='source'?i.title:h.type==='work'?i.title+' — '+i.summary:i.text;const s=(i.sources||[]).filter(x=>x.url&&!x.url.startsWith('about:')).map(x=>'<a href="'+x.url+'" rel="noopener">'+(x.publisher||x.title)+'</a>').join(' · ')||(h.type==='source'?'<a href="'+i.url+'" rel="noopener">open</a>':'');
-return '<div class="hit"><small>'+h.type+(i.label?' · '+i.label:'')+'</small><div>'+t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])+'</div><small>'+s+'</small></div>'}).join('');return d}catch(err){a.textContent='Search failed.';return {error:'Search failed'}}}
+a.innerHTML=d.results.map(h=>{const i=h.item;const t=h.type==='source'?i.title:h.type==='work'?i.title+' — '+i.summary:h.type==='evidence'?i.metric+': '+i.value+' — '+i.statement:h.type==='hypothesis'||h.type==='worldview'?i.title+' — '+i.statement:h.type==='lens'?i.title+' ('+i.plate+'): '+i.question+' — '+i.summary:h.type==='lens_counterargument'?i.lens+': '+i.strongest_counterargument:(i.text||'');const badge=i.epistemic_status||i.label||'';const s=(i.sources||[]).filter(x=>x.url&&!x.url.startsWith('about:')).map(x=>'<a href="'+x.url+'" rel="noopener">'+(x.publisher||x.title)+'</a>').join(' · ')||(i.source_url?'<a href="'+i.source_url+'" rel="noopener">source</a>':h.type==='source'?'<a href="'+i.url+'" rel="noopener">open</a>':'');
+return '<div class="hit"><small>'+h.type+(badge?' · '+badge:'')+'</small><div>'+t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])+'</div><small>'+s+'</small></div>'}).join('');return d}catch(err){a.textContent='Search failed.';return {error:'Search failed'}}}
 if(f)f.addEventListener('submit',e=>{e.preventDefault();const result=runSearch();if(e.agentInvoked&&typeof e.respondWith==='function')e.respondWith(result)});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.origin+'/mcp');b.textContent='Copied';}catch{b.textContent='Select endpoint to copy';}setTimeout(()=>b.textContent='Copy',1800)}));
 function setLens(mode,persist=true){if(mode==='agent'){document.documentElement.setAttribute('data-lens','agent');document.body.setAttribute('data-lens','agent')}else{document.documentElement.removeAttribute('data-lens');document.body.removeAttribute('data-lens')}if(persist){try{if(mode==='agent')localStorage.setItem('js-lens','agent');else localStorage.removeItem('js-lens')}catch{}}}
@@ -1153,9 +1164,10 @@ if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scr
   </div>
   <div class="cmd-search-wrap">
     <label class="sk" for="cmd-filter">Filter commands</label>
-    <input id="cmd-filter" type="search" placeholder="Jump to an experiment, protocol, or MCP tool…" autocomplete="off" autofocus>
+    <input id="cmd-filter" type="search" placeholder="Jump to research, an experiment, protocol, or MCP tool…" autocomplete="off" autofocus>
   </div>
   <div class="cmd-list">
+    <a class="cmd-item" data-cmd-item href="/research"><span>Open Research Catalogue (4 Enduring Questions &amp; Counterevidence)</span><code>GET /research.md</code></a>
     <a class="cmd-item" data-cmd-item href="/content-or-creator"><span>Read Content or creator? (Dec 2026)</span><code>GET /content-or-creator.md</code></a>
     <a class="cmd-item" data-cmd-item href="/ai-smoothing"><span>Read The AI Smoothing Test (Dec 2026)</span><code>GET /ai-smoothing.md</code></a>
     <a class="cmd-item" data-cmd-item href="/back-2-brand"><span>Read B2A is really Back 2 Brand (Dec 2026)</span><code>GET /back-2-brand.md</code></a>
