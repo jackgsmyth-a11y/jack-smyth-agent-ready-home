@@ -186,12 +186,57 @@ check(
 
 const labHtml = await fetch(base + "/experiments/field-lab").then((r) => r.text());
 check(
-  "Living Lab HTML asks 'What are we trying to find out?', never leaks unmoderated submissions, and has zero inline style attributes",
+  "Living Lab HTML asks 'What are we trying to find out?', clarifies simulated walkthroughs & aggregate telemetry, never leaks unmoderated submissions, and has zero inline style attributes",
   labHtml.includes("<h1>What are we trying to find out?</h1>") &&
     labHtml.includes("exp-self-study-fidelity") &&
     labHtml.includes("SIMULATED_FIXTURE_ONLY") &&
+    labHtml.includes("not empirical findings") &&
+    labHtml.includes("Not autonomous scientific discovery") &&
+    labHtml.includes("do NOT identify human vs. AI agent visitors") &&
     !labHtml.includes(sentinel) &&
     !labHtml.includes('style="'),
 );
 
-console.log(`\n${n}/${n} Phase 3 Living Lab & precision checks passed.`);
+// ---- 6. Release-readiness governance closure & frozen pre-launch baseline ----
+import { readFile } from "node:fs/promises";
+const workflowYml = await readFile(new URL("../../../.github/workflows/monthly-self-opt.yml", import.meta.url), "utf8");
+check(
+  "monthly-self-opt.yml disables auto-merge for all tiers and defaults enable_auto_patch to false",
+  !workflowYml.includes("gh pr merge") &&
+    !/--auto\b/.test(workflowYml) &&
+    workflowYml.includes('default: "false"') &&
+    workflowYml.includes("proposal-only"),
+);
+
+const hillclimbJs = await readFile(new URL("./weekly-hillclimb.mjs", import.meta.url), "utf8");
+check(
+  "weekly-hillclimb.mjs defaults auto-patch to opt-in only, uses defense-in-depth deny list, and never emits tier-1-auto",
+  hillclimbJs.includes('process.env.ENABLE_AUTO_PATCH === "true"') &&
+    hillclimbJs.includes("isAutoApplyAllowed(") &&
+    !hillclimbJs.includes("tier-1-auto"),
+);
+
+const scorecardRes = await fetch(base + "/api/self-opt/fitness");
+const scorecard = await scorecardRes.json();
+const deniedFiles = ["site.ts", "index.ts", "self-opt.ts", "knowledge.ts", "evidence.ts", "lab-protocol.ts", "mcp.ts", "research.ts", "wet-lab.ts"];
+check(
+  "/api/self-opt/fitness enforces autoMergeEnabled=false, proposalOnlyGovernance=true, and excludes all editorial/claim/schema/experiment/governance files",
+  scorecardRes.status === 200 &&
+    scorecard.autoMergeEnabled === false &&
+    scorecard.proposalOnlyGovernance === true &&
+    Array.isArray(scorecard.allowedTier1Files) &&
+    deniedFiles.every((f) => !scorecard.allowedTier1Files.some((allowed) => allowed.endsWith(f))),
+);
+
+check(
+  "Frozen pre-launch production baseline (main SHA, 10 surfaces, 8 MCP tools, 12 held-out queries) is attached to protocol API",
+  proto.governance.auto_merge_enabled === false &&
+    proto.prelaunch_baseline?.baseline_id === "prelaunch-baseline-2026-12-10" &&
+    proto.prelaunch_baseline?.surfaces_archived === 10 &&
+    proto.prelaunch_baseline?.mcp_tools_archived === 8 &&
+    proto.prelaunch_baseline?.frozen_held_out_query_count === 12 &&
+    Boolean(proto.prelaunch_baseline?.methodological_distinction?.retrospective_paired_snapshot_comprehension) &&
+    Boolean(proto.prelaunch_baseline?.methodological_distinction?.prospective_unassisted_external_discovery),
+);
+
+console.log(`\n${n}/${n} Phase 3 Living Lab, governance & release-readiness checks passed.`);

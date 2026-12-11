@@ -4,6 +4,7 @@
 // /experiments/field-lab/protocol.md, /knowledge.json, and read-only MCP search.
 
 import { EVIDENCE, LENSES, type LensId } from "./evidence.js";
+import prelaunchBaseline from "./data/prelaunch-baseline-2026-12-10.json";
 type ResearchLensId = LensId;
 
 export type ExperimentStatus =
@@ -26,6 +27,7 @@ export interface LabExperimentRecord {
   superseded_by: string | null;
   title: string;
   question: string;
+  why_it_matters_for_marketers: string;
   lenses: ResearchLensId[];
   origin: string;
   date: string;
@@ -77,6 +79,8 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     title: "Self-study: Faithful machine understanding without flattening human appeal",
     question:
       "Can a site about machine-mediated meaning become more faithfully understood by independent AI systems without flattening its human appeal?",
+    why_it_matters_for_marketers:
+      "Every brand publishing for AI discovery faces the same tension: make your pages easy for machines to parse without turning your brand voice into dull SEO copy. We are testing that trade-off openly on this site first.",
     lenses: ["compression", "selection", "expansion", "translation"],
     origin: "Jack Smyth personal inquiry",
     date: "2026-12-10",
@@ -148,6 +152,8 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     title: "Brand-fragment recognition: Testing the fractal brand equity hypothesis",
     question:
       "Do held-out brand fragments across modalities allow blind recognition of a coherent, distinctive brand meaning beyond logo or name cues?",
+    why_it_matters_for_marketers:
+      "If machines only recognise your brand when your logo or name is stamped on the asset, distinctive creative craft may be invisible to AI. If coherent meaning survives across stripped fragments, brand building compounds across formats.",
     lenses: ["compression", "expansion"],
     origin: "Jack Smyth personal inquiry",
     date: "2026-12-10",
@@ -216,6 +222,8 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     title: "Explicit human preference vs. generic category prompts",
     question:
       "How much does explicit human brand or buying-job preference change machine shortlist inclusion and recommendation stability compared with a generic category prompt?",
+    why_it_matters_for_marketers:
+      "Most AI visibility benchmarks only test generic prompts like 'best cordless vacuum'. Measuring how strongly real human preference overrides model defaults helps CMOs balance demand creation against technical legibility.",
     lenses: ["selection", "translation"],
     origin: "Jack Smyth personal inquiry",
     date: "2026-12-10",
@@ -284,6 +292,8 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     title: "Multimodal incremental-information pilot: Text-only vs. audiovisual",
     question:
       "What incremental brand meaning do multimodal models extract from audiovisual assets compared with tightly matched text-only transcripts and descriptions?",
+    why_it_matters_for_marketers:
+      "Before shifting creative budgets toward video for AI discovery, marketers need to know whether models genuinely read visual craft and tone—or whether they mostly scrape the spoken transcript.",
     lenses: ["expansion"],
     origin: "Jack Smyth personal inquiry",
     date: "2026-12-10",
@@ -352,6 +362,8 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     title: "Paid trial archive — Cycle 01: Verdict-first benchmark vs. generic case study",
     question:
       "Does leading a B2B Demand Gen ad with a falsifiable third-party benchmark ('89% of B2B AI citations skip vendor sites') lift both upper-funnel CTR and on-site reading depth compared with generic case-study framing?",
+    why_it_matters_for_marketers:
+      "Shows why optimising for click-through rate alone misleads marketers: a sharp third-party stat won +29.4% more clicks, yet lost on-site reading depth to the quieter control.",
     lenses: ["selection", "translation"],
     origin: "Jack Smyth personal inquiry · Field Lab A$100 media-trial instrument",
     date: "2026-11-18",
@@ -422,6 +434,8 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     title: "Paid trial staged — Cycle 02: Human screen craft vs. generative-AI studio control",
     question:
       "Does a visibly human 22-second 9:16 desktop screen-recording with webcam PiP beat a polished generative-AI studio spot on both Demand Gen CTR and >50% on-site scroll depth?",
+    why_it_matters_for_marketers:
+      "Tests a live budget question for 2026 creative teams: does raw, visibly human craft hold attention past the click better than polished AI-generated video?",
     lenses: ["expansion", "translation"],
     origin: "Jack Smyth personal inquiry · Field Lab A$100 media-trial instrument",
     date: "2026-12-07",
@@ -713,19 +727,19 @@ export const EXPERIENTIAL_EVAL_FIXTURES: ProposalEvalDecision[] = [
 export const TELEMETRY_AND_AUTOMATION_AUDIT = {
   audited_at: "2026-12-10",
   what_runs_today: [
-    "Zero-PII aggregate page-view, Core Web Vitals, and Human/Agent lens-switch counters live on Cloud Firestore (/api/self-opt/summary; 180 page views, 118 CWV samples, 38 lens switches recorded in Dec 2026).",
+    "Zero-PII aggregate counters live on Cloud Firestore (/api/self-opt/summary): 180 page views, 118 Core Web Vitals samples, and 38 interface lens toggles in Dec 2026. Lens toggles count UI view clicks only and do NOT identify human vs. AI agent visitors.",
     "Cycle 01 paid media trial (cycle-2026-11) completed on AU Google Ads Demand Gen at A$100.38 with published verdict (/experiments/field-lab/verdicts/cycle-2026-11.md).",
-    "Cycle 02 paid media trial (cycle-2026-12) staged in dry-run-v1 awaiting human recording of Variant A; zero active ad spend.",
-    "Weekly reflection workflow (.github/workflows/monthly-self-opt.yml) configured on cron '0 22 * * 0' UTC using GEMINI_API_KEY and SELF_OPT_CRON_SECRET.",
+    "Cycle 02 paid media trial (cycle-2026-12) staged in dry-run-v1 awaiting Jack’s human recording of Variant A; zero active ad spend.",
+    "Weekly reflection workflow (.github/workflows/monthly-self-opt.yml) opens proposal-only pull requests on schedule; automated merging is disabled for all tiers (including Tier 0 and Tier 1), and editorial, claim, schema, experiment, and governance files are denied from auto-apply.",
   ],
   what_is_not_measured_yet: [
-    "External unassisted model discovery rate across third-party LLM providers (not yet run; requires explicit human approval and external evaluation run).",
+    "External unassisted model discovery rate across third-party LLM providers (prospective baseline not yet run; requires explicit human approval after launch).",
     "External search engine indexation status (requires Google Search Console / Bing Webmaster verification post-launch; local retrieval does not prove indexation).",
     "Blinded human editorial appeal rubric scores on candidate single-variable changes (protocol pre-registered; zero live runs yet).",
-    "Prompt text, visitor identities, or bot-vs-human UA inference (intentionally NOT collected under data-minimisation policy).",
+    "Prompt text, visitor identities, or bot-vs-human classification from User-Agent or lens toggles (intentionally NOT collected under data-minimisation policy).",
   ],
   governance_gaps_flagged: [
-    ".github/workflows/monthly-self-opt.yml currently contains an auto-merge step (gh pr merge --squash --auto) for tier-0-ops/tier-1-auto PRs, and ALLOWED_TIER1_FILES in self-opt.ts includes site.ts and index.ts. Left untouched per Phase 3 scope boundary, but flagged for human review so editorial files require explicit human merge approval.",
+    "Closed in source on release branch: removed gh pr merge auto-merge from .github/workflows/monthly-self-opt.yml and restricted ALLOWED_TIER1_FILES in self-opt.ts / weekly-hillclimb.mjs with a defense-in-depth deny list (takes effect on main upon human-approved merge).",
     "Last Google Ads sync was 2026-12-03T06:19:02Z (expected while no paid flight is live).",
   ],
   data_minimisation:
@@ -741,10 +755,21 @@ export function buildLabProtocolPayload(base: string) {
     research_loop: ["Question", "Test", "Evidence", "Reflection", "Next question"],
     governance: {
       human_editor: "Jack Smyth",
+      auto_merge_enabled: false,
       autonomous_editorial_rewrites: false,
       autonomous_budget_changes: false,
       auto_publish_submissions: false,
       fidelity_trumps_discovery: true,
+    },
+    prelaunch_baseline: {
+      baseline_id: prelaunchBaseline.baseline_id,
+      captured_at: prelaunchBaseline.captured_at,
+      production_git_main_sha: prelaunchBaseline.production_git_main_sha,
+      surfaces_archived: prelaunchBaseline.production_surfaces.length,
+      mcp_tools_archived: prelaunchBaseline.production_mcp_manifest?.tool_count ?? 0,
+      frozen_held_out_corpus_version: prelaunchBaseline.frozen_held_out_corpus.corpus_version,
+      frozen_held_out_query_count: prelaunchBaseline.frozen_held_out_corpus.queries.length,
+      methodological_distinction: prelaunchBaseline.methodological_distinction,
     },
     counts: {
       total_experiments: LAB_EXPERIMENTS.length,
@@ -772,7 +797,7 @@ export function buildLabProtocolPayload(base: string) {
     ].filter(Boolean),
     experiential_loop_fixtures: {
       warning:
-        "SIMULATED_FIXTURE_ONLY — these examples exercise the deterministic proposal-only guardrail harness locally and are NOT live external measurements.",
+        "SIMULATED_FIXTURE_ONLY — synthetic guardrail walkthroughs testing our safety rules locally; NOT empirical findings or live external measurements.",
       decisions: EXPERIENTIAL_EVAL_FIXTURES,
     },
     telemetry_and_automation_audit: TELEMETRY_AND_AUTOMATION_AUDIT,

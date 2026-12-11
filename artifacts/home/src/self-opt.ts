@@ -18,12 +18,39 @@ const REFLECT_MODEL = "gemini-4-hydrogen";
 
 export const MIN_VIEWS_FOR_UX_HILLCLIMB = 50;
 
+export const AUTO_MERGE_ENABLED = false as const;
+
+// Defense-in-depth: editorial, claim, schema, experiment, and governance files
+// are strictly denied from any operational auto-apply pathway.
 export const ALLOWED_TIER1_FILES = [
-  "artifacts/home/src/site.ts",
   "artifacts/home/src/telemetry-client.ts",
-  "artifacts/home/src/index.ts",
-  "artifacts/home/src/self-opt.ts",
 ] as const;
+
+export const DENIED_AUTO_APPLY_PATTERNS = [
+  /site\.ts$/i,
+  /index\.ts$/i,
+  /knowledge\.ts$/i,
+  /evidence\.ts$/i,
+  /lab-protocol\.ts$/i,
+  /mcp\.ts$/i,
+  /research\.ts$/i,
+  /wet-lab.*\.ts$/i,
+  /experiments.*\.ts$/i,
+  /self-opt\.ts$/i,
+  /essay\.ts$/i,
+  /back-2-brand\.ts$/i,
+  /ai-smoothing\.ts$/i,
+  /content-or-creator\.ts$/i,
+  /EDITORIAL\.md$/i,
+  /AGENTS\.md$/i,
+  /^\.github\/workflows\//i,
+] as const;
+
+export function isAutoApplyAllowed(filePath: string): boolean {
+  const normalized = filePath.replace(/^\/+/, "");
+  if (DENIED_AUTO_APPLY_PATTERNS.some((re) => re.test(normalized))) return false;
+  return (ALLOWED_TIER1_FILES as readonly string[]).includes(normalized);
+}
 
 export interface FitnessScorecard {
   month: string;
@@ -591,6 +618,8 @@ export function registerSelfOpt(app: Express, origin: (req: Request) => string) 
       gate,
       agentFeedback,
       allowedTier1Files: ALLOWED_TIER1_FILES,
+      autoMergeEnabled: AUTO_MERGE_ENABLED,
+      proposalOnlyGovernance: true,
       latestReflection: reflections[0] ?? null,
       latestHillclimbRun: hillclimbRuns[0] ?? null,
     });

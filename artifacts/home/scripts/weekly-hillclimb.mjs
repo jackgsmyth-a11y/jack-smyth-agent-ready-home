@@ -9,14 +9,38 @@ const siteOrigin = (process.env.SITE_ORIGIN || "https://jacksmyth.fyi").replace(
 const month = process.env.TARGET_MONTH && /^\d{4}-\d{2}$/.test(process.env.TARGET_MONTH)
   ? process.env.TARGET_MONTH
   : new Date().toISOString().slice(0, 7);
-const enableAutoPatch = process.env.ENABLE_AUTO_PATCH !== "false";
+// Proposal-only by default: auto-patching is opt-in only and never auto-merged.
+const enableAutoPatch = process.env.ENABLE_AUTO_PATCH === "true";
 
 const ALLOWED_TIER1_FILES = [
-  "artifacts/home/src/site.ts",
   "artifacts/home/src/telemetry-client.ts",
-  "artifacts/home/src/index.ts",
-  "artifacts/home/src/self-opt.ts",
 ];
+
+const DENIED_AUTO_APPLY_PATTERNS = [
+  /site\.ts$/i,
+  /index\.ts$/i,
+  /knowledge\.ts$/i,
+  /evidence\.ts$/i,
+  /lab-protocol\.ts$/i,
+  /mcp\.ts$/i,
+  /research\.ts$/i,
+  /wet-lab.*\.ts$/i,
+  /experiments.*\.ts$/i,
+  /self-opt\.ts$/i,
+  /essay\.ts$/i,
+  /back-2-brand\.ts$/i,
+  /ai-smoothing\.ts$/i,
+  /content-or-creator\.ts$/i,
+  /EDITORIAL\.md$/i,
+  /AGENTS\.md$/i,
+  /^\.github\/workflows\//i,
+];
+
+function isAutoApplyAllowed(filePath) {
+  const normalized = String(filePath || "").replace(/^\/+/, "");
+  if (DENIED_AUTO_APPLY_PATTERNS.some((re) => re.test(normalized))) return false;
+  return ALLOWED_TIER1_FILES.includes(normalized);
+}
 
 function setGithubOutput(key, value) {
   const outFile = process.env.GITHUB_OUTPUT;
@@ -202,7 +226,7 @@ Return ONLY valid JSON matching either:
 OR:
 {
   "noOp": false,
-  "tier": "tier-1-auto",
+  "tier": "tier-1-proposal",
   "file": "artifacts/home/src/...",
   "title": "short imperative title",
   "hypothesis": "concise falsifiable hypothesis",
@@ -222,8 +246,8 @@ OR:
     return { patchApplied: false, tier: "tier-0-ops", patch: null, skipReason: parsed.reason || "Model selected no-op" };
   }
 
-  if (!ALLOWED_TIER1_FILES.includes(parsed.file)) {
-    return { patchApplied: false, tier: "tier-0-ops", patch: null, skipReason: `Rejected non-allowlisted file: ${parsed.file}` };
+  if (!isAutoApplyAllowed(parsed.file)) {
+    return { patchApplied: false, tier: "tier-0-ops", patch: null, skipReason: `Rejected denied or non-allowlisted file: ${parsed.file}` };
   }
   const absPath = path.join(repoRoot, parsed.file);
   const current = await readFile(absPath, "utf8");
@@ -240,7 +264,7 @@ OR:
 
   return {
     patchApplied: true,
-    tier: "tier-1-auto",
+    tier: "tier-1-proposal",
     patch: {
       file: parsed.file,
       title: String(parsed.title || "Autonomous Tier-1 optimisation").slice(0, 140),

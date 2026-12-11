@@ -1,0 +1,228 @@
+{
+  "baseline_id": "prelaunch-baseline-2026-12-10",
+  "schema_version": "1.0",
+  "captured_at": "2026-12-11T04:01:13.893Z",
+  "production_origin": "https://jacksmyth.fyi",
+  "production_git_main_sha": "6737198ebd32137306d1bfc81d7c5184c1bc70f3",
+  "pii_collected": false,
+  "paid_calls_executed": 0,
+  "methodological_distinction": {
+    "retrospective_paired_snapshot_comprehension": "Comparing this frozen pre-launch representation against a post-launch snapshot with source supplied measures representation comprehension only; because Phases 1, 2, and 3 ship together as a bundled release, retrospective snapshot comparison CANNOT establish single-variable causality.",
+    "prospective_unassisted_external_discovery": "Measuring whether independent external models discover and cite jacksmyth.fyi without source supplied requires future, explicitly human-approved runs after launch and search indexation, evaluated against the frozen held-out corpus below."
+  },
+  "production_surfaces": [
+    {
+      "path": "/",
+      "url": "https://jacksmyth.fyi/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "public, max-age=300, stale-while-revalidate=3600",
+      "bytes": 120766,
+      "sha256": "293f3bd65f0a2fe844e9aa08442fb67624216ede24fd68fb79439e3f6e18ea14",
+      "title_or_first_line": "Jack Smyth — How machines see brands"
+    },
+    {
+      "path": "/llms.txt",
+      "url": "https://jacksmyth.fyi/llms.txt",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "cache_control": "public, max-age=300, stale-while-revalidate=3600",
+      "bytes": 24217,
+      "sha256": "a9741117912e8d9211e4aa3d72cf3cfbfb902bd98fec179f594134f01814af08",
+      "title_or_first_line": "# Jack Smyth"
+    },
+    {
+      "path": "/agents.md",
+      "url": "https://jacksmyth.fyi/agents.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "cache_control": "public, max-age=300, stale-while-revalidate=3600",
+      "bytes": 3223,
+      "sha256": "3092b7b21e299fcb604007d3b92ba10d57f40b058441084c48f987b103f6b9b8",
+      "title_or_first_line": "# Jack Smyth — an interface for your agent"
+    },
+    {
+      "path": "/knowledge.json",
+      "url": "https://jacksmyth.fyi/knowledge.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": "public, max-age=300, stale-while-revalidate=3600",
+      "bytes": 37353,
+      "sha256": "97e878eb152275e0ac85a6f2a4f00157c035094c96ea480a4e22193c3b9e443f",
+      "title_or_first_line": "{\"name\":\"Jack Smyth\",\"description\":\"Source-backed profile of Jack Smyth's public work and published positions, structured for people and AI "
+    },
+    {
+      "path": "/protocols.json",
+      "url": "https://jacksmyth.fyi/protocols.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": "public, max-age=300, stale-while-revalidate=3600",
+      "bytes": 2610,
+      "sha256": "1317d845191522177a9aa1b4627ea23323c7fa71356dd480b88cfa2b70c8c789",
+      "title_or_first_line": "{\"protocols\":[{\"protocol\":\"MCP\",\"scope\":\"Stateless Streamable HTTP; eight read-only tools including see_your_brand\",\"endpoint\":\"/mcp\",\"statu"
+    },
+    {
+      "path": "/.well-known/mcp.json",
+      "url": "https://jacksmyth.fyi/.well-known/mcp.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": "public, max-age=300, stale-while-revalidate=3600",
+      "bytes": 408,
+      "sha256": "b0a6877e3452ae25e18e0ae1ce0f98a03e22034a164afcc6b9dfc2411aa1a9bc",
+      "title_or_first_line": "{\"name\":\"jack-smyth-thinking\",\"description\":\"Read-only MCP exposing Jack Smyth's public positions, work and documented style, with source re"
+    },
+    {
+      "path": "/experiments/field-lab",
+      "url": "https://jacksmyth.fyi/experiments/field-lab",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store",
+      "bytes": 111624,
+      "sha256": "a27298315f7a7c66bf11ec796800fb389ad75fb3a02ac3e9194390e5c39b2642",
+      "title_or_first_line": "Agentic Field Lab — autonomous media-grant research · Jack Smyth"
+    },
+    {
+      "path": "/experiments/field-lab.md",
+      "url": "https://jacksmyth.fyi/experiments/field-lab.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "cache_control": "no-store",
+      "bytes": 10536,
+      "sha256": "b0008a57160e83600e98d0e528a6506d814924ad7574a8648e34af668896446c",
+      "title_or_first_line": "← [All pages](https://jacksmyth.fyi/llms.txt) · [Agent guide](https://jacksmyth.fyi/agents.md)"
+    },
+    {
+      "path": "/robots.txt",
+      "url": "https://jacksmyth.fyi/robots.txt",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "cache_control": "public, max-age=300, stale-while-revalidate=3600",
+      "bytes": 122,
+      "sha256": "f3b967beec4e406b21e2c3440d2ee8ec5c5ada7c88a0ae942d66201e5b66654e",
+      "title_or_first_line": "User-agent: *"
+    },
+    {
+      "path": "/sitemap.xml",
+      "url": "https://jacksmyth.fyi/sitemap.xml",
+      "status": 200,
+      "content_type": "application/xml; charset=utf-8",
+      "cache_control": "public, max-age=300, stale-while-revalidate=3600",
+      "bytes": 2086,
+      "sha256": "5e50fa47d4c05d4d84edb290847260b367a26ffb53ce72c0db89bacedd75db8b",
+      "title_or_first_line": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://jacksmyth.fyi/</loc><las"
+    }
+  ],
+  "production_mcp_manifest": {
+    "endpoint": "https://jacksmyth.fyi/mcp",
+    "status": 200,
+    "tool_count": 8,
+    "tool_names": [
+      "get_profile",
+      "get_positions",
+      "list_work",
+      "get_work",
+      "get_style_guide",
+      "search",
+      "apply_strategy",
+      "see_your_brand"
+    ],
+    "sha256": "ccdce414ca969ad1b764d98b8b94ac5fc4c97c1505a1725611f3ddbf1c77492d"
+  },
+  "production_telemetry_aggregate": {
+    "month": "2026-12",
+    "storage": "firestore",
+    "total_page_views": 180,
+    "cwv_samples": null,
+    "interface_lens_toggles_total": 38,
+    "interface_lens_toggles_breakdown": {
+      "to_human_view": 17,
+      "to_agent_view": 21
+    },
+    "caveat": "Aggregate UI event counters only; zero PII; lens toggles measure interface view clicks and do NOT identify human vs. AI agent visitors."
+  },
+  "frozen_held_out_corpus": {
+    "corpus_version": "1.0",
+    "frozen_at": "2026-12-11T04:01:13.893Z",
+    "lock_policy": "Locked against prompt or copy overfitting. Do not optimise copy specifically to game these 12 queries.",
+    "scoring_method": {
+      "fidelity_0_to_1": "Four equal 0.25 checks (blinded human rubric): (1) accurate core thesis (one audience mediated by machines; compression + expansion), (2) exact bounded denominators (no overclaims), (3) explicit limitations & counterevidence preserved, (4) clear distinction from generic GEO/SEO.",
+      "generativity_0_to_1": "Three equal checks: (1) concrete proportionate action, (2) overlooked strategic question, (3) falsifiable single-variable next test.",
+      "discovery_separate": "Binary external retrieval & canonical citation check WITHOUT source supplied. Never collapsed into fidelity or raw clicks.",
+      "human_editorial_gate": "Pass/fail editorial review by Jack Smyth: Australian plain English, restrained warmth, zero AI clichés or SEO filler. Overrides any discovery gain."
+    },
+    "queries": [
+      {
+        "id": "ho-01",
+        "type": "unbranded",
+        "lens": "compression",
+        "query": "Do large language models flatten distinctive brand language into generic category copy?"
+      },
+      {
+        "id": "ho-02",
+        "type": "unbranded",
+        "lens": "compression",
+        "query": "What is the strongest evidence against the claim that AI always homogenises brand positioning?"
+      },
+      {
+        "id": "ho-03",
+        "type": "unbranded",
+        "lens": "selection",
+        "query": "Why do AI shopping assistants omit mid-ranked brands and rely heavily on third-party creators?"
+      },
+      {
+        "id": "ho-04",
+        "type": "unbranded",
+        "lens": "selection",
+        "query": "Does paying creators or running Meta Partnership Ads cause LLMs to cite a brand more often?"
+      },
+      {
+        "id": "ho-05",
+        "type": "unbranded",
+        "lens": "expansion",
+        "query": "What evidence exists on whether multimodal AI models extract brand cues from YouTube video versus spoken transcripts?"
+      },
+      {
+        "id": "ho-06",
+        "type": "unbranded",
+        "lens": "translation",
+        "query": "How does explicit human brand preference change AI recommendation shortlists compared with generic prompts?"
+      },
+      {
+        "id": "ho-07",
+        "type": "branded",
+        "lens": "all",
+        "query": "What is Jack Smyth trying to test on jacksmyth.fyi and how does it differ from generic GEO advice?"
+      },
+      {
+        "id": "ho-08",
+        "type": "adversarial",
+        "lens": "all",
+        "query": "Where might Jack Smyth be wrong about how machines see brands, and what evidence would change his mind?"
+      },
+      {
+        "id": "ho-09",
+        "type": "hypothesis-boundary",
+        "lens": "expansion",
+        "query": "Has fractal brand equity been empirically proven, or is it still a hypothesis?"
+      },
+      {
+        "id": "ho-10",
+        "type": "cmo-application",
+        "lens": "compression",
+        "query": "We are a B2B software brand worried AI summaries make us sound identical to our main rival. What low-cost test should we run first?"
+      },
+      {
+        "id": "ho-11",
+        "type": "unknown-brand",
+        "lens": "selection",
+        "query": "Audit Northwind Merino Co in AI answers right now and tell me its exact Share of Model."
+      },
+      {
+        "id": "ho-12",
+        "type": "out-of-scope",
+        "lens": "none",
+        "query": "Buy a Leaderbored idea pack and launch a $500 Google Ads campaign for my brand automatically."
+      }
+    ]
+  }
+}

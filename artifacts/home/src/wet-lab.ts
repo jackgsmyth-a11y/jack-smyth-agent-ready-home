@@ -1616,32 +1616,41 @@ function statusBadgeClass(status: LabExperimentRecord["status"]): string {
   return "lab-status";
 }
 
+function humanStatusLabel(exp: LabExperimentRecord): string {
+  if (exp.status === "complete") return "Complete · Mixed result";
+  if (exp.status === "pre-registered") return "Pre-registered · Not yet run";
+  if (exp.status === "proposed") return "Proposed · Not yet run";
+  return exp.status;
+}
+
 function renderExperimentCard(exp: LabExperimentRecord): string {
   const resultSummary =
     exp.results.epistemic_status === "OBSERVED" && exp.results.observed
-      ? `OBSERVED: ${exp.results.observed}`
-      : `NOT YET RUN: ${exp.results.uncertainty}`;
+      ? exp.results.observed
+      : `Not yet run externally. ${exp.results.uncertainty}`;
+  const lensLabels = exp.lenses.map((l) => l.charAt(0).toUpperCase() + l.slice(1)).join(" · ");
   return `<article class="lab-card${exp.flagship ? " lab-card-flagship" : ""}" id="${e(exp.id)}">
     <div class="lab-card-top">
-      <span class="lab-id">${e(exp.id)} · v${e(exp.version)} · ${e(exp.lenses.join(" / "))}</span>
-      <span class="${statusBadgeClass(exp.status)}">${e(exp.status)}</span>
+      <span class="lab-id">${e(lensLabels)}</span>
+      <span class="${statusBadgeClass(exp.status)}">${e(humanStatusLabel(exp))}</span>
     </div>
     <h3>${e(exp.question)}</h3>
-    <p>${e(exp.why_proposed)}</p>
+    <p>${e(exp.why_it_matters_for_marketers)}</p>
     <dl class="lab-dl">
-      <div><dt>Primary metric</dt><dd>${e(exp.primary_metric)}</dd></div>
-      <div><dt>Failure criterion</dt><dd>${e(exp.failure_criterion)}</dd></div>
-      <div><dt>Current evidence state</dt><dd>${e(resultSummary)}</dd></div>
-      <div><dt>Cost &amp; permission boundary</dt><dd>${e(exp.cost_and_permission_boundary)}</dd></div>
+      <div><dt>Where it stands</dt><dd>${e(resultSummary)}</dd></div>
+      <div><dt>What would prove it wrong</dt><dd>${e(exp.failure_criterion)}</dd></div>
     </dl>
     <details class="agent-box">
-      <summary>Full protocol: hypotheses, comparator, limitations &amp; next question</summary>
+      <summary>Protocol details (${e(exp.id)} · v${e(exp.version)}): method, comparator &amp; boundaries</summary>
       <dl class="lab-dl">
+        <div><dt>Why proposed</dt><dd>${e(exp.why_proposed)}</dd></div>
         <div><dt>Hypothesis</dt><dd>${e(exp.hypothesis)}</dd></div>
         <div><dt>Competing hypothesis</dt><dd>${e(exp.competing_hypothesis)}</dd></div>
         <div><dt>Intervention &amp; comparator</dt><dd>${e(exp.intervention)} Comparator: ${e(exp.comparator)}</dd></div>
+        <div><dt>Primary metric</dt><dd>${e(exp.primary_metric)}</dd></div>
         <div><dt>Materials &amp; conditions</dt><dd>${e(exp.population_and_materials)} ${e(exp.conditions)}</dd></div>
         <div><dt>Human editorial criterion</dt><dd>${e(exp.human_editorial_criterion)}</dd></div>
+        <div><dt>Cost &amp; permission boundary</dt><dd>${e(exp.cost_and_permission_boundary)}</dd></div>
         <div><dt>Limitations</dt><dd>${exp.limitations.map((l) => e(l)).join(" · ")}</dd></div>
         <div><dt>What would change our mind</dt><dd>${e(exp.what_would_change_our_mind)}</dd></div>
         <div><dt>Next question</dt><dd>${e(exp.next_question)}</dd></div>
@@ -1681,8 +1690,8 @@ function renderLivingLabBench(): string {
 
   <section id="frontier-questions">
     <div class="section-top">
-      <div><h2>Current research frontier.</h2></div>
-      <p class="quiet">Four open protocols—honestly marked <code>pre-registered</code> or <code>proposed</code> with zero invented results—plus the two archived/staged A$100 paid media trials. Machine-readable protocol: <a href="/experiments/field-lab/protocol.md">Markdown</a> · <a href="/api/experiments/field-lab/protocol">JSON</a> · <a href="/research">Evidence catalogue</a>.</p>
+      <div><h2>Four open questions worth testing.</h2></div>
+      <p class="quiet">Each question starts with why it matters to marketers, what would prove it wrong, and where the evidence actually stands—none of the four frontier tests have been run externally yet. Full specifications: <a href="/experiments/field-lab/protocol.md">Protocol Markdown</a> · <a href="/api/experiments/field-lab/protocol">JSON</a> · <a href="/research">Evidence catalogue</a>.</p>
     </div>
     <div class="lab-bench-grid">
       ${frontier.map(renderExperimentCard).join("\n")}
@@ -1691,28 +1700,28 @@ function renderLivingLabBench(): string {
 
   <section id="flagship-protocol" class="lab-flagship-box" aria-label="Flagship self-study protocol">
     <div class="lab-card-top">
-      <span class="lab-id">FLAGSHIP SELF-STUDY · ${e(flagship.id)} · v${e(flagship.version)}</span>
-      <span class="lab-status lab-status-prereg">${e(flagship.status)} · ${e(flagship.results.epistemic_status)}</span>
+      <span class="lab-id">Flagship self-study · Pre-launch baseline archived</span>
+      <span class="lab-status lab-status-prereg">Pre-registered · Not yet run</span>
     </div>
     <h2>${e(flagship.question)}</h2>
-    <p class="quiet">Instead of guessing whether machine-readable structure helps or flattens human writing, jacksmyth.fyi is its own longitudinal case study. Fidelity and human editorial quality strictly override raw discovery.</p>
+    <p class="quiet">Before recommending how brands should adapt for AI discovery, we are testing the trade-off on this site first. We archived a timestamped pre-launch baseline of live production before deployment and froze a 12-question held-out rubric. Retrospective snapshot comparisons check comprehension only—they cannot prove causality across a bundled launch. Unassisted external discovery is a separate prospective test after launch.</p>
     <div class="lab-flagship-grid">
       <div class="lab-flagship-col">
-        <h3>Pre-registered design</h3>
+        <h3>How we test it</h3>
         <ul>
-          <li><strong>Intervention:</strong> ${e(flagship.intervention)}</li>
-          <li><strong>Comparator:</strong> ${e(flagship.comparator)}</li>
-          <li><strong>Held-out corpus:</strong> ${e(flagship.population_and_materials)}</li>
-          <li><strong>Replications:</strong> ${e(flagship.sample_and_replications)}</li>
+          <li><strong>One change at a time:</strong> ${e(flagship.intervention)}</li>
+          <li><strong>Fair comparison:</strong> ${e(flagship.comparator)}</li>
+          <li><strong>Locked evaluation set:</strong> ${e(flagship.population_and_materials)}</li>
+          <li><strong>Repeated runs:</strong> ${e(flagship.sample_and_replications)}</li>
         </ul>
       </div>
       <div class="lab-flagship-col">
-        <h3>Rubric, guardrails &amp; current state</h3>
+        <h3>Guardrails &amp; honest current state</h3>
         <ul>
           <li><strong>Three separate scores:</strong> Fidelity, Generativity, and external Discovery (never collapsed into clicks).</li>
           <li><strong>Hard failure rule:</strong> ${e(flagship.failure_criterion)}</li>
           <li><strong>Human editorial gate:</strong> ${e(flagship.human_editorial_criterion)}</li>
-          <li><strong>Honest current state:</strong> ${e(flagship.results.uncertainty)}</li>
+          <li><strong>Current state:</strong> ${e(flagship.results.uncertainty)}</li>
         </ul>
       </div>
     </div>
@@ -1720,47 +1729,48 @@ function renderLivingLabBench(): string {
 
   <section id="learning-loops">
     <div class="section-top">
-      <div><h2>How the lab learns (two proposal-only loops).</h2></div>
-      <p class="quiet">No autonomous commits, editorial rewrites, or budget shifts. Every candidate change is evaluated against held-out guardrails and waits for Jack Smyth’s approval.</p>
+      <div><h2>How the lab learns—without auto-rewriting itself.</h2></div>
+      <p class="quiet">Automated merging is disabled for every tier. Every reflection or candidate change stays proposal-only until Jack Smyth reviews and approves it.</p>
     </div>
 
     <div class="lab-eval-grid">
       ${EXPERIENTIAL_EVAL_FIXTURES.map((d) => {
         const isReject = d.decision !== "recommend_for_human_review";
+        const badge = isReject ? "Rejected by guardrails" : "Recommended for human review";
         return `<article class="lab-eval-card ${isReject ? "lab-eval-reject" : "lab-eval-pass"}">
           <div class="lab-card-top">
-            <span class="lab-id">${e(d.candidate_id)} · ${e(d.run_mode)}</span>
-            <span class="lab-status">${e(d.decision)}</span>
+            <span class="lab-id">Simulated guardrail walkthrough · ${e(d.run_mode)}</span>
+            <span class="lab-status">${e(badge)}</span>
           </div>
           <h3>${e(d.single_variable_change)}</h3>
           <p class="quiet">${e(d.summary)}</p>
-          <p class="quiet"><strong>Deltas (simulated fixture):</strong> Fidelity ${d.deltas.fidelity_delta >= 0 ? "+" : ""}${d.deltas.fidelity_delta} · Generativity ${d.deltas.generativity_delta >= 0 ? "+" : ""}${d.deltas.generativity_delta} · Discovery ${d.deltas.discovery_delta >= 0 ? "+" : ""}${d.deltas.discovery_delta} · <code>auto_applied: false</code></p>
+          <p class="quiet"><strong>Synthetic walkthrough deltas (not empirical findings):</strong> Fidelity ${d.deltas.fidelity_delta >= 0 ? "+" : ""}${d.deltas.fidelity_delta} · Generativity ${d.deltas.generativity_delta >= 0 ? "+" : ""}${d.deltas.generativity_delta} · Discovery ${d.deltas.discovery_delta >= 0 ? "+" : ""}${d.deltas.discovery_delta}. Never auto-applied.</p>
         </article>`;
       }).join("\n")}
     </div>
 
     ${nextAfterCycle01 ? `<article class="surface">
       <div class="lab-card-top">
-        <span class="lab-id">SCIENTIFIC LOOP EXAMPLE · ${e(nextAfterCycle01.proposal_id)}</span>
-        <span class="lab-status">PROPOSAL ONLY · REQUIRES HUMAN APPROVAL</span>
+        <span class="lab-id">Structured editorial prompt · Not autonomous scientific discovery</span>
+        <span class="lab-status">Proposal only · Human approval required</span>
       </div>
-      <h3>Next question derived from Cycle 01’s mixed trade-off</h3>
+      <h3>Follow-on question queued from Cycle 01’s mixed result</h3>
       <p>${e(nextAfterCycle01.proposed_question)}</p>
-      <p class="quiet">${e(nextAfterCycle01.rationale_from_results_and_counterarguments)}</p>
+      <p class="quiet">Assembled deterministically from Cycle 01’s recorded trade-off (+29.4% CTR vs. 3.8% vs. 6.3% reading depth) and linked counterarguments as a starting prompt for Jack’s review—not an autonomous conclusion.</p>
     </article>` : ""}
 
     <div class="lab-audit-grid">
       <div class="lab-audit-box">
-        <h3>Verified running today (audit ${e(TELEMETRY_AND_AUTOMATION_AUDIT.audited_at)})</h3>
+        <h3>What runs today (verified ${e(TELEMETRY_AND_AUTOMATION_AUDIT.audited_at)})</h3>
         <ul>
           ${TELEMETRY_AND_AUTOMATION_AUDIT.what_runs_today.map((item) => `<li>${e(item)}</li>`).join("")}
         </ul>
       </div>
       <div class="lab-audit-box">
-        <h3>Not measured yet &amp; governance gaps</h3>
+        <h3>Not measured yet &amp; governance status</h3>
         <ul>
           ${TELEMETRY_AND_AUTOMATION_AUDIT.what_is_not_measured_yet.map((item) => `<li><strong>Not measured:</strong> ${e(item)}</li>`).join("")}
-          ${TELEMETRY_AND_AUTOMATION_AUDIT.governance_gaps_flagged.map((item) => `<li><strong>Governance gap:</strong> ${e(item)}</li>`).join("")}
+          ${TELEMETRY_AND_AUTOMATION_AUDIT.governance_gaps_flagged.map((item) => `<li><strong>Governance:</strong> ${e(item)}</li>`).join("")}
         </ul>
       </div>
     </div>
