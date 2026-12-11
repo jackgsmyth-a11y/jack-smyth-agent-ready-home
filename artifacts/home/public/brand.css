@@ -260,7 +260,6 @@ body[data-lens="agent"] .js-scrubber-stage img {
 .js-scrubber-metric {
   font: 600 var(--text-sm) var(--mono);
   color: var(--vermilion);
-  white-space: nowrap;
 }
 
 .js-scrubber-readout {
@@ -291,8 +290,9 @@ body[data-lens="agent"] .js-scrubber-stage img {
 
 .js-scrubber-labels {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   font: 500 0.8125rem var(--mono);
   color: var(--mut);
 }
@@ -1140,8 +1140,139 @@ body[data-lens="agent"] .js-ruler-notch[aria-pressed="true"] {
   border-bottom: 1px solid var(--line);
 }
 
+/* ── Phase 1 Editorial Essay Elements (Human-First Exhibition Rhythm) ────── */
+.archive-drawer-inner > *,
+.mcp-dev-console,
+.mcp-dev-drawer pre {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hero-byline {
+  margin: 18px 0 0;
+  max-width: 60ch;
+  font: 400 0.95rem/1.6 var(--sans);
+  color: var(--mut);
+}
+
+.hero-byline strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.hero-provenance {
+  margin: 26px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font: 400 0.875rem/1.55 var(--sans);
+  color: var(--mut);
+  max-width: 66ch;
+}
+
+.essay-rhythm {
+  margin: 20px 0 28px;
+  max-width: 64ch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.essay-rhythm p {
+  margin: 0;
+  font: 400 1.02rem/1.66 var(--sans);
+  color: var(--body-ink);
+}
+
+.essay-rhythm p strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.essay-rhythm .beat-turn {
+  font-style: italic;
+  color: var(--vermilion);
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+body[data-lens="agent"] .essay-rhythm .beat-turn {
+  color: var(--cobalt);
+}
+
+.illustrative-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 2px solid var(--cobalt);
+  background: var(--plate);
+  font: 400 0.8125rem/1.5 var(--mono);
+  color: var(--mut);
+}
+
+.lab-bridge {
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cobalt);
+  border-radius: 2px;
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px 24px;
+  flex-wrap: wrap;
+}
+
+.lab-bridge p {
+  margin: 0;
+  max-width: 58ch;
+  font: 400 0.95rem/1.55 var(--sans);
+  color: var(--body-ink);
+}
+
+.lab-bridge strong {
+  color: var(--fg);
+}
+
+.lab-bridge a.btn {
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.fan-contrast {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0 18px;
+}
+
+.fan-contrast-col {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--plate);
+}
+
+.fan-contrast-col.is-clear {
+  background: var(--surface);
+  border-left: 3px solid var(--vermilion-plate);
+}
+
+.fan-contrast-col span {
+  display: block;
+  font: 600 0.78rem var(--mono);
+  color: var(--mut);
+  margin-bottom: 6px;
+}
+
+.fan-contrast-col p {
+  margin: 0;
+  font: 400 0.92rem/1.55 var(--sans);
+  color: var(--body-ink);
+}
+
 @media (max-width: 820px) {
-  .mcp-steps {
+  .mcp-steps,
+  .fan-contrast {
     grid-template-columns: 1fr;
   }
 }

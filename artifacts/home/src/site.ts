@@ -738,9 +738,9 @@ footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8
 <body>
 <a class="sk" href="#main">Skip to content</a>
 <header class="top"><nav aria-label="Primary"><b><a href="/"${!view ? ' aria-current="page"' : ""}>Jack Smyth</a></b>
-<div class="bet-nav"><a href="/#differentiation">Four Ways</a><a href="/#research">Studies</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
+<div class="bet-nav"><a href="/#differentiation">The Essay</a><a href="/#research">Studies</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
 <button type="button" class="cmd-trigger" id="cmd-open" aria-label="⌘K Open command palette">⌘K</button>
-<a class="nav-agent" href="/#mcp">See Your Brand</a></nav></header>
+<a class="nav-agent" href="/#mcp">Explore / MCP</a></nav></header>
 <main id="main" tabindex="-1">
 <div class="xray-banner" aria-hidden="true"><span>[ AGENT X-RAY ]  ${esc(view?.agentSpec || "Single-reality surface · JSON-LD: Person + Dataset · 8 Read-Only MCP Tools · /design.md")}</span><a href="${esc(view?.agentHref || "/llms.txt")}">${esc(view?.agentLinkLabel || "Inspect /llms.txt ↗")}</a></div>
 ${view ? view.body : `
@@ -748,54 +748,63 @@ ${view ? view.body : `
   <div class="hero-header">
     <h1>How machines see <em>brands</em>.</h1>
     <div class="hero-sub">
-      <p class="lead">In 1972, John Berger’s <strong>Ways of Seeing</strong> revealed how images quietly shape what humans value. Today, AI systems are reading, watching, and shortlisting brands before a buyer ever clicks. Here are the four ways they see—and what marketing leaders need to change next.</p>
+      <div>
+        <p class="lead">In 1972, John Berger’s <strong>Ways of Seeing</strong> showed how the frame around an image quietly changes what people value. Marketing still has <strong>one audience</strong>—people—but human desire is increasingly passing through a new medium: machines. They are neither another consumer nor a neutral mirror. They refract what a brand means—sometimes flattening it, sometimes sharpening or deepening it.</p>
+        <p class="hero-byline">I’m Jack Smyth, Country Lead: Australia at <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a>. Much of the empirical work here is enabled by Brandtech’s Share of Model platform, alongside small experiments I build to test what I don’t yet understand. The ambition is simple: help build brands that <strong>people want and machines understand</strong>.</p>
+      </div>
       <div class="hero-actions">
-        <a class="btn" href="/#mcp">See your brand through AI →</a>
+        <a class="btn ghost" href="/#differentiation">Begin reading ↓</a>
       </div>
     </div>
+    <p class="hero-provenance">I asked a model how it sees. Together we made four halftone plates—visual metaphors for four transformations of meaning, not literal diagrams of how a model works inside.</p>
   </div>
-  <div class="hero-index" role="navigation" aria-label="Four ways an AI sees">
-    <a href="/#differentiation"><span>I · THE STACK</span><strong>Flattening</strong><small>72% of brand vocabulary stripped</small></a>
-    <a href="/#research"><span>II · THE MASK</span><strong>Shortlisting</strong><small>Outside 2–3 slots, rank 7 vanishes</small></a>
-    <a href="/#multimodality"><span>III · THE STRIP</span><strong>Watching</strong><small>Sight, sound, chart &amp; speech as one</small></a>
-    <a href="/#anticipation"><span>IV · THE FAN</span><strong>Acting</strong><small>Breaking category clichés</small></a>
+  <div class="hero-index" role="navigation" aria-label="Four transformations of meaning">
+    <a href="/#differentiation"><span>I · THE STACK</span><strong>Compression</strong><small>What survives?</small></a>
+    <a href="/#research"><span>II · THE MASK</span><strong>Selection</strong><small>What enters consideration?</small></a>
+    <a href="/#multimodality"><span>III · THE STRIP</span><strong>Expansion</strong><small>What else becomes visible?</small></a>
+    <a href="/#anticipation"><span>IV · THE FAN</span><strong>Translation</strong><small>How does desire become choice?</small></a>
   </div>
 </section>
 
 <section class="chapter" id="differentiation" data-bet="differentiation" data-agent-spec='MCP: get_positions({ bet: "differentiation" }) · BUILD: /experiments/facts-with-flair'>
   <div class="chapter-kicker">
     <div>
-      <span class="chapter-num">I · THE STACK</span>
-      <h2 class="chapter-title">AI flattens safe brands into one grey average.</h2>
-      <p class="chapter-plate-note">Five rivals stacked on a light table blur into a single silhouette; only the razor-cut vermilion bottle refuses to register. <strong>So what:</strong> Stop polishing generic claims—give models one concrete, verifiable point of difference they can’t smooth away.</p>
+      <span class="chapter-num">I · THE STACK · COMPRESSION</span>
+      <h2 class="chapter-title">What survives when a machine summarises you?</h2>
     </div>
   </div>
-  <div class="js-scrubber spotlight" aria-label="Interactive AI Smoothing demonstration">
+  <div class="essay-rhythm">
+    <p><span class="beat-turn">I wondered</span> whether brands rewriting their websites for AI would accidentally smooth themselves into grey sameness—or whether models were already compressing brand language on their own.</p>
+    <p><span class="beat-turn">I tested</span> 1,369 live responses across ChatGPT, Claude, Gemini, and Perplexity against 33 brand websites in 10 categories, masking every brand name so we measured positioning rather than brand strings.</p>
+    <p><span class="beat-turn">I found</span> both loss and sharpening. Across those 33 brands, <strong>72% of identified distinctive website vocabulary was absent in sampled responses</strong>, and in 66% of competitor pairs a model’s description sounded closer to a rival than to the brand’s own site. Yet functional software tools actually became <em>more</em> distinct: models ignored mission wallpaper and anchored each product to its real buying job.</p>
+    <p><span class="beat-turn">I wonder now</span> what kind of brand identity stays recognisable even when compressed into a single sentence—and how much of what we call “brand voice” only ever existed for ourselves.</p>
+  </div>
+  <div class="js-scrubber spotlight" aria-label="Illustrative compression sketch">
     <div class="js-scrubber-grid">
       <figure class="js-plate">
         <div class="js-scrubber-stage">
-          <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Four distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before AI smoothing." width="1080" height="810" fetchpriority="high" decoding="async">
+          <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Four distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before compression." width="1080" height="810" fetchpriority="high" decoding="async">
           <img class="js-scrubber-plate-top" data-scrubber-plate-top src="/plates/the-stack.jpg" alt="Translucent halftone layers stacked into one muddy grey pile with a single razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" decoding="async">
         </div>
-        <figcaption><span><strong>Plate I · The Stack</strong> — Differentiation is misregistration.</span><span>Unstacked ↔ Smoothed</span></figcaption>
+        <figcaption><span><strong>Plate I · The Stack</strong> — Co-created metaphor for compression. Five layers blur toward one silhouette; only a distinct cut refuses to register.</span><span>Unstacked ↔ Stacked</span></figcaption>
       </figure>
       <div class="js-scrubber-copy">
         <div class="js-scrubber-head">
-          <h3>Drag the pin to watch distinction dissolve.</h3>
+          <h3>Watch distinctive detail give way to category shorthand.</h3>
         </div>
-        <span class="js-scrubber-metric" data-scrubber-metric aria-live="polite">72% smoothed · empirical AI average</span>
+        <p class="illustrative-note">Illustrative sketch only—not a literal model mechanism. Models do not turn a dial; they compress toward whatever buying-job shorthand is clearest across their sources.</p>
+        <span class="js-scrubber-metric" data-scrubber-metric aria-live="polite">72% · illustrative (matches sampled absence rate)</span>
         <div class="js-scrubber-readout" data-scrubber-readout aria-live="polite">
           <span class="tok-smoothed">Quality</span> <span class="tok-smoothed">red wine</span> <span class="tok-smoothed">crafted with care</span> <span class="tok-smoothed">with a smooth, balanced finish</span> <span class="tok-distinct">bottled unfined by three sisters in Marananga.</span>
         </div>
         <div class="js-scrubber-control">
-          <div class="js-scrubber-labels"><span>Unstacked · distinct</span><span>72% empirical average</span><span>The Stack · category average</span></div>
-          <label class="sk" for="smoothing-scrubber">Adjust AI smoothing level from 0 to 100 percent</label>
+          <div class="js-scrubber-labels"><span>Unstacked</span><span>72% sampled absence</span><span>Stacked</span></div>
+          <label class="sk" for="smoothing-scrubber">Adjust illustrative compression level from 0 to 100 percent</label>
           <input id="smoothing-scrubber" class="js-scrubber-range" type="range" min="0" max="100" value="72" step="1" data-scrubber-range>
         </div>
-        <p class="js-scrubber-note">Across 1,369 live AI answers, models stripped out <strong>72%</strong> of signature website vocabulary and kept only buying-job shorthand.</p>
         <div class="spotlight-foot">
-          <a class="btn" href="/experiments/facts-with-flair">Try Facts with flair. →</a>
-          <a href="/ai-smoothing">Read the study →</a>
+          <a class="btn" href="/ai-smoothing">Read The AI Smoothing Test →</a>
+          <a href="/experiments/facts-with-flair">Try Facts with flair. →</a>
         </div>
       </div>
     </div>
@@ -805,10 +814,15 @@ ${view ? view.body : `
 <section class="chapter" id="research" data-agent-spec="LATEST RESEARCH: /content-or-creator (.md) · /ai-smoothing (.md) · /back-2-brand (.md)">
   <div class="chapter-kicker">
     <div>
-      <span class="chapter-num">II · THE MASK</span>
-      <h2 class="chapter-title">Outside the shortlist, rank 7 ceases to exist.</h2>
-      <p class="chapter-plate-note">A charcoal crop mask blacks out the contact sheet; only two or three fragments survive inside the vermilion aperture. <strong>So what:</strong> Winning the AI shortlist takes credible third-party proof—independent creators and trusted publications—not just brand-owned pages.</p>
+      <span class="chapter-num">II · THE MASK · SELECTION</span>
+      <h2 class="chapter-title">What matters enough to enter consideration?</h2>
     </div>
+  </div>
+  <div class="essay-rhythm">
+    <p><span class="beat-turn">I wondered</span> what earns a place inside an AI’s short shortlist when a person asks for help and only two or three options make the cut.</p>
+    <p><span class="beat-turn">I tested</span> how Australian shopping journeys and YouTube citations behave across 2,409 cited videos, 403 social profiles, and 245 live Meta Muse runs.</p>
+    <p><span class="beat-turn">I found</span> that a brand mentioned often in broad answers can still be omitted from a short shortlist—averaging rank 7 may never surface when a buyer only sees two or three picks. Machines also rarely take a brand’s own word for it: independent creators held <strong>96.1%</strong> of sampled YouTube AI citations, and direct-answer craft won <strong>82%</strong> of matched within-creator video pairs. Commercially backed creators appeared <strong>2.9×–3.0×</strong> more often in cited cohorts—an <em>observational</em> signal of who brands already vet and fund, not proof that models read or reward ads. Meanwhile, <strong>94.6%</strong> of sampled unbranded Australian grocery journeys routed straight to supermarkets.</p>
+    <p><span class="beat-turn">I wonder now</span> how human memory—the reason a shopper names a brand in the prompt in the first place—and independent proof reinforce each other.</p>
   </div>
   <div class="chapter-spread is-reversed">
     <div class="toc-research">
@@ -816,15 +830,15 @@ ${view ? view.body : `
         <span class="toc-stat">82%</span>
         <div>
           <h3><a href="/content-or-creator">Content or creator?</a></h3>
-          <p>Direct-answer content is the gatekeeper (<strong>82%</strong> within-creator win), cross-platform legitimacy is the multiplier (<strong>2.3×</strong>), and commercially backed creators earn <strong>2.9×</strong> higher citation odds.</p>
-          <span class="r-meta">2,409 AU videos · 403 social profiles · 113 Gemini decision scores</span>
+          <p>Direct-answer structure won <strong>82%</strong> of matched within-creator video pairs; multi-platform legitimacy multiplied odds <strong>2.3×</strong>; paid creator association (<strong>2.9×</strong>) is observational, not causal.</p>
+          <span class="r-meta">2,409 AU videos · 403 social profiles · 113 Gemini Decision scores</span>
         </div>
       </article>
       <article class="toc-row">
         <span class="toc-stat">72%</span>
         <div>
           <h3><a href="/ai-smoothing">The AI Smoothing Test</a></h3>
-          <p>Brands spend millions sounding distinct. AI strips out <strong>72%</strong> of signature website vocabulary and keeps only buying-job shorthand.</p>
+          <p><strong>72%</strong> of identified distinctive website vocabulary was absent in sampled LLM responses—yet functional categories sharpened around concrete buying jobs.</p>
           <span class="r-meta">1,369 live AI answers · 10 categories · 44 rival pairs</span>
         </div>
       </article>
@@ -832,7 +846,7 @@ ${view ? view.body : `
         <span class="toc-stat">94.6%</span>
         <div>
           <h3><a href="/back-2-brand">B2A is really Back 2 Brand</a></h3>
-          <p>Retailers lock in <strong>94.6%</strong> of CPG agent journeys, independent creators supply the proof layer, and paid creators earn a <strong>3.0×</strong> citation lift.</p>
+          <p><strong>94.6%</strong> of sampled unbranded Australian grocery journeys routed to supermarkets; independent creators supplied the proof layer (<strong>96.1%</strong> of sampled YouTube citations).</p>
           <span class="r-meta">767 YouTube videos · 245 Australian Meta Muse journeys</span>
         </div>
       </article>
@@ -841,7 +855,7 @@ ${view ? view.body : `
       <div class="js-plate-frame">
         <img src="/plates/the-mask.jpg" data-static-src="/plates/the-mask.jpg" data-animated-src="/plates/the-mask-animated.webp" alt="Heavy charcoal-black masking-tape crop overlay obscuring a crowded halftone contact sheet except for one razor-cut vermilion aperture revealing two sharp fragments." width="1080" height="810" loading="lazy" decoding="async">
       </div>
-      <figcaption><span><strong>Plate III · The Mask</strong> — Context window &amp; shortlist brutality.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
+      <figcaption><span><strong>Plate II · The Mask</strong> — Co-created metaphor for selection. Only two or three fragments survive inside the aperture.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
     </figure>
   </div>
 </section>
@@ -849,29 +863,34 @@ ${view ? view.body : `
 <section class="chapter" id="multimodality" data-bet="multimodality" data-agent-spec='MCP: get_positions({ bet: "multimodality" }) · LAB: /experiments/field-lab/mcp'>
   <div class="chapter-kicker">
     <div>
-      <span class="chapter-num">III · THE STRIP</span>
-      <h2 class="chapter-title">AI watches video, hears tone, and reads charts as one.</h2>
-      <p class="chapter-plate-note">Four fragments spliced edge-to-edge under one cobalt bracket: sight, sound, data, and speech are one flat currency. <strong>So what:</strong> Invest in honest, human-led video that proves your product in action—it is now the richest signal AI engines cite.</p>
+      <span class="chapter-num">III · THE STRIP · EXPANSION</span>
+      <h2 class="chapter-title">What else becomes visible when machines watch and listen?</h2>
     </div>
+  </div>
+  <div class="essay-rhythm">
+    <p><span class="beat-turn">I wondered</span> whether machine mediation is only about compression and loss—or whether multimodal models can notice and connect layers of meaning beyond what a text crawler, or even a hurried human, consciously registers.</p>
+    <p><span class="beat-turn">I tested</span> this by feeding full video—my 11-minute BRXND LA talk, 113 paired Australian creator videos, and a 16-pair spoken-audio versus keyframe pilot—into multimodal models.</p>
+    <p><span class="beat-turn">I found</span> that different multimodal models interpret video differently, and none of the ones I tested stopped at metadata. Gemini pulled on-screen charts and visual comedy straight out of frames absent from the 11-word YouTube description; in our long-form creator pilot, spoken trade-offs (“compared to”, “worth it”, “pros and cons”) ran <strong>2.3×</strong> higher in cited videos than uncited uploads by the same creator.</p>
+    <p><span class="beat-turn">I wonder now</span> whether a coherent brand identity—recognisable across a frame, a voice, a spec, and a story, with each expression adding something usable—actually becomes <em>richer</em> when machines can connect those fragments.</p>
   </div>
   <figure class="js-plate plate-strip" data-motion-plate>
     <div class="js-plate-frame">
       <img src="/plates/the-strip.jpg" data-static-src="/plates/the-strip.jpg" data-animated-src="/plates/the-strip-animated.webp" alt="Editorial halftone collage splicing a human eye, a 16mm optical audio waveform, a vermilion bar chart, and a mouth mid-sentence under one cobalt attention bracket." width="1200" height="675" loading="lazy" decoding="async">
     </div>
-    <figcaption><span><strong>Plate II · The Strip</strong> — Four multimodal channels read as one continuous surface.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
+    <figcaption><span><strong>Plate III · The Strip</strong> — Co-created metaphor for expansion. Sight, sound, chart, and speech read together on one surface.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
   </figure>
-  <div class="strip-legend" aria-label="Plate II four-channel key">
+  <div class="strip-legend" aria-label="Plate III four-channel key">
     <div><strong>01 · The Eye</strong>Visual craft and physical product cues inside the frame.</div>
-    <div><strong>02 · Optical Audio</strong>Spoken cadence, tone, and unscripted human delivery.</div>
+    <div><strong>02 · Optical Audio</strong>Spoken cadence, trade-offs, and unscripted human delivery.</div>
     <div><strong>03 · The Chart</strong>On-screen data and proof—even when omitted from page text.</div>
-    <div><strong>04 · The Voice</strong>A real buyer explaining why they chose your brand.</div>
+    <div><strong>04 · The Voice</strong>A real person explaining why they chose a brand.</div>
   </div>
   <div class="chapter-break">
     <div class="js-screening spotlight">
       <div class="spotlight-bar">
         <div>
-          <h3>What a model sees in 11 minutes of video.</h3>
-          <p>Three moments Gemini extracted directly from Jack’s BRXND LA talk—none of which appear in the 11-word YouTube description.</p>
+          <h3>What one multimodal model noticed in 11 minutes of video.</h3>
+          <p>Three moments Gemini extracted directly from my BRXND LA talk—none of which appear in the 11-word YouTube description. (Other multimodal models vary in what they attend to.)</p>
         </div>
       </div>
       <div class="js-screening-grid">
@@ -885,94 +904,87 @@ ${view ? view.body : `
           </div>
         </div>
         <div class="js-screening-pins">
-          <div class="flair-col-label">Annotated 30-second proof pins (0% in YouTube metadata)</div>
+          <div class="flair-col-label">Three extracted moments (absent from YouTube metadata)</div>
           <div class="js-screening-pin-list" role="group" aria-label="Annotated moments in BRXND LA 2025 talk">
-            <button type="button" class="js-screening-pin" data-screening-pin="p1" aria-pressed="true">05:12 · Shortlist brutality</button>
+            <button type="button" class="js-screening-pin" data-screening-pin="p1" aria-pressed="true">05:12 · Shortlist cut-off</button>
             <button type="button" class="js-screening-pin" data-screening-pin="p2" aria-pressed="false">06:01 · Model divergence</button>
             <button type="button" class="js-screening-pin" data-screening-pin="p3" aria-pressed="false">10:45 · Visual humour</button>
           </div>
           <div class="js-screening-excerpt" data-screening-panel="p1">
             <h4>Delta’s 91% mention rate vs. average rank 7</h4>
-            <p>On-screen Share of Model chart shows Delta mentioned in 91% of airline answers yet averaging position 7—invisible when an AI shortlist surfaces only two or three options.</p>
+            <p>An on-screen Share of Model chart shows Delta mentioned in 91% of sampled airline answers yet averaging position 7—meaning rank 7 may be omitted entirely when a short shortlist surfaces only two or three options.</p>
             <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=312s" rel="noopener">Jump to 05:12 on YouTube ↗</a>
           </div>
           <div class="js-screening-excerpt" data-screening-panel="p2" hidden>
             <h4>American Airlines’ Llama vs. Gemini gap</h4>
-            <p>Reading the stacked bar chart directly from the video frame reveals a wide share of top recommendations in Meta Llama 3.1 compared to a sliver in Gemini 1.5.</p>
+            <p>Reading the stacked bar chart directly from the video frame reveals a wide share of top recommendations in Meta Llama 3.1 compared to a sliver in Gemini 1.5—a difference no text-only crawler saw.</p>
             <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=361s" rel="noopener">Jump to 06:01 on YouTube ↗</a>
           </div>
           <div class="js-screening-excerpt" data-screening-panel="p3" hidden>
             <h4>Gemini scoring a Bud Light Super Bowl visual gag</h4>
-            <p>Asset Evaluation screen (7.5 overall, 8.0 humour) where Gemini recognises the physical gag of using leaf blowers to shoo guests out of a house party and critiques its timing.</p>
+            <p>An on-screen evaluation (7.5 overall, 8.0 humour) where Gemini recognises the physical gag of using leaf blowers to shoo guests out of a house party and critiques its timing.</p>
             <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=645s" rel="noopener">Jump to 10:45 on YouTube ↗</a>
           </div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="chapter-break">
-    ${renderRulerInstrument()}
+    <div class="lab-bridge">
+      <p><strong>Curious how these ideas hold up in live tests?</strong> The Agentic Field Lab runs small, open, falsifiable experiments—and publishes the results whether the hypothesis wins or fails.</p>
+      <a class="btn ghost" href="/experiments/field-lab">Visit the Field Lab →</a>
+    </div>
   </div>
 </section>
 
 <section class="chapter" id="anticipation" data-bet="anticipation" data-agent-spec='MCP: get_positions({ bet: "anticipation" }) · ACTION MCP: /experiments/leaderbored/mcp'>
   <div class="chapter-kicker">
     <div>
-      <span class="chapter-num">IV · THE FAN</span>
-      <h2 class="chapter-title">When agents act, sameness is invisible.</h2>
-      <p class="chapter-plate-note">Eight grey cliché strips riveted tightly together; one vermilion slip pulled clear. <strong>So what:</strong> Treat AI as a tool to break category habits, not repeat them faster—with a human approving the spend.</p>
+      <span class="chapter-num">IV · THE FAN · TRANSLATION</span>
+      <h2 class="chapter-title">How does human desire become choice—or action?</h2>
     </div>
+  </div>
+  <div class="essay-rhythm">
+    <p><span class="beat-turn">I wondered</span> what happens at the last step—when a person’s preference passes through an assistant or agent and becomes a shortlist, a recommendation, or a decision on their behalf.</p>
+    <p><span class="beat-turn">I tested</span> two small working prototypes to make that translation tangible: <strong>Facts with Flair</strong> (reframing real product copy around a clearer human buying decision without inventing a single fact) and <strong>Leaderbored</strong> (an experiment in pulling a brand clear of category clichés, with a human explicitly approving any spend).</p>
+    <p><span class="beat-turn">I found</span> that machines do not replace human taste—they amplify whatever clarity or cliché already sits in the category. When a brand blends into the fan of familiar category habits, an assistant has little reason to pull it clear for the person it serves.</p>
+    <p><span class="beat-turn">I wonder now</span> how we design brands—and agent interfaces—so human curiosity, judgement, and taste remain firmly in charge.</p>
   </div>
   <div class="chapter-spread">
     <figure class="js-plate">
       <div class="js-plate-frame">
         <img src="/plates/the-fan.jpg" alt="Riveted printer's swatch-fan of heavy grey cliché strips clustered tightly together with one crisp Signal-Vermilion slip pulled upward in cobalt brackets." width="1080" height="810" loading="lazy" decoding="async">
       </div>
-      <figcaption><span><strong>Plate IV · The Fan</strong> — Pulling one divergent slip out of the cliché cluster.</span><span>Divergent agency</span></figcaption>
+      <figcaption><span><strong>Plate IV · The Fan</strong> — Co-created metaphor for translation. Pulling one distinct slip clear of category habit.</span><span>Choice &amp; action</span></figcaption>
     </figure>
-    <div>${renderHomeLeaderboredSpotlight()}</div>
-  </div>
-</section>
-
-<section class="intro" id="three-bets" data-agent-spec="THESIS: B2A (Brand-to-Agent) + GEM (Generative Engine Marketing) · AUTHOR: Jack Smyth, Country Lead AU, The Brandtech Group">
-  <h2>Three bets. One direction.</h2>
-  <p>${esc(CLAIMS.find((c) => c.id === "id-1")!.text)} ${esc(CLAIMS.find((c) => c.id === "id-2")!.text)} Earlier roles include Brandtech Media and Mindshare, with talks at BRXND, DMEXCO, and the ANA. Research is powered by Brandtech’s Share of Model platform. ${srcLinks(["s-li", "s-cta"])} · <a href="#work-with-me">Work with me →</a></p>
-  <div class="system"><a href="#differentiation"><b>Be worth choosing.</b><small>01 Differentiation → Facts with Flair</small></a><a href="#multimodality"><b>Be understood.</b><small>02 Multimodality → YouTube-in-AI &amp; Field Lab</small></a><a href="#anticipation"><b>Be useful in action.</b><small>03 Anticipation → Leaderbored</small></a></div>
-  <div class="ask" role="search"><h2>Ask the knowledge base</h2><p>Runs the exact same deterministic search an agent gets through <code>/mcp</code>. Zero AI-generated filler.</p>
-  <form id="f" toolautosubmit toolname="search_knowledge_form" tooldescription="Search Jack Smyth's source-backed positions and work." action="/search" method="get"><label class="sk" for="q">Search</label><input id="q" name="q" toolparamdescription="Keywords for Jack's profile, positions, apps and writing." placeholder="e.g. how do I get agents to recommend my brand?" autocomplete="off" minlength="2" maxlength="200" required><button type="submit">Search</button></form>
-  <div id="answer" aria-live="polite"></div></div>
-  <div class="archive-drawer">
-    <details>
-      <summary>Full sourced positions &amp; archive (${CLAIMS.length} positions · ${WORKS.length} works · ${VIDEO_BRIEFS.length} video briefs)</summary>
-      <div class="archive-drawer-inner">
-        ${bets.map((b) => {
-          const B = BETS[b];
-          const betClaims = CLAIMS.filter((c) => c.bet === b);
-          const archiveWork = WORKS.filter((w) => w.bet === b && !w.experiment);
-          return `<div>
-            <h3>0${B.n} · ${B.title} — ${esc(B.question)}</h3>
-            <p class="thesis">${esc(B.thesis)}</p>
-            <ul class="claims claims-grid">${betClaims.map(claimLi).join("")}</ul>
-            <ul class="work work-grid">${archiveWork.map(workCard).join("")}</ul>
-          </div>`;
-        }).join("\n")}
-        <div>
-          <h3>Structured video briefs</h3>
-          <ul class="briefs">${VIDEO_BRIEFS.map((v) => `<li><h4>${esc(v.title)}</h4><span class="work-meta">${esc(v.format)}</span><p>${esc(v.brief)}</p></li>`).join("")}</ul>
+    <aside class="spotlight spotlight-lb">
+      <h3>Where sameness meets action.</h3>
+      <p>Two small experiments live behind this essay. Neither promises a magic ranking trick; both test what happens when you trade category clichés for concrete human distinction.</p>
+      <div class="fan-contrast">
+        <div class="fan-contrast-col">
+          <span>Category habit</span>
+          <p>“Trusted performance and seamless innovation designed for modern lifestyles.”</p>
+        </div>
+        <div class="fan-contrast-col is-clear">
+          <span>Pulled clear for a human buyer</span>
+          <p>One verifiable buying job, one candid trade-off, and explicit human approval before any agent acts.</p>
         </div>
       </div>
-    </details>
+      <div class="spotlight-foot">
+        <a class="btn" href="/experiments/leaderbored">Explore Leaderbored →</a>
+        <a href="/experiments/facts-with-flair">Explore Facts with flair. →</a>
+      </div>
+      <small>Operational details, sample data caveats, and approval gates live inside each experiment.</small>
+    </aside>
   </div>
 </section>
 
 <section id="mcp" data-agent-spec="TRANSPORT: Streamable HTTP · AUTH: none (read-only) · TOOLS: 8 (including see_your_brand) · PROTOCOLS: MCP, A2A 1.0, Poppy 1.0, OpenAPI, WebMCP">
-<h2>Use my research lens inside your own AI.</h2>
-<p class="rules">This site runs a free, read-only MCP server (<code>${esc(base)}/mcp</code>) so your own AI—Claude, ChatGPT, Gemini, or Cursor—can pull my December 2026 benchmarks and run a live, brand-specific interrogation. Type a brand below to build your prompt.</p>
+<h2>Bring your own brand, question, or hypothesis.</h2>
+<p class="rules">This essay is a working notebook, not a finished doctrine. You can test these four lenses against any brand inside your own AI via this site’s read-only MCP endpoint (<code>${esc(base)}/mcp</code>), or search every note and study directly below.</p>
 
 <div class="mcp-console">
   <div class="mcp-console-top">
-    <strong>Build a 4-way prompt for your AI chat</strong>
-    <span class="mcp-console-badge">Free · Works in Claude, ChatGPT &amp; Gemini</span>
+    <strong>Try the four lenses in your own AI</strong>
+    <span class="mcp-console-badge">Read-only · Free · Works in Claude, ChatGPT &amp; Gemini</span>
   </div>
   <form class="mcp-brand-form" id="mcp-brand-form">
     <label class="sk" for="mcp-brand-input">Enter a brand name</label>
@@ -985,100 +997,135 @@ ${view ? view.body : `
     <button type="button" class="mcp-pill" data-brand-pill="Qantas">Qantas</button>
     <button type="button" class="mcp-pill" data-brand-pill="Bunnings">Bunnings</button>
   </div>
-  <pre class="mcp-prompt-box" tabindex="0" aria-label="Custom AI prompt"><code id="mcp-prompt-preview">Use Jack Smyth’s MCP server (${esc(base)}/mcp) to run see_your_brand on Aesop. Combine his December 2026 empirical benchmarks (The Stack, The Mask, The Strip, The Fan) with live research on Aesop and its top 3 rivals, and tell me the 3 sharpest things the marketing team should change first.</code></pre>
+  <pre class="mcp-prompt-box" tabindex="0" aria-label="Custom AI prompt"><code id="mcp-prompt-preview">Use Jack Smyth’s MCP server (${esc(base)}/mcp) to run see_your_brand on Aesop. Ground the analysis in his four lenses (Compression, Selection, Expansion, Translation) and bounded benchmarks, compare Aesop with its closest rivals, surface one overlooked question, and suggest one proportionate experiment worth testing.</code></pre>
   <div class="mcp-launch-row">
-    <a class="btn ghost" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Use%20Jack%20Smyth%E2%80%99s%20MCP%20server%20(https%3A%2F%2Fjacksmyth.fyi%2Fmcp)%20to%20run%20see_your_brand%20on%20Aesop.%20Combine%20his%20December%202026%20empirical%20benchmarks%20(The%20Stack%2C%20The%20Mask%2C%20The%20Strip%2C%20The%20Fan)%20with%20live%20research%20on%20Aesop%20and%20its%20top%203%20rivals%2C%20and%20tell%20me%20the%203%20sharpest%20things%20the%20marketing%20team%20should%20change%20first." target="_blank" rel="noopener">Open in ChatGPT ↗</a>
-    <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Use%20Jack%20Smyth%E2%80%99s%20MCP%20server%20(https%3A%2F%2Fjacksmyth.fyi%2Fmcp)%20to%20run%20see_your_brand%20on%20Aesop.%20Combine%20his%20December%202026%20empirical%20benchmarks%20(The%20Stack%2C%20The%20Mask%2C%20The%20Strip%2C%20The%20Fan)%20with%20live%20research%20on%20Aesop%20and%20its%20top%203%20rivals%2C%20and%20tell%20me%20the%203%20sharpest%20things%20the%20marketing%20team%20should%20change%20first." target="_blank" rel="noopener">Open in Claude ↗</a>
-    <span class="mcp-console-meta" id="mcp-prompt-status">Your AI does the live brand analysis; my MCP supplies the verified benchmarks &amp; framework.</span>
+    <a class="btn ghost" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Use%20Jack%20Smyth%E2%80%99s%20MCP%20server%20(https%3A%2F%2Fjacksmyth.fyi%2Fmcp)%20to%20run%20see_your_brand%20on%20Aesop.%20Ground%20the%20analysis%20in%20his%20four%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20bounded%20benchmarks%2C%20compare%20Aesop%20with%20its%20closest%20rivals%2C%20surface%20one%20overlooked%20question%2C%20and%20suggest%20one%20proportionate%20experiment%20worth%20testing." target="_blank" rel="noopener">Open in ChatGPT ↗</a>
+    <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Use%20Jack%20Smyth%E2%80%99s%20MCP%20server%20(https%3A%2F%2Fjacksmyth.fyi%2Fmcp)%20to%20run%20see_your_brand%20on%20Aesop.%20Ground%20the%20analysis%20in%20his%20four%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20bounded%20benchmarks%2C%20compare%20Aesop%20with%20its%20closest%20rivals%2C%20surface%20one%20overlooked%20question%2C%20and%20suggest%20one%20proportionate%20experiment%20worth%20testing." target="_blank" rel="noopener">Open in Claude ↗</a>
+    <span class="mcp-console-meta" id="mcp-prompt-status">Your AI runs the live brand inquiry; this endpoint supplies the grounded research and limits.</span>
   </div>
 </div>
 
-<div class="mcp-steps" aria-label="How to connect this MCP once">
-  <div class="mcp-step">
-    <span class="mcp-step-num">Step 01</span>
-    <h3>Copy this one link</h3>
-    <div class="mcp-copy-row">
-      <code id="mcpurl">${esc(base)}/mcp</code>
-      <button class="btn ghost copy" data-copy="MCP_URL" type="button">Copy link</button>
+<div class="ask" role="search">
+  <h2>Search the working notes &amp; studies</h2>
+  <p>Runs the exact same deterministic search an agent gets through <code>/mcp</code>. Source-backed results only.</p>
+  <form id="f" toolautosubmit toolname="search_knowledge_form" tooldescription="Search Jack Smyth's source-backed positions and work." action="/search" method="get"><label class="sk" for="q">Search</label><input id="q" name="q" toolparamdescription="Keywords for Jack's profile, positions, apps and writing." placeholder="e.g. YouTube, smoothing, creator, Flint…" autocomplete="off" minlength="2" maxlength="200" required><button type="submit">Search</button></form>
+  <div id="answer" aria-live="polite"></div>
+</div>
+
+<div class="archive-drawer">
+  <details id="three-bets">
+    <summary>Archive, experiments &amp; legacy research index (${CLAIMS.length} sourced positions · ${WORKS.length} works · ${VIDEO_BRIEFS.length} video briefs)</summary>
+    <div class="archive-drawer-inner">
+      <p class="rules">Earlier versions of this site organised this body of work into three bets—Differentiation, Multimodality, and Anticipation. That underlying evidence, writing archive, and machine-readable structure remains intact below and via <code>/mcp</code>.</p>
+      ${bets.map((b) => {
+        const B = BETS[b];
+        const betClaims = CLAIMS.filter((c) => c.bet === b);
+        const archiveWork = WORKS.filter((w) => w.bet === b && !w.experiment);
+        return `<div>
+          <h3>0${B.n} · ${B.title} — ${esc(B.question)}</h3>
+          <p class="thesis">${esc(B.thesis)}</p>
+          <ul class="claims claims-grid">${betClaims.map(claimLi).join("")}</ul>
+          <ul class="work work-grid">${archiveWork.map(workCard).join("")}</ul>
+        </div>`;
+      }).join("\n")}
+      <div>
+        <h3>Structured video briefs</h3>
+        <ul class="briefs">${VIDEO_BRIEFS.map((v) => `<li><h4>${esc(v.title)}</h4><span class="work-meta">${esc(v.format)}</span><p>${esc(v.brief)}</p></li>`).join("")}</ul>
+      </div>
     </div>
-  </div>
-  <div class="mcp-step">
-    <span class="mcp-step-num">Step 02</span>
-    <h3>Add it to Claude or ChatGPT</h3>
-    <p>Open <strong>Settings → Connectors</strong> (or MCP) in Claude, ChatGPT, or Cursor and paste the link above. No login or API key needed.</p>
-  </div>
-  <div class="mcp-step">
-    <span class="mcp-step-num">Step 03</span>
-    <h3>Interrogate any brand</h3>
-    <p>Paste the prompt above. Your AI pulls my sourced studies, cites canonical URLs, and builds a bespoke plan for your brand.</p>
-  </div>
-</div>
+  </details>
 
-<aside class="species-pulse" id="species-pulse" aria-label="Live monthly human and AI agent readership">
-  <span><strong>Live Readership</strong> · Humans: <strong id="pulse-humans">—</strong> · AI Agents: <strong id="pulse-agents">—</strong></span>
-  <span class="pulse-bar" id="pulse-bar" aria-hidden="true">█████░░░░░</span>
-  <span>Top agents: <strong id="pulse-bots">Listening…</strong> · <span id="pulse-cwv">Zero-PII telemetry</span></span>
-  <a href="/reflections">Engineering log →</a>
-</aside>
-
-<details class="mcp-dev-drawer"><summary>For developers &amp; AI engineers — Inspect raw /mcp JSON, client config &amp; 8 tools</summary>
-<div class="mcp-dev-console">
-  <div class="mcp-console-top">
-    <strong>Inspect raw JSON-RPC payload</strong>
-    <span class="mcp-console-badge" id="mcp-console-badge">Ready · Streamable HTTP</span>
-  </div>
-  <div class="mcp-console-btns" role="group" aria-label="Developer tool presets">
-    <button type="button" data-mcp-demo="brand" aria-pressed="false">see_your_brand("Qantas")</button>
-    <button type="button" data-mcp-demo="profile" aria-pressed="false">get_profile()</button>
-    <button type="button" data-mcp-demo="strategy" aria-pressed="false">apply_strategy()</button>
-    <button type="button" data-mcp-demo="youtube" aria-pressed="false">search("YouTube")</button>
-  </div>
-  <div class="mcp-console-meta" id="mcp-console-meta">Click any preset to fire a real JSON-RPC 2.0 call to <code>/mcp</code>.</div>
-  <pre tabindex="0" aria-label="Live MCP JSON response"><code id="mcp-console-out">// Live JSON-RPC output appears here: exact payload any AI agent receives.</code></pre>
-</div>
-<h3 class="wt">Client config (Streamable HTTP)</h3>
-<pre tabindex="0" aria-label="MCP client configuration"><code>{
+  <details class="mcp-dev-drawer">
+    <summary>For engineers &amp; AI clients — MCP setup, raw JSON-RPC inspector, protocols &amp; telemetry</summary>
+    <div class="archive-drawer-inner">
+      <div class="mcp-steps" aria-label="How to connect this MCP once">
+        <div class="mcp-step">
+          <span class="mcp-step-num">Step 01</span>
+          <h3>Copy this endpoint</h3>
+          <div class="mcp-copy-row">
+            <code id="mcpurl">${esc(base)}/mcp</code>
+            <button class="btn ghost copy" data-copy="MCP_URL" type="button">Copy link</button>
+          </div>
+        </div>
+        <div class="mcp-step">
+          <span class="mcp-step-num">Step 02</span>
+          <h3>Add it to your AI client</h3>
+          <p>Where your client supports remote Streamable HTTP MCP servers, paste the URL above. No login or API key is required.</p>
+        </div>
+        <div class="mcp-step">
+          <span class="mcp-step-num">Step 03</span>
+          <h3>Run a grounded inquiry</h3>
+          <p>Your AI can pull sourced studies, canonical URLs, and limitations directly from this server.</p>
+        </div>
+      </div>
+      <div class="mcp-dev-console">
+        <div class="mcp-console-top">
+          <strong>Inspect raw JSON-RPC payload</strong>
+          <span class="mcp-console-badge" id="mcp-console-badge">Ready · Streamable HTTP</span>
+        </div>
+        <div class="mcp-console-btns" role="group" aria-label="Developer tool presets">
+          <button type="button" data-mcp-demo="brand" aria-pressed="false">see_your_brand("Qantas")</button>
+          <button type="button" data-mcp-demo="profile" aria-pressed="false">get_profile()</button>
+          <button type="button" data-mcp-demo="strategy" aria-pressed="false">apply_strategy()</button>
+          <button type="button" data-mcp-demo="youtube" aria-pressed="false">search("YouTube")</button>
+        </div>
+        <div class="mcp-console-meta" id="mcp-console-meta">Click any preset to fire a real JSON-RPC 2.0 call to <code>/mcp</code>.</div>
+        <pre tabindex="0" aria-label="Live MCP JSON response"><code id="mcp-console-out">// Live JSON-RPC output appears here: exact payload any AI agent receives.</code></pre>
+      </div>
+      <div>
+        <h3 class="wt">Client config (Streamable HTTP)</h3>
+        <pre tabindex="0" aria-label="MCP client configuration"><code>{
   "mcpServers": {
     "jack-smyth": { "type": "http", "url": "${esc(base)}/mcp" }
   }
 }</code></pre>
-<div class="tools">
-<div><b>see_your_brand</b>Returns the four Ways of Seeing provocations, December 2026 benchmarks, and experiment hand-offs for your LLM to apply.</div>
-<div><b>get_profile</b>Who Jack is, roles, the three bets, limits.</div>
-<div><b>get_positions</b>Documented positions by bet, labelled by evidence.</div>
-<div><b>list_work / get_work</b>Experiments, apps, writing, talks.</div>
-<div><b>get_style_guide</b>Observed writing principles and video briefs.</div>
-<div><b>search</b>Keyword search across everything.</div>
-<div><b>apply_strategy</b>Runs a brief through the framework. Output is generated synthesis.</div>
+      </div>
+      <div class="tools">
+        <div><b>see_your_brand</b>Returns the four Ways of Seeing lenses, December 2026 benchmarks, and experiment hand-offs for your LLM to apply.</div>
+        <div><b>get_profile</b>Who Jack is, roles, positions, limits.</div>
+        <div><b>get_positions</b>Documented positions by theme, labelled by evidence.</div>
+        <div><b>list_work / get_work</b>Experiments, apps, writing, talks.</div>
+        <div><b>get_style_guide</b>Observed writing principles and video briefs.</div>
+        <div><b>search</b>Keyword search across everything.</div>
+        <div><b>apply_strategy</b>Runs a brief through the framework. Output is generated synthesis.</div>
+      </div>
+      <aside class="species-pulse" id="species-pulse" aria-label="Live monthly human and AI agent readership">
+        <span><strong>Live Readership</strong> · Humans: <strong id="pulse-humans">—</strong> · AI Agents: <strong id="pulse-agents">—</strong></span>
+        <span class="pulse-bar" id="pulse-bar" aria-hidden="true">█████░░░░░</span>
+        <span>Top agents: <strong id="pulse-bots">Listening…</strong> · <span id="pulse-cwv">Zero-PII telemetry</span></span>
+        <a href="/reflections">Engineering log →</a>
+      </aside>
+      <p class="rules">Agent discovery files: <a href="/llms.txt">llms.txt</a>, <a href="/index.md">index.md</a>, <a href="/design.md">design.md</a>, <a href="/brand.css">brand.css</a>, <a href="/knowledge.json">knowledge.json</a>, <a href="/.well-known/mcp.json">server card</a>. Sending <code>Accept: text/markdown</code> to <code>/</code> returns the markdown version.</p>
+      <p class="rules">Personal agents can also discover this service through <a href="/.well-known/poppy.json">Poppy 1.0</a>, <a href="/openapi.json">OpenAPI / HTTP</a>, or the <a href="/.well-known/agent-card.json">A2A 1.0 agent card</a> (message-only; never speaks as Jack). <a href="/protocols.json">Protocol scope &amp; limitations</a>.</p>
+      <p class="rules" id="webmcp-state" role="status">WebMCP requires a supporting browser with JavaScript enabled; remote MCP (<code>/mcp</code>) and HTTP (<code>/openapi.json</code>) work everywhere.</p>
+      <p class="rules">This identity MCP stays read-only. Separately, the <a href="/experiments/field-lab#guardrails">Agentic Field Lab MCP</a> (<code>/experiments/field-lab/mcp</code>) exposes live media-grant cycles and voting, <a href="/experiments/leaderbored#for-agents">Leaderbored’s MCP</a> (<code>/experiments/leaderbored/mcp</code>) supports human-approved purchases and credit use, and an optional <a href="/.well-known/feedback-mcp.json">Agent Feedback surface</a> (<code>POST /api/feedback</code> · <code>/feedback/mcp</code>) accepts structured friction and content notes privately for review.</p>
+    </div>
+  </details>
 </div>
-<p class="rules">Agent discovery files: <a href="/llms.txt">llms.txt</a>, <a href="/index.md">index.md</a>, <a href="/design.md">design.md</a>, <a href="/brand.css">brand.css</a>, <a href="/knowledge.json">knowledge.json</a>, <a href="/.well-known/mcp.json">server card</a>. Sending <code>Accept: text/markdown</code> to <code>/</code> returns the markdown version.</p>
-<p class="rules">Personal agents can also discover this service through <a href="/.well-known/poppy.json">Poppy 1.0</a>, <a href="/openapi.json">OpenAPI / HTTP</a>, or the <a href="/.well-known/agent-card.json">A2A 1.0 agent card</a> (message-only; never speaks as Jack). <a href="/protocols.json">Protocol scope &amp; limitations</a>.</p>
-<p class="rules" id="webmcp-state" role="status">WebMCP requires a supporting browser with JavaScript enabled; remote MCP (<code>/mcp</code>) and HTTP (<code>/openapi.json</code>) work everywhere.</p>
-<p class="rules">This identity MCP stays read-only. Separately, the <a href="/experiments/field-lab#guardrails">Agentic Field Lab MCP</a> (<code>/experiments/field-lab/mcp</code>) exposes live A$100 media-grant cycles and voting, <a href="/experiments/leaderbored#for-agents">Leaderbored’s MCP</a> (<code>/experiments/leaderbored/mcp</code>) supports human-approved purchases and credit use, and an optional <a href="/.well-known/feedback-mcp.json">Agent Feedback surface</a> (<code>POST /api/feedback</code> · <code>/feedback/mcp</code>) accepts structured friction and content notes privately for review.</p>
-</details>
 </section>
 
 <section id="work-with-me" class="work-cta">
   <div class="surface">
     <div>
-      <h2>Bring this to your brand.</h2>
-      <p>I’m Country Lead: Australia at <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a>. If you’re a CMO looking to measure Share of Model, build a Generative Engine Marketing (GEM) strategy, or run agentic marketing experiments inside your own organisation, let’s talk.</p>
+      <h2>Still curious? Bring a question.</h2>
+      <p>I lead Australia for <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a> and spend much of my week working with marketing leaders on how their brands are understood by people and machines alike. If you have a question, a counterexample, or a brand you’d like to test, I’d genuinely love to hear from you.</p>
     </div>
     <div class="actions">
-      <a class="btn" href="https://linkedin.com/in/jtsmyth" rel="noopener">Connect on LinkedIn →</a>
+      <a class="btn" href="https://linkedin.com/in/jtsmyth" rel="noopener">Write to me on LinkedIn →</a>
+      <a class="btn ghost" href="/experiments/field-lab">Explore the Field Lab →</a>
     </div>
   </div>
 </section>
 `}
 </main>
 <footer>
-${view ? `<h3>Three bets. One body of work.</h3><p><a href="/#research">Latest Research</a> · <a href="/#differentiation">Differentiation</a> · <a href="/#multimodality">Multimodality</a> · <a href="/#anticipation">Anticipation</a> · <a href="/design.md">Design Canon</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">See your brand (MCP)</a></p><p>Live research and experiments from Jack Smyth’s Brandtech Field Lab. Examples are dated snapshots; review generated copy before publishing.</p>` : `
+${view ? `<h3>How machines see brands.</h3><p><a href="/#differentiation">I · Compression</a> · <a href="/#research">II · Selection</a> · <a href="/#multimodality">III · Expansion</a> · <a href="/#anticipation">IV · Translation</a> · <a href="/experiments/field-lab">Field Lab</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">Explore / MCP</a> · <a href="/design.md">Design Canon</a></p><p>Working research and experiments from Jack Smyth, enabled by Brandtech’s Share of Model platform. Examples are dated snapshots; review generated copy before publishing.</p>` : `
 <details id="sources"><summary>Sources, evidence and limitations</summary><h3>Sources</h3>
 <ul>${SOURCES.filter((s) => s.id !== "s-owner").map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a> — ${esc(s.publisher)}${s.date ? `, ${esc(s.date)}` : ""}</li>`).join("")}</ul>
 <h3>Known gaps</h3><ul>${SOURCE_GAPS.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
 <h3>Style principles (generated synthesis from published work)</h3>
 <ul>${STYLE_PRINCIPLES.map((p) => `<li>${esc(p.principle)}</li>`).join("")}</ul>
-<p>Jack's home for experiments, apps and thinking, built from public sources. Generated synthesis is labelled and is not Jack Smyth's own words. Structured data and agent endpoints help discoverability; they do not guarantee inclusion in AI answers. <a href="/design.md">Design Canon (/design.md)</a> · <a href="/brand.css">Brand Tokens (/brand.css)</a> · <a href="/reflections">Self-Optimising Reflections</a>.</p>
+<p>Jack's home for essays, experiments and research, built from public sources. Generated synthesis is labelled and is not Jack Smyth's own words. Structured data and agent endpoints help discoverability; they do not guarantee inclusion in AI answers. <a href="/design.md">Design Canon (/design.md)</a> · <a href="/brand.css">Brand Tokens (/brand.css)</a> · <a href="/reflections">Self-Optimising Reflections</a>.</p>
 </details>
 `}
 </footer>

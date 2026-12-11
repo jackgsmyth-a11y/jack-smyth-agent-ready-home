@@ -29,10 +29,10 @@ export const homeClientScript = String.raw`(() => {
       if (topPlate) topPlate.style.opacity = String(ratio.toFixed(2));
       if (metricEl) {
         metricEl.textContent = pct === 0
-          ? "0% smoothed · distinct brand voice"
+          ? "0% · illustrative (full distinctive copy)"
           : pct >= 70 && pct <= 75
-          ? pct + "% smoothed · empirical AI average"
-          : pct + "% smoothed · blurring into the average";
+          ? pct + "% · illustrative (matches sampled absence rate)"
+          : pct + "% · illustrative compression sketch";
       }
       if (readoutEl) {
         readoutEl.innerHTML = TOKENS.map((tok) => {
@@ -244,8 +244,8 @@ export const homeClientScript = String.raw`(() => {
     const mcpUrl = (document.getElementById("mcpurl")?.textContent || (location.origin + "/mcp")).trim();
     return (
       "Use Jack Smyth’s MCP server (" + mcpUrl + ") to run see_your_brand on " + brand +
-      ". Combine his December 2026 empirical benchmarks (The Stack, The Mask, The Strip, The Fan) with live research on " +
-      brand + " and its top 3 rivals, and tell me the 3 sharpest things the marketing team should change first."
+      ". Ground the analysis in his four lenses (Compression, Selection, Expansion, Translation) and bounded benchmarks, compare " +
+      brand + " with its closest rivals, surface one overlooked question, and suggest one proportionate experiment worth testing."
     );
   }
 

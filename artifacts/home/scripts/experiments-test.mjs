@@ -43,7 +43,7 @@ for (const slug of ["facts-with-flair", "leaderbored"]) {
   check(`${slug}: per-request correlation ID`, /^[a-f0-9-]{36}$/.test(response.headers.get("x-request-id")));
 }
 check("Home's primary experiment links are internal", home.includes('href="/experiments/facts-with-flair"') && home.includes('href="/experiments/leaderbored"'));
-check("Home explains how the three bets connect", home.includes("Three bets. One direction.") && home.includes("Be worth choosing.") && home.includes("Be understood.") && home.includes("Be useful in action."));
+check("Home frames the four transformations and preserves legacy three-bets archive", home.includes("Compression") && home.includes("Selection") && home.includes("Expansion") && home.includes("Translation") && home.includes('id="three-bets"'));
 const examples = await (await get("/api/experiments/facts-with-flair/examples")).json();
 check("All eight genuine retailer snapshots retained", examples.examples.length === 8 && examples.examples.every(e => e.sourceUrl.startsWith("https://") && e.sourceCheckedAt && e.facts.length));
 check("Every source fact still has its exact quote", examples.examples.every(e => e.facts.every(f => typeof f.quote === "string" && f.quote.includes(f.value))));

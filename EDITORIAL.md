@@ -6,6 +6,32 @@ Every rule below is grounded in Jack Smyth's published writing (*The Drum*, *ADW
 
 ---
 
+## 0. North Star & Strategic Editorial Contract (Agreed 2026-12)
+
+This is the durable intellectual and editorial spine for **jacksmyth.fyi** across all three phases of its evolution:
+
+- **Human-Facing Invitation:** Keep **“How machines see brands.”** as the memorable, human-first doorway.
+- **Cultural & Conceptual Frame:** John Berger's *Ways of Seeing* is the cultural doorway; Marshall McLuhan provides the bridge to mediation—lightly, never academically.
+- **Core Thesis:** Marketing has **one audience**—people—increasingly mediated by machines. A machine is neither another consumer nor simply a neutral mirror: it is a **medium** through which human desire is refracted—possibly warped, refined, amplified, or reinterpreted. Never suggest the medium is neutral or that all refraction is distortion. Human desire remains primary.
+- **Central Research Hypothesis:** Machine mediation can **diminish AND deepen** brand meaning and equity.
+- **Commercial Ambition:** Build brands that **people want and machines understand**.
+- **Frontiers Underneath the Copy:**
+  - *Multimodality:* Machines can potentially notice and connect layers of meaning beyond what humans consciously register (while recognising that different multimodal models interpret video differently).
+  - *Fractal Brand Equity (explicitly unproven, emerging frontier):* A coherent identity recognisable across scales, contexts, fragments, and modalities, with each expression adding usable associations—coherence plus generativity, not merely more detail. Keep this architecture underneath the copy; never force a visitor to study a theory before entering.
+- **Voice, Rhythm & Emotional Arc:** Conviction in the questions, humility in the answers, personal curiosity, Australian/plain English, zero guru/consultancy posturing. Research rhythm: **I wondered / I tested / I found / I wonder now**. Emotional arc: **recognition → surprise → trust → possibility → participation**.
+- **The Four Plates as Transformations of Meaning:** The four halftone plates were co-created by asking a model how it sees—visual metaphors, not reliable literal introspection, and not equivalent model mechanisms or a literal sequence. Humans stay visible as origin and beneficiary:
+  1. **I · The Stack (Compression)** — *What survives?*
+  2. **II · The Mask (Selection)** — *What matters / enters consideration?*
+  3. **III · The Strip (Expansion)** — *What else becomes visible?*
+  4. **IV · The Fan (Translation)** — *How does interpreted human desire become choice or action?*
+- **Bounded Epistemic Precision:** State numbers with exact scope—never overclaim. Examples: *"72% of identified distinctive website vocabulary absent in sampled responses"* (not proven 72% loss of semantic equity); *"rank 7 may be omitted from a short shortlist"* (not universally invisible); paid creator association is *observational, not causal*; never imply every multimodal model interprets video identically; never invent data.
+- **Three-Phase Evolution Roadmap:**
+  - **Phase 1 (Current):** Human-first editorial essay homepage; lab, operational minutiae, and client config deferred to destinations and progressive disclosure.
+  - **Phase 2 (Next):** Knowledge architecture organised around enduring questions, Observed / Interpreted / Hypothesised distinctions, counterevidence with equal weight, MCP as research companion (understand context → investigate grounded evidence → provoke overlooked question → propose proportionate experiment), and verified crawlability.
+  - **Phase 3 (Later):** Living Lab in a cohesive industrial/instrumental register (A$100 media trials as one instrument among several), explicit loop including nulls, verified zero-PII telemetry measuring discovery/fidelity/generativity, and human approval for editorial changes or spend.
+
+---
+
 ## 1. Who Is Speaking (The Essence of Jack's Voice)
 
 - **Role & Vantage Point:** Country Lead: Australia at The Brandtech Group; builder of Share of Model; practitioner who runs real experiments and writes code, not a pundit commenting from the sidelines.
