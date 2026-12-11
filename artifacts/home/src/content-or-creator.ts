@@ -170,7 +170,7 @@ export function registerContentOrCreator(app: express.Express, origin: (req: exp
     path: "/content-or-creator",
     title: "Content or creator: what actually wins an AI citation? · Jack Smyth",
     description:
-      "Across 2,409 AU videos and 403 social profiles: direct-answer content is the gatekeeper (82%), creator legitimacy is the 2.3x multiplier, and paid compounds both.",
+      "Across 2,409 AU videos and 403 social profiles: direct-answer structure wins 82% of within-creator pairs, multi-platform presence shows 2.3x odds, and commercially backed creators appear observationally alongside cited cohorts.",
     agentSpec:
       "ESSAY: Content or creator: what actually wins an AI citation? · AUDITED AU DATASETS: n=2,409 AI-cited videos (38 anonymised brands), n=403 IG/TikTok profiles, n=113 Gemini Decision videos · MARKDOWN: /content-or-creator.md",
     markdown: contentOrCreatorMarkdown,

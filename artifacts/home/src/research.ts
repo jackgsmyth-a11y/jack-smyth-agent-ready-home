@@ -29,13 +29,13 @@ const PROV_LABEL: Record<ProvenanceScope, string> = {
 };
 
 const HUMAN_HEADLINES: Record<string, string> = {
-  "ev-smoothing-vocab": "Most distinctive website words never appear in generic AI answers",
+  "ev-smoothing-vocab": "72% of identified distinctive website words were absent in sampled generic AI answers",
   "ev-smoothing-rival-proximity": "Two-thirds of rival pairs sound closer to each other in AI than to their own sites",
   "ev-smoothing-functional-sharpening": "Counterexample: functional software had 50% lower lexical overlap in AI",
   "ev-smoothing-utilities-flat": "Null finding: regulated utilities were already near-identical before AI arrived",
   "ev-selection-creator-share": "Independent creators hold almost all sampled Australian YouTube AI citations",
   "ev-selection-direct-answer": "Answering the buyer’s question directly wins 82% of within-creator pairs",
-  "ev-selection-polish-null": "Null finding: production polish and unscripted authenticity sat at coin-flip odds",
+  "ev-selection-polish-null": "Null finding: production polish sat at a 50% pair win rate on its own rubric; perceived authenticity showed no lift",
   "ev-selection-multiplatform": "Multi-platform legitimacy beats raw YouTube subscriber count",
   "ev-selection-paid-observational": "Commercially backed creators appear more often in cited cohorts (observational only)",
   "ev-selection-muse-retail": "Unbranded Australian grocery queries in Meta Muse route straight to supermarkets",
@@ -251,7 +251,7 @@ function researchHtml(base: string): string {
           <h3>Open questions &amp; experiments</h3>
           <ul>
             ${lens.openQuestions.map((q) => `<li>${esc(q)}</li>`).join("")}
-            ${exps.map((e) => `<li><a href="${esc(e.path)}">Experiment: ${esc(e.title)} →</a></li>`).join("")}
+            ${exps.map((e) => `<li><a href="${esc(e.path)}">Experiment: ${esc(e.id === "field-lab" ? "Living Lab" : e.title)} →</a></li>`).join("")}
           </ul>
         </div>
       </div>

@@ -752,7 +752,7 @@ ${view ? view.body : `
     </div>
     <figure class="js-plate hero-plate">
       <div class="js-plate-frame">
-        <img src="/plates/the-stack.jpg" alt="Halftone frontispiece: five translucent everyday layers compressed into one silhouette with a single Signal-Vermilion cut refusing to register." width="1080" height="810" fetchpriority="high" decoding="async">
+        <img src="/plates/the-stack.jpg" alt="Halftone frontispiece: layered everyday objects compressed into one silhouette with a single Signal-Vermilion cut refusing to register." width="1080" height="810" fetchpriority="high" decoding="async">
       </div>
       <figcaption>Before writing a word, I asked a model how it sees. Together we made four halftone plates—visual metaphors for four ways meaning shifts, not literal diagrams of what happens inside a model.</figcaption>
     </figure>
@@ -760,7 +760,7 @@ ${view ? view.body : `
       <div class="hero-actions">
         <a class="btn ghost" href="/#differentiation">Read the essay ↓</a>
       </div>
-      <p class="hero-byline">By Jack Smyth, Country Lead: Australia at <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a>. Much of the evidence below is enabled by Brandtech’s Share of Model platform, alongside small experiments I build to test what I’m still trying to understand.</p>
+      <p class="hero-byline">By Jack Smyth, Country Lead: Australia at <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a>. Most of the empirical studies below are enabled by Brandtech’s Share of Model platform, alongside small experiments I build to test what I’m still trying to understand.</p>
     </div>
   </div>
   <div class="hero-index" role="navigation" aria-label="Four transformations of meaning">
@@ -784,35 +784,35 @@ ${view ? view.body : `
     <p class="essay-bridge">Lexical absence is not proof of semantic loss—a model can explain what makes a brand useful in completely different words. Still, it leaves an uncomfortable question: how much of what we call brand voice actually travels, and how much only mattered inside the building?</p>
     <details class="method-note">
       <summary>Method &amp; sample note (n = 1,369 responses · 33 brands · 44 rival pairs)</summary>
-      <p>Responses were collected via generic public category prompts in Brandtech’s Share of Model platform (Aug–Dec 2026) across ChatGPT, Claude, Gemini, and Perplexity. Every brand name, sub-brand alias, and domain was masked before scoring, rival co-mentions were excluded, and passages were length-matched across a 200× bootstrap. UK Baby Care also sharpened by 28% on functional cues, while regulated utilities (UK Breakdown Cover) were already near-indistinguishable on their own sites. Full protocol and limitations: <a href="/ai-smoothing">The AI Smoothing Test</a> · <a href="/research#compression">Research Catalogue</a>.</p>
+      <p>Responses were collected via generic public category prompts in Brandtech’s Share of Model platform (Aug–Dec 2026) across ChatGPT, Claude, Gemini, and Perplexity. Every brand name, sub-brand alias, and domain was masked before scoring, rival co-mentions were excluded, and passages were length-matched across a 200× bootstrap. UK Baby Care also showed 28% lower overlap on functional cues, while regulated utilities (UK Breakdown Cover) were already near-indistinguishable on their own sites. Full protocol and limitations: <a href="/ai-smoothing">The AI Smoothing Test</a> · <a href="/research#compression">Research Catalogue</a>.</p>
     </details>
   </div>
   <div class="js-scrubber spotlight" aria-label="Illustrative compression sketch">
     <div class="js-scrubber-grid">
       <figure class="js-plate">
         <div class="js-scrubber-stage">
-          <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Four distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before compression." width="1080" height="810" loading="lazy" decoding="async">
-          <img class="js-scrubber-plate-top" data-scrubber-plate-top src="/plates/the-stack.jpg" alt="Translucent halftone layers stacked into one muddy grey pile with a single razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" loading="lazy" decoding="async">
+          <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before compression." width="1080" height="810" loading="lazy" decoding="async">
+          <img class="js-scrubber-plate-top" data-scrubber-plate-top src="/plates/the-stack.jpg" alt="Layered halftone everyday objects stacked into one muddy grey silhouette with a single razor-cut Signal-Vermilion bottle refusing to register." width="1080" height="810" loading="lazy" decoding="async">
         </div>
-        <figcaption><span><strong>Plate I · The Stack</strong> — Five layers blur toward one silhouette; only a distinct cut refuses to register.</span><span>Unstacked ↔ Stacked</span></figcaption>
+        <figcaption><span><strong>Plate I · The Stack</strong> — Layered everyday objects blur toward one silhouette; only a distinct vermilion cut refuses to register.</span><span>Unstacked ↔ Stacked</span></figcaption>
       </figure>
       <div class="js-scrubber-copy">
         <div class="js-scrubber-head">
           <h3>Watch distinctive detail give way to category shorthand.</h3>
         </div>
-        <p class="illustrative-note">Illustrative sketch only—models vary in how they summarise; this slider simply shows how specific wording can give way to category shorthand.</p>
-        <span class="js-scrubber-metric" data-scrubber-metric aria-live="polite">72% · illustrative (matches sampled absence rate)</span>
+        <p class="illustrative-note"><strong>Illustrative toy, not a live model:</strong> the study found 72% lexical absence across sampled answers; dragging below simply demonstrates how specific wine copy flattens into category shorthand.</p>
+        <span class="js-scrubber-metric" data-scrubber-metric aria-live="polite">Illustrative slider: 72% · 4 of 5 distinctive phrases flattened</span>
         <div class="js-scrubber-readout" data-scrubber-readout aria-live="polite">
           <span class="tok-smoothed">Quality</span> <span class="tok-smoothed">red wine</span> <span class="tok-smoothed">crafted with care</span> <span class="tok-smoothed">with a smooth, balanced finish</span> <span class="tok-distinct">bottled unfined by three sisters in Marananga.</span>
         </div>
         <div class="js-scrubber-control">
-          <div class="js-scrubber-labels"><span>Unstacked</span><span>72% sampled absence</span><span>Stacked</span></div>
-          <label class="sk" for="smoothing-scrubber">Adjust illustrative compression level from 0 to 100 percent</label>
+          <label class="js-scrubber-hint" for="smoothing-scrubber">Drag the vermilion pin to test compression (0% original → 100% shorthand)</label>
           <input id="smoothing-scrubber" class="js-scrubber-range" type="range" min="0" max="100" value="72" step="1" data-scrubber-range>
+          <div class="js-scrubber-labels"><span>0% · Original copy</span><span>72% · Study benchmark</span><span>100% · Shorthand</span></div>
         </div>
         <div class="spotlight-foot">
           <a class="btn" href="/ai-smoothing">Read The AI Smoothing Test →</a>
-          <a href="/experiments/facts-with-flair">Try Facts with flair. →</a>
+          <a class="inline-link" href="/experiments/facts-with-flair">Try Facts with Flair →</a>
         </div>
       </div>
     </div>
@@ -827,12 +827,12 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p>Being talked about in a category is one thing; surviving the shortlist is another. In a Share of Model airline sample I showed at BRXND LA, Delta Airlines appeared in <strong>91%</strong> of responses yet averaged <strong>rank 7</strong>—meaning when a buyer only sees two or three options, you can be everywhere in the background and still miss the cut.</p>
-    <p>And when a model goes looking for proof to narrow that list, it rarely takes a brand’s own word for it. In a separate audit of 767 Australian YouTube videos, independent creators accounted for <strong>96.1%</strong> of the 412 videos cited by AI; official brand channels accounted for just <strong>1.9%</strong>. In a separate creator-graph study holding the creator constant across 28 matched pairs, direct-answer structure aligned with citation (<strong>82%</strong> pair win rate) while production polish sat flat (<strong>50%</strong>). The human consequence is blunt: if the only place your case is made is your own website, you are hoping a machine trusts your brochure over an independent witness.</p>
-    <p class="essay-bridge">So far, machine mediation looks mostly like a filter—compressing language and tightening shortlists. What changed my mind was seeing what happens when a model stops reading text and starts watching video.</p>
+    <p>When a model narrows a category to two or three options, it rarely takes a brand’s own word for it. In our recent Australian audit of <strong>767 YouTube videos</strong> across 7 brands and 6 categories, independent creators accounted for <strong>96.1%</strong> of the 412 videos cited by AI (396 videos), while official brand channels accounted for just <strong>1.9%</strong> (8 videos). Independent creators also publish far more videos than brand channels—a real supply-side confound—yet the practical reality for a marketer is blunt: if your case only lives on your own website, you are hoping a machine trusts your brochure over an independent witness.</p>
+    <p>In a separate Australian creator-graph study (<strong>2,409</strong> AI-cited videos across 38 anonymised brands), we held the creator constant across <strong>28 matched observational pairs</strong>: <strong>direct-answer structure</strong> won <strong>82%</strong> of pairs, while <strong>production polish and audio-visual clarity</strong> sat at a <strong>50%</strong> pair win rate on its own rubric (78.8% vs. 77.8%). And being mentioned in the background is no guarantee of making the cut: in a dated 2025 Share of Model airline sample I showed at BRXND LA, Delta Airlines appeared in <strong>91%</strong> of responses yet averaged <strong>rank 7</strong>—effectively invisible whenever a buyer only sees two or three options.</p>
+    <p class="essay-bridge">So far, machine mediation looks mostly like a filter—compressing language and tightening shortlists. What changed my mind was testing what happens when a model stops reading text and starts listening to—and watching—video.</p>
     <details class="method-note">
-      <summary>Method, secondary measures &amp; caveats (767-video audit · AU creator graph · Meta Muse)</summary>
-      <p><strong>Two separate YouTube datasets:</strong> (1) The channel-share audit covers 767 Australian YouTube videos across 7 brands and 6 categories (412 AI-cited, 355 uncited; independent creators 396/412 = 96.1%, official brand channels 8/412 = 1.9%). <em>Supply-side confound:</em> independent creators publish far more total YouTube videos than official brand channels, so citation share reflects both supply volume and selection. (2) The separate Australian creator-graph study covers 2,409 AI-cited independent-creator YouTube videos across 38 anonymised brands and 6 verticals, 744 resolved 4-platform entities (779 with ad-library checks), 403 live-verified IG/TikTok profiles, and 113 paired videos scored natively via <code>gemini-decision-1</code> (28 complete within-creator pairs: direct-answer structure 82% win rate vs. production polish 50%—an observational comparison, not a randomised treatment). Raw YouTube subscriber count showed no positive lift (0.84× odds), whereas multi-platform presence showed 2.3× odds. In observational commercial-creator checks, commercial signals appeared in 26.5% of cited vs. 10.7% of uncited independent creator videos (3.0× odds ratio, n = 676), and creators running Meta Partnership Ads showed 2.9× higher YouTube citation odds controlling for subscribers and platform count (n = 779 entities)—an observational association, not proof that models access or reward ads. Separately, across 245 Australian Meta Muse runs, 94.6% of sampled unbranded grocery journeys routed to supermarkets; across 86 repeat runs, retailer routing held steady (79% overlap) while #1 brand agreement was low (Cohen’s κ = 0.24). Full methods, nulls, and counterarguments: <a href="/research#selection">Research Catalogue</a>.</p>
+      <summary>Method, secondary measures &amp; caveats (767-video audit · 2,409 creator graph · Meta Muse)</summary>
+      <p><strong>Two separate Australian YouTube datasets (Dec 2026):</strong> (1) The channel-share audit covers 767 Australian YouTube videos across 7 brands and 6 categories (412 AI-cited, 355 uncited; independent creators 396/412 = 96.1%, official brand channels 8/412 = 1.9%). <em>Supply-side confound:</em> independent creators publish far more total YouTube videos than official brand channels, so citation share reflects both supply volume and selection. (2) The separate Australian creator-graph study covers 2,409 AI-cited independent-creator YouTube videos across 38 anonymised brands and 6 verticals, 744 resolved 4-platform entities (779 with ad-library checks), 403 live-verified IG/TikTok profiles, and 113 paired videos scored natively via <code>gemini-decision-1</code> (28 complete within-creator observational pairs: direct-answer structure 51.9% vs. 26.2%, 82.1% pair win rate; production polish &amp; audio-visual clarity 78.8% vs. 77.8%, 50.0% win rate on its own rubric; perceived authenticity 51.1% vs. 54.3%, no lift). Raw YouTube subscriber count showed no positive lift (0.84× odds), whereas multi-platform presence showed 2.3× odds. In observational commercial-creator checks, commercial signals appeared in 26.5% of cited vs. 10.7% of uncited independent creator videos (3.0× odds ratio, n = 676), and creators running Meta Partnership Ads showed 2.9× higher YouTube citation odds controlling for subscribers and platform count (n = 779 entities)—an observational association, not proof that models access or reward ads. Separately, across 245 Australian Meta Muse runs, 94.6% of sampled unbranded grocery journeys routed to supermarkets; across 86 repeat runs, retailer routing held steady (79% overlap) while #1 brand agreement was low (Cohen’s κ = 0.24). Full methods, nulls, and counterarguments: <a href="/research#selection">Research Catalogue</a>.</p>
     </details>
   </div>
   <div class="chapter-spread is-reversed">
@@ -842,7 +842,7 @@ ${view ? view.body : `
         <span class="toc-stat">82%</span>
         <div>
           <h3><a href="/content-or-creator">Content or creator?</a></h3>
-          <p>Direct-answer structure won <strong>82%</strong> of matched within-creator video pairs (polish was <strong>50%</strong>); multi-platform presence showed <strong>2.3×</strong> odds; Meta Partnership Ads association (<strong>2.9×</strong> entity odds ratio) is observational, not causal.</p>
+          <p>Direct-answer structure won <strong>82%</strong> of matched within-creator video pairs (production polish sat at <strong>50%</strong> on its own rubric); multi-platform presence showed <strong>2.3×</strong> odds; Meta Partnership Ads association (<strong>2.9×</strong> entity odds ratio) is observational, not causal.</p>
           <span class="r-meta">2,409 AU videos · 403 social profiles · 113 Gemini Decision scores</span>
         </div>
       </article>
@@ -863,7 +863,7 @@ ${view ? view.body : `
         </div>
       </article>
       <div class="studies-foot">
-        <a href="/research">Browse the full Research Catalogue (evidence, nulls &amp; counterarguments) →</a>
+        <a href="/research">Browse all research in the Research Catalogue (evidence, nulls &amp; counterarguments) →</a>
       </div>
     </div>
     <figure class="js-plate" data-motion-plate>
@@ -883,14 +883,17 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p>When I first started writing about this shift—calling it two audiences, or a funhouse mirror—I mostly noticed what machines compressed and cut out. What turned my own thinking around was watching a model stop reading text and start watching video. When I passed an 11-minute recording of my BRXND LA talk into Gemini, the YouTube description was eleven words long. None of the evidence sat in the metadata. Yet directly from the frames, Gemini read an on-screen stacked bar chart comparing American Airlines across models—and at 10:45 it caught a Bud Light Super Bowl visual gag, recognising guests being shooed out of a house party with leaf blowers and critiquing the comedic timing.</p>
-    <p>That is one model’s video capability, not proof that every multimodal system interprets video the same way—and capability is not the same thing as live retrieval. When we separated spoken audio from visual keyframes in a 16-pair long-form Travel and Auto pilot, spoken comparison language (“compared to”, “worth it”, “pros and cons”) ran <strong>2.3×</strong> higher in cited videos by the same creator, while visual B-roll and on-screen overlays showed no separation at pilot size. Earlier, in a small thought experiment—<a href="https://www.linkedin.com/pulse/slop-seminal-different-pov-ai-video-jack-smyth-mcare/" rel="noopener"><em>Slop or seminal?</em> (AI Critics Cinema) ↗</a>, asking models to comment on 1888’s <em>Roundhay Garden Scene</em>—I saw the same curious tension: models can attend to layers of craft we rarely put into words, even when we are still figuring out what that means.</p>
-    <p class="essay-bridge">This is where the inquiry turns from loss to possibility. Marketing still has one human audience, increasingly mediated by a new membrane rather than a second separate buyer.</p>
+    <p>To test what actually drives AI retrieval inside video—not just what a model is capable of seeing in a demo—we split spoken audio from visual keyframes across <strong>16 matched long-form Australian Travel and Auto video pairs</strong> (same creator, cited vs. uncited, both uploads three minutes or longer). Spoken comparison language (“versus”, “compared to”, “worth it”, “pros and cons”) ran at <strong>0.30 cues per minute vs. 0.13 per minute</strong> (<strong>2.3×</strong> higher, winning <strong>80%</strong> of non-tied pairs), while <strong>visual B-roll, brand visibility, and on-screen spec overlays showed no separation at pilot sample size</strong>.</p>
+    <p>That null is the point: multimodal capability does not establish live retrieval impact. Yet the capability itself is what changed my own thinking. Earlier, when I was still framing this shift as two separate audiences or a funhouse mirror, I passed an 11-minute recording of my 2025 BRXND LA talk into Gemini with only an 11-word YouTube description—and watched it pull an on-screen chart and critique a Bud Light leaf-blower visual gag directly from the frames. Together with a small thought experiment asking AI critics to review 1888’s <em>Roundhay Garden Scene</em> (<a href="https://www.linkedin.com/pulse/slop-seminal-different-pov-ai-video-jack-smyth-mcare/" rel="noopener"><em>Slop or seminal?</em> ↗</a>), it shifted how I see the whole field: if a sandwich makes the complex familiar, film makes the familiar strange—and marketing still has one human audience, increasingly mediated by a new membrane rather than a second separate buyer.</p>
     <blockquote class="fractal-callout">
-      <span class="fractal-kicker">Open, unproven question</span>
+      <span class="fractal-kicker">Open, unproven hypothesis</span>
       <p>If a machine can connect a spoken caveat, a passing visual detail, and a product cue across scales and fragments, could <strong>fractal brand equity</strong>—a coherent identity recognisable from any angle—deepen brand meaning rather than only flatten it?</p>
-      <footer>Unproven hypothesis · <a href="/experiments/field-lab#exp-fractal-fragments">Proposed fragment-recognition protocol →</a> · <a href="/research#expansion">Expansion evidence &amp; nulls →</a></footer>
+      <footer>Unproven hypothesis · <a href="/experiments/field-lab#exp-fractal-fragments">Proposed fragment-recognition protocol in Living Lab →</a> · <a href="/research#expansion">Expansion evidence &amp; nulls →</a></footer>
     </blockquote>
+    <details class="method-note">
+      <summary>Pilot method &amp; sample note (16 matched long-form AU Travel &amp; Auto pairs · Dec 2026)</summary>
+      <p>From 20 matched within-creator Australian YouTube pairs (40 videos: 10 Travel, 10 Auto), 16 clean long-form pairs (both videos ≥ 3 min) were transcribed verbatim via <code>openai/whisper-large-v3-turbo</code> and visually audited across 8 chronological keyframes per video via <code>Qwen2.5-VL-3B-Instruct</code>. Spoken comparison cues: 0.30/min vs. 0.13/min (2.3×, 12W/1T/3L = 80% non-tied win rate, sign test p = 0.035). Visual layer nulls (directional at pilot size): product-proof frames 2.94/8 vs. 2.75/8 (p = 0.388), on-screen spec/price overlays 12% vs. 12% (p = 1.000), brand visibility 88% vs. 88% (p = 1.000). Different multimodal systems inspect video differently, and pilot nulls do not rule out visual effects in larger or differently structured samples. Full study: <a href="/content-or-creator">Content or creator?</a> · <a href="/research#expansion">Research Catalogue</a>.</p>
+    </details>
   </div>
   <figure class="js-plate plate-strip" data-motion-plate>
     <div class="js-plate-frame">
@@ -905,50 +908,53 @@ ${view ? view.body : `
     <div><strong>04 · The Voice</strong>A real person explaining why they chose a brand.</div>
   </div>
   <div class="chapter-break">
-    <div class="js-screening spotlight">
-      <div class="spotlight-bar">
-        <div>
-          <h3>What one multimodal model noticed in 11 minutes of video.</h3>
-          <p>Three moments Gemini extracted directly from my BRXND LA talk—none of which appear in the 11-word YouTube description. (Other multimodal models vary in what they attend to.)</p>
+    <details class="exhibit-drawer" id="brxnd-exhibit">
+      <summary>Dated historical exhibit (BRXND LA, 2025): three moments Gemini extracted from an 11-minute talk with an 11-word description</summary>
+      <div class="js-screening spotlight">
+        <div class="spotlight-bar">
+          <div>
+            <h3>One model’s video capability (BRXND LA 2025).</h3>
+            <p>Three moments Gemini extracted directly from the 11-minute video frames—none of which appear in the 11-word YouTube description. (One model’s capability, not proof of live retrieval or identical behaviour across models.)</p>
+          </div>
+        </div>
+        <div class="js-screening-grid">
+          <div class="js-screening-room">
+            <a class="js-screening-frame" href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener" aria-label="Watch on YouTube · 11 min — Jack Smyth's BRXND LA 2025 talk: The Most Important Audience You'll Never Meet">
+              <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="lazy" decoding="async">
+            </a>
+            <div class="js-screening-bar">
+              <span>BRXND LA 2025 · 11:22 · Zero third-party embeds</span>
+              <a href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener">Watch full talk ↗</a>
+            </div>
+          </div>
+          <div class="js-screening-pins">
+            <div class="flair-col-label">Select a timestamp to inspect what Gemini extracted</div>
+            <div class="js-screening-pin-list" role="group" aria-label="Annotated moments in BRXND LA 2025 talk">
+              <button type="button" class="js-screening-pin" data-screening-pin="p1" aria-pressed="true">05:12 · Airline shortlist cut-off</button>
+              <button type="button" class="js-screening-pin" data-screening-pin="p2" aria-pressed="false">06:01 · Llama vs. Gemini chart</button>
+              <button type="button" class="js-screening-pin" data-screening-pin="p3" aria-pressed="false">10:45 · Leaf-blower visual gag</button>
+            </div>
+            <div class="js-screening-excerpt" data-screening-panel="p1">
+              <h4>05:12 · Airline shortlist cut-off (Delta rank 7)</h4>
+              <p>An on-screen Share of Model chart shows Delta mentioned in 91% of sampled airline answers yet averaging position 7—meaning rank 7 may be omitted when a short shortlist surfaces only two or three options.</p>
+              <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=312s" rel="noopener">Jump to 05:12 on YouTube ↗</a>
+            </div>
+            <div class="js-screening-excerpt" data-screening-panel="p2" hidden>
+              <h4>06:01 · American Airlines’ Llama vs. Gemini gap</h4>
+              <p>Reading the stacked bar chart directly from the video frame reveals a wide share of top recommendations in Meta Llama 3.1 compared to a sliver in Gemini 1.5—a difference no text-only crawler saw.</p>
+              <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=361s" rel="noopener">Jump to 06:01 on YouTube ↗</a>
+            </div>
+            <div class="js-screening-excerpt" data-screening-panel="p3" hidden>
+              <h4>10:45 · Gemini critiquing a Bud Light Super Bowl visual gag</h4>
+              <p>An on-screen evaluation (7.5 overall, 8.0 humour) where Gemini recognises the physical gag of using leaf blowers to shoo guests out of a house party and critiques its comedic timing.</p>
+              <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=645s" rel="noopener">Jump to 10:45 on YouTube ↗</a>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="js-screening-grid">
-        <div class="js-screening-room">
-          <a class="js-screening-frame" href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener" aria-label="Watch on YouTube · 11 min — Jack Smyth's BRXND LA 2025 talk: The Most Important Audience You'll Never Meet">
-            <img src="/lab/brxnd-la-2025.jpg" alt="Jack Smyth presenting The Most Important Audience You'll Never Meet at BRXND Marketing X AI Conf LA 2025" width="1280" height="720" loading="lazy" decoding="async">
-          </a>
-          <div class="js-screening-bar">
-            <span>BRXND LA 2025 · 11:22 · Zero third-party embeds</span>
-            <a href="https://www.youtube.com/watch?v=MHm_zAgki1s" rel="noopener">Watch full talk ↗</a>
-          </div>
-        </div>
-        <div class="js-screening-pins">
-          <div class="flair-col-label">Three extracted moments (absent from YouTube metadata)</div>
-          <div class="js-screening-pin-list" role="group" aria-label="Annotated moments in BRXND LA 2025 talk">
-            <button type="button" class="js-screening-pin" data-screening-pin="p1" aria-pressed="true">05:12 · Shortlist cut-off</button>
-            <button type="button" class="js-screening-pin" data-screening-pin="p2" aria-pressed="false">06:01 · Model divergence</button>
-            <button type="button" class="js-screening-pin" data-screening-pin="p3" aria-pressed="false">10:45 · Visual humour</button>
-          </div>
-          <div class="js-screening-excerpt" data-screening-panel="p1">
-            <h4>Delta’s 91% mention rate vs. average rank 7</h4>
-            <p>An on-screen Share of Model chart shows Delta mentioned in 91% of sampled airline answers yet averaging position 7—meaning rank 7 may be omitted entirely when a short shortlist surfaces only two or three options.</p>
-            <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=312s" rel="noopener">Jump to 05:12 on YouTube ↗</a>
-          </div>
-          <div class="js-screening-excerpt" data-screening-panel="p2" hidden>
-            <h4>American Airlines’ Llama vs. Gemini gap</h4>
-            <p>Reading the stacked bar chart directly from the video frame reveals a wide share of top recommendations in Meta Llama 3.1 compared to a sliver in Gemini 1.5—a difference no text-only crawler saw.</p>
-            <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=361s" rel="noopener">Jump to 06:01 on YouTube ↗</a>
-          </div>
-          <div class="js-screening-excerpt" data-screening-panel="p3" hidden>
-            <h4>Gemini scoring a Bud Light Super Bowl visual gag</h4>
-            <p>An on-screen evaluation (7.5 overall, 8.0 humour) where Gemini recognises the physical gag of using leaf blowers to shoo guests out of a house party and critiques its timing.</p>
-            <a href="https://www.youtube.com/watch?v=MHm_zAgki1s&amp;t=645s" rel="noopener">Jump to 10:45 on YouTube ↗</a>
-          </div>
-        </div>
-      </div>
-    </div>
+    </details>
     <div class="lab-bridge">
-      <p><strong>Curious how these ideas hold up in live tests?</strong> The Living Lab runs small, open, falsifiable experiments—and publishes the results whether the hypothesis wins or fails.</p>
+      <p><strong>Curious how these open hypotheses hold up in live tests?</strong> The Living Lab pre-registers small, falsifiable experiments—and publishes the results whether a hypothesis wins or fails.</p>
       <a class="btn ghost" href="/experiments/field-lab">Visit the Living Lab →</a>
     </div>
   </div>
@@ -988,7 +994,7 @@ ${view ? view.body : `
       </div>
       <div class="spotlight-foot">
         <a class="btn" href="/experiments/leaderbored">Explore Leaderbored →</a>
-        <a href="/experiments/facts-with-flair">Explore Facts with flair. →</a>
+        <a class="inline-link" href="/experiments/facts-with-flair">Explore Facts with Flair →</a>
       </div>
       <small>Operational details, sample data caveats, and approval gates live inside each experiment.</small>
     </aside>
@@ -1006,15 +1012,16 @@ ${view ? view.body : `
   </div>
   <p class="mcp-plain-desc">Pick a brand to open a prefilled prompt grounded in the public research. You’ll leave with one priority action, one overlooked question, and one falsifiable next experiment—not an automated live brand audit.</p>
   <form class="mcp-brand-form" id="mcp-brand-form">
-    <label class="sk" for="mcp-brand-input">Enter a brand name</label>
+    <label class="mcp-field-label" for="mcp-brand-input">1. Choose or type a brand</label>
     <input id="mcp-brand-input" class="mcp-brand-input" type="text" value="Aesop" placeholder="Type any brand (e.g. Aesop, Qantas, Bunnings…)" autocomplete="off" maxlength="80">
   </form>
   <div class="mcp-brand-pills" role="group" aria-label="Pick an example brand">
-    <span class="mcp-pills-label">Try:</span>
-    <button type="button" class="mcp-pill" data-brand-pill="Aesop">Aesop</button>
-    <button type="button" class="mcp-pill" data-brand-pill="Qantas">Qantas</button>
-    <button type="button" class="mcp-pill" data-brand-pill="Bunnings">Bunnings</button>
+    <span class="mcp-pills-label">Examples:</span>
+    <button type="button" class="mcp-pill" data-brand-pill="Aesop" aria-pressed="true">Aesop</button>
+    <button type="button" class="mcp-pill" data-brand-pill="Qantas" aria-pressed="false">Qantas</button>
+    <button type="button" class="mcp-pill" data-brand-pill="Bunnings" aria-pressed="false">Bunnings</button>
   </div>
+  <div class="mcp-step-label">2. Open prefilled prompt in your assistant</div>
   <div class="mcp-launch-row">
     <a class="btn" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open in ChatGPT ↗</a>
     <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open in Claude ↗</a>

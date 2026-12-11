@@ -1049,8 +1049,8 @@ function pitchCard(p: LabPitch) {
       </ul>
     </details>
     <div class="actions">
-      <button type="button" class="vote-btn" data-vote-pitch="${e(p.id)}">Vote to fund this pitch →</button>
-      <span class="quiet">Votes: <strong data-vote-count="${e(p.id)}">${p.votes}</strong></span>
+      <button type="button" class="vote-btn" data-vote-pitch="${e(p.id)}">Cast advisory vote →</button>
+      <span class="quiet">Advisory votes: <strong data-vote-count="${e(p.id)}">${p.votes}</strong></span>
     </div>
   </article>`;
 }
@@ -1850,7 +1850,7 @@ function wetLabBody(base: string, nonce?: string) {
     <section id="pitches">
       <div class="section-top">
         <div><h2>Three competing agent pitches (Cycle 02 paid trial).</h2></div>
-        <p class="quiet">Scored by the Judge Agent on CMO actionability, statistical feasibility at A$100, and policy safety. Cast an advisory vote below.</p>
+        <p class="quiet">Scored by the Judge Agent on CMO actionability, statistical feasibility at A$100, and policy safety. Votes below are advisory signals of CMO interest—they do not directly allocate funds or trigger live spend.</p>
       </div>
       <div id="fieldlab-vote-status" role="status" aria-live="polite"></div>
       <div class="fieldlab-grid">

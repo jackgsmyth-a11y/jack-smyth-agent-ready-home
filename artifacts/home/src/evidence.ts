@@ -112,7 +112,7 @@ export const LENSES: ResearchLens[] = [
     workIds: ["w-ai-smoothing", "w-fwf", "w-agent-audit", "w-som", "w-hbr-2026"],
     experimentIds: ["facts-with-flair"],
     strongestCounterargument:
-      "Lexical absence is not semantic loss. A model can omit a brand's distinctive website words and still convey its true positioning in plain paraphrased language—and in functional software (Canva, Figma, Affinity), models actually sharpened distinction by 50%.",
+      "Lexical absence is not semantic loss. A model can omit a brand's distinctive website words and still convey its true positioning in plain paraphrased language—and in functional software (Canva, Figma, Affinity), AI answers actually showed 50% lower lexical overlap than their own websites.",
     whatWouldChangeOurMind:
       "Human-blinded preference tests showing that AI-compressed descriptions preserve brand distinction and buyer choice just as well as native brand language, or longitudinal evidence that newer models retain brand-specific framing without narrowing to generic category shorthand.",
     openQuestions: [
@@ -247,7 +247,7 @@ export const EVIDENCE: EvidenceObject[] = [
     epistemic_status: "OBSERVED",
     provenance: "brandtech-enabled",
     provenance_note: "Brandtech Field Lab analysis using Share of Model responses (Aug–Dec 2026).",
-    statement: "Counterevidence to universal flattening: in Design Tools (Canva, Figma, Affinity), rivals became 50% more distinct in AI answers than on their own websites (similarity 0.178 web -> 0.090 AI), and UK Baby Care sharpened by 28% on functional cues.",
+    statement: "Counterevidence to universal flattening: in Design Tools (Canva, Figma, Affinity), rivals showed 50% lower lexical overlap in AI answers than on their own websites (similarity 0.178 web -> 0.090 AI), and UK Baby Care showed 28% lower overlap on functional cues.",
     metric: "Change in masked lexical similarity (website vs. AI answers)",
     value: "-50% overlap (Design Tools); -28% (UK Baby Care)",
     denominator_and_sample: "Design Tools (Global/US: Canva, Figma, Affinity) and UK Baby Care subsets within the 10-category, 44-pair corpus",

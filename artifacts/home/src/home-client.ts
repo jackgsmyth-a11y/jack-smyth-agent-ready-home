@@ -25,14 +25,15 @@ export const homeClientScript = String.raw`(() => {
     function renderScrub(val) {
       const pct = Math.max(0, Math.min(100, Number(val) || 0));
       const ratio = pct / 100;
+      const flattened = TOKENS.filter((tok) => pct >= tok.at).length;
       if (bottomPlate) bottomPlate.style.opacity = String((1 - ratio).toFixed(2));
       if (topPlate) topPlate.style.opacity = String(ratio.toFixed(2));
       if (metricEl) {
         metricEl.textContent = pct === 0
-          ? "0% · illustrative (full distinctive copy)"
-          : pct >= 70 && pct <= 75
-          ? pct + "% · illustrative (matches sampled absence rate)"
-          : pct + "% · illustrative compression sketch";
+          ? "Illustrative slider: 0% · all 5 distinctive phrases intact"
+          : pct === 100
+          ? "Illustrative slider: 100% · all 5 phrases flattened to shorthand"
+          : "Illustrative slider: " + pct + "% · " + flattened + " of 5 distinctive phrases flattened";
       }
       if (readoutEl) {
         readoutEl.innerHTML = TOKENS.map((tok) => {
@@ -263,6 +264,11 @@ export const homeClientScript = String.raw`(() => {
   }
 
   function syncPrompt(rawBrand) {
+    const clean = (rawBrand || "").trim().toLowerCase();
+    brandPills.forEach((pill) => {
+      const target = (pill.getAttribute("data-brand-pill") || "").toLowerCase();
+      pill.setAttribute("aria-pressed", clean && target === clean ? "true" : "false");
+    });
     const text = buildBrandPrompt(rawBrand);
     const noMcpText = buildNoMcpPrompt(rawBrand);
     if (promptPreview) promptPreview.textContent = text;

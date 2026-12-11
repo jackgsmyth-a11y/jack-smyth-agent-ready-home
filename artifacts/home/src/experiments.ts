@@ -87,7 +87,7 @@ function flairBody(selected?: string) {
   const example = flair.examples.find(x => x.id === selected) || flair.examples[0];
   return `<div class="experiment" data-experiment="facts-with-flair" data-agent-spec="EXPERIMENT: Facts with Flair (Compression · legacy Bet 01) · DATA: /api/experiments/facts-with-flair/examples">
   ${breadcrumb("differentiation", "Compression", "Facts with Flair")}
-  <h1>Facts with flair.</h1><p class="deck">Same product. Same specs. A clearer reason to choose.</p>
+  <h1>Facts with Flair</h1><p class="deck">Same product. Same specs. A clearer reason to choose.</p>
   <div class="bet-head-plate">
     <div class="context"><p>A practical test of compression and distinction: help a shopping agent see a concrete buying decision, not another list of interchangeable features.</p><small>Every rewrite stays locked to the exact specifications from the retailer source.</small></div>
     <figure class="js-plate">

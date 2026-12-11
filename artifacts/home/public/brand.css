@@ -1282,6 +1282,90 @@ body[data-lens="agent"] .fractal-kicker {
   gap: 10px;
 }
 
+.mcp-field-label,
+.mcp-step-label,
+.js-scrubber-hint {
+  display: block;
+  width: 100%;
+  font: 600 0.8125rem/1.4 var(--mono);
+  color: var(--fg);
+  margin: 0 0 6px;
+}
+
+.mcp-step-label {
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
+
+.mcp-pill[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--paper);
+  border-color: var(--fg);
+}
+
+body[data-lens="agent"] .mcp-pill[aria-pressed="true"] {
+  background: var(--cobalt);
+  color: #0B0E14;
+  border-color: var(--cobalt);
+}
+
+.exhibit-drawer {
+  margin: 0 0 24px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--fg);
+  border-radius: 2px;
+  background: var(--surface);
+  padding: 12px 18px;
+}
+
+.exhibit-drawer[open] {
+  border-color: var(--fg);
+}
+
+.exhibit-drawer > summary {
+  cursor: pointer;
+  padding: 6px 0;
+  font: 600 0.94rem/1.45 var(--sans);
+  color: var(--fg);
+}
+
+.exhibit-drawer[open] > summary {
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.exhibit-drawer .js-screening {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.fl-drawer[open] {
+  border-color: var(--fg);
+  border-left: 3px solid var(--vermilion-plate);
+}
+
+body[data-lens="agent"] .fl-drawer[open] {
+  border-left-color: var(--cobalt);
+}
+
+.inline-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.js-plate,
+.js-plate img {
+  cursor: default;
+}
+
+:where(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
 @media (max-width: 820px) {
   .hero-frontispiece {
     grid-template-columns: 1fr;
