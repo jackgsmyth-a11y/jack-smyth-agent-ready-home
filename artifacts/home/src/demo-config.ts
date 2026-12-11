@@ -31,7 +31,7 @@ export function buildPublicResearchPrompt(rawBrand: string, origin: string): str
     "",
     ...urls,
     "",
-    `Using only the relevant lenses (Compression, Selection, Expansion, Translation) and keeping all sample caveats and counterarguments intact, examine ${brand} alongside unaffiliated rivals (not an exhaustive market analysis). This is an illustrative exercise using public sources only, not client research or a measured result. Cite external research separately. If retrieval fails, state this rather than guessing. Give one concrete priority action, one overlooked question, and one falsifiable next experiment.`,
+    `Using only the relevant lenses (Compression, Selection, Expansion, Translation) and keeping all sample caveats and counterarguments intact, examine ${brand} alongside unaffiliated rivals (not an exhaustive market analysis). Use the research as a framework, not evidence about this brand. This is an illustrative exercise using public sources only, not client research or a measured result. Cite external research separately. If retrieval fails, state this rather than guessing. Give one concrete priority action, one overlooked question, and one falsifiable next experiment.`,
   ].join("\n");
 }
 
@@ -40,7 +40,7 @@ export function buildMcpPrompt(rawBrand: string, mcpUrl: string): string {
   return (
     `Use Jack Smyth’s read-only MCP server (${mcpUrl}) to run see_your_brand on ${brand}. ` +
     `Ground the discussion in his scoped benchmarks, limitations, and strongest counterarguments, compare ${brand} against unaffiliated rivals (not an exhaustive market analysis; citing any live external research you run separately), surface one overlooked question, and propose one proportionate falsifiable experiment. ` +
-    `This is an illustrative exercise using public sources only, not client research or a measured result.`
+    `Use the research as a framework, not evidence about this brand. This is an illustrative exercise using public sources only, not client research or a measured result.`
   );
 }
 

@@ -218,15 +218,26 @@ const evalLog = [];
     !/[(),]https?:\/\/[^\s]+\.md|\.md[(),]/.test(p) &&
     p.includes("Good Molecules") &&
     /unaffiliated rivals/i.test(p) &&
+    /Use the research as a framework, not evidence about this brand/i.test(p) &&
     /illustrative exercise using public sources only/i.test(p);
 
-  check("Open in Claude SSR handoff uses bare line-separated URLs, approval phrasing, and Good Molecules", hasBareLines(claudePrompt));
-  check("Open in ChatGPT SSR handoff uses bare line-separated URLs, approval phrasing, and Good Molecules", hasBareLines(chatgptPrompt));
-  check("Zero stale Aesop or Naturium references in homepage HTML, home-ui.js, or /api/tools/call mirror",
-    !/\b(aesop|naturium)\b/i.test(homeHtml) &&
-    !/\b(aesop|naturium)\b/i.test(uiJs) &&
-    !/\b(aesop|naturium)\b/i.test(toolsCall405)
-  );
+  check("Open in Claude SSR handoff uses bare line-separated URLs, approval phrasing, framework line, and Good Molecules", hasBareLines(claudePrompt));
+  check("Open in ChatGPT SSR handoff uses bare line-separated URLs, approval phrasing, framework line, and Good Molecules", hasBareLines(chatgptPrompt));
+
+  const publicPaths = [
+    "/research",
+    "/research.md",
+    "/knowledge.json",
+    "/llms.txt",
+    "/experiments/field-lab",
+    "/api/experiments/field-lab/protocol",
+    "/experiments/field-lab/protocol.md",
+  ];
+  const publicBodies = await Promise.all(publicPaths.map(async (p) => [p, await fetch(`${base}${p}`).then((r) => r.text())]));
+  const leaked = [["/", homeHtml], ["home-ui.js", uiJs], ["/api/tools/call", toolsCall405], ...publicBodies]
+    .filter(([, body]) => /\b(aesop|naturium)\b/i.test(body))
+    .map(([p]) => p);
+  check(`Zero Aesop or Naturium references across all public endpoints (leaked: ${leaked.join(", ") || "none"})`, leaked.length === 0);
   check("/api/tools/call mirror example uses Good Molecules", toolsCall405.includes("Good%20Molecules"));
 
   const { status, parsed } = await callTool("see_your_brand", {
@@ -246,10 +257,12 @@ const evalLog = [];
 
   const labJson = await fetch(`${base}/api/experiments/field-lab/protocol`).then((r) => r.json());
   const labMd = await fetch(`${base}/experiments/field-lab/protocol.md`).then((r) => r.text());
-  check("Living Lab JSON & Markdown protocol record inc-2026-12-11-claude-prefill-url-provenance",
-    Array.isArray(labJson.observed_discovery_fidelity_incidents) &&
-    labJson.observed_discovery_fidelity_incidents.some((i) => i.id === "inc-2026-12-11-claude-prefill-url-provenance") &&
-    labMd.includes("inc-2026-12-11-claude-prefill-url-provenance")
+  const labInc = labJson.observed_discovery_fidelity_incidents?.find((i) => i.id === "inc-2026-12-11-claude-prefill-url-provenance");
+  check("Living Lab JSON & Markdown protocol record inc-2026-12-11-claude-prefill-url-provenance with 'the then-default skincare example' parity",
+    Boolean(labInc) &&
+    labInc.incident_summary.includes("the then-default skincare example") &&
+    labMd.includes("inc-2026-12-11-claude-prefill-url-provenance") &&
+    labMd.includes("the then-default skincare example")
   );
 }
 

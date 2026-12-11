@@ -805,7 +805,7 @@ export function buildLabProtocolPayload(base: string) {
         client: "Claude.ai Opus (consumer web chat)",
         axis: ["discovery", "fidelity"],
         incident_summary:
-          "Clicking the homepage 'Open in Claude' Aesop link prefilled four punctuation-wrapped .md URLs via https://claude.ai/new?q=... without explicit link-opening approval. Claude rejected all four URLs with: 'Claude can only open links from the conversation or ones you approve, so this link wasn't opened.' Web search for jacksmyth.fyi also returned no discovery fallback.",
+          "Clicking the homepage 'Open in Claude' link for the then-default skincare example prefilled four punctuation-wrapped .md URLs via https://claude.ai/new?q=... without explicit link-opening approval. Claude rejected all four URLs with: 'Claude can only open links from the conversation or ones you approve, so this link wasn't opened.' Web search for jacksmyth.fyi also returned no discovery fallback.",
         retest_outcome:
           "Confirmed twice: (1) in the same Claude chat, sending a manual message stating 'I approve opening each of them' with the homepage and all four .md URLs bare on separate lines succeeded for 5/5 URLs; (2) in an independent fresh incognito Claude Opus 5.5 session (no chat history or memory), manually sending 'I approve opening these public sources. Please read them before answering:' plus the four bare .md URLs on individual lines succeeded for 4/4 pages, cited ai-smoothing.md, and kept external research distinct from unmeasured brand outcomes.",
         fidelity_observation:
