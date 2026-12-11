@@ -103,22 +103,33 @@ Flag and rewrite on sight:
 
 ---
 
-## 7. Durable EIC Voice & Quality Criteria (Sourced Against Jack's Five LinkedIn Essays)
+## 7. Durable Editorial & Intellectual Constitution (Dec 2026)
 
-### Voice Formula
-**Practitioner + provocateur + enthusiast + self-deprecating human.**
+### Two Editorial North Stars
+- **The sandwich makes the complex familiar; the film makes the familiar strange.**
+- **Expansion is the intellectual turning point:** Commercially valuable machine-mediated choice is the entry, but what additional brand meaning becomes perceptible via multimodality—including the explicitly unproven fractal brand equity hypothesis—is the more original long-term inquiry.
+- **Ultimate goal:** A living inquiry capable of surprising its creator.
 
-Sourced against Jack's five reference LinkedIn essays:
-1. ***Someone's lying about your brand*** — mischievous, ordinary metaphors that puncture category pomp without lecturing.
-2. ***Everyday Evals: Travel*** — self-deprecation paired with honest, unvarnished methodological limitations.
-3. ***This sandwich could save your brand*** — mundane everyday observation elevated cleanly into a sharp strategic consequence.
-4. ***Slop or seminal?*** (*Roundhay 1888* + AI critics) — lateral cultural/historical connection combined with proof by build.
-5. ***Perfecting your CTAi*** — strategic compression straight to practical commercial consequences.
+### Four-Surface Architecture (Each Useful Independently)
+- **The essay invites.**
+- **Research substantiates.**
+- **MCP translates** — leading marketers to their own understanding via useful actions, overlooked questions, and falsifiable tests; never impersonating Jack or dispensing doctrine.
+- **The Living Lab evolves** — measuring success by the quality of conversations rather than traffic; keeping Discovery, Fidelity, and Generativity separate; with absolute human editorial approval.
 
-### Craft Guardrails
+### Voice Formula & Reference Essays
+**Practitioner + provocateur + enthusiast + self-deprecating human.** Rigour needn't mean solemnity; don't force punchlines or acronyms.
+
+Sourced against Jack's five historical public LinkedIn essays (voice and worldview-evolution references, not benchmark evidence):
+1. [***Someone's lying about your brand***](https://www.linkedin.com/pulse/someones-lying-your-brand-jack-smyth-iku9c/) — MCPirates explained through ordinary consumer purchases and dry, mischievous wit.
+2. [***Everyday Evals: Travel***](https://www.linkedin.com/pulse/everyday-evals-travel-jack-smyth-nupoe/) — a playful Comet travel-planning test, explicitly framed as not systematic; self-deprecation paired with honest limitations.
+3. [***This sandwich could save your brand***](https://www.linkedin.com/pulse/sandwich-could-save-your-brand-jack-smyth-yipzf/) — a real banh mi search opening into agentic buying and creators; preserves historical two-audience framing with attribution.
+4. [***Slop or seminal?***](https://www.linkedin.com/pulse/slop-seminal-different-pov-ai-video-jack-smyth-mcare/) — Jack built *AI Critics Cinema*, asking models to comment on *Roundhay Garden Scene* (1888); a thought experiment about model attention, not benchmark evidence.
+5. [***Perfecting your CTAi***](https://www.linkedin.com/pulse/perfecting-your-ctai-optimising-agents-jack-smyth-urqmf/) — banner ad history to Call-to-Agent (conceptual proposition); strategic compression straight to practical commercial consequences.
+
+### Craft & Epistemic Guardrails
 - **Never manufacture jokes or profanity, and never standardise eccentricity.** Humour earns its place through real observation; never bolt on forced punchline templates or generic profundity.
 - **Surprise via real observation.** One unexpected, grounded finding (Delta's 91% mention / rank 7; a mattress trial vs. Red Rock Deli chips; a leaf-blower Super Bowl gag) beats ten abstract claims.
-- **Preserve historical two-audience positions with attribution** (e.g., June 2025 *The Drum* B2A piece) while clearly distinguishing the evolving worldview: **marketing has one human audience, increasingly mediated by machines.**
+- **Protect uncertainty & never retroactively harmonise historical writing.** Acknowledge Jack's evolution from *two audiences / funhouse mirror* (preserved with attribution in earlier pieces such as June 2025 *The Drum*) to *one human audience mediated by a membrane*.
 
 ### Six-Axis EIC Gate (Mandatory Before Publishing)
 Score every new essay, homepage revision, or lab page against six axes:
