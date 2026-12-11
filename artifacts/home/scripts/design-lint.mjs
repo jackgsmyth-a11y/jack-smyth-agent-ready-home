@@ -87,40 +87,20 @@ const AUDIT_EXPR = `(() => {
   const h1 = document.querySelector("h1");
   const h1Top = h1 ? Math.round(h1.getBoundingClientRect().top) : null;
 
-  const htmlLens = document.documentElement.getAttribute("data-lens") || "human";
-  const bodyLens = document.body.getAttribute("data-lens") || "human";
-  const agentBtnPressed = document.querySelector('[data-lens-btn="agent"]')?.getAttribute("aria-pressed") === "true";
+  // Retired public Agent Lens / X-Ray controls must be absent
+  const legacyLensControls = [
+    ...document.querySelectorAll('[data-lens-btn], [data-cmd-action="toggle-lens"], [data-open-agent-lens], .xray-banner'),
+  ].length;
 
-  // Light surface bleeds in agent lens
-  const lightBleeds = [];
-  if (htmlLens === "agent") {
-    for (const el of document.querySelectorAll("main *, footer *")) {
-      const s = getComputedStyle(el);
-      const m = s.backgroundColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
-      if (!m) continue;
-      const alpha = m[4] === undefined ? 1 : parseFloat(m[4]);
-      if (alpha < 0.2) continue;
-      const lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255;
+  // No floating fixed overlays (e.g. FAB or dev annotation button) encroaching on viewport content
+  const fixedOverlays = [];
+  for (const el of document.querySelectorAll("body *")) {
+    if (el.tagName === "DIALOG" || el.classList.contains("sk")) continue;
+    const s = getComputedStyle(el);
+    if (s.position === "fixed" && s.display !== "none" && s.visibility !== "hidden" && parseFloat(s.opacity) > 0) {
       const r = el.getBoundingClientRect();
-      const isLemon = +m[1] > 220 && +m[2] > 220 && +m[3] < 120;
-      if (lum > 0.72 && !isLemon && r.width > 40 && r.height > 20 && !el.closest("svg") && el.tagName !== "MARK") {
-        lightBleeds.push(el.tagName.toLowerCase() + "." + (typeof el.className === "string" ? el.className.slice(0, 30) : ""));
-        if (lightBleeds.length >= 5) break;
-      }
-    }
-  }
-
-  // Double-stacked X-ray check above H1 in agent lens
-  let doubleXray = false;
-  if (htmlLens === "agent" && h1) {
-    const xray = document.querySelector(".xray-banner");
-    const h1Y = h1.getBoundingClientRect().top;
-    const firstSection = document.querySelector("main > section[data-agent-spec], main > article[data-agent-spec], main > .experiment[data-agent-spec]");
-    if (xray && firstSection) {
-      const beforeStyle = getComputedStyle(firstSection, "::before");
-      if (beforeStyle.display !== "none" && beforeStyle.content && beforeStyle.content !== "none") {
-        const xr = xray.getBoundingClientRect();
-        if (xr.height > 0 && firstSection.getBoundingClientRect().top < h1Y) doubleXray = true;
+      if (r.width > 12 && r.height > 12) {
+        fixedOverlays.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (typeof el.className === "string" && el.className ? "." + el.className.slice(0, 24) : ""));
       }
     }
   }
@@ -150,11 +130,8 @@ const AUDIT_EXPR = `(() => {
     headerHeight,
     navItems,
     h1Top,
-    htmlLens,
-    bodyLens,
-    agentBtnPressed,
-    lightBleeds,
-    doubleXray,
+    legacyLensControls,
+    fixedOverlays,
     tinySvgTexts,
   };
 })()`;
@@ -164,36 +141,23 @@ try {
   for (const r of ROUTES) {
     const url = base + r.path;
 
-    // Desktop 1280 Human
+    // Desktop 1280
     await b.command("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
     await b.command("Page.navigate", { url });
     await b.until("document.readyState === 'complete'");
     await b.evaluate("document.fonts.ready.then(() => true)");
-    await b.evaluate("if (window.__setLens) window.__setLens('human', false); else { document.documentElement.removeAttribute('data-lens'); document.body.removeAttribute('data-lens'); }");
     await new Promise((x) => setTimeout(x, 120));
     const dH = await b.evaluate(AUDIT_EXPR);
     await b.screenshot(`/tmp/jack-design-${r.slug}-desktop.png`);
 
-    check(`${r.path} [1280 human]: zero horizontal overflow`, dH.sw <= dH.vw + 1, `sw=${dH.sw} vw=${dH.vw}`);
-    check(`${r.path} [1280 human]: zero nav wrap/clip`, dH.navItems.every((n) => n.lines <= 1 && !n.clipped), JSON.stringify(dH.navItems.filter((n) => n.lines > 1 || n.clipped)));
-    check(`${r.path} [1280 human]: header <= 72px`, dH.headerHeight <= 72, `${dH.headerHeight}px`);
-    if (dH.h1Top !== null) check(`${r.path} [1280 human]: H1 above fold (<= 220px)`, dH.h1Top <= 220, `${dH.h1Top}px`);
+    check(`${r.path} [1280]: zero horizontal overflow`, dH.sw <= dH.vw + 1, `sw=${dH.sw} vw=${dH.vw}`);
+    check(`${r.path} [1280]: zero nav wrap/clip`, dH.navItems.every((n) => n.lines <= 1 && !n.clipped), JSON.stringify(dH.navItems.filter((n) => n.lines > 1 || n.clipped)));
+    check(`${r.path} [1280]: header <= 72px`, dH.headerHeight <= 72, `${dH.headerHeight}px`);
+    check(`${r.path} [1280]: zero public Agent Lens controls`, dH.legacyLensControls === 0, `found=${dH.legacyLensControls}`);
+    check(`${r.path} [1280]: zero floating fixed overlays`, dH.fixedOverlays.length === 0, dH.fixedOverlays.join(", "));
+    if (dH.h1Top !== null) check(`${r.path} [1280]: H1 above fold (<= 220px)`, dH.h1Top <= 220, `${dH.h1Top}px`);
 
-    // Desktop 1280 Agent (for key routes)
-    if (["home", "content-or-creator", "ai-smoothing", "field-lab", "reflections"].includes(r.slug)) {
-      await b.evaluate("if (window.__setLens) window.__setLens('agent', false); else { document.documentElement.setAttribute('data-lens','agent'); document.body.setAttribute('data-lens','agent'); }");
-      await new Promise((x) => setTimeout(x, 200));
-      const dA = await b.evaluate(AUDIT_EXPR);
-      await b.screenshot(`/tmp/jack-design-${r.slug}-agent.png`);
-      check(`${r.path} [1280 agent]: lens state in sync`, dA.htmlLens === "agent" && dA.bodyLens === "agent");
-      check(`${r.path} [1280 agent]: zero light-surface bleeds`, dA.lightBleeds.length === 0, dA.lightBleeds.join(", "));
-      check(`${r.path} [1280 agent]: single X-ray bar above H1`, !dA.doubleXray);
-      if (dA.h1Top !== null) check(`${r.path} [1280 agent]: H1 above fold (<= 220px)`, dA.h1Top <= 220, `${dA.h1Top}px`);
-      await b.evaluate("if (window.__setLens) window.__setLens('human', false); else { document.documentElement.removeAttribute('data-lens'); document.body.removeAttribute('data-lens'); }");
-      await new Promise((x) => setTimeout(x, 120));
-    }
-
-    // Tablet 768 Human
+    // Tablet 768
     await b.command("Emulation.setDeviceMetricsOverride", { width: 768, height: 1024, deviceScaleFactor: 1, mobile: false });
     await new Promise((x) => setTimeout(x, 120));
     const tH = await b.evaluate(AUDIT_EXPR);
@@ -201,27 +165,21 @@ try {
     check(`${r.path} [768 tablet]: single-row header (<= 72px)`, tH.headerHeight <= 72, `${tH.headerHeight}px`);
     check(`${r.path} [768 tablet]: zero nav wrap/clip`, tH.navItems.every((n) => n.lines <= 1 && !n.clipped));
 
-    // Mobile 393 Human
-    await b.command("Emulation.setDeviceMetricsOverride", { width: 393, height: 852, deviceScaleFactor: 2, mobile: true });
-    await new Promise((x) => setTimeout(x, 150));
-    const mH = await b.evaluate(AUDIT_EXPR);
-    await b.screenshot(`/tmp/jack-design-${r.slug}-mobile.png`);
-    check(`${r.path} [393 mobile]: zero horizontal overflow`, mH.sw <= mH.vw + 1, `sw=${mH.sw} vw=${mH.vw}`);
-    check(`${r.path} [393 mobile]: zero nav wrap/clip`, mH.navItems.every((n) => n.lines <= 1 && !n.clipped), JSON.stringify(mH.navItems.filter((n) => n.lines > 1 || n.clipped)));
-    check(`${r.path} [393 mobile]: header <= 92px`, mH.headerHeight <= 92, `${mH.headerHeight}px`);
-    check(`${r.path} [393 mobile]: header tap targets >= 32px`, mH.navItems.every((n) => n.h >= 32), JSON.stringify(mH.navItems.filter((n) => n.h < 32)));
-    check(`${r.path} [393 mobile]: legible SVG text`, mH.tinySvgTexts.length === 0, `min=${mH.tinySvgTexts.join(",")}`);
-    if (mH.h1Top !== null) check(`${r.path} [393 mobile]: H1 above fold (<= 220px)`, mH.h1Top <= 220, `${mH.h1Top}px`);
-
-    // Mobile 393 Agent on home
-    if (r.slug === "home") {
-      await b.evaluate("if (window.__setLens) window.__setLens('agent', false); else { document.documentElement.setAttribute('data-lens','agent'); document.body.setAttribute('data-lens','agent'); }");
-      await new Promise((x) => setTimeout(x, 180));
-      const mA = await b.evaluate(AUDIT_EXPR);
-      await b.screenshot(`/tmp/jack-design-${r.slug}-mobile-agent.png`);
-      check(`${r.path} [393 mobile agent]: single X-ray bar above H1`, !mA.doubleXray);
-      if (mA.h1Top !== null) check(`${r.path} [393 mobile agent]: H1 above fold (<= 270px)`, mA.h1Top <= 270, `${mA.h1Top}px`);
-      await b.evaluate("if (window.__setLens) window.__setLens('human', false); else { document.documentElement.removeAttribute('data-lens'); document.body.removeAttribute('data-lens'); }");
+    // Mobile widths: 430, 393, 375, 320
+    for (const mw of [430, 393, 375, 320]) {
+      await b.command("Emulation.setDeviceMetricsOverride", { width: mw, height: 852, deviceScaleFactor: 2, mobile: true });
+      await new Promise((x) => setTimeout(x, 120));
+      const mH = await b.evaluate(AUDIT_EXPR);
+      if (mw === 393) await b.screenshot(`/tmp/jack-design-${r.slug}-mobile.png`);
+      check(`${r.path} [${mw} mobile]: zero horizontal overflow`, mH.sw <= mH.vw + 1, `sw=${mH.sw} vw=${mH.vw}`);
+      check(`${r.path} [${mw} mobile]: zero floating fixed overlays`, mH.fixedOverlays.length === 0, mH.fixedOverlays.join(", "));
+      if (mw === 393) {
+        check(`${r.path} [393 mobile]: zero nav wrap/clip`, mH.navItems.every((n) => n.lines <= 1 && !n.clipped), JSON.stringify(mH.navItems.filter((n) => n.lines > 1 || n.clipped)));
+        check(`${r.path} [393 mobile]: header <= 92px`, mH.headerHeight <= 92, `${mH.headerHeight}px`);
+        check(`${r.path} [393 mobile]: header tap targets >= 32px`, mH.navItems.every((n) => n.h >= 32), JSON.stringify(mH.navItems.filter((n) => n.h < 32)));
+        check(`${r.path} [393 mobile]: legible SVG text`, mH.tinySvgTexts.length === 0, `min=${mH.tinySvgTexts.join(",")}`);
+        if (mH.h1Top !== null) check(`${r.path} [393 mobile]: H1 above fold (<= 220px)`, mH.h1Top <= 220, `${mH.h1Top}px`);
+      }
     }
   }
 } finally {
@@ -233,4 +191,4 @@ if (failures.length) {
   for (const f of failures) console.error("  ✗", f);
   process.exit(1);
 }
-console.log(`Design lint PASSED (${checks} checks across ${ROUTES.length} routes at 1280px, 768px, 393px in human & agent lenses).`);
+console.log(`Design lint PASSED (${checks} checks across ${ROUTES.length} routes at 1280px, 768px, 430px, 393px, 375px, and 320px).`);

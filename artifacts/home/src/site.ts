@@ -333,7 +333,7 @@ export function page(base: string, view?: PageView, nonce = "") {
   const lastMod = "2026-12-10";
   const isFieldLab = !view || view.path === "/experiments/field-lab";
   const isInteractiveApp = view?.path === "/experiments/facts-with-flair" || view?.path === "/experiments/leaderbored";
-  const agentationEnabled = process.env.NODE_ENV !== "production" || process.env.ENABLE_AGENTATION === "1";
+  const agentationEnabled = process.env.ENABLE_AGENTATION === "1";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -434,7 +434,6 @@ export function page(base: string, view?: PageView, nonce = "") {
 <meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(pageDesc)}">
 <meta property="og:image" content="${esc(ogImage)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Jack Smyth — How machines see brands: four ways AI reads, shortlists, watches, and acts on brands.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(pageTitle)}"><meta name="twitter:description" content="${esc(pageDesc)}"><meta name="twitter:image" content="${esc(ogImage)}">
-<script nonce="${nonce}">try{if(localStorage.getItem('js-lens')==='agent')document.documentElement.setAttribute('data-lens','agent')}catch{}</script>
 <script nonce="${nonce}" type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="stylesheet" href="/brand.css">
 <style nonce="${nonce}">
@@ -478,15 +477,6 @@ body[data-lens=agent] .hero-index span{color:var(--cobalt)}
 .archive-drawer>details>summary{font:600 1rem var(--display);color:var(--fg);padding:12px 0}
 .archive-drawer-inner{padding:12px 0 24px;display:flex;flex-direction:column;gap:28px}
 @media (max-width:820px){.hero-sub{grid-template-columns:1fr}.hero-index{grid-template-columns:1fr 1fr}}
-.lens-switch{display:inline-flex;border:1px solid var(--line);border-radius:2px;padding:2px;background:var(--surface);gap:2px}
-.lens-switch button{background:transparent!important;color:var(--mut)!important;border:0!important;border-radius:2px!important;padding:5px 12px!important;min-height:32px;font:600 0.8125rem var(--sans)!important;margin:0!important;line-height:1.1;transition:background-color 160ms var(--ease),color 160ms var(--ease)}
-.lens-switch button[aria-pressed=true]{background:var(--fg)!important;color:var(--paper)!important}
-body[data-lens=agent] .lens-switch button[aria-pressed=true]{background:var(--cobalt)!important;color:#0B0E14!important}
-.xray-banner{display:none;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:12px 0 0;padding:8px 12px;border:1px dashed var(--cobalt);border-radius:2px;background:var(--cobalt-wash);font:500 0.8125rem/1.4 var(--mono);color:var(--cobalt)}
-.xray-banner a{color:var(--fg);text-decoration:underline;white-space:nowrap}
-body[data-lens=agent] .xray-banner,:root[data-lens=agent] .xray-banner{display:flex}
-body[data-lens=agent] [data-agent-spec]::before{content:"[ AGENT X-RAY ]  " attr(data-agent-spec);display:block;font:500 var(--text-sm)/1.5 var(--mono);color:var(--cobalt);border:1px dashed var(--cobalt);background:var(--cobalt-wash);padding:7px 12px;border-radius:2px;margin-bottom:18px;letter-spacing:.02em;overflow-wrap:anywhere}
-body[data-lens=agent] section.hero[data-agent-spec]::before,body[data-lens=agent] article.essay[data-agent-spec]::before,body[data-lens=agent] .experiment[data-agent-spec]::before{display:none}
 .cmd-trigger{background:var(--surface)!important;color:var(--mut)!important;border:1px solid var(--line)!important;border-radius:2px!important;padding:5px 10px!important;font:600 0.8125rem var(--mono)!important;margin:0!important;line-height:1;min-block-size:30px;transition:color 160ms var(--ease),border-color 160ms var(--ease)}
 .cmd-trigger:hover{color:var(--fg)!important;border-color:var(--fg)!important}
 .research-strip{margin:32px 0 36px;padding-top:24px;border-top:2px solid var(--fg)}
@@ -742,7 +732,6 @@ footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8
 <button type="button" class="cmd-trigger" id="cmd-open" aria-label="⌘K Open command palette">⌘K</button>
 <a class="nav-agent" href="/#mcp">Bring a question</a></nav></header>
 <main id="main" tabindex="-1">
-<div class="xray-banner" aria-hidden="true"><span>[ AGENT X-RAY ]  ${esc(view?.agentSpec || "Single-reality surface · JSON-LD: Person + Dataset · 8 Read-Only MCP Tools · /design.md")}</span><a href="${esc(view?.agentHref || "/llms.txt")}">${esc(view?.agentLinkLabel || "Inspect /llms.txt ↗")}</a></div>
 ${view ? view.body : `
 <section class="hero" data-agent-spec="ENTITY: schema.org/Person + Dataset · DISCOVERY: /llms.txt · /design.md · /.well-known/agent-card.json · /mcp">
   <div class="hero-frontispiece">
@@ -1177,9 +1166,7 @@ a.innerHTML=d.results.map(h=>{const i=h.item;const t=h.type==='source'?i.title:h
 return '<div class="hit"><small>'+h.type+(badge?' · '+badge:'')+'</small><div>'+t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])+'</div><small>'+s+'</small></div>'}).join('');return d}catch(err){a.textContent='Search failed.';return {error:'Search failed'}}}
 if(f)f.addEventListener('submit',e=>{e.preventDefault();const result=runSearch();if(e.agentInvoked&&typeof e.respondWith==='function')e.respondWith(result)});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.origin+'/mcp');b.textContent='Copied';}catch{b.textContent='Select endpoint to copy';}setTimeout(()=>b.textContent='Copy',1800)}));
-function setLens(mode,persist=true){if(mode==='agent'){document.documentElement.setAttribute('data-lens','agent');document.body.setAttribute('data-lens','agent')}else{document.documentElement.removeAttribute('data-lens');document.body.removeAttribute('data-lens')}if(persist){try{if(mode==='agent')localStorage.setItem('js-lens','agent');else localStorage.removeItem('js-lens')}catch{}}}
-window.__setLens=setLens;
-try{if(localStorage.getItem('js-lens')==='agent')setLens('agent',false)}catch{}
+try{localStorage.removeItem('js-lens')}catch{}
 const secs=[...document.querySelectorAll('#differentiation,#studies,#multimodality,#anticipation,#mcp')],links=[...document.querySelectorAll('header nav a')];
 if ('IntersectionObserver' in window) { const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const target=(e.target.id==='differentiation'||e.target.id==='multimodality'||e.target.id==='anticipation')?'/#differentiation':'/#'+e.target.id;links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')===target))}}),{rootMargin:'-40% 0px -55% 0px'}); secs.forEach(s=>observer.observe(s)); }
 const topHdr=document.querySelector('header.top');
@@ -1187,7 +1174,7 @@ if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scr
 </script>
 <dialog id="cmd-palette" class="cmd-palette" closedby="any" aria-labelledby="cmd-title">
   <div class="cmd-head">
-    <h2 id="cmd-title">Command Palette · Human &amp; Agent Grammar</h2>
+    <h2 id="cmd-title">Command Palette · Quick Navigation</h2>
     <form method="dialog"><button type="submit" value="close">Close</button></form>
   </div>
   <div class="cmd-search-wrap">
@@ -1203,7 +1190,6 @@ if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scr
     <a class="cmd-item" data-cmd-item href="/experiments/facts-with-flair"><span>Try Facts with Flair (Compression)</span><code>get_work("w-fwf")</code></a>
     <a class="cmd-item" data-cmd-item href="/experiments/leaderbored"><span>Try Leaderbored (Translation · Transactional)</span><code>leaderbored_catalog</code></a>
     <a class="cmd-item" data-cmd-item href="/design.md"><span>Inspect Ways of Seeing Design Contract</span><code>GET /design.md</code></a>
-    <button type="button" class="cmd-item" data-cmd-item data-cmd-action="toggle-lens"><span>Toggle Human / Agent X-Ray Lens</span><code>view:dual-vision</code></button>
     <button type="button" class="cmd-item" data-cmd-item data-cmd-action="copy-mcp"><span>Copy Identity MCP Endpoint URL</span><code>/mcp</code></button>
     <a class="cmd-item" data-cmd-item href="/#mcp"><span>Open Live MCP Console</span><code>apply_strategy</code></a>
     <a class="cmd-item" data-cmd-item href="/llms.txt"><span>Read Markdown Knowledge Base</span><code>GET /llms.txt</code></a>

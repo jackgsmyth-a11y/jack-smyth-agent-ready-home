@@ -97,7 +97,7 @@ app.get("/brand.css", (_req, res) => {
   res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
   res.type("text/css; charset=utf-8").send(BRAND_CSS);
 });
-if (process.env.NODE_ENV !== "production" || process.env.ENABLE_AGENTATION === "1") {
+if (process.env.ENABLE_AGENTATION === "1") {
   const agentationPath = new URL("./agentation-dev.js", import.meta.url).pathname;
   app.get("/__dev/agentation.js", (_req, res) => {
     if (!existsSync(agentationPath)) { res.status(404).type("text/plain").send("Agentation bundle not built."); return; }

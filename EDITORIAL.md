@@ -82,9 +82,9 @@ Flag and rewrite on sight:
 
 - **Site aesthetic is non-negotiable:** Research factory (`research-2027`) HBR/WARC charts use white/crimson; **anything published on `jacksmyth.fyi` MUST be re-skinned to the warm archival `jacksmyth.fyi` palette** (`#f6f4ee` paper, `#171714` ink, `#f2f64a` lemon, `#3f6156` sage, `#626800` olive, hairline borders).
 - **Visual aids, not standalone slide decks:** Strip extraneous chrome, redundant subtitles, nested card cages, and repeated labels. If the surrounding paragraph already explains the framing, cut it out of the chart/GIF.
-- **Read top-to-bottom as a fresh reader:** Inspect the rendered essay (desktop `1280px`, mobile `393px`, and `AGENT` lens `data-lens="agent"`) with exhibits in place—never approve charts in isolation.
+- **Read top-to-bottom as a fresh reader:** Inspect the rendered essay (desktop `1280px`, tablet `768px`, and mobile `393px` / `320px`) with exhibits in place—never approve charts in isolation.
 - **One hero idea per exhibit:** Generous whitespace, phone-legible labels, zero overlapping text, clean `Exhibit N · Brandtech Field Lab (...)` figcaption.
-- **Dual-audience parity:** Every essay must ship via the shared `artifacts/home/src/essay.ts` layout, expose `/<slug>.md` (and `Accept: text/markdown` negotiation + `Link` header), register in `knowledge.ts` (`SOURCES` + `WORKS` with both `summary` and `humanSummary`), and render cleanly in both `HUMAN` and `AGENT` lenses.
+- **Machine-readable parity (one visual audience):** Every essay ships via the shared `artifacts/home/src/essay.ts` layout on one warm archival visual surface (no public Agent Lens visual split), while exposing `/<slug>.md` (and `Accept: text/markdown` negotiation + `Link` header) and registering in `knowledge.ts` (`SOURCES` + `WORKS` with both `summary` and `humanSummary`).
 
 ---
 

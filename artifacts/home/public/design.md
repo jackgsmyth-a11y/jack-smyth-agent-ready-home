@@ -11,7 +11,7 @@
 
 - **Not retro nostalgia:** Evolve 1970s analogue print and broadcast materiality (coarse offset halftones, uncoated warm newsprint, 16mm optical film strips, wax-pencil brackets, translucent cobalt-acetate registration marks) into a physical lens for invisible AI geometry.
 - **Playful, personal, un-smoothable:** Zero polite SaaS minimalism, zero corporate gradients, zero "AI lab" self-seriousness, zero sci-fi neon glow.
-- **Zero Audience Bleed:** The default Human Surface is 100% unapologetically human (zero uppercase lab-coat eyebrows, zero raw JSON, zero MCP jargon in primary human prose). All structured claim graphs, `SOURCED` vs `GENERATED SYNTHESIS` provenance, locked JSON schemas, and callable JSON-RPC tools live behind one quiet doorway (`Agent` lens / `data-lens="agent"` / `See what an agent sees →`) plus `/mcp`, `/llms.txt`, and `Accept: text/markdown`.
+- **One Visual Audience, Multiple Representations:** The visual surface is 100% unapologetically human—warm archival paper with zero uppercase lab-coat eyebrows, zero floating overlays, and no public Agent Lens visual toggle. All structured claim graphs, `SOURCED` vs `GENERATED SYNTHESIS` provenance, locked JSON schemas, and callable JSON-RPC tools live in machine-readable representations of the exact same inquiry (`/mcp`, `/llms.txt`, `/research.md`, `/knowledge.json`, JSON-LD, and `Accept: text/markdown`).
 
 ---
 

@@ -15,7 +15,7 @@ export function requestSecurity(req: Request, res: Response, next: NextFunction)
       status: res.statusCode, durationMs: Number(process.hrtime.bigint() - started) / 1000000,
     }));
   });
-  const agentationEnabled = process.env.NODE_ENV !== "production" || process.env.ENABLE_AGENTATION === "1";
+  const agentationEnabled = process.env.ENABLE_AGENTATION === "1";
   res.set({
     "X-Request-ID": res.locals.requestId,
     "Content-Security-Policy": [

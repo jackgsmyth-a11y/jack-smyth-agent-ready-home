@@ -420,11 +420,7 @@ export const homeClientScript = String.raw`(() => {
     cmdItems.forEach((item) => {
       item.addEventListener("click", () => {
         const action = item.getAttribute("data-cmd-action");
-        if (action === "toggle-lens") {
-          const isAgent = document.body.getAttribute("data-lens") === "agent";
-          if (typeof window.__setLens === "function") window.__setLens(isAgent ? "human" : "agent", true);
-          dlg.close();
-        } else if (action === "copy-mcp") {
+        if (action === "copy-mcp") {
           if (navigator.clipboard) navigator.clipboard.writeText(location.origin + "/mcp").catch(() => {});
           dlg.close();
         } else if (item.tagName === "A") {
@@ -466,13 +462,6 @@ export const homeClientScript = String.raw`(() => {
   }
   wireSegTabs("data-flair-tab", "data-flair-panel");
   wireSegTabs("data-lb-tab", "data-lb-panel");
-
-  // 8. Quiet doorway buttons ("See what an agent sees ->")
-  document.querySelectorAll("[data-open-agent-lens]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (typeof window.__setLens === "function") window.__setLens("agent", true);
-    });
-  });
 
   // 9. Progressive-enhancement stop-motion plates (Plate II 2fps & Plate III 1.5fps)
   const motionPlates = Array.from(document.querySelectorAll("[data-motion-plate]"));

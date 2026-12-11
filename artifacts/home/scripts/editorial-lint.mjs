@@ -177,19 +177,15 @@ try {
   for (const w of localEssays) {
     const slug = w.path.replace(/^\//, "").replace(/[^a-z0-9-]+/gi, "-");
     for (const vp of [
-      { width: 1280, height: 900, dpr: 1, mobile: false, label: "desktop", lens: "human" },
-      { width: 393, height: 852, dpr: 2, mobile: true, label: "mobile", lens: "human" },
-      { width: 1280, height: 900, dpr: 1, mobile: false, label: "agent", lens: "agent" },
+      { width: 1280, height: 900, dpr: 1, mobile: false, label: "desktop" },
+      { width: 768, height: 1024, dpr: 1, mobile: false, label: "tablet" },
+      { width: 393, height: 852, dpr: 2, mobile: true, label: "mobile" },
     ]) {
       await command("Emulation.setDeviceMetricsOverride", {
         width: vp.width, height: vp.height, deviceScaleFactor: vp.dpr, mobile: vp.mobile,
       });
       await command("Page.navigate", { url: `${base}${w.path}` });
       await wait(1200);
-      if (vp.lens === "agent") {
-        await evaluate(`document.documentElement.dataset.lens = "agent"; document.body.dataset.lens = "agent";`);
-        await wait(200);
-      }
       const audit = await evaluate(`(async () => {
         const imgs = [...document.querySelectorAll('.essay-fig img')];
         for (const img of imgs) {
