@@ -77,8 +77,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     version: "1.0",
     superseded_by: null,
     title: "Self-study: Faithful machine understanding without flattening human appeal",
-    question:
-      "Can a site about machine-mediated meaning become more faithfully understood by independent AI systems without flattening its human appeal?",
+    question: "Can machines understand this site without making it dull?",
     why_it_matters_for_marketers:
       "Every brand publishing for AI discovery faces the same tension: make your pages easy for machines to parse without turning your brand voice into dull SEO copy. We are testing that trade-off openly on this site first.",
     lenses: ["compression", "selection", "expansion", "translation"],
@@ -150,8 +149,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     version: "1.0",
     superseded_by: null,
     title: "Brand-fragment recognition: Testing the fractal brand equity hypothesis",
-    question:
-      "Do held-out brand fragments across modalities allow blind recognition of a coherent, distinctive brand meaning beyond logo or name cues?",
+    question: "Would you recognise a brand without its logo?",
     why_it_matters_for_marketers:
       "If machines only recognise your brand when your logo or name is stamped on the asset, distinctive creative craft may be invisible to AI. If coherent meaning survives across stripped fragments, brand building compounds across formats.",
     lenses: ["compression", "expansion"],
@@ -220,8 +218,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     version: "1.0",
     superseded_by: null,
     title: "Explicit human preference vs. generic category prompts",
-    question:
-      "How much does explicit human brand or buying-job preference change machine shortlist inclusion and recommendation stability compared with a generic category prompt?",
+    question: "What happens when shoppers ask for a brand by name?",
     why_it_matters_for_marketers:
       "Most AI visibility benchmarks only test generic prompts like 'best cordless vacuum'. Measuring how strongly real human preference overrides model defaults helps CMOs balance demand creation against technical legibility.",
     lenses: ["selection", "translation"],
@@ -290,8 +287,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     version: "1.0",
     superseded_by: null,
     title: "Multimodal incremental-information pilot: Text-only vs. audiovisual",
-    question:
-      "What incremental brand meaning do multimodal models extract from audiovisual assets compared with tightly matched text-only transcripts and descriptions?",
+    question: "What does a model learn from watching rather than reading?",
     why_it_matters_for_marketers:
       "Before shifting creative budgets toward video for AI discovery, marketers need to know whether models genuinely read visual craft and tone—or whether they mostly scrape the spoken transcript.",
     lenses: ["expansion"],
@@ -391,15 +387,15 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     human_editorial_criterion:
       "Both ad variants use grounded, non-misleading claims matching the landing page content.",
     sample_and_replications:
-      "41,584 total impressions, 764 clicks, 563 server HTML arrivals, 273 JS landing views; settled spend A$100.38 AUD (0.38% auction overdelivery).",
+      "41,584 total impressions, 764 clicks; frozen verdict snapshot (2026-12-03): 542 server HTML arrivals; later cumulative tracker snapshot (2026-12-10): 563 server HTML arrivals / 273 JS landing views; settled spend A$100.38 AUD (+0.38% Google Ads auction overdelivery past the A$100 cap).",
     cost_and_permission_boundary:
-      "Hard-capped A$100 AUD Google Ads grant (settled A$100.38 AUD). Closed and archived; zero ongoing spend.",
+      "Hard-capped A$100 AUD Google Ads grant (settled A$100.38 AUD due to 0.38% auction overdelivery). Closed and archived; zero ongoing spend.",
     data_provenance:
-      "Observed via Google Ads API v20 (campaign 23764501130, AU) + atomic Firestore UTM telemetry; published verdict archived at /experiments/field-lab/verdicts/cycle-2026-11.md.",
+      "Observed via Google Ads API v20 (campaign 23764501130, AU) + atomic Firestore UTM telemetry. Two dated snapshots preserved without silent overwrite: frozen post-flight verdict (2026-12-03, n=542 server arrivals, /experiments/field-lab/verdicts/cycle-2026-11.md) and later cumulative tracker (2026-12-10, n=563 server / 273 JS arrivals).",
     results: {
       epistemic_status: "OBSERVED",
       observed:
-        "Variant A achieved 2.20% CTR vs. Variant B 1.70% CTR (+29.4% relative lift; 99.9% Bayesian probability A > B). However, on-site >50% scroll depth inverted: Variant A 3.8% vs. Variant B 6.3%.",
+        "Variant A achieved 2.20% CTR vs. Variant B 1.70% CTR (+29.4% relative lift; 99.9% Bayesian probability A > B in this single non-randomised AU Demand Gen flight). On-site >50% scroll depth inverted: frozen 2026-12-03 verdict snapshot (n=542 server arrivals) recorded 3.8% vs. 6.3% (18.8% posterior); later 2026-12-10 cumulative JS tracker (n=273 JS landings, 563 server arrivals including post-flight residual traffic) recorded 4.6% vs. 6.7%.",
       nulls_and_error_rates:
         "Mixed trade-off result: primary CTR hypothesis passed, secondary reading-depth hypothesis failed (control won >50% scroll depth). Click-to-JS-landing drop-off (~64%) showed substantial mobile/in-app drop-off before JS hydration, requiring server-side UTM arrival tracking.",
       uncertainty:
@@ -728,9 +724,9 @@ export const TELEMETRY_AND_AUTOMATION_AUDIT = {
   audited_at: "2026-12-10",
   what_runs_today: [
     "Zero-PII aggregate counters live on Cloud Firestore (/api/self-opt/summary): 180 page views, 118 Core Web Vitals samples, and 38 interface lens toggles in Dec 2026. Lens toggles count UI view clicks only and do NOT identify human vs. AI agent visitors.",
-    "Cycle 01 paid media trial (cycle-2026-11) completed on AU Google Ads Demand Gen at A$100.38 with published verdict (/experiments/field-lab/verdicts/cycle-2026-11.md).",
+    "Cycle 01 paid media trial (cycle-2026-11) completed on AU Google Ads Demand Gen at A$100.38 (+0.38% auction overdelivery past A$100 cap). Its post-flight verdict summary (/experiments/field-lab/verdicts/cycle-2026-11.md) was auto-published as generated synthesis (notJackSpeaking: true)—separate from editorial site changes, which are strictly proposal-only.",
     "Cycle 02 paid media trial (cycle-2026-12) staged in dry-run-v1 awaiting Jack’s human recording of Variant A; zero active ad spend.",
-    "Weekly reflection workflow (.github/workflows/monthly-self-opt.yml) opens proposal-only pull requests on schedule; automated merging is disabled for all tiers (including Tier 0 and Tier 1), and editorial, claim, schema, experiment, and governance files are denied from auto-apply.",
+    "Weekly reflection workflow (.github/workflows/monthly-self-opt.yml) opens proposal-only pull requests on schedule; automated merging is disabled on main for all tiers (including Tier 0 and Tier 1), and editorial, claim, schema, experiment, and governance files are denied from auto-apply.",
   ],
   what_is_not_measured_yet: [
     "External unassisted model discovery rate across third-party LLM providers (prospective baseline not yet run; requires explicit human approval after launch).",
@@ -739,7 +735,7 @@ export const TELEMETRY_AND_AUTOMATION_AUDIT = {
     "Prompt text, visitor identities, or bot-vs-human classification from User-Agent or lens toggles (intentionally NOT collected under data-minimisation policy).",
   ],
   governance_gaps_flagged: [
-    "Closed in source on release branch: removed gh pr merge auto-merge from .github/workflows/monthly-self-opt.yml and restricted ALLOWED_TIER1_FILES in self-opt.ts / weekly-hillclimb.mjs with a defense-in-depth deny list (takes effect on main upon human-approved merge).",
+    "Closed on main: gh pr merge auto-merge removed from .github/workflows/monthly-self-opt.yml and ALLOWED_TIER1_FILES restricted to telemetry-client.ts with a defense-in-depth deny list. Note distinction: completed paid-trial verdicts auto-publish with notJackSpeaking provenance, whereas site/editorial changes remain strictly proposal-only.",
     "Last Google Ads sync was 2026-12-03T06:19:02Z (expected while no paid flight is live).",
   ],
   data_minimisation:

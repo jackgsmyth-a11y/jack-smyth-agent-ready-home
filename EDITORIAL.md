@@ -99,3 +99,33 @@ Flag and rewrite on sight:
 - **2026-12-03 (`ai-smoothing`):** Say **distinction**, not *"purpose"*, when talking about what makes a brand stand out.
 - **2026-12-03 (`ai-smoothing`):** Never publish raw HBR crimson/white charts on `jacksmyth.fyi`; always restyle exhibits to `artifacts/home/scripts/exhibits/style.json` before publishing.
 - **2026-12-03 (`ai-smoothing`):** Cross-check prose cadence against Jack's latest published LinkedIn/site voice before first review.
+- **2026-12-10 (fresh-eyes EIC pass):** Lead each homepage lens with one unexpected concrete finding and its human consequence—never a wall of stats. Keep lexical absence distinct from semantic loss, odds ratios distinct from probability/causality, external US findings distinct from Australian observations, and frozen verdicts distinct from cumulative trackers.
+
+---
+
+## 7. Durable EIC Voice & Quality Criteria (Sourced Against Jack's Five LinkedIn Essays)
+
+### Voice Formula
+**Practitioner + provocateur + enthusiast + self-deprecating human.**
+
+Sourced against Jack's five reference LinkedIn essays:
+1. ***Someone's lying about your brand*** — mischievous, ordinary metaphors that puncture category pomp without lecturing.
+2. ***Everyday Evals: Travel*** — self-deprecation paired with honest, unvarnished methodological limitations.
+3. ***This sandwich could save your brand*** — mundane everyday observation elevated cleanly into a sharp strategic consequence.
+4. ***Slop or seminal?*** (*Roundhay 1888* + AI critics) — lateral cultural/historical connection combined with proof by build.
+5. ***Perfecting your CTAi*** — strategic compression straight to practical commercial consequences.
+
+### Craft Guardrails
+- **Never manufacture jokes or profanity, and never standardise eccentricity.** Humour earns its place through real observation; never bolt on forced punchline templates or generic profundity.
+- **Surprise via real observation.** One unexpected, grounded finding (Delta's 91% mention / rank 7; a mattress trial vs. Red Rock Deli chips; a leaf-blower Super Bowl gag) beats ten abstract claims.
+- **Preserve historical two-audience positions with attribution** (e.g., June 2025 *The Drum* B2A piece) while clearly distinguishing the evolving worldview: **marketing has one human audience, increasingly mediated by machines.**
+
+### Six-Axis EIC Gate (Mandatory Before Publishing)
+Score every new essay, homepage revision, or lab page against six axes:
+1. **Coherence** — Does the argument build cleanly without contradicting its own limitations or caveats?
+2. **Character** — Does it sound like a specific practitioner with curiosity and skin in the game, rather than a consultancy deck?
+3. **Magnetism** — Does the opening pull a reader in through an unexpected observation rather than abstract thesis-stating?
+4. **Intellectual integrity** — Are denominators, odds vs. probabilities, observational vs. causal boundaries, and nulls/counterexamples crystal clear across HTML, Markdown, exhibits, captions, and alt text?
+5. **Economy** — Does every stat, sentence, and visual earn its space, with dense secondary mechanics tucked into drawers?
+6. **Distinctiveness** — **The bookmark test:** *Would a curious CMO bookmark this even if they have never met Jack?*
+

@@ -126,7 +126,7 @@ const INITIAL_CYCLE: LabCycle = {
   mode: "dry-run-v1",
   scoutSource: "gemini-4-hydrogen + Google Search Grounding (3 live signals)",
   researchQuestion: "Does visibly human-crafted, unpolished B2B creative outperform slick generative-AI creative on Demand Gen CTR and >50% on-site scroll depth?",
-  context: "With 86% of marketers seeing AI ads resemble competitors and 73% of consumers distrusting suspected AI creative, CMOs are debating whether visibly human craft beats automated polish. Advancing beyond Cycle 01—where third-party stats won Demand Gen CTR (+29.4%) but lost on-site scroll depth (3.8% vs 6.3%)—this test shifts to creative origin to see if human distinctiveness earns both clicks and sustained page attention.",
+  context: "With growing marketer concern over AI ads resembling competitors and rising buyer scepticism of suspected synthetic creative, CMOs are debating whether visibly human craft beats automated polish. Advancing beyond Cycle 01—where third-party stats won Demand Gen CTR (+29.4%) but lost on-site scroll depth (3.8% vs 6.3% in the frozen 2026-12-03 verdict)—this test shifts to creative origin to see if human distinctiveness earns both clicks and sustained page attention.",
   budgetCapAud: 100,
   tokenBudgetNote: "Autonomous run via gemini-4-hydrogen (3 parallel teams) + gemini-decision-1 (calibrated 100-pt rubric). Autonomous winner: Team Multimodality (87/100).",
   pitches: [
@@ -136,7 +136,7 @@ const INITIAL_CYCLE: LabCycle = {
       bet: "multimodality",
       title: "Raw Screen-Recorded Human Craft vs. Generative-AI Studio Polish on Demand Gen Video",
       hypothesis: "Across identical B2B value propositions driving to jacksmyth.fyi, Variant A (visibly human, unpolished 9:16 live screen-recording with cursor friction, real-time margin notes, and webcam PiP) will outperform Variant B (slick generative-AI studio video synthesized with gemini-omni-1.2-flash) by >=15% relative Demand Gen CTR and achieve higher >50% on-site scroll depth by avoiding AI-ad skepticism while pre-qualifying visitor intent.",
-      cmoRelevance: "Cycle 01 proved third-party stats win cheap feed clicks (+29.4% CTR) but leak attention on-site (3.8% vs. 6.3% >50% scroll). With 86% of marketers seeing AI ads converge on identical tropes and 73% of buyers distrusting suspected AI creative, CMOs need empirical evidence on whether visibly human, low-production screen craft simultaneously earns upper-funnel attention and sustains post-click verification depth on a tight budget.",
+      cmoRelevance: "Cycle 01 showed third-party stats won feed clicks (+29.4% CTR in a single non-randomised AU flight) but leaked attention on-site (3.8% vs. 6.3% >50% scroll in the frozen 2026-12-03 verdict). With growing marketer concern over AI creative sameness and buyer scepticism of synthetic ads, CMOs need empirical evidence on whether visibly human, low-production screen craft simultaneously earns upper-funnel attention and sustains post-click verification depth on a tight budget.",
       channel: "Google Ads Demand Gen (YouTube Shorts, YouTube In-Feed, and Discover video placements via verified youtube.com assets) — Australia",
       targeting: "Australian B2B marketing & growth decision-makers: Custom Intent segments (Google Ads, marketing attribution, AI marketing workflow, CMO benchmarks) + In-Market (Advertising & Marketing Services, Enterprise Software), excluding existing site visitors.",
       budgetAud: 100,
@@ -175,7 +175,7 @@ const INITIAL_CYCLE: LabCycle = {
       bet: "differentiation",
       title: "Human Craft vs. AI Gloss: Named Sketch Card vs. Slick Generative Polish",
       hypothesis: "With equalised landing content on jacksmyth.fyi, visibly human-crafted editorial creative featuring a named B2B framework sketch and handwritten margin annotations (Variant A) will outperform slick generative-AI-style creative (Variant B) by >=10% relative Demand Gen CTR AND achieve higher >50% on-site scroll depth by filtering for high-intent B2B readers rather than curiosity clicks.",
-      cmoRelevance: "Cycle 01 proved third-party stats win CTR (+29.4%) but lose on-site scroll depth (3.8% vs 6.3%), leaving CMOs with a CTR-versus-attention dilemma. With 86% of marketers reporting AI creative sameness and 73% of consumers distrusting suspected AI ads, this test isolates creative origin and anti-sameness craft as an independent lever—showing whether visibly human methodology artifacts can earn both feed clicks and post-click reading depth.",
+      cmoRelevance: "Cycle 01 showed third-party stats won CTR (+29.4%) but lost on-site scroll depth (3.8% vs 6.3% in the frozen 2026-12-03 verdict), leaving CMOs with a CTR-versus-attention dilemma. With marketers reporting AI creative sameness and buyer scepticism of synthetic ads, this test isolates creative origin and anti-sameness craft as an independent lever—showing whether visibly human methodology artifacts can earn both feed clicks and post-click reading depth.",
       channel: "Google Ads Demand Gen (Discover, Gmail, and YouTube In-Feed) — Australia",
       targeting: "B2B Marketing & Strategy Decision-Makers in Australia (Custom Intent keywords: 'B2B demand generation', 'marketing attribution', 'AI marketing creative', 'CMO benchmark' + In-Market Advertising & Marketing Services)",
       budgetAud: 100,
@@ -186,7 +186,7 @@ const INITIAL_CYCLE: LabCycle = {
         {
           id: "v-a",
           label: "Variant A (Visibly Human-Crafted Methodology Card)",
-          hook: "Hand-annotated notebook sketch of 'The 3-Layer Proof Audit' with visible pen underlines, named author stamp, and unpolished paper texture: 'Why 73% scroll past slick AI ads—and the 3-layer proof check we actually run.'",
+          hook: "Hand-annotated notebook sketch of 'The 3-Layer Proof Audit' with visible pen underlines, named author stamp, and unpolished paper texture: 'Why buyers scroll past slick AI ads—and the 3-layer proof check we actually run.'",
           format: "gemini-nano-banana-2.1 editorial creative card (1200x628 & 1080x1080) styled as an authentic photographed/scanned strategist notepad with handwritten margin notes and ad-to-page visual continuity to jacksmyth.fyi",
           cta: "Read the field notes",
         },
@@ -335,8 +335,8 @@ const INITIAL_CYCLE01_VERDICT: PublishedVerdict = {
   executiveSummary:
     "On Google Ads Demand Gen in Australia, an independent third-party benchmark ad beat a traditional vendor case study by +29.4% relative CTR with a 94.5% Bayesian probability of clearing the +15% lift hurdle. However, once visitors reached the page, >50% scroll depth flipped in favour of the case-study control at 6.3% versus 3.8%. For CMOs, third-party stats earn cheaper attention in the feed, but landing pages must quickly pay off that curiosity or engagement leaks away.",
   cmoTakeaways: [
-    "What we found: Variant A (Independent Benchmark) delivered a 2.2% CTR versus 1.7% for Variant B (Brand Case Study), clearing the +15% relative lift threshold at 94.5% Bayesian probability (+29.4% lift, 99.9% probability of beating control). -> So what: Leading with a falsifiable third-party stat is a reliable way to win attention against conventional vendor proof in Demand Gen feeds.",
-    "What we found: Across 542 server landing views (a 70.9% click-to-landing rate from 764 clicks), >50% scroll depth favoured the control at 6.3% versus 3.8% for Variant A, leaving Variant A at an 18.8% posterior probability on scroll. -> So what: Never call a creative winner on CTR alone; cheap curiosity clicks can underperform intent-filtered clicks once people hit the page.",
+    "What we found (frozen 2026-12-03 verdict snapshot): Variant A (Independent Benchmark) delivered a 2.2% CTR versus 1.7% for Variant B (Brand Case Study), clearing the +15% relative lift threshold at 94.5% Bayesian probability (+29.4% lift, 99.9% probability of beating control) across A$100.38 settled spend (+0.38% Google Ads auction overdelivery past the A$100 cap). -> So what: In this single non-randomised AU Demand Gen flight, leading with a falsifiable third-party stat won more initial clicks than conventional vendor proof.",
+    "What we found (frozen 2026-12-03 verdict snapshot): Across 542 server landing views (a 70.9% click-to-landing rate from 764 clicks), >50% scroll depth favoured the control at 6.3% versus 3.8% for Variant A (18.8% posterior probability on scroll). Later cumulative tracker counts (563 server / 273 JS landing views, 4.6% vs 6.7%) include residual post-flight arrivals and are reported separately below without overwriting this frozen verdict. -> So what: Never call a creative winner on CTR alone; cheap curiosity clicks can underperform intent-filtered clicks once people hit the page.",
     "What we found: The entire field test ran between 2026-11-23 and 2026-12-02 for A$100.38 AUD across 41,584 impressions, yet still surfaced a sharp split between ad click and page depth. -> So what: Pair high-CTR benchmark hooks with an immediate, proof-rich first screen on the landing page before scaling media budget.",
   ],
   limitations: [
@@ -1058,8 +1058,8 @@ function pitchCard(p: LabPitch) {
 function activePulseSignalsMarkup(c: LabCycle): string {
   if (c.id === "cycle-2026-12") {
     return [
-      "1. 86% of marketers report generative-AI ads converging on identical tropes.",
-      "2. 73% of buyers distrust suspected synthetic creative in feeds.",
+      "1. Marketers report growing concern over generative-AI ads converging on identical tropes.",
+      "2. Buyers show rising scepticism toward suspected synthetic creative in feeds.",
       "3. Cycle 01 left an open tension: benchmark copy won +29.4% CTR but lost &gt;50% scroll depth (3.8% vs 6.3%).",
     ].join("<br>");
   }
@@ -1184,7 +1184,7 @@ function swarmTheatre(c: LabCycle) {
   const winnerCode = teamCode(winner.bet).code;
   const ctrThresh = c.id === "cycle-2026-11" ? 75 : 80;
   const tokens = c.id === "cycle-2026-12"
-    ? ["·86%·ai·sameness", "·73%·ai·distrust", "·raw·screen·vs·omni", "·scroll>50%·gap", "·A$100·cap"]
+    ? ["·ai·sameness", "·synthetic·scepticism", "·raw·screen·vs·omni", "·scroll>50%·gap", "·A$100·cap"]
     : c.id === "cycle-2026-11"
       ? ["·ai·overviews", "·89%·skip·vendor·sites", "·b2b·citation·gap", "·micro·budget·A$100", "·falsifiable·cmo·test"]
       : [`·${c.id}`, "·cmo·signals", "·upper·funnel", "·micro·budget·A$100", "·falsifiable·cmo·test"];
@@ -1395,9 +1395,10 @@ function liveCampaignTrackerSection() {
       </div>
 
       <div class="bayes-banner">
-        <strong>Bayesian audits (CTR &amp; &gt;50% scroll)</strong>
+        <strong>Bayesian audits (CTR &amp; &gt;50% scroll — cumulative tracker snapshot)</strong>
         <p id="fl-bayes-ctr">${e(t.bayesianCtrAudit.verdict)}</p>
         <p id="fl-bayes-verdict">${e(t.bayesianScrollAudit.verdict)}</p>
+        <p class="fine"><strong>Snapshot note:</strong> Cumulative tracker counts above include post-flight residual UTM arrivals (e.g., 563 server / 273 JS landings, 4.6% vs 6.7% on JS landings) and therefore differ slightly in denominator and posterior from the frozen 2026-12-03 verdict snapshot above (542 server arrivals, 3.8% vs 6.3%, 18.8% posterior). Neither overwrites the other. Spend settled at A$100.38 (+0.38% Google Ads auction overdelivery past the A$100 cap).</p>
         <details class="agent-box">
           <summary>Telemetry &amp; statistical methodology</summary>
           <p id="fl-funnel-health" class="fine"><strong>Funnel telemetry check (${e(t.funnelHealth.status)}):</strong> ${e(t.funnelHealth.message)}</p>
@@ -1407,7 +1408,7 @@ function liveCampaignTrackerSection() {
     </div>
 
     <div class="next-roadmap">
-      <h3>What happens next</h3>
+      <h3>${t.stage === "completed" || t.stage === "paused-at-cap" ? "Completed flight timeline (archived)" : "What happens next"}</h3>
       <ol class="next-chain">
         ${t.nextMilestones.map((m) => `<li>
           <span class="next-step">${e(m.step)} · ${e(m.window)}</span>
@@ -1627,7 +1628,7 @@ function renderExperimentCard(exp: LabExperimentRecord): string {
   const resultSummary =
     exp.results.epistemic_status === "OBSERVED" && exp.results.observed
       ? exp.results.observed
-      : `Not yet run externally. ${exp.results.uncertainty}`;
+      : exp.results.uncertainty;
   const lensLabels = exp.lenses.map((l) => l.charAt(0).toUpperCase() + l.slice(1)).join(" · ");
   return `<article class="lab-card${exp.flagship ? " lab-card-flagship" : ""}" id="${e(exp.id)}">
     <div class="lab-card-top">

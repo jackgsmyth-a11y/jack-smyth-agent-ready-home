@@ -774,12 +774,12 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p>A quiet worry has started doing the rounds in marketing teams: if everyone rewrites their website for AI, do we accidentally sand our categories into grey sameness? Before worrying about what marketers might do over the next five years, I wanted to know whether models were already compressing brand language today.</p>
-    <p>Across 1,369 live responses from ChatGPT, Claude, Gemini, and Perplexity—paired against 33 brand websites in 10 categories (44 head-to-head rival pairs)—what came back was not a simple story of loss. <strong>72% of identified distinctive website vocabulary was absent in sampled responses</strong>, and in <strong>66%</strong> of competitor pairs a model’s description sat closer to a direct rival than to the brand’s own site. Yet functional software went the other way: Design Tools (Canva, Figma, Affinity) became <strong>50% more distinct</strong> in AI answers, and UK Baby Care sharpened by <strong>28%</strong>, because models walked past interchangeable mission wallpaper and anchored each product to its concrete buying job. Regulated utilities like UK Breakdown Cover, meanwhile, were already nearly indistinguishable on their own homepages before an AI arrived.</p>
-    <p class="essay-bridge">Lexical absence is not proof of semantic loss—a model can capture a brand’s meaning in different words. Still, it leaves an open question: how much of what we call brand voice survives the journey, and how much only mattered to us? And once a category is compressed, what decides which two or three brands make the cut?</p>
+    <p>A quiet worry has started doing the rounds in marketing teams: if everyone rewrites their site for AI, do we sand our categories into grey sameness? Before worrying about what marketers might do over the next five years, I wanted to see what models are already doing to brand language today.</p>
+    <p>Across 33 brand websites and 1,369 live answers from ChatGPT, Claude, Gemini, and Perplexity, <strong>72% of identified distinctive website vocabulary was absent in sampled responses</strong>, and in <strong>66%</strong> of direct competitor pairs a model’s summary sat closer in wording to a rival than to the brand’s own site. Yet functional software cut the opposite way: Design Tools (Canva, Figma, Affinity) showed <strong>50% lower lexical overlap</strong> in AI answers than on their own homepages—anchoring each product to its concrete job rather than interchangeable mission copy.</p>
+    <p class="essay-bridge">Lexical absence is not proof of semantic loss—a model can explain what makes a brand useful in completely different words. Still, it leaves an uncomfortable question: how much of what we call brand voice actually travels, and how much only mattered inside the building?</p>
     <details class="method-note">
-      <summary>Method &amp; sample note (n = 1,369 responses · 33 brands)</summary>
-      <p>Responses were collected via generic public category prompts in Brandtech’s Share of Model platform (Aug–Dec 2026) across ChatGPT, Claude, Gemini, and Perplexity. Every brand name, sub-brand alias, and domain was masked before scoring, sentences co-mentioning rivals were excluded, and passages were length-matched across a 200× bootstrap. Full protocol and limitations: <a href="/ai-smoothing">The AI Smoothing Test</a> · <a href="/research#compression">Research Catalogue</a>.</p>
+      <summary>Method &amp; sample note (n = 1,369 responses · 33 brands · 44 rival pairs)</summary>
+      <p>Responses were collected via generic public category prompts in Brandtech’s Share of Model platform (Aug–Dec 2026) across ChatGPT, Claude, Gemini, and Perplexity. Every brand name, sub-brand alias, and domain was masked before scoring, rival co-mentions were excluded, and passages were length-matched across a 200× bootstrap. UK Baby Care also sharpened by 28% on functional cues, while regulated utilities (UK Breakdown Cover) were already near-indistinguishable on their own sites. Full protocol and limitations: <a href="/ai-smoothing">The AI Smoothing Test</a> · <a href="/research#compression">Research Catalogue</a>.</p>
     </details>
   </div>
   <div class="js-scrubber spotlight" aria-label="Illustrative compression sketch">
@@ -789,13 +789,13 @@ ${view ? view.body : `
           <img data-scrubber-plate-bottom src="/plates/the-stack-unstacked.jpg" alt="Four distinct halftone everyday objects spaced cleanly apart across uncoated warm paper before compression." width="1080" height="810" fetchpriority="high" decoding="async">
           <img class="js-scrubber-plate-top" data-scrubber-plate-top src="/plates/the-stack.jpg" alt="Translucent halftone layers stacked into one muddy grey pile with a single razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" decoding="async">
         </div>
-        <figcaption><span><strong>Plate I · The Stack</strong> — Co-created metaphor for compression. Five layers blur toward one silhouette; only a distinct cut refuses to register.</span><span>Unstacked ↔ Stacked</span></figcaption>
+        <figcaption><span><strong>Plate I · The Stack</strong> — Five layers blur toward one silhouette; only a distinct cut refuses to register.</span><span>Unstacked ↔ Stacked</span></figcaption>
       </figure>
       <div class="js-scrubber-copy">
         <div class="js-scrubber-head">
           <h3>Watch distinctive detail give way to category shorthand.</h3>
         </div>
-        <p class="illustrative-note">Illustrative sketch only—not a literal or universal model mechanism. Different models summarise differently; this slider simply shows how specific wording can give way to category shorthand.</p>
+        <p class="illustrative-note">Illustrative sketch only—models vary in how they summarise; this slider simply shows how specific wording can give way to category shorthand.</p>
         <span class="js-scrubber-metric" data-scrubber-metric aria-live="polite">72% · illustrative (matches sampled absence rate)</span>
         <div class="js-scrubber-readout" data-scrubber-readout aria-live="polite">
           <span class="tok-smoothed">Quality</span> <span class="tok-smoothed">red wine</span> <span class="tok-smoothed">crafted with care</span> <span class="tok-smoothed">with a smooth, balanced finish</span> <span class="tok-distinct">bottled unfined by three sisters in Marananga.</span>
@@ -822,13 +822,12 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p>Summarising a category is one thing; narrowing it for a person who just wants an answer is another. A brand can show up often in broad responses and still be omitted from a short shortlist—averaging rank 7 may never surface when a buyer only sees two or three options.</p>
-    <p>Across our Australian studies—2,409 AI-cited YouTube videos, 403 social profiles, 113 paired videos scored by Gemini Decision, a 767-video channel audit, and 245 Meta Muse shopping runs—one pattern stood out: machines rarely take a brand’s own word for it. Independent creators held <strong>96.1%</strong> of sampled YouTube AI citations (official brand channels held <strong>1.9%</strong>). Holding the creator constant, direct-answer structure won <strong>82%</strong> of matched video pairs, while production polish (<strong>50%</strong>) and perceived unscripted authenticity stayed flat. Raw YouTube subscriber count showed no positive lift (<strong>0.84×</strong> odds), whereas multi-platform presence did (<strong>2.3×</strong> odds).</p>
-    <p>Commercially backed creators also appeared more frequently in cited cohorts: in the 676-video independent creator audit, commercial signals appeared in <strong>26.5%</strong> of cited videos versus <strong>10.7%</strong> of uncited peers (<strong>3.0×</strong> odds ratio), and across 779 resolved creator entities, creators running Meta Partnership Ads showed <strong>2.9×</strong> higher YouTube citation odds controlling for subscribers and platform count. One plausible interpretation is that brands are already vetting and funding the same multi-platform specialists—not that models read or reward ads—though that remains an observational pattern, not an established causal mechanism. Meanwhile, <strong>94.6%</strong> of sampled unbranded Australian grocery journeys in Meta Muse routed straight to supermarkets; across 86 repeated runs, retailer routing stayed steady (<strong>79%</strong> overlap) while #1 brand agreement was low (<strong>Cohen’s κ = 0.24</strong>, indicating high run-to-run instability).</p>
-    <p class="essay-bridge">So far, machine mediation looks mostly like a filter—compressing language and narrowing shortlists. It is tempting to stop there and treat the medium as pure loss. What changed my mind was seeing what happens when a model stops reading text and starts watching video.</p>
+    <p>Being talked about in a category is one thing; surviving the shortlist is another. In a Share of Model airline sample I showed at BRXND LA, Delta Airlines appeared in <strong>91%</strong> of responses yet averaged <strong>rank 7</strong>—meaning when a buyer only sees two or three options, you can be everywhere in the background and still miss the cut.</p>
+    <p>And when a model goes looking for proof to narrow that list, it rarely takes a brand’s own word for it. Across 2,409 AI-cited Australian YouTube videos, independent creators held <strong>96.1%</strong> of sampled citations while official brand channels held just <strong>1.9%</strong>. Even for the same creator, videos that answered a buyer’s question directly beat peers on production polish (<strong>82%</strong> vs. <strong>50%</strong> in matched pairs). The human consequence is blunt: if the only place your case is made is your own website, you are hoping a machine trusts your brochure over an independent witness.</p>
+    <p class="essay-bridge">So far, machine mediation looks mostly like a filter—compressing language and tightening shortlists. What changed my mind was seeing what happens when a model stops reading text and starts watching video.</p>
     <details class="method-note">
-      <summary>Method &amp; sample note (AU creator graph · Gemini Decision · Meta Muse)</summary>
-      <p>The Australian creator graph covers 2,409 AI-cited YouTube videos across 38 anonymised brands and 6 verticals, 744 resolved 4-platform entities (779 with ad-library checks), 403 live-verified IG/TikTok profiles, and 113 paired videos scored natively via <code>gemini-decision-1</code> (28 complete within-creator pairs). Meta Muse covers 245 Australian runs (176 unique unbranded runs; 86 repeat Pass 1/Pass 2 pairs). Full methods, nulls, and counterarguments: <a href="/research#selection">Research Catalogue</a>.</p>
+      <summary>Method, secondary measures &amp; caveats (AU creator graph · Gemini Decision · Meta Muse)</summary>
+      <p>The Australian creator graph covers 2,409 AI-cited YouTube videos across 38 anonymised brands and 6 verticals, 744 resolved 4-platform entities (779 with ad-library checks), 403 live-verified IG/TikTok profiles, and 113 paired videos scored natively via <code>gemini-decision-1</code> (28 complete within-creator pairs). Raw YouTube subscriber count showed no positive lift (0.84× odds), whereas multi-platform presence showed 2.3× odds. In observational commercial-creator checks, commercial signals appeared in 26.5% of cited vs. 10.7% of uncited independent creator videos (3.0× odds ratio, n = 676), and creators running Meta Partnership Ads showed 2.9× higher YouTube citation odds controlling for subscribers and platform count (n = 779 entities)—an observational association, not proof that models access or reward ads. Separately, across 245 Australian Meta Muse runs, 94.6% of sampled unbranded grocery journeys routed to supermarkets; across 86 repeat runs, retailer routing held steady (79% overlap) while #1 brand agreement was low (Cohen’s κ = 0.24). Full methods, nulls, and counterarguments: <a href="/research#selection">Research Catalogue</a>.</p>
     </details>
   </div>
   <div class="chapter-spread is-reversed">
@@ -846,7 +845,7 @@ ${view ? view.body : `
         <span class="toc-stat">72%</span>
         <div>
           <h3><a href="/ai-smoothing">The AI Smoothing Test</a></h3>
-          <p><strong>72%</strong> of identified distinctive website vocabulary was absent in sampled LLM responses—yet functional Design Tools became <strong>50%</strong> more distinct around concrete buying jobs.</p>
+          <p><strong>72%</strong> of identified distinctive website vocabulary was absent in sampled LLM responses—yet functional Design Tools showed <strong>50%</strong> lower lexical overlap around concrete buying jobs.</p>
           <span class="r-meta">1,369 live AI answers · 10 categories · 44 rival pairs</span>
         </div>
       </article>
@@ -866,7 +865,7 @@ ${view ? view.body : `
       <div class="js-plate-frame">
         <img src="/plates/the-mask.jpg" data-static-src="/plates/the-mask.jpg" data-animated-src="/plates/the-mask-animated.webp" alt="Heavy charcoal-black masking-tape crop overlay obscuring a crowded halftone contact sheet except for one razor-cut vermilion aperture revealing two sharp fragments." width="1080" height="810" loading="lazy" decoding="async">
       </div>
-      <figcaption><span><strong>Plate II · The Mask</strong> — Co-created metaphor for selection. Only two or three fragments survive inside the aperture.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
+      <figcaption><span><strong>Plate II · The Mask</strong> — Only two or three fragments survive inside the aperture.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
     </figure>
   </div>
 </section>
@@ -879,15 +878,15 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p>When I passed an 11-minute recording of my BRXND LA talk into Gemini, the YouTube description was eleven words long. None of the evidence lived in the metadata. Yet directly from the frames, Gemini read an on-screen stacked bar chart showing American Airlines’ divergence between Meta Llama 3.1 and Gemini 1.5—and at 10:45 it caught a Bud Light Super Bowl visual gag, recognising guests being shooed out of a house party with leaf blowers and critiquing the comedic timing.</p>
-    <p>That does not prove machines experience humour the way a person does, nor that every multimodal model interprets video identically; different models attend to different cues. And when we separated spoken audio from visual keyframes in a 16-pair long-form Travel and Auto pilot (using Whisper transcripts and Qwen2.5-VL keyframes), spoken comparison language (“compared to”, “worth it”, “pros and cons”) ran <strong>2.3×</strong> higher in cited videos by the same creator, while visual B-roll and on-screen overlays showed no separation at pilot sample size.</p>
-    <p>Even with those limits, the creative implication is hard to ignore. Marketing still has one audience—people—whose curiosity is now increasingly refracted through a medium capable of linking a spoken caveat, a passing visual detail, a chart, and a product cue that a hurried viewer might never consciously tie together. It leaves an open question I haven’t been able to shake: if a brand’s identity stays recognisable across scales and fragments—a ten-second clip, a creator’s aside, a product page—could machine mediation deepen brand meaning rather than only flatten it?</p>
+    <p>When I passed an 11-minute recording of my BRXND LA talk into Gemini, the YouTube description was eleven words long. None of the evidence sat in the metadata. Yet directly from the frames, Gemini read an on-screen stacked bar chart comparing American Airlines across models—and at 10:45 it caught a Bud Light Super Bowl visual gag, recognising guests being shooed out of a house party with leaf blowers and critiquing the comedic timing.</p>
+    <p>That is one model’s video capability, not proof that every multimodal system interprets video the same way—and capability is not the same thing as live retrieval. When we separated spoken audio from visual keyframes in a 16-pair long-form Travel and Auto pilot, spoken comparison language (“compared to”, “worth it”, “pros and cons”) ran <strong>2.3×</strong> higher in cited videos by the same creator, while visual B-roll and on-screen overlays showed no separation at pilot size.</p>
+    <p>Even with that gap between what models can see and what search systems currently cite, the creative opening is real. Marketing still has one audience—people—whose curiosity is now refracted through a medium capable of connecting a spoken caveat, a passing visual detail, and a product cue that a hurried viewer might never consciously link. If a brand’s identity stays recognisable across those fragments, machine mediation might deepen meaning rather than only flatten it.</p>
   </div>
   <figure class="js-plate plate-strip" data-motion-plate>
     <div class="js-plate-frame">
       <img src="/plates/the-strip.jpg" data-static-src="/plates/the-strip.jpg" data-animated-src="/plates/the-strip-animated.webp" alt="Editorial halftone collage splicing a human eye, a 16mm optical audio waveform, a vermilion bar chart, and a mouth mid-sentence under one cobalt attention bracket." width="1200" height="675" loading="lazy" decoding="async">
     </div>
-    <figcaption><span><strong>Plate III · The Strip</strong> — Co-created metaphor for expansion. Sight, sound, chart, and speech read together on one surface.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
+    <figcaption><span><strong>Plate III · The Strip</strong> — Sight, sound, chart, and speech read together on one surface.</span><button type="button" class="plate-motion-btn" data-plate-motion aria-pressed="false">Pause motion</button></figcaption>
   </figure>
   <div class="strip-legend" aria-label="Plate III four-channel key">
     <div><strong>01 · The Eye</strong>Visual craft and physical product cues inside the frame.</div>
@@ -939,7 +938,7 @@ ${view ? view.body : `
       </div>
     </div>
     <div class="lab-bridge">
-      <p><strong>Curious how these ideas hold up in live tests?</strong> The Agentic Field Lab runs small, open, falsifiable experiments—and publishes the results whether the hypothesis wins or fails.</p>
+      <p><strong>Curious how these ideas hold up in live tests?</strong> The Living Lab runs small, open, falsifiable experiments—and publishes the results whether the hypothesis wins or fails.</p>
       <a class="btn ghost" href="/experiments/field-lab">Visit the Field Lab →</a>
     </div>
   </div>
@@ -953,16 +952,16 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p>Everything above still begins with a person wanting something. Think of the difference between asking an assistant <em>“find me a good moisturiser for dry skin”</em> and asking <em>“find me that unfragranced chemist moisturiser my sister swears by”</em>—or naming a brand you already trust. In the first prompt, the machine has to guess from a crowded fan of interchangeable claims; in the second, human memory and desire shape the answer before the model even starts.</p>
-    <p>That is why a machine is neither another consumer nor a neutral mirror. It is a medium through which human desire is translated into a shortlist, a recommendation, or eventually an action on our behalf. To make that moment tangible, I built two small working prototypes: <strong>Facts with Flair</strong> (reframing real product copy around a clearer human buying decision without inventing a single fact) and <strong>Leaderbored</strong> (an experiment in pulling a brand clear of category clichés, with a human explicitly approving any spend).</p>
-    <p>Neither replaces human taste. Both point toward the same practical ambition: building brands that <strong>people want and machines understand</strong>—while keeping human curiosity and judgement firmly in charge.</p>
+    <p>Everything above still begins with a person wanting something. Ask an assistant <em>“find me a good moisturiser for dry skin”</em> and it has to guess from a crowded fan of interchangeable claims. Ask for <em>“that unfragranced chemist moisturiser my sister swears by”</em>—or name a brand you already trust—and the crucial test arrives: if the machine suggests a cheaper substitute, does the shopper accept it, or push back for the one they actually want?</p>
+    <p>That moment of substitution is where brand equity still cashes out. A machine is a medium through which human desire is translated into a shortlist, a recommendation, or eventually a purchase on our behalf. To see what that looks like in practice, I built two small prototypes: <strong>Facts with Flair</strong> (reframing real product copy around a clearer buying decision without inventing a fact) and <strong>Leaderbored</strong> (pulling a brand clear of category clichés, with a human approving any spend).</p>
+    <p>The commercial ambition is simple: build brands that <strong>people want and machines understand</strong>—so when the substitute is offered, the person still asks for yours.</p>
   </div>
   <div class="chapter-spread">
     <figure class="js-plate">
       <div class="js-plate-frame">
         <img src="/plates/the-fan.jpg" alt="Riveted printer's swatch-fan of heavy grey cliché strips clustered tightly together with one crisp Signal-Vermilion slip pulled upward in cobalt brackets." width="1080" height="810" loading="lazy" decoding="async">
       </div>
-      <figcaption><span><strong>Plate IV · The Fan</strong> — Co-created metaphor for translation. Pulling one distinct slip clear of category habit.</span><span>Choice &amp; action</span></figcaption>
+      <figcaption><span><strong>Plate IV · The Fan</strong> — Pulling one distinct slip clear of category habit.</span><span>Choice &amp; action</span></figcaption>
     </figure>
     <aside class="spotlight spotlight-lb">
       <h3>Where sameness meets action.</h3>

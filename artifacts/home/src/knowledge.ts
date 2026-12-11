@@ -180,6 +180,10 @@ export const STYLE_PRINCIPLES: { id: string; principle: string; kind: Kind; sour
   { id: "st-5", principle: "Prove with a build: a working proof of concept beats a prediction.", kind: "synthesis", sources: ["s-brxnd-tt", "s-cta"] },
   { id: "st-6", principle: "Keep the tone practical and a little playful; no hype, concrete workflows.", kind: "synthesis", sources: ["s-brxnd-tt"] },
   { id: "st-7", principle: "Reframe a familiar practice as insufficient, then extend it (GEO → GEM; search → answer; MVP → MVB).", kind: "synthesis", sources: ["s-drum-gem", "s-brxnd-tt"] },
+  { id: "st-8", principle: "Voice is practitioner + provocateur + enthusiast + self-deprecating human (sourced across five LinkedIn essays: Someone's lying about your brand, Everyday Evals: Travel, This sandwich could save your brand, Slop or seminal?, and Perfecting your CTAi).", kind: "synthesis", sources: ["s-cta", "s-drum-b2a", "s-drum-gem"] },
+  { id: "st-9", principle: "Elevate mundane everyday observations and mischievous ordinary metaphors into strategic consequences; earn humour through real observation—never manufacture jokes, profanity, forced punchline templates, or standardised eccentricity.", kind: "synthesis", sources: ["s-cta", "s-drum-b2a"] },
+  { id: "st-10", principle: "Pair lateral cultural or historical connections with proof by build and honest self-deprecating limitations; preserve historical two-audience framing with attribution while distinguishing the evolving one-human-audience worldview.", kind: "synthesis", sources: ["s-drum-b2a", "s-brxnd-tt"] },
+  { id: "st-11", principle: "Judge every piece on six EIC axes—coherence, character, magnetism, intellectual integrity, economy, and distinctiveness—anchored by one test: would a curious CMO bookmark this even if they have never met Jack?", kind: "synthesis", sources: ["s-drum-gem", "s-cta"] },
 ];
 
 export const SOURCE_GAPS: string[] = [

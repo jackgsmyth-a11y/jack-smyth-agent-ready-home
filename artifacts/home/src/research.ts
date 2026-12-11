@@ -28,6 +28,29 @@ const PROV_LABEL: Record<ProvenanceScope, string> = {
   "external-reported": "External reported source",
 };
 
+const HUMAN_HEADLINES: Record<string, string> = {
+  "ev-smoothing-vocab": "Most distinctive website words never appear in generic AI answers",
+  "ev-smoothing-rival-proximity": "Two-thirds of rival pairs sound closer to each other in AI than to their own sites",
+  "ev-smoothing-functional-sharpening": "Counterexample: functional software had 50% lower lexical overlap in AI",
+  "ev-smoothing-utilities-flat": "Null finding: regulated utilities were already near-identical before AI arrived",
+  "ev-selection-creator-share": "Independent creators hold almost all sampled Australian YouTube AI citations",
+  "ev-selection-direct-answer": "Answering the buyer’s question directly wins 82% of within-creator pairs",
+  "ev-selection-polish-null": "Null finding: production polish and unscripted authenticity sat at coin-flip odds",
+  "ev-selection-multiplatform": "Multi-platform legitimacy beats raw YouTube subscriber count",
+  "ev-selection-paid-observational": "Commercially backed creators appear more often in cited cohorts (observational only)",
+  "ev-selection-muse-retail": "Unbranded Australian grocery queries in Meta Muse route straight to supermarkets",
+  "ev-selection-muse-instability": "Retailer routing holds steady across repeat runs, while #1 brand picks fluctuate",
+  "ev-expansion-spoken-tradeoffs": "Spoken trade-offs separate cited videos by the same creator (pilot)",
+  "ev-expansion-visual-null": "Null finding: visual B-roll and overlays showed no citation separation at pilot size",
+  "ev-expansion-brxnd-video": "One multimodal model extracted charts and visual gags absent from video metadata",
+  "ev-translation-profound-named": "External reported US finding: named-brand mentions show far higher click-through (unverified here)",
+  "ev-legacy-b2a-conversion": "External reported US finding: AI-referred retail sessions converted higher (unverified here)",
+};
+
+function renderEvidenceHeadline(ev: EvidenceObject): string {
+  return HUMAN_HEADLINES[ev.id] || ev.metric;
+}
+
 export function researchMarkdown(base: string): string {
   const L: string[] = [
     `← [All pages](${base}/llms.txt) · [Homepage essay](${base}/) · [JSON knowledge base](${base}/knowledge.json)`,
@@ -80,7 +103,8 @@ export function researchMarkdown(base: string): string {
 
     for (const ev of evs) {
       L.push(
-        `#### [${ev.id}] ${ev.metric}: ${ev.value} (${ev.epistemic_status}${ev.is_null_or_counterevidence ? " · NULL / COUNTEREVIDENCE" : ""})`,
+        `#### ${renderEvidenceHeadline(ev)} [${ev.id}] (${ev.epistemic_status}${ev.is_null_or_counterevidence ? " · NULL / COUNTEREVIDENCE" : ""})`,
+        `- Exact measure: ${ev.metric}: ${ev.value}`,
         `- Statement: ${ev.statement}`,
         `- Sample & denominator: ${ev.denominator_and_sample}`,
         `- Collection context: ${ev.collection_context}`,
@@ -153,7 +177,8 @@ function renderEvidenceCard(ev: EvidenceObject): string {
       <span class="ev-prov">${esc(PROV_LABEL[ev.provenance])}</span>
       <code class="ev-id">${esc(ev.id)} · v${esc(ev.version)}</code>
     </div>
-    <h4>${esc(ev.metric)}: <strong>${esc(ev.value)}</strong></h4>
+    <h4>${esc(renderEvidenceHeadline(ev))}</h4>
+    <p class="ev-measure"><strong>${esc(ev.metric)}:</strong> ${esc(ev.value)}</p>
     <p>${esc(ev.statement)}</p>
     <dl class="ev-meta">
       <div><dt>Sample &amp; denominator</dt><dd>${esc(ev.denominator_and_sample)}</dd></div>
