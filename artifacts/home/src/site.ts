@@ -738,9 +738,9 @@ footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8
 <body>
 <a class="sk" href="#main">Skip to content</a>
 <header class="top"><nav aria-label="Primary"><b><a href="/"${!view ? ' aria-current="page"' : ""}>Jack Smyth</a></b>
-<div class="bet-nav"><a href="/#differentiation">The Essay</a><a href="/#research">Studies</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
+<div class="bet-nav"><a href="/#differentiation">The Essay</a><a href="/#studies">Studies</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
 <button type="button" class="cmd-trigger" id="cmd-open" aria-label="⌘K Open command palette">⌘K</button>
-<a class="nav-agent" href="/#mcp">Explore / MCP</a></nav></header>
+<a class="nav-agent" href="/#mcp">Bring a question</a></nav></header>
 <main id="main" tabindex="-1">
 <div class="xray-banner" aria-hidden="true"><span>[ AGENT X-RAY ]  ${esc(view?.agentSpec || "Single-reality surface · JSON-LD: Person + Dataset · 8 Read-Only MCP Tools · /design.md")}</span><a href="${esc(view?.agentHref || "/llms.txt")}">${esc(view?.agentLinkLabel || "Inspect /llms.txt ↗")}</a></div>
 ${view ? view.body : `
@@ -749,14 +749,14 @@ ${view ? view.body : `
     <h1>How machines see <em>brands</em>.</h1>
     <div class="hero-sub">
       <div>
-        <p class="lead">In 1972, John Berger’s <strong>Ways of Seeing</strong> showed how the frame around an image quietly changes what people value. Marketing still has <strong>one audience</strong>—people—but human desire is increasingly passing through a new medium: machines. They are neither another consumer nor a neutral mirror. They refract what a brand means—sometimes flattening it, sometimes sharpening or deepening it.</p>
-        <p class="hero-byline">I’m Jack Smyth, Country Lead: Australia at <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a>. Much of the empirical work here is enabled by Brandtech’s Share of Model platform, alongside small experiments I build to test what I don’t yet understand. The ambition is simple: help build brands that <strong>people want and machines understand</strong>.</p>
+        <p class="lead">In 1972, John Berger asked us to look again at the images around us—and at how the frame around an image quietly changes what we value. Today, when someone asks a machine to help them find something they want, what does it actually see in the brands we have built? What gets lost along the way—and what might become visible for the first time?</p>
+        <p class="hero-byline">By Jack Smyth, Country Lead: Australia at <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a>. Much of the evidence below is enabled by Brandtech’s Share of Model platform, alongside small experiments I build to test what I’m still trying to understand.</p>
       </div>
       <div class="hero-actions">
-        <a class="btn ghost" href="/#differentiation">Begin reading ↓</a>
+        <a class="btn ghost" href="/#differentiation">Read the essay ↓</a>
       </div>
     </div>
-    <p class="hero-provenance">I asked a model how it sees. Together we made four halftone plates—visual metaphors for four transformations of meaning, not literal diagrams of how a model works inside.</p>
+    <p class="hero-provenance">Before writing a word, I asked a model how it sees. Together we made four halftone plates—visual metaphors for four ways meaning shifts, not literal diagrams of what happens inside a model.</p>
   </div>
   <div class="hero-index" role="navigation" aria-label="Four transformations of meaning">
     <a href="/#differentiation"><span>I · THE STACK</span><strong>Compression</strong><small>What survives?</small></a>
@@ -774,10 +774,10 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p><span class="beat-turn">I wondered</span> whether brands rewriting their websites for AI would accidentally smooth themselves into grey sameness—or whether models were already compressing brand language on their own.</p>
-    <p><span class="beat-turn">I tested</span> 1,369 live responses across ChatGPT, Claude, Gemini, and Perplexity against 33 brand websites in 10 categories, masking every brand name so we measured positioning rather than brand strings.</p>
-    <p><span class="beat-turn">I found</span> both loss and sharpening. Across those 33 brands, <strong>72% of identified distinctive website vocabulary was absent in sampled responses</strong>, and in 66% of competitor pairs a model’s description sounded closer to a rival than to the brand’s own site. Yet functional software tools actually became <em>more</em> distinct: models ignored mission wallpaper and anchored each product to its real buying job.</p>
-    <p><span class="beat-turn">I wonder now</span> what kind of brand identity stays recognisable even when compressed into a single sentence—and how much of what we call “brand voice” only ever existed for ourselves.</p>
+    <p>A quiet worry has started doing the rounds in marketing teams: if everyone rewrites their website for AI, do we accidentally sand our categories into grey sameness? Before worrying about what marketers might do over the next five years, I wanted to know whether models were already compressing brand language today.</p>
+    <p>We paired 1,369 live responses from ChatGPT, Claude, Gemini, and Perplexity—collected via generic public category prompts in Share of Model—against 33 QA-verified brand websites across 10 categories (44 head-to-head rival pairs). Every brand name, sub-brand alias, and domain was masked before scoring, sentences co-mentioning rivals were excluded, and passages were length-matched across a 200× bootstrap so we measured positioning rather than brand strings.</p>
+    <p>What came back was not a simple story of loss. Across those 33 brands, <strong>72% of identified distinctive website vocabulary was absent in sampled responses</strong>, and in <strong>66%</strong> of competitor pairs a model’s description sat closer to a direct rival than to the brand’s own site. Yet functional software went the other way: Design Tools (Canva, Figma, Affinity) became <strong>50% more distinct</strong> in AI answers, and UK Baby Care sharpened by <strong>28%</strong>, because models walked straight past interchangeable mission wallpaper and anchored each product to its concrete buying job. Regulated utilities like UK Breakdown Cover, meanwhile, were already nearly indistinguishable on their own homepages before an AI arrived.</p>
+    <p class="essay-bridge">Compression edits out what only we believed about ourselves. The harder question comes next: once a category is compressed, what decides which two or three brands make the cut?</p>
   </div>
   <div class="js-scrubber spotlight" aria-label="Illustrative compression sketch">
     <div class="js-scrubber-grid">
@@ -819,13 +819,14 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p><span class="beat-turn">I wondered</span> what earns a place inside an AI’s short shortlist when a person asks for help and only two or three options make the cut.</p>
-    <p><span class="beat-turn">I tested</span> how Australian shopping journeys and YouTube citations behave across 2,409 cited videos, 403 social profiles, and 245 live Meta Muse runs.</p>
-    <p><span class="beat-turn">I found</span> that a brand mentioned often in broad answers can still be omitted from a short shortlist—averaging rank 7 may never surface when a buyer only sees two or three picks. Machines also rarely take a brand’s own word for it: independent creators held <strong>96.1%</strong> of sampled YouTube AI citations, and direct-answer craft won <strong>82%</strong> of matched within-creator video pairs. Commercially backed creators appeared <strong>2.9×–3.0×</strong> more often in cited cohorts—an <em>observational</em> signal of who brands already vet and fund, not proof that models read or reward ads. Meanwhile, <strong>94.6%</strong> of sampled unbranded Australian grocery journeys routed straight to supermarkets.</p>
-    <p><span class="beat-turn">I wonder now</span> how human memory—the reason a shopper names a brand in the prompt in the first place—and independent proof reinforce each other.</p>
+    <p>Summarising a category is one thing; narrowing it for a person who just wants an answer is another. A brand can show up often in broad responses and still be omitted from a short shortlist—averaging rank 7 may never surface when a buyer only sees two or three options.</p>
+    <p>To see what earns a place inside that narrow aperture, we looked at Australia’s real discovery layer: 2,409 Australian AI-cited YouTube videos across 38 anonymised brands, 403 live-verified Instagram and TikTok profiles, 113 paired videos scored multimodally by Gemini Decision, plus a 767-video audit and 245 live Australian shopping journeys inside Meta Muse.</p>
+    <p>One pattern stood out immediately: machines rarely take a brand’s own word for it. Independent creators held <strong>96.1%</strong> of sampled YouTube AI citations in our 767-video audit (official brand channels held <strong>1.9%</strong>). Holding the creator constant across matched video pairs, direct-answer structure won <strong>82%</strong> of the time, while production polish (<strong>50%</strong>) and perceived unscripted authenticity stayed flat. Raw YouTube subscriber count showed no positive lift (<strong>0.84×</strong> odds), whereas multi-platform legitimacy did (<strong>2.3×</strong>). Commercially backed creators also appeared <strong>2.9×–3.0×</strong> more often in cited cohorts—an <em>observational</em> signal of who brands already vet and fund, not evidence that models read or reward ads. Meanwhile, <strong>94.6%</strong> of sampled unbranded Australian grocery journeys in Meta Muse routed straight to supermarkets, staying steady on retailer across repeat runs (<strong>79%</strong> overlap) while behaving like near-chance roulette on the #1 brand.</p>
+    <p class="essay-bridge">So far, machine mediation looks mostly like a filter—compressing language and narrowing shortlists. It is tempting to stop there and treat the medium as pure loss. What changed my mind was seeing what happens when a model stops reading text and starts watching video.</p>
   </div>
   <div class="chapter-spread is-reversed">
-    <div class="toc-research">
+    <div class="toc-research studies-anchor" id="studies">
+      <div class="studies-subhead">Underlying empirical studies · Dec 2026</div>
       <article class="toc-row">
         <span class="toc-stat">82%</span>
         <div>
@@ -868,10 +869,9 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p><span class="beat-turn">I wondered</span> whether machine mediation is only about compression and loss—or whether multimodal models can notice and connect layers of meaning beyond what a text crawler, or even a hurried human, consciously registers.</p>
-    <p><span class="beat-turn">I tested</span> this by feeding full video—my 11-minute BRXND LA talk, 113 paired Australian creator videos, and a 16-pair spoken-audio versus keyframe pilot—into multimodal models.</p>
-    <p><span class="beat-turn">I found</span> that different multimodal models interpret video differently, and none of the ones I tested stopped at metadata. Gemini pulled on-screen charts and visual comedy straight out of frames absent from the 11-word YouTube description; in our long-form creator pilot, spoken trade-offs (“compared to”, “worth it”, “pros and cons”) ran <strong>2.3×</strong> higher in cited videos than uncited uploads by the same creator.</p>
-    <p><span class="beat-turn">I wonder now</span> whether a coherent brand identity—recognisable across a frame, a voice, a spec, and a story, with each expression adding something usable—actually becomes <em>richer</em> when machines can connect those fragments.</p>
+    <p>When I passed an 11-minute recording of my BRXND LA talk into Gemini, the YouTube description was eleven words long. None of the evidence lived in the metadata. Yet directly from the frames, Gemini read an on-screen stacked bar chart showing American Airlines’ divergence between Meta Llama 3.1 and Gemini 1.5—and at 10:45 it caught a Bud Light Super Bowl visual gag, recognising guests being shooed out of a house party with leaf blowers and critiquing the comedic timing.</p>
+    <p>That does not prove machines experience humour the way a person does, nor that every multimodal model interprets video identically; different models attend to different cues. And when we separated spoken audio from visual keyframes in a 16-pair long-form Travel and Auto pilot (using Whisper transcripts and Qwen2.5-VL keyframes), spoken comparison language (“compared to”, “worth it”, “pros and cons”) ran <strong>2.3×</strong> higher in cited videos by the same creator, while visual B-roll and on-screen overlays showed no separation at pilot sample size.</p>
+    <p>Even with those limits, the creative implication is hard to ignore. Marketing still has one audience—people—whose curiosity is now increasingly refracted through a medium capable of linking a spoken caveat, a passing visual detail, a chart, and a product cue that a hurried viewer might never consciously tie together. It leaves an open question I haven’t been able to shake: if a brand’s identity stays recognisable across scales and fragments—a ten-second clip, a creator’s aside, a product page—could machine mediation deepen brand meaning rather than only flatten it?</p>
   </div>
   <figure class="js-plate plate-strip" data-motion-plate>
     <div class="js-plate-frame">
@@ -943,10 +943,9 @@ ${view ? view.body : `
     </div>
   </div>
   <div class="essay-rhythm">
-    <p><span class="beat-turn">I wondered</span> what happens at the last step—when a person’s preference passes through an assistant or agent and becomes a shortlist, a recommendation, or a decision on their behalf.</p>
-    <p><span class="beat-turn">I tested</span> two small working prototypes to make that translation tangible: <strong>Facts with Flair</strong> (reframing real product copy around a clearer human buying decision without inventing a single fact) and <strong>Leaderbored</strong> (an experiment in pulling a brand clear of category clichés, with a human explicitly approving any spend).</p>
-    <p><span class="beat-turn">I found</span> that machines do not replace human taste—they amplify whatever clarity or cliché already sits in the category. When a brand blends into the fan of familiar category habits, an assistant has little reason to pull it clear for the person it serves.</p>
-    <p><span class="beat-turn">I wonder now</span> how we design brands—and agent interfaces—so human curiosity, judgement, and taste remain firmly in charge.</p>
+    <p>Everything above still begins with a person wanting something. Think of the difference between asking an assistant <em>“find me a good moisturiser for dry skin”</em> and asking <em>“find me that unfragranced chemist moisturiser my sister swears by”</em>—or naming a brand you already trust. In the first prompt, the machine has to guess from a crowded fan of interchangeable claims; in the second, human memory and desire shape the answer before the model even starts.</p>
+    <p>That is why a machine is neither another consumer nor a neutral mirror. It is a medium through which human desire is translated into a shortlist, a recommendation, or eventually an action on our behalf. To make that moment tangible, I built two small working prototypes: <strong>Facts with Flair</strong> (reframing real product copy around a clearer human buying decision without inventing a single fact) and <strong>Leaderbored</strong> (an experiment in pulling a brand clear of category clichés, with a human explicitly approving any spend).</p>
+    <p>Neither replaces human taste. Both point toward the same practical ambition: building brands that <strong>people want and machines understand</strong>—while keeping human curiosity and judgement firmly in charge.</p>
   </div>
   <div class="chapter-spread">
     <figure class="js-plate">
@@ -957,7 +956,7 @@ ${view ? view.body : `
     </figure>
     <aside class="spotlight spotlight-lb">
       <h3>Where sameness meets action.</h3>
-      <p>Two small experiments live behind this essay. Neither promises a magic ranking trick; both test what happens when you trade category clichés for concrete human distinction.</p>
+      <p>Two small experiments live behind this essay. Neither promises a ranking shortcut; both test what happens when you trade category clichés for concrete human distinction.</p>
       <div class="fan-contrast">
         <div class="fan-contrast-col">
           <span>Category habit</span>
@@ -978,8 +977,8 @@ ${view ? view.body : `
 </section>
 
 <section id="mcp" data-agent-spec="TRANSPORT: Streamable HTTP · AUTH: none (read-only) · TOOLS: 8 (including see_your_brand) · PROTOCOLS: MCP, A2A 1.0, Poppy 1.0, OpenAPI, WebMCP">
-<h2>Bring your own brand, question, or hypothesis.</h2>
-<p class="rules">This essay is a working notebook, not a finished doctrine. You can test these four lenses against any brand inside your own AI via this site’s read-only MCP endpoint (<code>${esc(base)}/mcp</code>), or search every note and study directly below.</p>
+<h2>Bring a brand, a question, or a counterexample.</h2>
+<p class="rules">This essay is an open notebook, not a finished doctrine. If you’re curious how these four lenses hold up on a brand you care about, you can test them inside your own AI via this site’s read-only MCP endpoint (<code>${esc(base)}/mcp</code>)—or search every study and working note directly below.</p>
 
 <div class="mcp-console">
   <div class="mcp-console-top">
@@ -1107,8 +1106,8 @@ ${view ? view.body : `
 <section id="work-with-me" class="work-cta">
   <div class="surface">
     <div>
-      <h2>Still curious? Bring a question.</h2>
-      <p>I lead Australia for <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a> and spend much of my week working with marketing leaders on how their brands are understood by people and machines alike. If you have a question, a counterexample, or a brand you’d like to test, I’d genuinely love to hear from you.</p>
+      <h2>Pull up a chair.</h2>
+      <p>The best parts of this work have come from marketers, researchers, and builders pushing back with a sharper question or a brand that breaks the pattern. I lead Australia for <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a>—if you have a hypothesis, a counterexample, or a brand you’d like to test together, I’d love to hear from you.</p>
     </div>
     <div class="actions">
       <a class="btn" href="https://linkedin.com/in/jtsmyth" rel="noopener">Write to me on LinkedIn →</a>
@@ -1119,7 +1118,7 @@ ${view ? view.body : `
 `}
 </main>
 <footer>
-${view ? `<h3>How machines see brands.</h3><p><a href="/#differentiation">I · Compression</a> · <a href="/#research">II · Selection</a> · <a href="/#multimodality">III · Expansion</a> · <a href="/#anticipation">IV · Translation</a> · <a href="/experiments/field-lab">Field Lab</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">Explore / MCP</a> · <a href="/design.md">Design Canon</a></p><p>Working research and experiments from Jack Smyth, enabled by Brandtech’s Share of Model platform. Examples are dated snapshots; review generated copy before publishing.</p>` : `
+${view ? `<h3>How machines see brands.</h3><p><a href="/#differentiation">I · Compression</a> · <a href="/#research">II · Selection</a> · <a href="/#multimodality">III · Expansion</a> · <a href="/#anticipation">IV · Translation</a> · <a href="/#studies">Studies</a> · <a href="/experiments/field-lab">Field Lab</a></p><p><a href="/#sources">Sources &amp; limitations</a> · <a href="/#mcp">Bring a question</a> · <a href="/design.md">Design Canon</a></p><p>Working research and experiments from Jack Smyth, enabled by Brandtech’s Share of Model platform. Examples are dated snapshots; review generated copy before publishing.</p>` : `
 <details id="sources"><summary>Sources, evidence and limitations</summary><h3>Sources</h3>
 <ul>${SOURCES.filter((s) => s.id !== "s-owner").map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a> — ${esc(s.publisher)}${s.date ? `, ${esc(s.date)}` : ""}</li>`).join("")}</ul>
 <h3>Known gaps</h3><ul>${SOURCE_GAPS.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
@@ -1142,7 +1141,7 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',a
 function setLens(mode,persist=true){if(mode==='agent'){document.documentElement.setAttribute('data-lens','agent');document.body.setAttribute('data-lens','agent')}else{document.documentElement.removeAttribute('data-lens');document.body.removeAttribute('data-lens')}if(persist){try{if(mode==='agent')localStorage.setItem('js-lens','agent');else localStorage.removeItem('js-lens')}catch{}}}
 window.__setLens=setLens;
 try{if(localStorage.getItem('js-lens')==='agent')setLens('agent',false)}catch{}
-const secs=[...document.querySelectorAll('#differentiation,#research,#multimodality,#anticipation,#mcp')],links=[...document.querySelectorAll('header nav a')];
+const secs=[...document.querySelectorAll('#differentiation,#studies,#multimodality,#anticipation,#mcp')],links=[...document.querySelectorAll('header nav a')];
 if ('IntersectionObserver' in window) { const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const target=(e.target.id==='differentiation'||e.target.id==='multimodality'||e.target.id==='anticipation')?'/#differentiation':'/#'+e.target.id;links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')===target))}}),{rootMargin:'-40% 0px -55% 0px'}); secs.forEach(s=>observer.observe(s)); }
 const topHdr=document.querySelector('header.top');
 if(topHdr){const onScroll=()=>{if(window.scrollY>8)topHdr.setAttribute('data-scrolled','true');else topHdr.removeAttribute('data-scrolled')};onScroll();window.addEventListener('scroll',onScroll,{passive:true})}

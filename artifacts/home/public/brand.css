@@ -1170,16 +1170,16 @@ body[data-lens="agent"] .js-ruler-notch[aria-pressed="true"] {
 }
 
 .essay-rhythm {
-  margin: 20px 0 28px;
+  margin: 20px 0 30px;
   max-width: 64ch;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 15px;
 }
 
 .essay-rhythm p {
   margin: 0;
-  font: 400 1.02rem/1.66 var(--sans);
+  font: 400 1.035rem/1.68 var(--sans);
   color: var(--body-ink);
 }
 
@@ -1188,15 +1188,21 @@ body[data-lens="agent"] .js-ruler-notch[aria-pressed="true"] {
   font-weight: 600;
 }
 
-.essay-rhythm .beat-turn {
-  font-style: italic;
-  color: var(--vermilion);
-  font-weight: 600;
-  margin-right: 4px;
+.essay-rhythm .essay-bridge {
+  color: var(--fg);
+  font-weight: 500;
 }
 
-body[data-lens="agent"] .essay-rhythm .beat-turn {
-  color: var(--cobalt);
+.studies-anchor {
+  scroll-margin-top: 92px;
+}
+
+.studies-subhead {
+  margin: 0 0 12px;
+  font: 600 0.8125rem var(--mono);
+  color: var(--mut);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .illustrative-note {
