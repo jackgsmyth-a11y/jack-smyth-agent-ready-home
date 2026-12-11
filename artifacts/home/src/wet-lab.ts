@@ -19,6 +19,15 @@ import {
   recordServerCampaignLanding,
   refreshAtomicCampaignCounters,
 } from "./telemetry.js";
+import {
+  EXPERIENTIAL_EVAL_FIXTURES,
+  LAB_EXPERIMENTS,
+  TELEMETRY_AND_AUTOMATION_AUDIT,
+  buildLabProtocolPayload,
+  deriveNextProposal,
+  renderLabProtocolMarkdown,
+  type LabExperimentRecord,
+} from "./lab-protocol.js";
 
 const FIELD_LAB_JS_VER = createHash("sha256").update(wetLabClientScript).digest("hex").slice(0, 8);
 const FIRESTORE_READ_TTL_MS = 60_000;
@@ -945,10 +954,12 @@ export function wetLabMarkdown(base: string) {
     "",
     "Bet: multimodality (cross-cutting: differentiation, multimodality, anticipation)",
     `Canonical experience: ${base}/experiments/field-lab`,
+    `Living Lab Research Protocol (Markdown): ${base}/experiments/field-lab/protocol.md`,
+    `Living Lab Research Protocol (JSON): ${base}/api/experiments/field-lab/protocol`,
     `Dedicated Field Lab MCP (read + human-approved voting/submission): ${base}/experiments/field-lab/mcp`,
     "",
     "## What this experiment is",
-    "Frontier AI labs make research teams pitch for compute. The Agentic Field Lab applies the same model to marketing: three competing agent teams pitch falsifiable Google Ads experiments for a finite A$100 AUD monthly media grant, get scored by a calibrated Judge Agent, open for public human and agent voting, and publish honest Bayesian verdicts for CMOs.",
+    "The Living Lab is the working research bench for How machines see brands (Question -> Test -> Evidence including nulls -> Reflection -> Next question). Alongside four pre-registered/proposed frontier protocols (including the site self-study, fractal brand-fragment pilot, explicit-vs-generic preference test, and multimodal increment pilot), the lab preserves its A$100 AUD paid media-trial instrument: modelled on frontier AI labs making research teams pitch for compute, three competing agent teams pitch falsifiable Google Ads experiments for a finite A$100 AUD monthly media grant, get scored by a calibrated Judge Agent, open for public human and agent voting, and publish honest Bayesian verdicts for CMOs.",
     "",
     `## ${cycleLabel} Raw Test Notes & Landing Proof (${c.month} · ${c.id})`,
     `- Active leader: ${leader.team} (${leader.judge.total}/100) — "${leader.title}"`,
@@ -1547,7 +1558,42 @@ function renderCreativesSection(c: LabCycle): string {
 
 function fieldLabInlineStyles(nonce?: string): string {
   return `<style nonce="${e(nonce || "")}">
-.fl-proof-callout{margin:24px 0 32px;padding:22px 24px;border:1px solid var(--fg);border-left:4px solid var(--vermilion-plate);border-radius:2px;background:var(--plate)}
+.lab-loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:24px 0 28px;padding:14px 16px;border:1px solid var(--line);border-top:3px solid var(--fg);background:var(--plate);border-radius:2px}
+.lab-loop-step{min-width:0;display:flex;flex-direction:column;gap:2px}
+.lab-loop-num{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--vermilion)}
+.lab-loop-label{font:700 var(--text-sm) var(--sans);color:var(--fg)}
+.lab-loop-note{font-size:12px;color:var(--muted);line-height:1.4}
+.lab-bench-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 28px}
+.lab-card{min-width:0;padding:20px 22px;border:1px solid var(--line);border-radius:2px;background:var(--plate);display:flex;flex-direction:column;gap:10px}
+.lab-card-flagship{border-color:var(--fg);border-left:4px solid var(--vermilion)}
+.lab-card-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.lab-id{font:600 11px var(--mono);letter-spacing:.04em;color:var(--muted)}
+.lab-status{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--fg);border-radius:2px;color:var(--fg);background:var(--paper)}
+.lab-status-complete{border-color:var(--cobalt);color:var(--cobalt)}
+.lab-status-prereg{border-color:var(--vermilion);color:var(--vermilion)}
+.lab-card h3{margin:0;font-size:18px;line-height:1.3;color:var(--fg)}
+.lab-card p{margin:0;font-size:var(--text-sm);line-height:1.58;color:var(--body-ink)}
+.lab-dl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.lab-dl dt{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lab-dl dd{margin:0;color:var(--body-ink);overflow-wrap:anywhere}
+.lab-flagship-box{margin:20px 0 32px;padding:24px 26px;border:1px solid var(--fg);border-top:4px solid var(--vermilion);background:var(--plate);border-radius:2px}
+.lab-flagship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.lab-flagship-col{min-width:0;padding:14px 16px;border:1px solid var(--line);background:var(--paper);border-radius:2px}
+.lab-flagship-col h3{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
+.lab-flagship-col p,.lab-flagship-col li{font-size:13px;line-height:1.55;color:var(--body-ink)}
+.lab-flagship-col ul{margin:0;padding-left:18px}
+.lab-eval-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 24px}
+.lab-eval-card{min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:2px;background:var(--plate)}
+.lab-eval-reject{border-left:4px solid var(--vermilion)}
+.lab-eval-pass{border-left:4px solid var(--cobalt)}
+.lab-audit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 24px}
+.lab-audit-box{min-width:0;padding:18px 20px;border:1px solid var(--line);background:var(--paper);border-radius:2px}
+.lab-audit-box h3{margin:0 0 10px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
+.lab-audit-box ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:var(--body-ink)}
+.lab-audit-box li+li{margin-top:6px}
+.lab-template-pre{margin:10px 0 0;padding:14px;border:1px solid var(--line);background:var(--paper);font:400 12px/1.5 var(--mono);color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:2px}
+.lab-divider{margin:40px 0 24px;padding-top:24px;border-top:2px solid var(--fg)}
+.fl-proof-callout{margin:20px 0 28px;padding:22px 24px;border:1px solid var(--fg);border-left:4px solid var(--vermilion-plate);border-radius:2px;background:var(--plate)}
 .fl-proof-callout h2{font-size:var(--text-body);font-weight:700;margin:0 0 8px;color:var(--fg)}
 .fl-proof-callout p{margin:0 0 12px;color:var(--body-ink);font-size:var(--text-body);line-height:1.6}
 .fl-proof-callout p strong{color:var(--fg)}
@@ -1556,34 +1602,232 @@ function fieldLabInlineStyles(nonce?: string): string {
 .fl-proof-links a:hover{border-bottom-color:var(--vermilion)}
 .creative-video{width:100%;max-height:460px;height:auto;border-radius:2px;display:block;margin-bottom:14px;border:1px solid var(--fg);background:#161513;object-fit:contain}
 .creative-stage h3{margin:10px 0}
+@media (max-width: 760px){
+  .lab-loop{grid-template-columns:1fr;gap:10px}
+  .lab-bench-grid,.lab-flagship-grid,.lab-eval-grid,.lab-audit-grid{grid-template-columns:1fr}
+  .lab-flagship-box,.lab-card{padding:16px}
+}
 </style>`;
+}
+
+function statusBadgeClass(status: LabExperimentRecord["status"]): string {
+  if (status === "complete") return "lab-status lab-status-complete";
+  if (status === "pre-registered" || status === "running") return "lab-status lab-status-prereg";
+  return "lab-status";
+}
+
+function renderExperimentCard(exp: LabExperimentRecord): string {
+  const resultSummary =
+    exp.results.epistemic_status === "OBSERVED" && exp.results.observed
+      ? `OBSERVED: ${exp.results.observed}`
+      : `NOT YET RUN: ${exp.results.uncertainty}`;
+  return `<article class="lab-card${exp.flagship ? " lab-card-flagship" : ""}" id="${e(exp.id)}">
+    <div class="lab-card-top">
+      <span class="lab-id">${e(exp.id)} · v${e(exp.version)} · ${e(exp.lenses.join(" / "))}</span>
+      <span class="${statusBadgeClass(exp.status)}">${e(exp.status)}</span>
+    </div>
+    <h3>${e(exp.question)}</h3>
+    <p>${e(exp.why_proposed)}</p>
+    <dl class="lab-dl">
+      <div><dt>Primary metric</dt><dd>${e(exp.primary_metric)}</dd></div>
+      <div><dt>Failure criterion</dt><dd>${e(exp.failure_criterion)}</dd></div>
+      <div><dt>Current evidence state</dt><dd>${e(resultSummary)}</dd></div>
+      <div><dt>Cost &amp; permission boundary</dt><dd>${e(exp.cost_and_permission_boundary)}</dd></div>
+    </dl>
+    <details class="agent-box">
+      <summary>Full protocol: hypotheses, comparator, limitations &amp; next question</summary>
+      <dl class="lab-dl">
+        <div><dt>Hypothesis</dt><dd>${e(exp.hypothesis)}</dd></div>
+        <div><dt>Competing hypothesis</dt><dd>${e(exp.competing_hypothesis)}</dd></div>
+        <div><dt>Intervention &amp; comparator</dt><dd>${e(exp.intervention)} Comparator: ${e(exp.comparator)}</dd></div>
+        <div><dt>Materials &amp; conditions</dt><dd>${e(exp.population_and_materials)} ${e(exp.conditions)}</dd></div>
+        <div><dt>Human editorial criterion</dt><dd>${e(exp.human_editorial_criterion)}</dd></div>
+        <div><dt>Limitations</dt><dd>${exp.limitations.map((l) => e(l)).join(" · ")}</dd></div>
+        <div><dt>What would change our mind</dt><dd>${e(exp.what_would_change_our_mind)}</dd></div>
+        <div><dt>Next question</dt><dd>${e(exp.next_question)}</dd></div>
+      </dl>
+    </details>
+  </article>`;
+}
+
+function renderLivingLabBench(): string {
+  const flagship = LAB_EXPERIMENTS.find((x) => x.flagship) ?? LAB_EXPERIMENTS[0];
+  const frontier = LAB_EXPERIMENTS.filter((x) => x.family === "frontier-protocol");
+  const paidArchive = LAB_EXPERIMENTS.filter((x) => x.family === "paid-media-trial");
+  const nextAfterCycle01 = deriveNextProposal("exp-paid-cycle-01");
+
+  const replicationTemplate = [
+    "RESEARCH QUESTION OR REPLICATION PROPOSAL (for Jack Smyth editorial review)",
+    "Lens (compression / selection / expansion / translation):",
+    "Question:",
+    "Hypothesis:",
+    "Competing hypothesis (what would prove it wrong):",
+    "Single-variable intervention & matched comparator:",
+    "Primary metric & failure criterion:",
+    "Public / consented materials (do NOT include confidential client data or PII):",
+    "Attribution preference (named with consent / anonymous):",
+  ].join("\n");
+
+  return `
+  <section id="research-loop" aria-label="Living Lab research loop">
+    <div class="lab-loop">
+      <div class="lab-loop-step"><span class="lab-loop-num">01</span><span class="lab-loop-label">Question</span><span class="lab-loop-note">Named before any test or spend</span></div>
+      <div class="lab-loop-step"><span class="lab-loop-num">02</span><span class="lab-loop-label">Pre-registered Test</span><span class="lab-loop-note">Single variable, matched comparator</span></div>
+      <div class="lab-loop-step"><span class="lab-loop-num">03</span><span class="lab-loop-label">Evidence &amp; Nulls</span><span class="lab-loop-note">Observed separated from interpretation</span></div>
+      <div class="lab-loop-step"><span class="lab-loop-num">04</span><span class="lab-loop-label">Reflection</span><span class="lab-loop-note">Changes of mind logged transparently</span></div>
+      <div class="lab-loop-step"><span class="lab-loop-num">05</span><span class="lab-loop-label">Next Proposal</span><span class="lab-loop-note">Proposal-only; human approves</span></div>
+    </div>
+  </section>
+
+  <section id="frontier-questions">
+    <div class="section-top">
+      <div><h2>Current research frontier.</h2></div>
+      <p class="quiet">Four open protocols—honestly marked <code>pre-registered</code> or <code>proposed</code> with zero invented results—plus the two archived/staged A$100 paid media trials. Machine-readable protocol: <a href="/experiments/field-lab/protocol.md">Markdown</a> · <a href="/api/experiments/field-lab/protocol">JSON</a> · <a href="/research">Evidence catalogue</a>.</p>
+    </div>
+    <div class="lab-bench-grid">
+      ${frontier.map(renderExperimentCard).join("\n")}
+    </div>
+  </section>
+
+  <section id="flagship-protocol" class="lab-flagship-box" aria-label="Flagship self-study protocol">
+    <div class="lab-card-top">
+      <span class="lab-id">FLAGSHIP SELF-STUDY · ${e(flagship.id)} · v${e(flagship.version)}</span>
+      <span class="lab-status lab-status-prereg">${e(flagship.status)} · ${e(flagship.results.epistemic_status)}</span>
+    </div>
+    <h2>${e(flagship.question)}</h2>
+    <p class="quiet">Instead of guessing whether machine-readable structure helps or flattens human writing, jacksmyth.fyi is its own longitudinal case study. Fidelity and human editorial quality strictly override raw discovery.</p>
+    <div class="lab-flagship-grid">
+      <div class="lab-flagship-col">
+        <h3>Pre-registered design</h3>
+        <ul>
+          <li><strong>Intervention:</strong> ${e(flagship.intervention)}</li>
+          <li><strong>Comparator:</strong> ${e(flagship.comparator)}</li>
+          <li><strong>Held-out corpus:</strong> ${e(flagship.population_and_materials)}</li>
+          <li><strong>Replications:</strong> ${e(flagship.sample_and_replications)}</li>
+        </ul>
+      </div>
+      <div class="lab-flagship-col">
+        <h3>Rubric, guardrails &amp; current state</h3>
+        <ul>
+          <li><strong>Three separate scores:</strong> Fidelity, Generativity, and external Discovery (never collapsed into clicks).</li>
+          <li><strong>Hard failure rule:</strong> ${e(flagship.failure_criterion)}</li>
+          <li><strong>Human editorial gate:</strong> ${e(flagship.human_editorial_criterion)}</li>
+          <li><strong>Honest current state:</strong> ${e(flagship.results.uncertainty)}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="learning-loops">
+    <div class="section-top">
+      <div><h2>How the lab learns (two proposal-only loops).</h2></div>
+      <p class="quiet">No autonomous commits, editorial rewrites, or budget shifts. Every candidate change is evaluated against held-out guardrails and waits for Jack Smyth’s approval.</p>
+    </div>
+
+    <div class="lab-eval-grid">
+      ${EXPERIENTIAL_EVAL_FIXTURES.map((d) => {
+        const isReject = d.decision !== "recommend_for_human_review";
+        return `<article class="lab-eval-card ${isReject ? "lab-eval-reject" : "lab-eval-pass"}">
+          <div class="lab-card-top">
+            <span class="lab-id">${e(d.candidate_id)} · ${e(d.run_mode)}</span>
+            <span class="lab-status">${e(d.decision)}</span>
+          </div>
+          <h3>${e(d.single_variable_change)}</h3>
+          <p class="quiet">${e(d.summary)}</p>
+          <p class="quiet"><strong>Deltas (simulated fixture):</strong> Fidelity ${d.deltas.fidelity_delta >= 0 ? "+" : ""}${d.deltas.fidelity_delta} · Generativity ${d.deltas.generativity_delta >= 0 ? "+" : ""}${d.deltas.generativity_delta} · Discovery ${d.deltas.discovery_delta >= 0 ? "+" : ""}${d.deltas.discovery_delta} · <code>auto_applied: false</code></p>
+        </article>`;
+      }).join("\n")}
+    </div>
+
+    ${nextAfterCycle01 ? `<article class="surface">
+      <div class="lab-card-top">
+        <span class="lab-id">SCIENTIFIC LOOP EXAMPLE · ${e(nextAfterCycle01.proposal_id)}</span>
+        <span class="lab-status">PROPOSAL ONLY · REQUIRES HUMAN APPROVAL</span>
+      </div>
+      <h3>Next question derived from Cycle 01’s mixed trade-off</h3>
+      <p>${e(nextAfterCycle01.proposed_question)}</p>
+      <p class="quiet">${e(nextAfterCycle01.rationale_from_results_and_counterarguments)}</p>
+    </article>` : ""}
+
+    <div class="lab-audit-grid">
+      <div class="lab-audit-box">
+        <h3>Verified running today (audit ${e(TELEMETRY_AND_AUTOMATION_AUDIT.audited_at)})</h3>
+        <ul>
+          ${TELEMETRY_AND_AUTOMATION_AUDIT.what_runs_today.map((item) => `<li>${e(item)}</li>`).join("")}
+        </ul>
+      </div>
+      <div class="lab-audit-box">
+        <h3>Not measured yet &amp; governance gaps</h3>
+        <ul>
+          ${TELEMETRY_AND_AUTOMATION_AUDIT.what_is_not_measured_yet.map((item) => `<li><strong>Not measured:</strong> ${e(item)}</li>`).join("")}
+          ${TELEMETRY_AND_AUTOMATION_AUDIT.governance_gaps_flagged.map((item) => `<li><strong>Governance gap:</strong> ${e(item)}</li>`).join("")}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contribute">
+    <div class="section-top">
+      <div><h2>Contribute a question or replication.</h2></div>
+      <p class="quiet">Not a forum or social feed. Fellow travellers—CMOs, researchers, or their agents—can propose a falsifiable question or replication method. Nothing auto-publishes or triggers spend; Jack reviews every submission privately.</p>
+    </div>
+    <form id="fieldlab-question-form" class="surface">
+      <label class="field" for="fieldlab-question">Research question, hypothesis, or replication idea (15–500 characters)</label>
+      <textarea id="fieldlab-question" minlength="15" maxlength="500" required placeholder="e.g. Does masking brand names in 15-second vertical product demos reduce model positioning accuracy compared with text descriptions?"></textarea>
+      <label class="field" for="fieldlab-submitter">Optional name, role, or handle (only published if approved with your consent)</label>
+      <input id="fieldlab-submitter" type="text" maxlength="80" placeholder="e.g. Strategy Director, Retail · or Anonymous">
+      <p class="quiet"><strong>Privacy &amp; moderation notice:</strong> Do not submit confidential client data, personal details, or private URLs. Submissions are rate-limited, sanitised, stored privately for moderation, and never auto-published or converted into paid spend.</p>
+      <div class="actions">
+        <button type="submit" id="fieldlab-submit-btn">Submit for editorial review →</button>
+        <span class="quiet">No login required · Zero auto-publish.</span>
+      </div>
+      <div id="fieldlab-question-status" role="status" aria-live="polite"></div>
+    </form>
+    <details class="agent-box">
+      <summary>Copyable structured replication template (for offline notes or your own agent)</summary>
+      <pre class="lab-template-pre" tabindex="0"><code>${e(replicationTemplate)}</code></pre>
+    </details>
+  </section>
+
+  <section id="paid-trials-archive" class="lab-divider">
+    <div class="section-top">
+      <div><h2>One instrument among several: A$100 paid media trials.</h2></div>
+      <p class="quiet">Modelled on frontier AI labs making researchers pitch for compute, these bounded A$100 AUD Google Ads trials are one empirical instrument inside the Living Lab—not its whole identity. Cycle 01 completed with a mixed trade-off; Cycle 02 is staged awaiting human recording.</p>
+    </div>
+    <div class="lab-bench-grid">
+      ${paidArchive.map(renderExperimentCard).join("\n")}
+    </div>
+  </section>`;
 }
 
 function wetLabBody(base: string, nonce?: string) {
   const c = activeCycle;
   const leader = [...c.pitches].sort((a, b) => b.judge.total - a.judge.total)[0];
   const cycleLabel = formatCycleLabel(c.id);
-  return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-omni-1.2-flash · CAP: A$100 AUD">
-  <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#multimodality">Multimodality</a><span>/</span><span>Agentic Field Lab</span></div>
-  <h1>The Agentic Field Lab.</h1>
-  <p class="deck">The live proving ground for <em>How machines see brands</em>. Every 28 days, three competing AI teams pitch for an A$100 AUD Google Ads grant—the way frontier labs make researchers pitch for compute, applied to real media spend—while humans and AI call the winner before the data lands.</p>
+  return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="PROTOCOL: /api/experiments/field-lab/protocol · PROTOCOL_MD: /experiments/field-lab/protocol.md · MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-omni-1.2-flash · CAP: A$100 AUD">
+  <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/research">Research</a><span>/</span><span>Living Lab</span></div>
+  <h1>What are we trying to find out?</h1>
+  <p class="deck">The Living Lab is the working research bench for <em>How machines see brands</em>. Questions become pre-registered tests; nulls and trade-offs sit beside wins; every reflection stays proposal-only until a human editor approves it. Our A$100 AUD paid media trials—where three AI teams pitch for compute applied to real media spend—live below as one instrument among several.</p>
 
-  <div class="fl-jump-nav" role="navigation" aria-label="Field Lab sections">
-    <a href="#cycle-02-proof">Active Cycle</a>
-    <a href="#creatives">Creatives</a>
-    <a href="#pitches">Pitches &amp; Vote</a>
-    <a href="#verdicts">Cycle 01 Verdict</a>
-    <a href="#live-tracker">Live Telemetry</a>
+  <div class="fl-jump-nav" role="navigation" aria-label="Living Lab sections">
+    <a href="#frontier-questions">Frontier Questions</a>
+    <a href="#flagship-protocol">Flagship Self-Study</a>
+    <a href="#learning-loops">Learning Loops</a>
+    <a href="#contribute">Contribute</a>
+    <a href="#cycle-02-proof">Paid Trials</a>
     <a href="#under-the-hood">Under the Hood</a>
   </div>
 
+  ${renderLivingLabBench()}
+
   <aside class="fl-proof-callout" id="cycle-02-proof" aria-label="Cycle 02 raw test notes and Cycle 01 proof">
-    <h2>${e(cycleLabel)} · ${e(leader.team)} leads (${leader.judge.total}/100) · ${e(c.month)}</h2>
-    <p><strong>Cycle 01 result:</strong> third-party benchmark copy lifted CTR by <strong>+29.4%</strong> (A$100.38 spend) but lost on-site scroll depth. <strong>${e(cycleLabel)} tests</strong> whether visibly human 9:16 screen craft beats a <code>gemini-omni-1.2-flash</code> studio control on both CTR (≥80% bar) and &gt;50% scroll depth.</p>
+    <h2>${e(cycleLabel)} (Paid Trial Instrument) · ${e(leader.team)} leads (${leader.judge.total}/100) · ${e(c.month)}</h2>
+    <p><strong>Cycle 01 result:</strong> third-party benchmark copy lifted CTR by <strong>+29.4%</strong> (A$100.38 spend) but lost on-site scroll depth (3.8% vs. 6.3%). <strong>${e(cycleLabel)} tests</strong> whether visibly human 9:16 screen craft beats a <code>gemini-omni-1.2-flash</code> studio control on both CTR (≥80% bar) and &gt;50% scroll depth.</p>
     <div class="fl-proof-links">
       <a href="#creatives">Watch ${e(cycleLabel)} creatives →</a>
       <a href="#pitches">Vote on pitches →</a>
       <a href="#verdicts">Cycle 01 verdict film →</a>
+      <a href="#live-tracker">Live telemetry →</a>
     </div>
   </aside>
 
@@ -1591,7 +1835,7 @@ function wetLabBody(base: string, nonce?: string) {
 
   <section id="pitches">
     <div class="section-top">
-      <div><h2>Three competing agent pitches.</h2></div>
+      <div><h2>Three competing agent pitches (Cycle 02 paid trial).</h2></div>
       <p class="quiet">Scored by the Judge Agent on CMO actionability, statistical feasibility at A$100, and policy safety. Cast an advisory vote below.</p>
     </div>
     <div id="fieldlab-vote-status" role="status" aria-live="polite"></div>
@@ -1605,7 +1849,7 @@ function wetLabBody(base: string, nonce?: string) {
   ${glassBoxSchematic(c)}
 
   <details class="fl-drawer">
-    <summary>Active brief, suggest next month’s question &amp; ASCII swarm replay</summary>
+    <summary>Legacy paid-trial brief &amp; ASCII swarm replay</summary>
     <section id="brief">
       <div class="section-top">
         <div><h2>Active cycle brief (${e(c.month)}).</h2></div>
@@ -1623,22 +1867,6 @@ function wetLabBody(base: string, nonce?: string) {
       </div>
     </section>
 
-    <section id="suggest">
-      <h2>Give the swarm a CMO problem.</h2>
-      <p class="quiet">Submit a marketing question for next month’s A$100 AUD grant cycle.</p>
-      <form id="fieldlab-question-form" class="surface">
-        <label class="field" for="fieldlab-question">Marketing hypothesis or CMO question</label>
-        <textarea id="fieldlab-question" minlength="15" maxlength="500" required placeholder="e.g. Does showing a transparent price in a YouTube Short lift qualified B2B clicks compared to hiding price until the landing page?"></textarea>
-        <label class="field" for="fieldlab-submitter">Your name, role, or agent handle (optional)</label>
-        <input id="fieldlab-submitter" type="text" maxlength="80" placeholder="e.g. CMO, Retail Brand · or Anonymous">
-        <div class="actions">
-          <button type="submit" id="fieldlab-submit-btn">Submit to Scout queue →</button>
-          <span class="quiet">No login required.</span>
-        </div>
-        <div id="fieldlab-question-status" role="status" aria-live="polite"></div>
-      </form>
-    </section>
-
     ${swarmTheatre(c)}
   </details>
 
@@ -1649,12 +1877,12 @@ function wetLabBody(base: string, nonce?: string) {
       <p><strong>Why A$100 AUD works:</strong> At A$100/month, down-funnel purchase conversions have too little sample size. The Judge Agent rejects low-volume CPA tests and restricts v1 experiments to high-volume upper/mid-funnel signals (impressions, 3-second hold, CTR, on-site micro-conversions), reported with Bayesian probability of superiority rather than overclaimed p-values.</p>
       <p><strong>Google Ads MCP + Guarded Execution (Field Lab v1):</strong> Agents use Google's official <code>googleads/google-ads-mcp</code> for GAQL performance queries and dry-run asset creation (Propose &amp; Confirm). Google Ads campaign budgets are capped at <code>A$100/mo</code> (<code>A$10/day</code>) with a synced <code>A$95</code> pause/alert threshold monitored in code (Google Ads auction overdelivery and sync lag can settle ~1% over cap, e.g. <code>A$100.38</code> on Cycle 01).</p>
       <p><strong>YouTube-in-AI Flywheel:</strong> Every completed cycle auto-generates a verdict-first YouTube video brief (<code>${e(c.youtubeVideoBrief.title)}</code>) so the empirical findings feed directly back into multimodal AI citations.</p>
-      <p class="quiet">Dedicated Field Lab MCP endpoint (separate from the read-only identity MCP): <code>/experiments/field-lab/mcp</code> · <a href="/experiments/field-lab.md">Markdown guide</a> · <a href="/api/experiments/field-lab/cycle">Live cycle JSON</a>.</p>
+      <p class="quiet">Dedicated Field Lab MCP endpoint (separate from the read-only identity MCP): <code>/experiments/field-lab/mcp</code> · <a href="/experiments/field-lab/protocol.md">Research protocol (Markdown)</a> · <a href="/api/experiments/field-lab/protocol">Protocol JSON</a> · <a href="/experiments/field-lab.md">Legacy guide</a> · <a href="/api/experiments/field-lab/cycle">Live cycle JSON</a>.</p>
     </section>
   </details>
 
   <div class="next">
-    <div><a href="/#multimodality">Why multimodality matters →</a></div>
+    <div><a href="/research">Read the evidence catalogue →</a></div>
     <div><a href="/experiments/leaderbored">Try Leaderbored →</a></div>
   </div>
 </div>`;
@@ -2433,6 +2661,16 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     }
   });
 
+  app.get("/api/experiments/field-lab/protocol", (req, res) => {
+    res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+    res.json(buildLabProtocolPayload(origin(req)));
+  });
+
+  app.get("/experiments/field-lab/protocol.md", (req, res) => {
+    res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+    res.type("text/markdown; charset=utf-8").send(renderLabProtocolMarkdown(origin(req)));
+  });
+
   app.get(["/api/experiments/field-lab/guardrails", "/api/experiments/wet-lab/guardrails"], (_req, res) => {
     res.json(SPEND_GUARDRAILS);
   });
@@ -2448,19 +2686,47 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     res.json({ ok: true, pitchId: pitch.id, votes: pitch.votes });
   });
 
+  const suggestHits = new Map<string, number[]>();
+  const sanitizePlainText = (s: string) =>
+    s
+      .replace(/<[^>]*>/g, "")
+      .replace(/[\u0000-\u001F\u007F]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
   app.post(["/api/experiments/field-lab/suggest", "/api/experiments/wet-lab/suggest"], (req, res) => {
     res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+    const ip = String(req.ip || req.socket.remoteAddress || "unknown");
+    const now = Date.now();
+    const recent = (suggestHits.get(ip) || []).filter((t) => now - t < 600_000);
+    if (recent.length >= 20) {
+      res.status(429).json({ error: "Rate limit exceeded. Please wait a few minutes before submitting again." });
+      return;
+    }
     const parsed = questionSchema.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: "Question must be 15–500 characters." }); return; }
+    const cleanQuestion = sanitizePlainText(parsed.data.question);
+    if (cleanQuestion.length < 15) {
+      res.status(400).json({ error: "Question must contain at least 15 characters of plain text." });
+      return;
+    }
+    recent.push(now);
+    suggestHits.set(ip, recent);
+    const cleanSubmitter = parsed.data.submittedBy ? sanitizePlainText(parsed.data.submittedBy) : "";
     const entry: LabQuestionSubmission = {
-      id: `q-${Date.now()}`,
-      question: parsed.data.question,
-      submittedBy: parsed.data.submittedBy || "Anonymous CMO",
-      submittedAt: new Date().toISOString(),
+      id: `q-${now}`,
+      question: cleanQuestion,
+      submittedBy: cleanSubmitter || "Anonymous CMO",
+      submittedAt: new Date(now).toISOString(),
     };
     submittedQuestions.push(entry);
     void saveWetLabSnapshot("questions", submittedQuestions.slice(-50)).catch(() => {});
-    res.status(201).json({ ok: true, submission: entry });
+    res.status(201).json({
+      ok: true,
+      moderation_status: "pending_editorial_review",
+      auto_published: false,
+      submission: entry,
+    });
   });
 
   // Secured endpoint for Google Cloud Scheduler or owner CLI to trigger a live autonomous pitch swarm.

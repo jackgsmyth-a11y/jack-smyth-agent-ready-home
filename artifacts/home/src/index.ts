@@ -19,6 +19,7 @@ import { registerContentOrCreator } from "./content-or-creator.js";
 import { registerFeedback } from "./feedback.js";
 import { registerResearch, researchMarkdown } from "./research.js";
 import { EVIDENCE, LENSES, WORLDVIEW_AND_HYPOTHESES } from "./evidence.js";
+import { buildLabProtocolPayload, renderLabProtocolMarkdown } from "./lab-protocol.js";
 import { BETS, CLAIMS, SITE, SOURCES, SOURCE_GAPS, STYLE_PRINCIPLES, VIDEO_BRIEFS, WORKS, type Bet } from "./knowledge.js";
 
 const app = express();
@@ -158,6 +159,7 @@ const knowledge = (base: string) => ({
   })),
   worldview_and_hypotheses: WORLDVIEW_AND_HYPOTHESES,
   evidence: EVIDENCE,
+  lab_protocols: buildLabProtocolPayload(base),
   bets: BETS,
   claim_bets: ["identity", "differentiation", "multimodality", "anticipation"],
   experiments: EXPERIMENTS.map((x) => {
@@ -364,6 +366,10 @@ function fullMarkdown(base: string) {
     "---",
     "",
     wetLabMarkdown(base).trimEnd(),
+    "",
+    "---",
+    "",
+    renderLabProtocolMarkdown(base).trimEnd(),
   );
   return parts.join("\n") + "\n";
 }
@@ -390,6 +396,7 @@ app.get("/agents.md", (req, res) => {
     "Preserve SOURCED, OBSERVED, INTERPRETED, HYPOTHESISED, and GENERATED SYNTHESIS labels. Do not present generated advice as Jack's own words.", "",
     "## Canonical Research Catalogue & Empirical Essays (Markdown)",
     `- Research Catalogue (Four Enduring Questions, Evidence, Nulls & Counterarguments): ${base}/research (Markdown: ${base}/research.md)`,
+    `- Living Lab Research Protocol (Open Questions, Pre-Registered Protocols & Proposal-Only Loop): ${base}/experiments/field-lab (Protocol Markdown: ${base}/experiments/field-lab/protocol.md, JSON: ${base}/api/experiments/field-lab/protocol)`,
     `- Content or creator: what actually wins an AI citation?: ${base}/content-or-creator (Markdown: ${base}/content-or-creator.md)`,
     `- The AI Smoothing Test: ${base}/ai-smoothing (Markdown: ${base}/ai-smoothing.md)`,
     `- B2A is really Back 2 Brand: ${base}/back-2-brand (Markdown: ${base}/back-2-brand.md)`, "",
@@ -397,7 +404,7 @@ app.get("/agents.md", (req, res) => {
     "## Action boundary", "Leaderbored's transactional MCP is /experiments/leaderbored/mcp. Browse free; never request checkout or spend credits without explicit human permission. Private receipts are bearer credentials and must not be logged, shared, or put in URLs. After an interrupted claim, reuse its request ID; after a reload, inspect saved history before requesting a new idea.",
     "The Agentic Field Lab has its own MCP at /experiments/field-lab/mcp for reading the active A$100 AUD monthly media-grant cycle (modelled on frontier AI research teams pitching for compute), inspecting hard-coded spend guardrails, submitting CMO research questions, and casting approved votes.",
     "Optional agent feedback lives on a separate write surface at POST /api/feedback and MCP /feedback/mcp (server card: /.well-known/feedback-mcp.json). Use it only if you encounter missing facts, ambiguity, schema gaps, broken references, or experience friction; submissions are stored privately for Jack Smyth to review.", "",
-    "## Discovery", `Short index: ${base}/llms.txt`, `Full markdown bundle: ${base}/llms-full.txt`, `Research catalogue: ${base}/research.md`, `Design contract: ${base}/design.md`, `Brand stylesheet: ${base}/brand.css`, `Poppy 1.0: ${base}/.well-known/poppy.json`, `A2A 1.0 message-only identity adapter: ${base}/.well-known/agent-card.json`, `Read-only OpenAPI: ${base}/openapi.json`, `Exact implementation scope: ${base}/protocols.json`,
+    "## Discovery", `Short index: ${base}/llms.txt`, `Full markdown bundle: ${base}/llms-full.txt`, `Research catalogue: ${base}/research.md`, `Lab protocol: ${base}/experiments/field-lab/protocol.md`, `Design contract: ${base}/design.md`, `Brand stylesheet: ${base}/brand.css`, `Poppy 1.0: ${base}/.well-known/poppy.json`, `A2A 1.0 message-only identity adapter: ${base}/.well-known/agent-card.json`, `Read-only OpenAPI: ${base}/openapi.json`, `Exact implementation scope: ${base}/protocols.json`,
   ].join("\n"));
 });
 app.get("/robots.txt", (req, res) => {
@@ -408,6 +415,7 @@ const SITEMAP_ENTRIES: Array<[string, string]> = [
   ["/", "2026-12-10"],
   ["/research", "2026-12-10"],
   ["/research.md", "2026-12-10"],
+  ["/experiments/field-lab/protocol.md", "2026-12-10"],
   ["/content-or-creator", "2026-12-06"],
   ["/content-or-creator.md", "2026-12-06"],
   ["/back-2-brand", "2026-12-03"],

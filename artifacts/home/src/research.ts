@@ -166,7 +166,7 @@ function renderEvidenceCard(ev: EvidenceObject): string {
       <summary>Method, provenance &amp; source</summary>
       <p><strong>Method:</strong> ${esc(ev.method)}</p>
       <p><strong>Provenance:</strong> ${esc(ev.provenance_note)}</p>
-      <p><strong>Source:</strong> <a href="${esc(ev.source_url)}" rel="noopener">${esc(ev.source_section)} ↗</a></p>
+      <p><strong>Source:</strong> ${(ev.source_urls?.length ? ev.source_urls : [ev.source_url]).map((u, idx) => `<a href="${esc(u)}" rel="noopener">${idx === 0 ? esc(ev.source_section) : esc(u.replace(/^https?:\/\/[^/]+/, ""))} ↗</a>`).join(" · ")}</p>
     </details>
   </article>`;
 }
@@ -238,8 +238,7 @@ function researchHtml(base: string): string {
   <h1>Research Catalogue</h1>
   <p class="res-lead">A standalone index of our empirical studies, null results, counterevidence, and open hypotheses on how machines mediate brand meaning—organised around four enduring questions rather than chronology.</p>
   <div class="res-meta-bar">
-    <span>${EVIDENCE.length} canonical evidence objects</span>
-    <span>${EVIDENCE.filter((e) => e.is_null_or_counterevidence).length} null / counterevidence records</span>
+    <span>${EVIDENCE.length} evidence records, including ${EVIDENCE.filter((e) => e.is_null_or_counterevidence).length} counterexamples/nulls</span>
     <a href="/research.md">Read as Markdown (.md)</a>
     <a href="/knowledge.json">JSON (/knowledge.json)</a>
     <a href="/#mcp">Query via MCP →</a>

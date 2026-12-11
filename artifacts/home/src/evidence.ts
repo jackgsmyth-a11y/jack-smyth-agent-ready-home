@@ -58,6 +58,7 @@ export interface EvidenceObject {
   collection_context: string;
   method: string;
   source_url: string;
+  source_urls?: string[];
   source_section: string;
   limitations_and_conflicts: string;
   counterargument: string;
@@ -396,8 +397,9 @@ export const EVIDENCE: EvidenceObject[] = [
     collection_context: "Dec 2026; Australian market",
     method: "Logistic regression controlling for log10(subscribers) and platform count (entities); Fisher's exact test within independent creators only (videos).",
     source_url: "https://jacksmyth.fyi/content-or-creator",
-    source_section: "Section 3: Why it is both—and why commercial creators are not penalised",
-    limitations_and_conflicts: "Strictly observational. LLMs do not read, crawl, or reward Meta ads. Interpreting this as a 'commercial selection signal' (brands vetting the same specialists) is an interpretation, not a proven causal mechanism.",
+    source_urls: ["https://jacksmyth.fyi/content-or-creator", "https://jacksmyth.fyi/back-2-brand"],
+    source_section: "Content or creator (Section 3) & Back 2 Brand (Section 3)",
+    limitations_and_conflicts: "Strictly observational. This study did not establish that models accessed ads or rewarded paid status. Interpreting this as a 'commercial selection signal' (brands vetting the same specialists) is an interpretation, not a proven causal mechanism.",
     counterargument: "Selection bias: brands selectively pay creators who already rank well on YouTube and Google, so the causal arrow could run from pre-existing visibility to paid partnerships rather than the reverse.",
     what_would_change_our_mind: "Randomised or difference-in-differences creator-funding trials showing whether sponsoring an uncited specialist changes subsequent AI citation rates.",
   },

@@ -738,7 +738,7 @@ footer h3{font:600 var(--text-sm) var(--display);color:var(--fg);margin:18px 0 8
 <body>
 <a class="sk" href="#main">Skip to content</a>
 <header class="top"><nav aria-label="Primary"><b><a href="/"${!view ? ' aria-current="page"' : ""}>Jack Smyth</a></b>
-<div class="bet-nav"><a href="/#differentiation">The Essay</a><a href="/#studies">Studies</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
+<div class="bet-nav"><a href="/#differentiation">The Essay</a><a href="/research"${view?.path === "/research" ? ' aria-current="page" class="on"' : ""}>Studies</a><a href="/experiments/field-lab"${view?.path === "/experiments/field-lab" ? ' aria-current="page" class="on"' : ""}>Field Lab</a></div>
 <button type="button" class="cmd-trigger" id="cmd-open" aria-label="⌘K Open command palette">⌘K</button>
 <a class="nav-agent" href="/#mcp">Bring a question</a></nav></header>
 <main id="main" tabindex="-1">
