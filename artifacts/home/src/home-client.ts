@@ -7,7 +7,19 @@
 // 6. Live "Try My MCP" interactive console (real POST /mcp JSON-RPC calls)
 // 7. Native <dialog> Command Palette (⌘K) mapped 1:1 to WebMCP/MCP tools
 
-export const homeClientScript = String.raw`(() => {
+import {
+  DEFAULT_DEMO_BRAND,
+  DEFAULT_DEMO_CATEGORY,
+  DEFAULT_DEMO_CHALLENGE,
+  PUBLIC_RESEARCH_PATHS,
+} from "./demo-config.js";
+
+export const homeClientScript =
+  `const DEFAULT_DEMO_BRAND=${JSON.stringify(DEFAULT_DEMO_BRAND)};` +
+  `const DEFAULT_DEMO_CATEGORY=${JSON.stringify(DEFAULT_DEMO_CATEGORY)};` +
+  `const DEFAULT_DEMO_CHALLENGE=${JSON.stringify(DEFAULT_DEMO_CHALLENGE)};` +
+  `const PUBLIC_RESEARCH_PATHS=${JSON.stringify(PUBLIC_RESEARCH_PATHS)};\n` +
+  String.raw`(() => {
   // 1. Tactile Instrument: .js-scrubber (Unstacked -> The Stack)
   const scrubRange = document.querySelector("[data-scrubber-range]");
   if (scrubRange) {
@@ -241,6 +253,7 @@ export const homeClientScript = String.raw`(() => {
   const promptStatus = document.getElementById("mcp-prompt-status");
 
   const copyNoMcpBtn = document.getElementById("mcp-copy-nomcp");
+  const copyBriefBtn = document.getElementById("mcp-copy-brief");
 
   function buildBrandPrompt(rawBrand) {
     const brand = (rawBrand || "").trim() || "my brand";
@@ -248,19 +261,43 @@ export const homeClientScript = String.raw`(() => {
     return (
       "Use Jack Smyth’s read-only MCP server (" + mcpUrl + ") to run see_your_brand on " + brand +
       ". Ground the discussion in his scoped benchmarks, limitations, and strongest counterarguments, compare " +
-      brand + " against its closest rivals (citing any live research you run separately), surface one overlooked question, and propose one proportionate falsifiable experiment."
+      brand + " against unaffiliated rivals (not an exhaustive market analysis; citing any live external research you run separately), surface one overlooked question, and propose one proportionate falsifiable experiment. This is an illustrative exercise using public sources only, not client research or a measured result."
     );
   }
 
   function buildNoMcpPrompt(rawBrand) {
     const brand = (rawBrand || "").trim() || "my brand";
     const origin = location.origin;
-    return (
-      "Read Jack Smyth’s public research catalogue (" + origin + "/research.md) and empirical studies (" +
-      origin + "/ai-smoothing.md, " + origin + "/content-or-creator.md, " + origin + "/back-2-brand.md). " +
+    return [
+      "I approve opening these public sources. Please read them before answering:",
+      "",
+      ...PUBLIC_RESEARCH_PATHS.map((p) => origin + p),
+      "",
       "Using only the relevant lenses (Compression, Selection, Expansion, Translation) and keeping all sample caveats and counterarguments intact, examine " +
-      brand + " alongside its closest rivals (citing any live external research separately), give one concrete priority action, one overlooked question, and one falsifiable next experiment."
-    );
+        brand +
+        " alongside unaffiliated rivals (not an exhaustive market analysis). This is an illustrative exercise using public sources only, not client research or a measured result. Cite external research separately. If retrieval fails, state this rather than guessing. Give one concrete priority action, one overlooked question, and one falsifiable next experiment.",
+    ].join("\n");
+  }
+
+  function buildSelfContainedBrief(rawBrand) {
+    const brand = (rawBrand || "").trim() || "my brand";
+    const origin = location.origin;
+    return [
+      "Examine " + brand + " alongside unaffiliated rivals (not an exhaustive market analysis) using Jack Smyth’s scoped public research below (no external link fetching required). This is an illustrative exercise using public sources only, not client research or a measured result. Cite any live external research you run separately.",
+      "",
+      "CORE THESIS: Marketing has one human audience, increasingly mediated by machines—not separate human and machine audiences. Machine mediation can diminish AND deepen brand meaning. Commercial ambition: build brands people want and machines understand.",
+      "",
+      "SCOPED EVIDENCE & COUNTEREXAMPLES (Dec 2026, keep all caveats intact):",
+      "1. Compression (The AI Smoothing Test — 33 brands, 1,369 live LLM answers, 44 rival pairs): 72% of identified distinctive website words were absent in sampled generic AI answers; 66% of competitor pairs sat closer in vocabulary to a rival than to their own site. Caveat: lexical absence is not proof of semantic loss. Counterexample: functional Design Tools (Canva, Figma, Affinity) showed 50% lower lexical overlap in AI answers than on their own homepages.",
+      "2. Selection (AU YouTube audit + creator graph + Meta Muse): In a 767-video AU audit (412 AI-cited), independent creators accounted for 96.1% (396/412) and official brand channels 1.9% (8/412)—composition reflects supply as well as selection, not proven model preference. In a separate 2,409-video creator-graph study (28 matched within-creator pairs), direct-answer structure won 82% while production polish sat at 50% on its own rubric. Observational commercial-creator associations (2.9x–3.0x odds) are not causal. In 245 AU Meta Muse runs, 94.6% of unbranded grocery queries routed to supermarkets; repeat #1 brand agreement was low (Cohen's kappa = 0.24).",
+      "3. Expansion (16 matched long-form AU Travel & Auto pairs): Spoken comparison cues ('versus', 'compared to', 'worth it', 'pros and cons') appeared roughly 2.3 times as often in cited videos (0.30 vs. 0.13 per minute), while visual B-roll and on-screen overlays showed no clear separation at pilot size (capability does not establish live retrieval impact). Fractal brand equity remains an open, unproven hypothesis.",
+      "4. Translation: Human desire remains primary; the real test is whether a shopper accepts an agent's substitute or asks for their preferred brand by name. External US Profound finding (~8x named-brand win rate) is unverified in AU.",
+      "",
+      "SOURCE URLS (optional to open; I approve opening these public sources if you want full methodology):",
+      ...PUBLIC_RESEARCH_PATHS.map((p) => origin + p),
+      "",
+      "TASK: Pick only the lenses most relevant to " + brand + ", flag the strongest counterargument, and return: (1) one concrete priority action, (2) one overlooked question, and (3) one proportionate, falsifiable next experiment (hypothesis, matched comparator, metric, and failure criterion).",
+    ].join("\n");
   }
 
   function syncPrompt(rawBrand) {
@@ -283,20 +320,20 @@ export const homeClientScript = String.raw`(() => {
   if (brandForm) {
     brandForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      syncPrompt(brandInput ? brandInput.value : "Aesop");
+      syncPrompt(brandInput ? brandInput.value : DEFAULT_DEMO_BRAND);
       if (openChatGpt) openChatGpt.focus();
     });
   }
   brandPills.forEach((pill) => {
     pill.addEventListener("click", () => {
-      const name = pill.getAttribute("data-brand-pill") || "Aesop";
+      const name = pill.getAttribute("data-brand-pill") || DEFAULT_DEMO_BRAND;
       if (brandInput) brandInput.value = name;
       syncPrompt(name);
     });
   });
   if (copyPromptBtn) {
     copyPromptBtn.addEventListener("click", async () => {
-      const text = buildBrandPrompt(brandInput ? brandInput.value : "Aesop");
+      const text = buildBrandPrompt(brandInput ? brandInput.value : DEFAULT_DEMO_BRAND);
       try {
         await navigator.clipboard.writeText(text);
         copyPromptBtn.textContent = "MCP prompt copied";
@@ -309,12 +346,25 @@ export const homeClientScript = String.raw`(() => {
   }
   if (copyNoMcpBtn) {
     copyNoMcpBtn.addEventListener("click", async () => {
-      const text = buildNoMcpPrompt(brandInput ? brandInput.value : "Aesop");
+      const text = buildNoMcpPrompt(brandInput ? brandInput.value : DEFAULT_DEMO_BRAND);
       try {
         await navigator.clipboard.writeText(text);
-        copyNoMcpBtn.textContent = "Public-research prompt copied";
-        if (promptStatus) promptStatus.textContent = "Copied source-backed prompt using public /research.md URLs — works without installing MCP.";
+        copyNoMcpBtn.textContent = "Bare-URL prompt copied";
+        if (promptStatus) promptStatus.textContent = "Copied bare-URL prompt with explicit link approval — paste directly into Claude or ChatGPT.";
         setTimeout(() => { copyNoMcpBtn.textContent = "Copy prompt without MCP"; }, 2400);
+      } catch {
+        if (promptStatus) promptStatus.textContent = "Could not copy automatically — see /research.md for direct links.";
+      }
+    });
+  }
+  if (copyBriefBtn) {
+    copyBriefBtn.addEventListener("click", async () => {
+      const text = buildSelfContainedBrief(brandInput ? brandInput.value : DEFAULT_DEMO_BRAND);
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBriefBtn.textContent = "Self-contained brief copied";
+        if (promptStatus) promptStatus.textContent = "Copied self-contained brief with exact scoped stats, caveats & bare source URLs — works in Claude/ChatGPT even without web fetching.";
+        setTimeout(() => { copyBriefBtn.textContent = "Copy self-contained brief"; }, 2600);
       } catch {
         if (promptStatus) promptStatus.textContent = "Could not copy automatically — see /research.md for direct links.";
       }
@@ -328,7 +378,7 @@ export const homeClientScript = String.raw`(() => {
   const DEMOS = {
     brand: {
       tool: "see_your_brand",
-      args: { brand: "Qantas", category: "Australian airlines", challenge: "How do we stay distinctive when AI models summarise flight options?" },
+      args: { brand: DEFAULT_DEMO_BRAND, category: DEFAULT_DEMO_CATEGORY, challenge: DEFAULT_DEMO_CHALLENGE },
       badge: "WAYS OF SEEING · GENERATED SYNTHESIS",
     },
     profile: {

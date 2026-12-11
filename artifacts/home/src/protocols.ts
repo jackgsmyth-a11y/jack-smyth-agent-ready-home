@@ -4,6 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { buildServer } from "./mcp.js";
 import { FEEDBACK_CATEGORIES, FEEDBACK_SEVERITIES } from "./feedback.js";
+import { DEFAULT_DEMO_BRAND, DEFAULT_DEMO_CATEGORY } from "./demo-config.js";
 
 // All adapters invoke the real MCP handlers through the SDK. There is one set of
 // schemas, one validation path and one evidence-label policy, not parallel tools.
@@ -99,7 +100,7 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
       get_mirrors: {
         search: `${base}/api/tools/search?q=YouTube`,
         apply_strategy: `${base}/api/tools/apply_strategy?brief=How+should+a+brand+prepare+for+AI+agents`,
-        see_your_brand: `${base}/api/tools/see_your_brand?brand=Qantas&category=Airlines`,
+        see_your_brand: `${base}/api/tools/see_your_brand?brand=${encodeURIComponent(DEFAULT_DEMO_BRAND)}&category=${encodeURIComponent(DEFAULT_DEMO_CATEGORY)}`,
       },
       static_surfaces: {
         knowledge: `${base}/knowledge.json`,

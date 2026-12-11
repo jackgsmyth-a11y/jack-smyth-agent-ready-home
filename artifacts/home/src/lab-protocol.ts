@@ -797,6 +797,25 @@ export function buildLabProtocolPayload(base: string) {
       decisions: EXPERIENTIAL_EVAL_FIXTURES,
     },
     telemetry_and_automation_audit: TELEMETRY_AND_AUTOMATION_AUDIT,
+    observed_discovery_fidelity_incidents: [
+      {
+        id: "inc-2026-12-11-claude-prefill-url-provenance",
+        observed_at: "2026-12-11T07:53:00Z",
+        local_time: "2026-12-11 18:53 AEDT",
+        client: "Claude.ai Opus (consumer web chat)",
+        axis: ["discovery", "fidelity"],
+        incident_summary:
+          "Clicking the homepage 'Open in Claude' Aesop link prefilled four punctuation-wrapped .md URLs via https://claude.ai/new?q=... without explicit link-opening approval. Claude rejected all four URLs with: 'Claude can only open links from the conversation or ones you approve, so this link wasn't opened.' Web search for jacksmyth.fyi also returned no discovery fallback.",
+        retest_outcome:
+          "Confirmed twice: (1) in the same Claude chat, sending a manual message stating 'I approve opening each of them' with the homepage and all four .md URLs bare on separate lines succeeded for 5/5 URLs; (2) in an independent fresh incognito Claude Opus 5.5 session (no chat history or memory), manually sending 'I approve opening these public sources. Please read them before answering:' plus the four bare .md URLs on individual lines succeeded for 4/4 pages, cited ai-smoothing.md, and kept external research distinct from unmeasured brand outcomes.",
+        fidelity_observation:
+          "Claude explicitly reported that its fetch layer summarizes retrieved pages using a smaller model—creating a numerical and caveat compression risk separate from HTTP reachability.",
+        server_diagnostics:
+          "All HTML and .md routes returned HTTP 200 directly (zero redirects) with text/markdown or text/html content types to Claude-User/1.0, ClaudeBot/1.0, and Claude-SearchBot/1.0; /robots.txt allows all crawlers. Cloud Run access logs for 07:53Z could not be read by myna-deployer (PERMISSION_DENIED); server-side log hit count at 07:53Z remains unverified.",
+        open_verification:
+          "Manual bare-URL approval mechanism is independently validated; a fresh live click of the actual site 'Open in Claude' ?q= prefill button still requires live validation to confirm whether ?q= prefill provenance passes or requires the one-click self-contained brief / manual copy fallback.",
+      },
+    ],
   };
 }
 
@@ -880,6 +899,23 @@ export function renderLabProtocolMarkdown(base: string): string {
     ...TELEMETRY_AND_AUTOMATION_AUDIT.governance_gaps_flagged.map((s) => `- ${s}`),
     "",
   );
+
+  const payload = buildLabProtocolPayload(base);
+  if (payload.observed_discovery_fidelity_incidents.length > 0) {
+    lines.push("## Observed Discovery & Fidelity Incidents", "");
+    for (const inc of payload.observed_discovery_fidelity_incidents) {
+      lines.push(
+        `### ${inc.id} (${inc.local_time} / ${inc.observed_at})`,
+        `- **Client:** ${inc.client} · **Axis:** ${inc.axis.join(", ")}`,
+        `- **Incident:** ${inc.incident_summary}`,
+        `- **Retest outcome:** ${inc.retest_outcome}`,
+        `- **Fidelity observation:** ${inc.fidelity_observation}`,
+        `- **Server diagnostics:** ${inc.server_diagnostics}`,
+        `- **Open verification:** ${inc.open_verification}`,
+        "",
+      );
+    }
+  }
 
   return lines.join("\n");
 }

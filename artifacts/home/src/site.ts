@@ -1,6 +1,14 @@
 import { createHash } from "node:crypto";
 import { BETS, CLAIMS, SITE, SOURCES, SOURCE_GAPS, STYLE_PRINCIPLES, VIDEO_BRIEFS, WORKS, sourceRefs, type Bet } from "./knowledge.js";
 import { homeClientScript } from "./home-client.js";
+import {
+  DEFAULT_DEMO_BRAND,
+  DEMO_BRAND_PILLS,
+  DEMO_ILLUSTRATIVE_QUALIFIER,
+  buildChatGptUrl,
+  buildClaudeUrl,
+  buildMcpPrompt,
+} from "./demo-config.js";
 import flairData from "./data/flair.json" with { type: "json" };
 import leaderboredData from "./data/leaderbored.json" with { type: "json" };
 
@@ -1002,32 +1010,31 @@ ${view ? view.body : `
     <strong>Test these lenses on a brand you care about</strong>
     <span class="mcp-console-badge">Free · No setup required</span>
   </div>
-  <p class="mcp-plain-desc">Pick a brand to open a prefilled prompt grounded in the public research. You’ll leave with one priority action, one overlooked question, and one falsifiable next experiment—not an automated live brand audit.</p>
+  <p class="mcp-plain-desc">Pick a brand to open a prefilled prompt grounded in the public research. You’ll leave with one priority action, one overlooked question, and one falsifiable next experiment—not an automated live brand audit. <span class="mcp-qualifier">${esc(DEMO_ILLUSTRATIVE_QUALIFIER)}</span></p>
   <form class="mcp-brand-form" id="mcp-brand-form">
     <label class="mcp-field-label" for="mcp-brand-input">1. Choose or type a brand</label>
-    <input id="mcp-brand-input" class="mcp-brand-input" type="text" value="Aesop" placeholder="Type any brand (e.g. Aesop, Qantas, Bunnings…)" autocomplete="off" maxlength="80">
+    <input id="mcp-brand-input" class="mcp-brand-input" type="text" value="${esc(DEFAULT_DEMO_BRAND)}" placeholder="Type any brand (e.g. ${esc(DEMO_BRAND_PILLS.join(", "))}…)" autocomplete="off" maxlength="80">
   </form>
   <div class="mcp-brand-pills" role="group" aria-label="Pick an example brand">
     <span class="mcp-pills-label">Examples:</span>
-    <button type="button" class="mcp-pill" data-brand-pill="Aesop" aria-pressed="true">Aesop</button>
-    <button type="button" class="mcp-pill" data-brand-pill="Qantas" aria-pressed="false">Qantas</button>
-    <button type="button" class="mcp-pill" data-brand-pill="Bunnings" aria-pressed="false">Bunnings</button>
+    ${DEMO_BRAND_PILLS.map((pill, i) => `<button type="button" class="mcp-pill" data-brand-pill="${esc(pill)}" aria-pressed="${i === 0 ? "true" : "false"}">${esc(pill)}</button>`).join("\n    ")}
   </div>
   <div class="mcp-step-label">2. Open in your assistant</div>
   <div class="mcp-launch-row">
-    <a class="btn" id="mcp-open-chatgpt" href="https://chatgpt.com/?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open in ChatGPT ↗</a>
-    <a class="btn ghost" id="mcp-open-claude" href="https://claude.ai/new?q=Read%20Jack%20Smyth%E2%80%99s%20public%20research%20catalogue%20(https%3A%2F%2Fjacksmyth.fyi%2Fresearch.md)%20and%20empirical%20studies%20(https%3A%2F%2Fjacksmyth.fyi%2Fai-smoothing.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fcontent-or-creator.md%2C%20https%3A%2F%2Fjacksmyth.fyi%2Fback-2-brand.md).%20Using%20only%20the%20relevant%20lenses%20(Compression%2C%20Selection%2C%20Expansion%2C%20Translation)%20and%20keeping%20all%20sample%20caveats%20and%20counterarguments%20intact%2C%20examine%20Aesop%20alongside%20its%20closest%20rivals%20(citing%20any%20live%20external%20research%20separately)%2C%20give%20one%20concrete%20priority%20action%2C%20one%20overlooked%20question%2C%20and%20one%20falsifiable%20next%20experiment." target="_blank" rel="noopener">Open in Claude ↗</a>
-    <span class="mcp-console-meta" id="mcp-prompt-status">Prefilled prompt links referencing public <code>/research.md</code> URLs (they do not install or connect MCP automatically).</span>
+    <a class="btn" id="mcp-open-chatgpt" href="${esc(buildChatGptUrl(DEFAULT_DEMO_BRAND, base))}" target="_blank" rel="noopener">Open in ChatGPT ↗</a>
+    <a class="btn ghost" id="mcp-open-claude" href="${esc(buildClaudeUrl(DEFAULT_DEMO_BRAND, base))}" target="_blank" rel="noopener">Open in Claude ↗</a>
+    <button type="button" class="btn ghost" id="mcp-copy-brief">Copy self-contained brief</button>
+    <span class="mcp-console-meta" id="mcp-prompt-status">Prefilled prompt links reference bare public <code>/research.md</code> URLs (they do not install or connect MCP automatically). If your assistant blocks prefilled links—or you want exact numbers without fetch-layer summarization—paste the self-contained brief.</span>
   </div>
   <details class="mcp-copy-drawer">
-    <summary>Copy prompt text or connect native MCP (<code>/mcp</code>)</summary>
+    <summary>Copy bare-URL prompt or connect native MCP (<code>/mcp</code>)</summary>
     <div class="mcp-copy-drawer-body">
-      <p class="mcp-drawer-note">Prefer to paste manually into any assistant, or already have <code>${esc(base)}/mcp</code> connected in a supporting client? Copy either version below—both update automatically with the brand above.</p>
+      <p class="mcp-drawer-note">Prefer to paste the bare-URL prompt manually, or already have <code>${esc(base)}/mcp</code> connected in a supporting client (direct canonical evidence without fetch summarization)? Copy either version below—both update automatically with the brand above.</p>
       <div class="mcp-copy-actions">
         <button type="button" class="btn ghost" id="mcp-copy-nomcp">Copy prompt without MCP</button>
         <button type="button" class="btn ghost" id="mcp-copy-prompt">Copy MCP prompt</button>
       </div>
-      <pre class="mcp-prompt-box" tabindex="0" aria-label="Custom AI prompt"><code id="mcp-prompt-preview">Use Jack Smyth’s read-only MCP server (${esc(base)}/mcp) to run see_your_brand on Aesop. Ground the discussion in his scoped benchmarks, limitations, and strongest counterarguments, compare Aesop against its closest rivals (citing any live research you run separately), surface one overlooked question, and propose one proportionate falsifiable experiment.</code></pre>
+      <pre class="mcp-prompt-box" tabindex="0" aria-label="Custom AI prompt"><code id="mcp-prompt-preview">${esc(buildMcpPrompt(DEFAULT_DEMO_BRAND, `${base}/mcp`))}</code></pre>
     </div>
   </details>
 </div>
@@ -1091,7 +1098,7 @@ ${view ? view.body : `
           <span class="mcp-console-badge" id="mcp-console-badge">Ready · Streamable HTTP</span>
         </div>
         <div class="mcp-console-btns" role="group" aria-label="Developer tool presets">
-          <button type="button" data-mcp-demo="brand" aria-pressed="false">see_your_brand("Qantas")</button>
+          <button type="button" data-mcp-demo="brand" aria-pressed="false">see_your_brand("${esc(DEFAULT_DEMO_BRAND)}")</button>
           <button type="button" data-mcp-demo="profile" aria-pressed="false">get_profile()</button>
           <button type="button" data-mcp-demo="strategy" aria-pressed="false">apply_strategy()</button>
           <button type="button" data-mcp-demo="youtube" aria-pressed="false">search("YouTube")</button>

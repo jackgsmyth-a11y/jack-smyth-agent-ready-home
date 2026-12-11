@@ -185,4 +185,72 @@ const evalLog = [];
   check("get_positions({ lens: 'compression', only_counterevidence: true }) returns compression counterevidence", ok);
 }
 
+// 6. Centralized Good Molecules demo default, bare-URL Claude/ChatGPT handoffs & zero stale Aesop/Naturium
+{
+  const homeHtml = await fetch(`${base}/`).then((r) => r.text());
+  const uiJsMatch = homeHtml.match(/\/home-ui\.js\?v=[a-f0-9]+/);
+  const uiJs = uiJsMatch ? await fetch(`${base}${uiJsMatch[0]}`).then((r) => r.text()) : "";
+  const toolsCall405 = await fetch(`${base}/api/tools/call`).then((r) => r.text());
+
+  check("Homepage default brand input & pill use Good Molecules",
+    homeHtml.includes('id="mcp-brand-input"') &&
+    homeHtml.includes('value="Good Molecules"') &&
+    homeHtml.includes('data-brand-pill="Good Molecules" aria-pressed="true"')
+  );
+  check("Homepage surfaces explicit illustrative public-sources qualifier and self-contained brief button",
+    /Illustrative example using public sources only; not client research or a measured result/i.test(homeHtml) &&
+    homeHtml.includes('id="mcp-copy-brief"')
+  );
+
+  const claudeHrefMatch = homeHtml.match(/id="mcp-open-claude"\s+href="([^"]+)"/);
+  const chatgptHrefMatch = homeHtml.match(/id="mcp-open-chatgpt"\s+href="([^"]+)"/);
+  const decodePrompt = (href) => {
+    if (!href) return "";
+    const unescaped = href.replace(/&amp;/g, "&");
+    const q = new URL(unescaped).searchParams.get("q") || "";
+    return q;
+  };
+  const claudePrompt = decodePrompt(claudeHrefMatch?.[1]);
+  const chatgptPrompt = decodePrompt(chatgptHrefMatch?.[1]);
+  const hasBareLines = (p) =>
+    p.includes("I approve opening these public sources. Please read them before answering:") &&
+    /\nhttps?:\/\/[^\s(),]+\/research\.md\nhttps?:\/\/[^\s(),]+\/ai-smoothing\.md\nhttps?:\/\/[^\s(),]+\/content-or-creator\.md\nhttps?:\/\/[^\s(),]+\/back-2-brand\.md\n/.test(p) &&
+    !/[(),]https?:\/\/[^\s]+\.md|\.md[(),]/.test(p) &&
+    p.includes("Good Molecules") &&
+    /unaffiliated rivals/i.test(p) &&
+    /illustrative exercise using public sources only/i.test(p);
+
+  check("Open in Claude SSR handoff uses bare line-separated URLs, approval phrasing, and Good Molecules", hasBareLines(claudePrompt));
+  check("Open in ChatGPT SSR handoff uses bare line-separated URLs, approval phrasing, and Good Molecules", hasBareLines(chatgptPrompt));
+  check("Zero stale Aesop or Naturium references in homepage HTML, home-ui.js, or /api/tools/call mirror",
+    !/\b(aesop|naturium)\b/i.test(homeHtml) &&
+    !/\b(aesop|naturium)\b/i.test(uiJs) &&
+    !/\b(aesop|naturium)\b/i.test(toolsCall405)
+  );
+  check("/api/tools/call mirror example uses Good Molecules", toolsCall405.includes("Good%20Molecules"));
+
+  const { status, parsed } = await callTool("see_your_brand", {
+    brand: "Good Molecules",
+    category: "Ingredient-led DTC skincare",
+    challenge: "How can an ingredient-led skincare brand stay distinctive when AI models summarise routines and recommend alternatives?",
+  });
+  check("Native MCP see_your_brand('Good Molecules') returns scoped synthesis with honest server boundaries",
+    status === 200 &&
+    parsed.brand === "Good Molecules" &&
+    parsed.notJackSpeaking === true &&
+    /GENERATED SYNTHESIS/.test(parsed.label) &&
+    Array.isArray(parsed.recommended_lenses) && parsed.recommended_lenses.length >= 1 &&
+    Array.isArray(parsed.what_this_server_did_and_did_not_do?.did_not) &&
+    Boolean(parsed.research_companion_output?.proportionate_next_experiment?.failure_criterion)
+  );
+
+  const labJson = await fetch(`${base}/api/experiments/field-lab/protocol`).then((r) => r.json());
+  const labMd = await fetch(`${base}/experiments/field-lab/protocol.md`).then((r) => r.text());
+  check("Living Lab JSON & Markdown protocol record inc-2026-12-11-claude-prefill-url-provenance",
+    Array.isArray(labJson.observed_discovery_fidelity_incidents) &&
+    labJson.observed_discovery_fidelity_incidents.some((i) => i.id === "inc-2026-12-11-claude-prefill-url-provenance") &&
+    labMd.includes("inc-2026-12-11-claude-prefill-url-provenance")
+  );
+}
+
 console.log(`\n${count}/${count} Phase 2 knowledge architecture, MCP companion & 10-query corpus checks passed.`);
