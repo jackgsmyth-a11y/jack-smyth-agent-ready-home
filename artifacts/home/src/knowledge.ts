@@ -1,10 +1,11 @@
 import { EXPERIMENTS } from "./experiment-catalog.js";
 // Single source of truth for the website, llms.txt, JSON-LD, knowledge.json and the MCP server.
-// Every claim is tagged: "quote" (verbatim), "paraphrase" (of a cited source), "reported" (a figure
-// stated by the source, not independently verified) or "synthesis" (our reading; never Jack's words).
+// Every claim is tagged: "quote" (verbatim), "paraphrase" (of a cited source), "observed" (Jack's own
+// published empirical study), "reported" (a figure stated by a source, not independently verified),
+// "interpreted" (editorial synthesis across Jack's published pieces), or "synthesis" (our reading; never Jack's words).
 
 export type Bet = "differentiation" | "multimodality" | "anticipation";
-export type Kind = "quote" | "paraphrase" | "reported" | "synthesis";
+export type Kind = "quote" | "paraphrase" | "observed" | "reported" | "interpreted" | "synthesis";
 
 export interface Source {
   id: string;
@@ -18,9 +19,12 @@ export interface Source {
 export interface Claim {
   id: string;
   bet: Bet | "identity";
+  lenses?: ("compression" | "selection" | "expansion" | "translation")[];
+  era?: "2026";
   kind: Kind;
   text: string;
   sources: string[];
+  superseded_2025_note?: string;
 }
 
 export interface Work {
@@ -44,10 +48,52 @@ export interface Work {
 
 export const SITE = {
   name: "Jack Smyth",
-  tagline: "Making brands legible to the most important audience they will never meet: agents.",
+  tagline: "How machines see brands — build brands that people want and machines understand.",
+  shortSummary:
+    "AI assistants are not a separate audience; they are the medium billions look through. Models compress copy, cite independent creators over brand channels, and compose answers from every asset as a brief. Skip GEO site-flattening: Jack Smyth's Generative Engine Marketing (GEM) funds brand media, creator partnership ads, and retail or category ecosystems.",
+  thesisBullets: [
+    "**One human audience, mediated by machines:** In 2025 Jack Smyth called AI agents the most important audience brands will never meet; his current thesis refines that view—assistants are the medium billions look through monthly via Google AI Overviews (1.5B–2B+ monthly users) and conversational chat, so a brand is only as strong as what a machine can see in it.",
+    "**Filter and active editor (every asset becomes a brief):** In McLuhan's terms, AI is not a passive filing cabinet—it acts as both a filter and an active editor composing answers on the fly (an INTERPRETED worldview informed by AU Meta Muse routing and repeat-run instability in `ev-selection-muse-retail` and `ev-selection-muse-instability`; fixed-brand copy re-composition across personas remains an open test). Every product page, creator clip, and brand film supplies footage the machine composes from ('You don't control that edit. You control the footage.').",
+    "**Equity at substitution & GEM > GEO:** Brand equity cashes out when a shopper refuses a cheaper AI-suggested substitute (unproven in practice until the planned RMIT choice study runs). Rather than flattening websites into machine-readable prose, Generative Engine Marketing (GEM) funds brand media, creator partnership ads, and handoff ecosystems (retail media for FMCG/DTC; category review and partner ecosystems for B2B/SaaS).",
+  ],
+  thesis:
+    "In 2025 Jack Smyth called AI agents the most important audience brands will never meet; his current thesis refines that view: assistants are not a separate audience—they are the medium billions look through monthly via Google AI Overviews (1.5B–2B+ monthly users) and conversational chat, so a brand is only as strong as what a machine can see in it. In McLuhan's terms, AI is not a passive filing cabinet—it acts as both a filter and an active editor composing answers on the fly (an INTERPRETED worldview informed by AU Meta Muse buyer-context routing and repeat-run instability; fixed-brand copy re-composition across personas remains an open test), making every product page, creator clip, and brand film a brief supplying footage worth composing from ('You don't control that edit. You control the footage.'). Because brand equity cashes out at substitution (unproven until the planned RMIT choice study runs), Jack frames the discipline as Generative Engine Marketing (GEM), not GEO checklists: invest across brand media, creator partnership ads, and retail or category handoff ecosystems.",
   canonicalNote:
     "Source-backed profile of Jack Smyth's public work and published positions, structured for people and AI agents.",
 };
+
+export const SIGNATURE_LINES: { quote: string; context: string; source_url: string }[] = [
+  {
+    quote: "Hope is not a methodology.",
+    context: "Why Jack Smyth tests brand-and-AI assumptions empirically instead of guessing.",
+    source_url: "https://jacksmyth.fyi/content-or-creator",
+  },
+  {
+    quote: "Your own domain is a claim.",
+    context: "Why independent creators demonstrating physical-world proof dominate AI citations over brand channels.",
+    source_url: "https://jacksmyth.fyi/back-2-brand",
+  },
+  {
+    quote: "The most useful thing a brand can say is something worth having someone else say.",
+    context: "Why third-party proof sits at the heart of Selection and Generative Engine Marketing.",
+    source_url: "https://jacksmyth.fyi/",
+  },
+  {
+    quote: "You don't control that edit. You control the footage.",
+    context: "Why every product page, creator clip, and brand film becomes a brief the machine composes from.",
+    source_url: "https://jacksmyth.fyi/",
+  },
+  {
+    quote: "congratulations—you just turned your brand into UK Breakdown Cover.",
+    context: "Jack Smyth's warning against flattening distinctive brand copy into bland, machine-readable SEO/GEO prose.",
+    source_url: "https://jacksmyth.fyi/ai-smoothing",
+  },
+  {
+    quote: "Lovely, if you sell mattresses.",
+    context: "Jack Smyth's dry Australian reality check on early US DTC agentic-commerce claims versus everyday supermarket CPG.",
+    source_url: "https://jacksmyth.fyi/back-2-brand",
+  },
+];
 
 export const SOURCES: Source[] = [
   { id: "s-li", title: "Jack Smyth, Country Lead: Australia, The Brandtech Group (LinkedIn)", url: "https://linkedin.com/in/jtsmyth", publisher: "LinkedIn", type: "profile" },
@@ -90,17 +136,17 @@ export const CLAIMS: Claim[] = [
 
   // Differentiation
   { id: "d-1", bet: "differentiation", kind: "quote", text: "B2A is ‘brand-to-agent’ marketing.", sources: ["s-drum-b2a"] },
-  { id: "d-2", bet: "differentiation", kind: "paraphrase", text: "AI agents are becoming an audience in their own right: they browse, compare brands, choose products and complete tasks, so brands must be understandable to agents as well as people.", sources: ["s-drum-b2a", "s-brxnd-talk"] },
+  { id: "d-2", bet: "differentiation", kind: "paraphrase", text: "In 2025 B2A essays and talks (an earlier two-audience framing, later refined into one human audience mediated by machines), Jack framed AI agents as becoming an audience in their own right—browsing, comparing brands, choosing products, and completing tasks—so brands had to be understandable to agents as well as people.", sources: ["s-drum-b2a", "s-brxnd-talk"] },
   { id: "d-3", bet: "differentiation", kind: "quote", text: "why would my agent choose you?", sources: ["s-drum-b2a"] },
-  { id: "d-4", bet: "differentiation", kind: "paraphrase", text: "Analyse a brand from the agent's point of view: start at the point of purchase and work backwards to what an agent would read, see, watch and compare.", sources: ["s-drum-b2a"] },
+  { id: "d-4", bet: "differentiation", kind: "paraphrase", text: "Analyse a brand from the agent's point of view (2025 B2A framing; refined in 2026 into one human audience mediated by machines): start at the point of purchase and work backwards to what an assistant would read, see, watch and compare.", sources: ["s-drum-b2a"], superseded_2025_note: "Legacy 2025 two-audience phrasing ('agent's point of view'); superseded in 2026 by Jack Smyth's current worldview: one human audience mediated by machines." },
   { id: "d-5", bet: "differentiation", kind: "paraphrase", text: "Share of Model measures how LLMs perceive brands using metrics such as mention rate, average position and category associations.", sources: ["s-hs", "s-jf-som"] },
   { id: "d-6", bet: "differentiation", kind: "quote", text: "Not ‘are we doing GEO?’ but ‘do we have a GEM strategy?’", sources: ["s-drum-gem"] },
-  { id: "d-7", bet: "differentiation", kind: "paraphrase", text: "Generative engine marketing (GEM) has three legs: GEO as the organic foundation (citable, accurate, structured content), paid placement inside AI surfaces, and earned/creator media as the signal that trains models. Treating GEO as only a technical-SEO task is too narrow.", sources: ["s-drum-gem", "s-hs"] },
-  { id: "d-8", bet: "differentiation", kind: "paraphrase", text: "Third-party authority drives how models represent a brand, so influencer and earned strategy is quietly part of GEO strategy.", sources: ["s-drum-gem"] },
-  { id: "d-9", bet: "differentiation", kind: "reported", text: "The June 2025 B2A article reports conversion-rate improvements of up to 69% from optimising for agents browsing on behalf of customers, and a June 2025 Brandtech forecast of seven active agents per customer by 2026 in beauty, auto and travel.", sources: ["s-drum-b2a"] },
-  { id: "d-10", bet: "differentiation", kind: "synthesis", text: "Applied to a person or small brand: be the clearest, most citable answer in your niche. State who you are and what you believe in plain, structured language, publish it where machines can read it, and give agents a callable interface.", sources: ["s-drum-b2a", "s-drum-gem", "s-owner"] },
-  { id: "d-11", bet: "differentiation", kind: "reported", text: "In sampled Australian data (245 Meta Muse runs; 767 YouTube videos), 94.6% of unbranded CPG agent journeys routed to supermarkets, independent creators held 96.1% of sampled YouTube AI citations, and commercial-signal videos appeared at 26.5% vs. 10.7% among uncited peers (3.0x observational odds ratio, not established causal lift).", sources: ["s-back-2-brand"] },
-  { id: "d-12", bet: "differentiation", kind: "reported", text: "Across 1,369 Share of Model LLM answers and 33 brand websites (10 categories, 44 rival pairs), 72% of brands' top-15 identified distinctive website words were absent in sampled responses and 66% of rivals sounded closer in vocabulary to their direct competitor than to their own site—while functional Design Tools became 50% more distinct. Lexical absence is not proven semantic loss.", sources: ["s-ai-smoothing"] },
+  { id: "d-7", bet: "differentiation", lenses: ["selection", "translation"], era: "2026", kind: "interpreted", text: "Synthesising Jack Smyth's Back 2 Brand GEM budget triad with The Drum's From GEO to GEM ('organic, paid and earned' legs): Generative Engine Marketing (GEM) allocates budget across brand media (human desire that survives substitution), paid creator partnership ads (independent physical-world proof), and high-intent handoff ecosystems (retail shelves or category review platforms). Treating AI visibility as an organic technical-SEO checklist is too narrow.", sources: ["s-drum-gem", "s-hs", "s-back-2-brand"] },
+  { id: "d-8", bet: "differentiation", lenses: ["selection"], era: "2026", kind: "observed", text: "Third-party voices account for the vast majority of what models cite (7-brand AU YouTube audit: 396 independent creators + 8 retailers/publishers out of 412 AI-cited videos; only 8 brand-owned — 'Your own domain is a claim'), so creator and earned strategy sits at the heart of GEM.", sources: ["s-drum-gem", "s-back-2-brand"] },
+  { id: "d-9", bet: "differentiation", kind: "reported", text: "Conversion-rate improvements of up to 69% from optimising for agents browsing on behalf of customers (reported in The Drum, June 2025; unverified denominator), alongside a June 2025 Brandtech forecast of seven active agents per customer by 2026 in beauty, auto and travel (reported; unverified).", sources: ["s-drum-b2a"] },
+  { id: "d-10", bet: "differentiation", lenses: ["compression", "selection", "translation"], era: "2026", kind: "synthesis", text: "Applied via Generative Engine Marketing (GEM, not GEO checklists): do NOT flatten your brand copy into a machine-readable encyclopedia ('congratulations—you just turned your brand into UK Breakdown Cover'). Instead, split investment across the GEM triad: (1) brand media to build human desire that survives substitution, (2) creator partnership ads to seed independent comparison proof, and (3) high-intent handoff ecosystems—while anchoring flagship pages to a concrete buying job and candid trade-off.", sources: ["s-drum-gem", "s-ai-smoothing", "s-back-2-brand"] },
+  { id: "d-11", bet: "differentiation", lenses: ["selection", "translation"], era: "2026", kind: "observed", text: "In Jack Smyth's own sampled Australian data (245 Meta Muse runs / 111 unbranded grocery runs; 767 audited YouTube videos across 7 brands), mentioned isn't chosen—and even when named, the retailer often owns the hand-off: assistants routed 94.6% of unbranded grocery paths to Coles, Woolworths, or Aldi (2.8% in-chat checkout) while repeat runs shifted #1 picks on identical prompts (ev-selection-muse-instability). Buyer context shaped routing (Coles 85–92%, Woolworths 80–93%, Cramér's V = 0.85; 100% of generic insurance click-out links routed to comparison sites; ev-selection-muse-retail). In the 7-brand YouTube audit, only 8 of 412 AI-cited videos were brand-owned (396 independent creators + 8 retailers/publishers), and commercial-signal videos appeared at 26.5% vs. 10.7% among uncited peers (3.0x observational odds ratio, not established causal lift).", sources: ["s-back-2-brand"] },
+  { id: "d-12", bet: "differentiation", lenses: ["compression"], era: "2026", kind: "observed", text: "In Jack Smyth's own 10-category study across 1,369 Share of Model LLM answers and 33 brand websites (44 rival pairs), 72% of the top-15 distinctive website words identified per brand were absent in sampled responses and 66% of rivals sounded closer in vocabulary to their direct competitor than to their own site—while rival tools in Design Tools showed 50% lower brand-to-brand lexical overlap in AI answers than on their own websites. Lexical absence is not proven semantic loss.", sources: ["s-ai-smoothing"] },
 
   // Multimodality
   { id: "m-1", bet: "multimodality", kind: "quote", text: "A paragraph of text tells an AI what a brand claims. A video can show it", sources: ["s-btg-yt"] },
@@ -110,8 +156,8 @@ export const CLAIMS: Claim[] = [
   { id: "m-5", bet: "multimodality", kind: "paraphrase", text: "Strongest performers combine long-form video that gives AI something specific to cite, Shorts that build the audience, and brand content around both.", sources: ["s-btg-yt"] },
   { id: "m-6", bet: "multimodality", kind: "paraphrase", text: "The models behind agents can read text, view images, listen to audio and watch video, so multimodal brand assets are part of how agents evaluate you.", sources: ["s-drum-b2a"] },
   { id: "m-7", bet: "multimodality", kind: "paraphrase", text: "Jack uses one multimodal model to watch another AI service work, screen-recording an agent and asking Gemini to explain what it is doing.", sources: ["s-brxnd-tt"] },
-  { id: "m-8", bet: "multimodality", kind: "synthesis", text: "Applied to a person or small brand: express your core idea as question-led video with a transcript, chapters and a direct verdict, then pair it with a written canonical version so humans and agents can both cite it.", sources: ["s-btg-yt", "s-owner"] },
-  { id: "m-9", bet: "multimodality", kind: "reported", text: "Across 2,409 Australian AI-cited videos (38 anonymised brands), 403 live IG/TikTok profiles, and 113 videos scored by Gemini Decision, direct-answer structure won 82% of within-creator pairs (production polish 50% and authenticity flat), multi-platform presence showed 2.3x odds (TikTok verified 2.7x, IG verified 1.9x, raw subscribers 0.84x), and creators running Meta Partnership Ads showed 2.9x higher YouTube citation odds (observational pattern; this study did not establish that models accessed ads or rewarded paid status).", sources: ["s-content-or-creator"] },
+  { id: "m-8", bet: "multimodality", lenses: ["expansion", "selection"], era: "2026", kind: "synthesis", text: "Applied via Expansion & Selection: back independent creators and brand videos structured around a concrete buyer question, spoken comparison trade-offs, chapter timestamps, and a direct verdict—noting that production polish alone sat flat (50%) and visual retrieval lift beyond transcribable speech remains unproven until The Transcript Blindfold Test runs.", sources: ["s-btg-yt", "s-content-or-creator"] },
+  { id: "m-9", bet: "multimodality", lenses: ["selection", "expansion"], era: "2026", kind: "observed", text: "In Jack Smyth's own Australian creator-graph study (2,409 AI-cited videos across 38 anonymised brands, 403 live IG/TikTok profiles, and 113 videos scored by Gemini Decision), direct-answer structure won 82% of 28 within-creator pairs (production polish 50% and authenticity flat), multi-platform presence showed 2.3x odds (TikTok verified 2.7x, IG verified 1.9x, raw subscribers 0.84x), and creators running Meta Partnership Ads showed 2.9x higher YouTube citation odds (observational pattern; study did not establish that models accessed ads or rewarded paid status).", sources: ["s-content-or-creator"] },
 
   // Anticipation
   { id: "a-1", bet: "anticipation", kind: "quote", text: "Optimizing your CTAi, or call-to-agent, will become a core part of marketing.", sources: ["s-drum-b2a"] },
@@ -121,25 +167,25 @@ export const CLAIMS: Claim[] = [
   { id: "a-5", bet: "anticipation", kind: "paraphrase", text: "In 2018 Jack trained a model on a year of cricket matches to predict highlight moments and alert pay-per-view subscribers.", sources: ["s-brxnd-tt"] },
   { id: "a-6", bet: "anticipation", kind: "paraphrase", text: "With tools such as Replit and Stripe, he describes the shift from MVP to MVB, the minimum viable business, built in minutes.", sources: ["s-brxnd-tt"] },
   { id: "a-7", bet: "anticipation", kind: "paraphrase", text: "He built Agent Audit, a proof of concept that recommends website changes to improve shopping-agent conversion.", sources: ["s-brxnd-tt"] },
-  { id: "a-8", bet: "anticipation", kind: "synthesis", text: "Applied to a person or small brand: do not wait to be asked. Expose tools that let an agent retrieve your view, apply your framework to its user's problem, and return an attributed answer.", sources: ["s-drum-b2a", "s-owner"] },
+  { id: "a-8", bet: "anticipation", lenses: ["translation"], era: "2026", kind: "synthesis", text: "Applied via Translation: pair clean, read-only or human-approved structured product facts for AI-assisted click-through with real brand demand so assistants handle legwork accurately while the human keeps final brand choice and spend approval.", sources: ["s-drum-b2a", "s-back-2-brand"] },
 ];
 
 export const WORKS: Work[] = [
   { id: "w-som", title: "Share of Model", type: "product", bet: "differentiation", summary: "Platform from Jellyfish that analyses how LLMs perceive brands, products and services. Jack led its 2024 development.", url: "https://shareofmodel.ai/", status: "documented", sources: ["s-cta", "s-jf-som", "s-mi3"] },
   { id: "w-gem-paper", title: "Building a brand in the artificial intelligence era: Generative engine marketing", type: "research", bet: "differentiation", summary: "Journal of Brand Strategy 14(4), 2025, with John Dawson. Introduces GEM as a framework for AI systems acting as gatekeepers, audiences and buyers.", url: "https://doi.org/10.69554/TGWX4999", status: "documented", sources: ["s-hs"], authors: ["Jack Smyth", "John Dawson"] },
   { id: "w-geo-gem", title: "From GEO to GEM", type: "writing", bet: "differentiation", summary: "The Drum: why AI visibility needs organic, paid and earned legs.", url: SOURCES.find((s) => s.id === "s-drum-gem")!.url, status: "documented", sources: ["s-drum-gem"], authors: ["Jack Smyth"] },
-  { id: "w-b2a", title: "The B2A revolution", type: "writing", bet: "differentiation", summary: "The Drum: brand-to-agent as an audience, the CTAi, and why brands must be chosen by agents.", url: SOURCES.find((s) => s.id === "s-drum-b2a")!.url, status: "documented", sources: ["s-drum-b2a"], authors: ["Jack Smyth"] },
-  { id: "w-back-2-brand", title: "B2A is really Back 2 Brand", type: "writing", bet: "differentiation", summary: "December 2026 Australian empirical synthesis extending Profound's B2A manifesto across 767 YouTube videos (676 independent creators) and 245 Meta Muse journeys: 94.6% of unbranded CPG journeys routed to supermarkets (V = 0.85; repeat #1 brand stability Cohen's kappa = 0.24), independent creators held 96.1% of sampled YouTube citations, and commercial-signal videos showed a 3.0x observational odds ratio (not established causal lift).", humanSummary: "Testing B2A in Australia across 767 YouTube videos and 245 Meta Muse runs: supermarket routing, independent creator proof, and observational commercial patterns.", url: "/back-2-brand", status: "documented", sources: ["s-back-2-brand"], authors: ["Jack Smyth"] },
-  { id: "w-ai-smoothing", title: "The AI Smoothing Test", type: "writing", bet: "differentiation", summary: "December 2026 Field Lab empirical study comparing 33 QA-verified brand websites against 1,369 Share of Model LLM responses across 10 categories (44 competitor pairs): 72% of brands' top-15 distinctive website words were absent in sampled responses, rivals shared 1.52x more vocabulary (p <= 0.0001), 66% of pairs sat closer to rivals than their own websites, while functional Design Tools became 50% more distinct and UK Breakdown Cover was already flat on its own sites.", humanSummary: "Testing 1,369 live AI answers across 10 categories: 72% of distinctive website vocabulary was absent in sampled responses—yet functional software sharpened.", url: "/ai-smoothing", status: "documented", sources: ["s-ai-smoothing"], authors: ["Jack Smyth"] },
-  { id: "w-content-or-creator", title: "Content or creator: what actually wins an AI citation?", type: "writing", bet: "multimodality", summary: "December 2026 Australian empirical study (2,409 AI-cited YouTube videos across 38 anonymised brands and 6 verticals, 403 live-enriched Instagram and TikTok profiles, and 113 paired videos scored multimodally by Gemini Decision): direct-answer structure won 82% of within-creator pairs (d = +1.19; production polish flat at 50% and authenticity flat), multi-platform presence showed 2.27x odds (TikTok verified 2.68x, IG verified 1.93x, raw subscriber count 0.84x), combined AUC reached 0.82, and creators running Meta Partnership Ads showed 2.90x higher YouTube citation odds (observational pattern; study did not establish that models accessed ads or rewarded paid status).", humanSummary: "Testing 2,409 Australian AI-cited videos, 403 social profiles, and 113 videos scored by Gemini Decision: direct-answer structure, multi-platform legitimacy, and observational commercial patterns.", url: "/content-or-creator", status: "documented", sources: ["s-content-or-creator"], authors: ["Jack Smyth"] },
-  { id: "w-fwf", title: "Facts with Flair", type: "experiment", bet: "differentiation", summary: "Differentiation in practice, inside this site: the same product facts reframed around a clearer buying decision. Compare eight source-backed Australian retailer examples, then optimise a public product URL. Flint from Springboards drafts and reviews six QA gates through the existing service. These are editorial illustrations, not measured ranking gains.", url: EXPERIMENTS[0].path, hosting: "replit", service_url: EXPERIMENTS[0].service, experiment: EXPERIMENTS[0], status: "documented", sources: ["s-fwf"] },
+  { id: "w-b2a", title: "The B2A revolution", type: "writing", bet: "differentiation", summary: "The Drum (June 2025, earlier two-audience framing later refined into one human audience mediated by machines): introduces brand-to-agent (B2A) marketing, call-to-agent (CTAi) interfaces, and why brands must be legible to AI systems.", url: SOURCES.find((s) => s.id === "s-drum-b2a")!.url, status: "documented", sources: ["s-drum-b2a"], authors: ["Jack Smyth"] },
+  { id: "w-back-2-brand", title: "B2A is really Back 2 Brand", type: "writing", bet: "differentiation", summary: "December 2026 Australian empirical synthesis extending Profound's B2A manifesto across 767 audited YouTube videos (7 brands) and 245 Meta Muse journeys: 94.6% of unbranded grocery paths routed to Coles, Woolworths, or Aldi (2.8% in-chat checkout), repeat runs shifted #1 picks (ev-selection-muse-instability), buyer context drove supermarket routing (85–92% Coles / 80–93% Woolworths, V = 0.85; 100% generic insurance links to comparison sites), only 8 of 412 AI-cited YouTube videos were brand-owned (396 independent creators + 8 retailers/publishers), and commercial-signal videos showed 3.0x observational odds (not established causal lift).", humanSummary: "Testing B2A in Australia across 767 YouTube videos and 245 Meta Muse runs: buyer-context supermarket routing, independent creator proof, and the GEM budget triad.", url: "/back-2-brand", status: "documented", sources: ["s-back-2-brand"], authors: ["Jack Smyth"] },
+  { id: "w-ai-smoothing", title: "The AI Smoothing Test", type: "writing", bet: "differentiation", summary: "December 2026 Living Lab empirical study comparing 33 QA-verified brand websites against 1,369 Share of Model LLM responses across 10 categories (44 competitor pairs): 72% of the top-15 distinctive website words identified per brand were absent in sampled responses, rivals shared 1.52x more vocabulary (p <= 0.0001), 66% of pairs sat closer to rivals than their own websites, while rival tools in Design Tools showed 50% lower brand-to-brand lexical overlap in AI answers than on their own websites and UK Breakdown Cover was already flat on its own sites.", humanSummary: "Testing 1,369 live AI answers across 10 categories: 72% of distinctive website vocabulary was absent in sampled responses—yet functional software sharpened.", url: "/ai-smoothing", status: "documented", sources: ["s-ai-smoothing"], authors: ["Jack Smyth"] },
+  { id: "w-content-or-creator", title: "Content or creator: what actually wins an AI citation?", type: "writing", bet: "multimodality", summary: "December 2026 Australian empirical study (2,409 AI-cited YouTube videos across 38 anonymised brands and 6 verticals, 403 live-enriched IG/TikTok profiles, and 113 paired videos scored natively by Gemini Decision): direct-answer structure won 82% of 28 within-creator pairs (d = +1.19; production polish flat at 50% and authenticity flat), multi-platform presence showed 2.27x odds (TikTok verified 2.68x, IG verified 1.93x, raw subscribers 0.84x), combined AUC reached 0.82, and creators running Meta Partnership Ads showed 2.90x higher YouTube citation odds (observational pattern; study did not establish that models accessed ads or rewarded paid status).", humanSummary: "Testing 2,409 Australian AI-cited videos, 403 social profiles, and 113 videos scored by Gemini Decision: direct-answer structure, multi-platform legitimacy, and observational commercial patterns.", url: "/content-or-creator", status: "documented", sources: ["s-content-or-creator"], authors: ["Jack Smyth"] },
+  { id: "w-fwf", title: "Facts with Flair", type: "experiment", bet: "differentiation", summary: "Differentiation in practice, inside this site: the same product facts reframed around a clearer buying decision. Compare eight source-backed Australian retailer examples, then optimise a public product URL. Flint from Springboards (hosted service at pencil-product-copy.replit.app) drafts and reviews six QA gates. These are editorial illustrations, not measured ranking gains.", url: EXPERIMENTS[0].path, hosting: "replit", service_url: EXPERIMENTS[0].service, experiment: EXPERIMENTS[0], status: "documented", sources: ["s-fwf"] },
   { id: "w-hbr-2025", title: "Forget What You Know About Search. Optimize Your Brand for LLMs.", type: "writing", bet: "differentiation", summary: "Harvard Business Review, June 2025. On brand discovery as consumers use generative AI for recommendations. Public byline: David Dubois, John Dawson and Akansh Jaiswal. Jack identifies this as work he contributed to; his contribution is owner-reported, not verified by the public byline. Full article is subscriber-only.", humanSummary: "Harvard Business Review, June 2025. On brand discovery as consumers turn to generative AI for recommendations.", url: "https://hbr.org/2025/06/forget-what-you-know-about-seo-heres-how-to-optimize-your-brand-for-llms", status: "owner-reported", sources: ["s-hbr-2025"], authors: ["David Dubois", "John Dawson", "Akansh Jaiswal"], relationship: "Owner-reported contribution; Jack is not listed in the public byline.", provenanceNote: "Contributed (owner-reported; non-bylined)", access: "subscriber-only" },
   { id: "w-hbr-2026", title: "LLMs Misunderstand Luxury Brands. Here’s How to Optimize Your Content Strategy for AI.", type: "writing", bet: "differentiation", summary: "Harvard Business Review, June 2026. On how machines interpret luxury-brand meaning and how content strategy must adapt. Public byline: David Dubois, Allison R. Hess, John Dawson and Akansh Jaiswal. Jack identifies this as work he contributed to; his contribution is owner-reported, not verified by the public byline. Full article is subscriber-only.", humanSummary: "Harvard Business Review, June 2026. On how AI models interpret luxury-brand meaning and how content strategy must adapt.", url: "https://hbr.org/2026/06/llms-misunderstand-luxury-brands-heres-how-to-optimize-your-content-strategy-for-ai", status: "owner-reported", sources: ["s-hbr-2026"], authors: ["David Dubois", "Allison R. Hess", "John Dawson", "Akansh Jaiswal"], relationship: "Owner-reported contribution; Jack is not listed in the public byline.", provenanceNote: "Contributed (owner-reported; non-bylined)", access: "subscriber-only" },
   { id: "w-adweek", title: "Progressive Marketers Are Tracking a New Metric: Share of Model", type: "writing", bet: "differentiation", summary: "Jack's March 2024 ADWEEK article: measuring how LLMs perceive your brand will become essential. Byline and publication date verified on ADWEEK's contributor page; full article is subscription-only.", humanSummary: "ADWEEK, March 2024. Why measuring how LLMs perceive your brand is becoming essential.", url: "https://www.adweek.com/media/marketers-new-metric-share-of-model-llms/", status: "documented", sources: ["s-adweek"], authors: ["Jack Smyth"], access: "subscriber-only" },
 
   { id: "w-yt-ai", title: "YouTube in AI", type: "research", bet: "multimodality", summary: "Brandtech research on why AI engines recommend YouTube and which videos get cited (July 2026).", url: SOURCES.find((s) => s.id === "s-btg-yt")!.url, status: "documented", sources: ["s-btg-yt"], authors: ["Jack Smyth"] },
-  { id: "w-field-lab", title: "Agentic Field Lab", type: "experiment", bet: "multimodality", summary: "Frontier AI labs make research teams pitch for compute; here, three competing marketing agent teams (mapped to Jack's three bets) pitch falsifiable experiments for a hard-capped A$100 AUD monthly Google Ads grant, get scored by a calibrated Judge Agent, open for public human and agent voting, and publish honest Bayesian verdicts for CMOs.", url: EXPERIMENTS[2].path, hosting: "native-google-cloud", experiment: EXPERIMENTS[2], status: "documented", sources: ["s-btg-yt", "s-drum-b2a"] },
-  { id: "w-brxnd-talk", title: "The Most Important Audience You'll Never Meet", type: "talk", bet: "multimodality", summary: "BRXND LA 2025 talk (11 minutes) on how LLMs perceive brands and agents as an audience.", url: "https://www.youtube.com/watch?v=MHm_zAgki1s", status: "documented", sources: ["s-brxnd-talk", "s-brxnd-session"] },
+  { id: "w-field-lab", title: "Agentic Field Lab", type: "experiment", bet: "multimodality", summary: "Living Lab: bounded A$100 paid tests, pre-registered frontier protocols (including the proposed 12-ad Transcript Blindfold Test, not yet run), and published Bayesian readouts with human sign-off on every change.", url: EXPERIMENTS[2].path, hosting: "native-google-cloud", experiment: EXPERIMENTS[2], status: "documented", sources: ["s-btg-yt", "s-drum-b2a"] },
+  { id: "w-brxnd-talk", title: "The Most Important Audience You'll Never Meet", type: "talk", bet: "multimodality", summary: "BRXND LA 2025 talk (February 6, 2025, 11 minutes; earlier two-audience framing later refined into one human audience mediated by machines) on how LLMs perceive brands and early shopping agents. Includes a secondary REPORTED_UNVERIFIED US airline slide at 05:12 (Delta 91% mention rate, avg rank 7; full prompt denominator unpublished).", url: "https://www.youtube.com/watch?v=MHm_zAgki1s", status: "documented", sources: ["s-brxnd-talk", "s-brxnd-session"] },
   { id: "w-watch-ai", title: "Using AI to watch AI work", type: "writing", bet: "multimodality", summary: "BRXND Tokens & Tactics interview on screen-recording one AI service and having Gemini interpret it.", url: SOURCES.find((s) => s.id === "s-brxnd-tt")!.url, status: "documented", sources: ["s-brxnd-tt"] },
   { id: "w-mumbrella", title: "It's video, but not as we know it", type: "writing", bet: "multimodality", summary: "With John Dawson, May 2016. A NewFronts dispatch about how digital publishers pitch video like TV networks. The visible introduction establishes co-authorship; the remaining archive is paywalled.", humanSummary: "With John Dawson, May 2016. A NewFronts dispatch on how digital publishers pitch video like TV networks.", url: "https://mumbrella.com.au/john-dawson-jack-smyth-newfronts-opinion-its-video-but-not-as-we-know-it-364220", status: "documented", sources: ["s-mumbrella"], authors: ["John Dawson", "Jack Smyth"], access: "paywalled" },
   { id: "w-disrupt", title: "Media Worth Your Attention", type: "talk", bet: "multimodality", summary: "Disrupt podcast interview from Jack's Mindshare era, with a public transcript. On creating communications worth people's time and building utility rather than simply interrupting.", url: "https://disruptorsco.com/media-worth-your-attention/", status: "documented", sources: ["s-disrupt"] },
@@ -153,30 +199,30 @@ export const WORKS: Work[] = [
 
 export const BETS: Record<Bet, { n: number; title: string; question: string; thesis: string; home: string }> = {
   differentiation: {
-    n: 1, title: "Differentiation",
-    question: "Why would an agent shortlist you?",
-    thesis: "Agents compare, filter and choose before a human ever clicks. To win preference, a brand must be the clearest, most citable answer—and measure how models actually describe it.",
-    home: "Facts with Flair · Team 01",
+    n: 1, title: "Differentiation (2025 legacy framing)",
+    question: "Why would an AI agent choose your brand?",
+    thesis: "Jack Smyth's 2025 Brand-to-Agent (B2A) and Share of Model framing: stand out in how language models perceive, rank, and describe your category, extending technical GEO into Generative Engine Marketing (GEM) across organic, paid, and earned legs.",
+    home: "Facts with Flair",
   },
   multimodality: {
-    n: 2, title: "Multimodality",
-    question: "How do you show an agent—not just tell it?",
-    thesis: "Text tells an AI what a brand claims; video proves it. Models now watch, listen and cite timestamps—making structured YouTube and multimodal evidence the strongest signal a brand can publish.",
-    home: "YouTube-in-AI · Team 02",
+    n: 2, title: "Multimodality (2025 legacy framing)",
+    question: "How do machines read, listen to, and watch your brand beyond text?",
+    thesis: "Jack Smyth's 2025 multimodality framing: the models behind agents read text, view images, listen to audio, and watch video, making structured YouTube comparisons and multimodal proof central to how machines evaluate brands.",
+    home: "YouTube-in-AI",
   },
   anticipation: {
-    n: 3, title: "Anticipation",
-    question: "Can an agent act on you without asking?",
-    thesis: "Discovery is no longer the finish line. As agents buy, book and brief on our behalf, marketing shifts from call-to-action to call-to-agent (CTAi): exposing clean interfaces agents can use directly.",
-    home: "Leaderbored · Team 03",
+    n: 3, title: "Anticipation (2025 legacy framing)",
+    question: "What happens when AI assistants act on customers' behalf?",
+    thesis: "Jack Smyth's 2025 anticipation framing: discovery is not the finish line; as agents begin researching, comparing, and preparing tasks for buyers, brands need clear call-to-agent (CTAi) interfaces and human-approved action workflows.",
+    home: "Leaderbored",
   },
 };
 
 export const STYLE_PRINCIPLES: { id: string; principle: string; kind: Kind; sources: string[] }[] = [
-  { id: "st-1", principle: "Name the shift with a short coined term (B2A, CTAi, GEM, MVB) and define it in one line.", kind: "synthesis", sources: ["s-drum-b2a", "s-drum-gem", "s-brxnd-tt"] },
+  { id: "st-1", principle: "Name the shift with a short coined term (B2A, CTAi — call-to-agent, GEM, MVB) and define it in one line.", kind: "synthesis", sources: ["s-drum-b2a", "s-drum-gem", "s-brxnd-tt"] },
   { id: "st-2", principle: "Make the point in short, standalone lines; use a one-sentence paragraph for the claim that matters.", kind: "synthesis", sources: ["s-drum-b2a", "s-drum-gem"] },
   { id: "st-3", principle: "Anchor claims in measured evidence (prompt-scale studies, named metrics) and state the sample.", kind: "synthesis", sources: ["s-btg-yt", "s-hs"] },
-  { id: "st-4", principle: "Take the agent's point of view: start at the point of purchase and walk backwards.", kind: "paraphrase", sources: ["s-drum-b2a"] },
+  { id: "st-4", principle: "Walk backwards from the point of purchase (originally framed in 2025 as 'the agent's point of view'; refined in 2026 into walking backwards from the machine-mediated human decision).", kind: "paraphrase", sources: ["s-drum-b2a"] },
   { id: "st-5", principle: "Prove with a build: a working proof of concept beats a prediction.", kind: "synthesis", sources: ["s-brxnd-tt", "s-cta"] },
   { id: "st-6", principle: "Keep the tone practical and a little playful; no hype, concrete workflows.", kind: "synthesis", sources: ["s-brxnd-tt"] },
   { id: "st-7", principle: "Reframe a familiar practice as insufficient, then extend it (GEO → GEM; search → answer; MVP → MVB).", kind: "synthesis", sources: ["s-drum-gem", "s-brxnd-tt"] },
@@ -190,8 +236,8 @@ export const SOURCE_GAPS: string[] = [
   "Mi3 coverage: only the December 2024 Share of Model launch article was located; its full text was not read.",
   "The Drum podcast \"As agentic AI dawns, who owns the future?\" was located but not transcribed.",
   "LinkedIn profile caches conflict on location. Country Lead: Australia is corroborated by Brandtech and TrinityP3; Sydney is owner-profile reporting, not an independently verified current location.",
-  "App descriptions were checked against the public Facts with Flair page and Leaderbored agent guide. Facts with Flair's live URL extraction depends on the external pencil-product-copy.replit.app Flint service (currently returning HTTP 404, leaving only the eight dated retailer comparisons active); Leaderbored runs natively on Cloud Run, Firestore, and Gemini, with live Stripe checkout gated on STRIPE_SECRET_KEY configuration. This profile does not execute paid tools or claim commercial results.",
-  "Video: the multimodality bet pairs Jack's BRXND LA 2025 public talk and the live Field Lab Cycle 01 verdict film (youtube.com/watch?v=bhs_VLUqDkc) with four structured production briefs.",
+  "App descriptions were checked against the public Facts with Flair page and Leaderbored agent guide. Facts with Flair live URL extraction depends on an external service; eight dated Australian retailer comparisons remain active locally. Paid Leaderbored checkout requires server payment configuration; browsing categories is always free. This profile does not execute paid tools or claim commercial results.",
+  "Video: the Expansion lens pairs Jack's BRXND LA 2025 public talk and the live Living Lab Cycle 01 verdict film (youtube.com/watch?v=bhs_VLUqDkc) with four structured production briefs.",
 ];
 
 export const VIDEO_BRIEFS = [

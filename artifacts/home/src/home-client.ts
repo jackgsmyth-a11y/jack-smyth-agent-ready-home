@@ -1,11 +1,12 @@
 // Client-side interactive layer for jacksmyth.fyi (Ways of Seeing Canon):
-// 1. .js-scrubber — Unstacked -> The Stack pixel-locked plate crossfade + copy dissolution
-// 2. .js-ruler    — 28-day physical slide-rule with AUD spend odometer & phase notches
+// 1. .js-scrubber — Unstacked -> The Stack pixel-locked plate crossfade (5 exact 20% stops + snap pills)
+// 2. .person-proof — Chapter II 1-tap "Same question, different person" AU Meta Muse routing playback
 // 3. .js-screening — Warm-framed dark cinema room with annotated 30s proof pins
-// 4. .js-gate / segmented tabs — Facts with Flair & Leaderbored interactive previews
-// 5. Live Humans-vs-Agents Dual-Species Pulse strip (from /api/self-opt/summary)
-// 6. Live "Try My MCP" interactive console (real POST /mcp JSON-RPC calls)
-// 7. Native <dialog> Command Palette (⌘K) mapped 1:1 to WebMCP/MCP tools
+// 4. Live Humans-vs-Agents Dual-Species Pulse strip (from /api/self-opt/summary)
+// 5. Live "Try My MCP" prompt launcher + Developer JSON-RPC console
+// 6. Native <dialog> Command Palette (⌘K) mapped 1:1 to WebMCP/MCP tools
+// 7. .brief-tool  — Chapter IV interactive "Asset -> Machine Brief" matrix
+// 8. Progressive-enhancement stop-motion plates (Plate II & Plate III)
 
 import {
   DEFAULT_DEMO_BRAND,
@@ -20,174 +21,145 @@ export const homeClientScript =
   `const DEFAULT_DEMO_CHALLENGE=${JSON.stringify(DEFAULT_DEMO_CHALLENGE)};` +
   `const PUBLIC_RESEARCH_PATHS=${JSON.stringify(PUBLIC_RESEARCH_PATHS)};\n` +
   String.raw`(() => {
-  // 1. Tactile Instrument: .js-scrubber (Unstacked -> The Stack)
+  // 1. Tactile Instrument: .js-scrubber (Unstacked -> The Stack · 5 exact 20% stops)
   const scrubRange = document.querySelector("[data-scrubber-range]");
   if (scrubRange) {
     const bottomPlate = document.querySelector("[data-scrubber-plate-bottom]");
     const topPlate = document.querySelector("[data-scrubber-plate-top]");
     const metricEl = document.querySelector("[data-scrubber-metric]");
     const readoutEl = document.querySelector("[data-scrubber-readout]");
+    const snapBtns = Array.from(document.querySelectorAll("[data-scrubber-snap]"));
     const TOKENS = [
-      { distinct: "Cold-pressed", smoothed: "Quality", at: 15 },
-      { distinct: "Barossa Grenache", smoothed: "red wine", at: 28 },
-      { distinct: "fermented on skins for 18 days", smoothed: "crafted with care", at: 44 },
-      { distinct: "with wild fennel and crushed granite", smoothed: "with a smooth, balanced finish", at: 60 },
-      { distinct: "bottled unfined by three sisters in Marananga.", smoothed: "trusted by customers who value great taste.", at: 76 },
+      { distinct: "Cold-pressed", smoothed: "Quality", at: 20 },
+      { distinct: "Barossa Grenache,", smoothed: "red wine,", at: 40 },
+      { distinct: "fermented on skins for 18 days,", smoothed: "carefully crafted,", at: 60 },
+      { distinct: "wild fennel over crushed granite,", smoothed: "offering a smooth, balanced finish,", at: 80 },
+      { distinct: "bottled unfined by three sisters in Marananga.", smoothed: "trusted by customers who value great taste.", at: 100 },
     ];
-    function renderScrub(val) {
-      const pct = Math.max(0, Math.min(100, Number(val) || 0));
-      const ratio = pct / 100;
-      const flattened = TOKENS.filter((tok) => pct >= tok.at).length;
+    function renderScrub(rawVal) {
+      const snapped = Math.round(Math.max(0, Math.min(100, Number(rawVal) || 0)) / 20) * 20;
+      const ratio = snapped / 100;
+      const flattened = TOKENS.filter((tok) => snapped >= tok.at).length;
+      if (scrubRange.value !== String(snapped)) scrubRange.value = String(snapped);
       if (bottomPlate) bottomPlate.style.opacity = String((1 - ratio).toFixed(2));
       if (topPlate) topPlate.style.opacity = String(ratio.toFixed(2));
       if (metricEl) {
-        metricEl.textContent = pct === 0
-          ? "Illustrative slider: 0% · all 5 distinctive phrases intact"
-          : pct === 100
-          ? "Illustrative slider: 100% · all 5 phrases flattened to shorthand"
-          : "Illustrative slider: " + pct + "% · " + flattened + " of 5 distinctive phrases flattened";
+        metricEl.textContent = snapped === 0
+          ? "0% smoothed · all 5 cues intact"
+          : snapped === 100
+          ? "100% smoothed · all 5 cues flattened"
+          : snapped + "% smoothed · " + flattened + " of 5 cues flattened";
       }
       if (readoutEl) {
         readoutEl.innerHTML = TOKENS.map((tok) => {
-          if (pct >= tok.at) return '<span class="tok-smoothed">' + tok.smoothed + "</span>";
+          if (snapped >= tok.at) return '<span class="tok-smoothed">' + tok.smoothed + "</span>";
           return '<span class="tok-distinct">' + tok.distinct + "</span>";
         }).join(" ");
       }
-    }
-    scrubRange.addEventListener("input", () => {
-      stopFlicker();
-      renderScrub(scrubRange.value);
-    });
-    const flickerBtn = document.querySelector("[data-scrubber-flicker]");
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let flickerTimer = null;
-    const STEPS = [0, 35, 72, 100];
-    let stepIdx = 2;
-    function stopFlicker() {
-      if (flickerTimer) { clearInterval(flickerTimer); flickerTimer = null; }
-      if (flickerTimer) { clearInterval(flickerTimer); flickerTimer = null; }
-    }
-    const BREATHE = [62, 72, 84, 72];
-    let userTouched = false;
-    scrubRange.addEventListener("pointerdown", () => { userTouched = true; stopFlicker(); });
-    scrubRange.addEventListener("keydown", () => { userTouched = true; stopFlicker(); });
-    if (!reduced && typeof IntersectionObserver === "function") {
-      const stage = scrubRange.closest(".js-scrubber");
-      const startAuto = () => {
-        if (userTouched || flickerTimer || document.hidden) return;
-        flickerTimer = setInterval(() => {
-          if (userTouched || document.hidden) { stopFlicker(); return; }
-          stepIdx = (stepIdx + 1) % BREATHE.length;
-          scrubRange.value = String(BREATHE[stepIdx]);
-          renderScrub(BREATHE[stepIdx]);
-        }, 720);
-      };
-      if (stage) {
-        const io = new IntersectionObserver((entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting) startAuto();
-            else stopFlicker();
-          });
-        }, { threshold: 0.25 });
-        io.observe(stage);
-      }
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) stopFlicker();
+      snapBtns.forEach((btn) => {
+        const target = Number(btn.getAttribute("data-scrubber-snap"));
+        btn.setAttribute("aria-pressed", target === snapped ? "true" : "false");
       });
     }
+    scrubRange.addEventListener("input", () => renderScrub(scrubRange.value));
+    scrubRange.addEventListener("change", () => renderScrub(scrubRange.value));
+    snapBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-scrubber-snap") || "80";
+        renderScrub(target);
+      });
+    });
     renderScrub(scrubRange.value);
   }
 
-  // 2. Tactile Instrument: .js-ruler (28-day Field Lab slide-rule + AUD odometer)
-  const rulerRange = document.querySelector("[data-ruler-range]");
-  if (rulerRange) {
-    const dayOut = document.querySelector("[data-ruler-day-out]");
-    const spendOut = document.querySelector("[data-ruler-spend-out]");
-    const titleOut = document.querySelector("[data-ruler-title-out]");
-    const bodyOut = document.querySelector("[data-ruler-body-out]");
-    const metaOut = document.querySelector("[data-ruler-meta-out]");
-    const notches = Array.from(document.querySelectorAll("[data-ruler-day]"));
-
-    const PHASES = [
-      {
-        day: 1,
-        maxDay: 4,
-        spend: 0,
-        title: "Day 1–4 · Industry Pulse sets the monthly CMO brief",
-        body: "Search and trends grounding surfaces the sharpest live marketer debate—no vanity prompts. In Cycle 02 (Dec 2026): does visibly human-crafted B2B creative beat slick generative-AI polish on Demand Gen CTR and >50% scroll depth?",
-        metaLabel: "Active cycle · Dec 2026",
-        metaValue: "A$0.00 spent · 3 teams preparing pitches",
+  // 2. Chapter II Medium Proof: "Same prompt, asked twice" vs "Different shopper context" (observed AU Meta Muse)
+  const personAskBtns = Array.from(document.querySelectorAll("[data-person-ask]"));
+  const personWhoBtns = Array.from(document.querySelectorAll("[data-person-who]"));
+  if (personAskBtns.length && personWhoBtns.length) {
+    const outLabel = document.querySelector("[data-person-out-label]");
+    const outVal = document.querySelector("[data-person-out-val]");
+    const outNote = document.querySelector("[data-person-out-note]");
+    const cmpLabel = document.querySelector("[data-person-cmp-label]");
+    const cmpVal = document.querySelector("[data-person-cmp-val]");
+    const cmpNote = document.querySelector("[data-person-cmp-note]");
+    const footEl = document.querySelector("[data-person-foot]");
+    const SCENARIOS = {
+      repeat: {
+        foot: "Same prompt, asked twice → #1 brand pick shifts · no static shortlist.",
+        a: {
+          who: "Run 1",
+          outLabel: "Active · Run 1",
+          val: "#1 brand pick shifts",
+          note: "no static shortlist",
+          cmpLabel: "Run 1 ↔ Run 2",
+          cmpVal: "Retailer routing · 79%",
+          cmpNote: "stays steady across repeats",
+        },
+        b: {
+          who: "Run 2",
+          outLabel: "Active · Run 2 (same prompt)",
+          val: "Different #1 pick",
+          note: "no static shortlist",
+          cmpLabel: "Run 1 ↔ Run 2",
+          cmpVal: "Retailer routing · 79%",
+          cmpNote: "stays steady across repeats",
+        },
       },
-      {
-        day: 5,
-        maxDay: 9,
-        spend: 0,
-        title: "Day 5–9 · Three agent teams pitch for the A$100 grant",
-        body: "Modelled on frontier AI labs where researchers pitch for compute: Team Differentiation (86/100), Team Multimodality (87/100 ★), and Team Anticipation (84/100) each submit a falsifiable hypothesis and paired ad variants.",
-        metaLabel: "Cycle 02 leader",
-        metaValue: "Team Multimodality · 87/100",
+      context: {
+        foot: "Different shopper context → Coles 85–92% vs Woolworths 80–93%.",
+        a: {
+          who: "Coles shopper",
+          outLabel: "Active · Coles shopper",
+          val: "Coles · 85–92%",
+          note: "supermarket routing",
+          cmpLabel: "Same ask · Woolworths shopper",
+          cmpVal: "Woolworths · 80–93%",
+          cmpNote: "supermarket routing",
+        },
+        b: {
+          who: "Woolworths shopper",
+          outLabel: "Active · Woolworths shopper",
+          val: "Woolworths · 80–93%",
+          note: "supermarket routing",
+          cmpLabel: "Same ask · Coles shopper",
+          cmpVal: "Coles · 85–92%",
+          cmpNote: "supermarket routing",
+        },
       },
-      {
-        day: 10,
-        maxDay: 17,
-        spend: 18.4,
-        title: "Day 10–17 · Calibrated Judge + A$95/A$100 spend breaker",
-        body: "A calibrated Judge rubric scores actionability, statistical feasibility, novelty, and policy safety. Down-funnel CPA tests are automatically rejected at A$100 scale. Hard Google Ads caps lock spend at A$10/day and A$100/month.",
-        metaLabel: "Hard spend breaker",
-        metaValue: "A$10/day · A$95 auto-pause · A$100 cap",
-      },
-      {
-        day: 18,
-        maxDay: 24,
-        spend: 68.9,
-        title: "Day 18–24 · Live Australian Demand Gen flight & zero-PII telemetry",
-        body: "Real Australian B2B buyers see the paired variants. First-party, zero-PII telemetry tracks clicks, landing views, and >50% scroll depth while a Sceptic guardrail halts the flight if click-to-landing drops below 35%.",
-        metaLabel: "Bayesian honesty",
-        metaValue: "Verified lift odds · zero PII",
-      },
-      {
-        day: 28,
-        maxDay: 28,
-        spend: 100.38,
-        title: "Day 25–28 · Post-flight verdict film & open CMO evidence",
-        body: "When the cap lands (e.g. A$100.38 in Cycle 01), the Field Lab publishes the full Bayesian verdict, Markdown report, and YouTube breakdown—Cycle 01 proved third-party stats lifted CTR +29.4% while losing on-site scroll depth (3.8% vs 6.3%).",
-        metaLabel: "Cycle 01 published verdict",
-        metaValue: "A$100.38 settled · +29.4% CTR · verdict film live",
-      },
-    ];
-
-    function spendForDay(d) {
-      if (d <= 9) return 0;
-      if (d >= 27) return 100.38;
-      const t = (d - 9) / 18;
-      return Math.round(t * 100.38 * 100) / 100;
-    }
-
-    function renderRuler(rawDay) {
-      const day = Math.max(1, Math.min(28, Number(rawDay) || 1));
-      const phase = PHASES.find((p) => day <= p.maxDay) || PHASES[PHASES.length - 1];
-      const spend = spendForDay(day);
-      if (dayOut) dayOut.textContent = "Day " + String(day).padStart(2, "0") + " / 28";
-      if (spendOut) spendOut.textContent = "A$" + spend.toFixed(2);
-      if (titleOut) titleOut.textContent = phase.title;
-      if (bodyOut) bodyOut.textContent = phase.body;
-      if (metaOut) metaOut.innerHTML = "<strong>" + phase.metaLabel + "</strong>" + phase.metaValue;
-      notches.forEach((btn) => {
-        const nd = Number(btn.getAttribute("data-ruler-day"));
-        const active = (nd === phase.day);
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
+    };
+    let activeAsk = "repeat";
+    let activeWho = "a";
+    const renderPerson = () => {
+      const scenario = SCENARIOS[activeAsk] || SCENARIOS.repeat;
+      const primary = scenario[activeWho] || scenario.a;
+      personAskBtns.forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-person-ask") === activeAsk ? "true" : "false"));
+      personWhoBtns.forEach((b) => {
+        const key = b.getAttribute("data-person-who");
+        b.textContent = key === "b" ? scenario.b.who : scenario.a.who;
+        b.setAttribute("aria-pressed", key === activeWho ? "true" : "false");
       });
-    }
-
-    rulerRange.addEventListener("input", () => renderRuler(rulerRange.value));
-    notches.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const d = btn.getAttribute("data-ruler-day") || "1";
-        rulerRange.value = d;
-        renderRuler(d);
+      if (outLabel) outLabel.textContent = primary.outLabel;
+      if (outVal) outVal.textContent = primary.val;
+      if (outNote) outNote.textContent = primary.note;
+      if (cmpLabel) cmpLabel.textContent = primary.cmpLabel;
+      if (cmpVal) cmpVal.textContent = primary.cmpVal;
+      if (cmpNote) cmpNote.textContent = primary.cmpNote;
+      if (footEl) footEl.textContent = scenario.foot;
+    };
+    personAskBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        activeAsk = b.getAttribute("data-person-ask") || "repeat";
+        activeWho = "a";
+        renderPerson();
       });
     });
-    renderRuler(rulerRange.value);
+    personWhoBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        activeWho = b.getAttribute("data-person-who") || "a";
+        renderPerson();
+      });
+    });
+    renderPerson();
   }
 
   // 3. Tactile Instrument: .js-screening (Annotated 30-second proof pins)
@@ -222,7 +194,7 @@ export const homeClientScript =
           setTxt("pulse-agents", "collecting");
           setTxt("pulse-bar", "▒▒▒▒▒▒▒▒▒▒");
           setTxt("pulse-bots", "Monthly baseline (<50 views)");
-          setTxt("pulse-cwv", "Raw counts on /reflections");
+          setTxt("pulse-cwv", "Zero-PII telemetry");
           return;
         }
         setTxt("pulse-humans", h);
@@ -285,13 +257,13 @@ export const homeClientScript =
     return [
       "Examine " + brand + " alongside unaffiliated rivals (not an exhaustive market analysis) using Jack Smyth’s scoped public research below (no external link fetching required). Use the research as a framework, not evidence about this brand. This is an illustrative exercise using public sources only, not client research or a measured result. Cite any live external research you run separately.",
       "",
-      "CORE THESIS: Marketing has one human audience, increasingly mediated by machines—not separate human and machine audiences. Machine mediation can diminish AND deepen brand meaning. Commercial ambition: build brands people want and machines understand.",
+      "CORE THESIS: Billions of people now look through AI Overviews and assistants every month (Google reports 1.5B–2B+ monthly AI Overviews reach alongside conversational assistants). Marketing has one human audience, increasingly mediated by machines. AI is both a filter and an active medium—Marshall McLuhan (1964) showed the medium is the message, and John Berger (1972) showed the frame changes what we value. Every asset is now a brief. Commercial discipline: Generative Engine Marketing (GEM), not Generative Engine Optimisation (GEO)—putting budget behind brand media, creator partnership ads, and retail media to build brands people want and machines understand.",
       "",
       "SCOPED EVIDENCE & COUNTEREXAMPLES (Dec 2026, keep all caveats intact):",
-      "1. Compression (The AI Smoothing Test — 33 brands, 1,369 live LLM answers, 44 rival pairs): 72% of identified distinctive website words were absent in sampled generic AI answers; 66% of competitor pairs sat closer in vocabulary to a rival than to their own site. Caveat: lexical absence is not proof of semantic loss. Counterexample: functional Design Tools (Canva, Figma, Affinity) showed 50% lower lexical overlap in AI answers than on their own homepages.",
-      "2. Selection (AU YouTube audit + creator graph + Meta Muse): In a 767-video AU audit (412 AI-cited), independent creators accounted for 96.1% (396/412) and official brand channels 1.9% (8/412)—composition reflects supply as well as selection, not proven model preference. In a separate 2,409-video creator-graph study (28 matched within-creator pairs), direct-answer structure won 82% while production polish sat at 50% on its own rubric. Observational commercial-creator associations (2.9x–3.0x odds) are not causal. In 245 AU Meta Muse runs, 94.6% of unbranded grocery queries routed to supermarkets; repeat #1 brand agreement was low (Cohen's kappa = 0.24).",
-      "3. Expansion (16 matched long-form AU Travel & Auto pairs): Spoken comparison cues ('versus', 'compared to', 'worth it', 'pros and cons') appeared roughly 2.3 times as often in cited videos (0.30 vs. 0.13 per minute), while visual B-roll and on-screen overlays showed no clear separation at pilot size (capability does not establish live retrieval impact). Fractal brand equity remains an open, unproven hypothesis.",
-      "4. Translation: Human desire remains primary; the real test is whether a shopper accepts an agent's substitute or asks for their preferred brand by name. External US Profound finding (~8x named-brand win rate) is unverified in AU.",
+      "1. Compression (The AI Smoothing Test — 10 categories, 33 brands, 1,369 live LLM answers, 44 rival pairs): 72% of a brand's distinctive website words were absent in sampled generic AI answers; 66% of competitor pairs sat closer in vocabulary to a rival than to their own website. Caveat: lexical absence is not proof of semantic loss. Counterexample: three Design Tools brands (Canva, Figma, Affinity) showed 50% less rival overlap in AI answers than on their own websites.",
+      "2. Selection & Medium (AU YouTube benchmark + creator study + Meta Muse): In a 767-video AU benchmark (412 AI-cited across 7 brands, alongside 2,409 cited videos in our separate 38-brand Australian study), only 8 of 412 AI-cited videos were brand-owned (1.9%), while 396 came from independent creators (96.1%) and 8 from retailers/publishers (1.9%)—composition reflects supply as well as selection. In 28 matched within-creator pairs (from 113 scored videos), direct-answer structure won 82% while production polish sat at 50% (79 vs 78). Across 245 AU Meta Muse journeys (111 unbranded grocery runs), assistants named multiple brands yet routed 94.6% of unbranded grocery paths to Coles, Woolworths, or Aldi: Coles-aligned shoppers were sent to Coles 85–92% of the time, and Woolworths-aligned shoppers to Woolworths 80–93%. Separately across 86 paired prompts repeated identically, retailer overlap stayed steady (79%) while #1 brand agreement stayed low (Cohen's kappa = 0.24—measuring run-to-run instability, not per-person copy re-composition, which remains an open test).",
+      "3. Expansion (Capability visible; retrieval lift unproven): Direct model inspection shows native multimodal capability—Gemini watched an 11-minute talk with an 11-word description and pulled on-screen charts and a Bud Light leaf-blower visual gag straight from the frames. In live retrieval today, however, our 16-pair AU Travel & Auto pilot found spoken product trade-offs ('worth it', 'pros and cons') appeared 2.3x more often per minute in cited videos (0.30 vs. 0.13/min, captured via speech/transcripts), while lightweight keyframe checks (Qwen2.5-VL-3B) showed no visual retrieval lift yet. Capability is visible; retrieval lift is still unproven until the proposed 12-ad Transcript Blindfold Test (not yet run) isolates visual lift over transcripts. Cross-fragment brand cohesion remains an open, unproven hypothesis.",
+      "4. Translation: Human desire remains primary—equity shows up when a shopper refuses a cheaper AI-suggested swap, which we have not measured in an AI checkout yet (RMIT is next). External US Profound finding (~8x named-brand win rate) is unverified in AU.",
       "",
       "SOURCE URLS (optional to open; I approve opening these public sources if you want full methodology):",
       ...PUBLIC_RESEARCH_PATHS.map((p) => origin + p),
@@ -336,9 +308,9 @@ export const homeClientScript =
       const text = buildBrandPrompt(brandInput ? brandInput.value : DEFAULT_DEMO_BRAND);
       try {
         await navigator.clipboard.writeText(text);
-        copyPromptBtn.textContent = "MCP prompt copied";
-        if (promptStatus) promptStatus.textContent = "Copied MCP prompt — requires jacksmyth.fyi/mcp connected in your client (setup below).";
-        setTimeout(() => { copyPromptBtn.textContent = "Copy MCP prompt"; }, 2200);
+        copyPromptBtn.textContent = "Prompt copied";
+        if (promptStatus) promptStatus.textContent = "Copied prompt for a connected AI assistant — connect jacksmyth.fyi/mcp in your assistant settings (setup below).";
+        setTimeout(() => { copyPromptBtn.textContent = "Copy prompt for connected assistants"; }, 2200);
       } catch {
         if (promptStatus) promptStatus.textContent = "Select and copy the prompt above.";
       }
@@ -349,9 +321,9 @@ export const homeClientScript =
       const text = buildNoMcpPrompt(brandInput ? brandInput.value : DEFAULT_DEMO_BRAND);
       try {
         await navigator.clipboard.writeText(text);
-        copyNoMcpBtn.textContent = "Bare-URL prompt copied";
-        if (promptStatus) promptStatus.textContent = "Copied bare-URL prompt with explicit link approval — paste directly into Claude or ChatGPT.";
-        setTimeout(() => { copyNoMcpBtn.textContent = "Copy prompt without MCP"; }, 2400);
+        copyNoMcpBtn.textContent = "Prompt copied";
+        if (promptStatus) promptStatus.textContent = "Copied prompt with public study links — paste directly into Claude or ChatGPT.";
+        setTimeout(() => { copyNoMcpBtn.textContent = "Copy prompt (works in any chat)"; }, 2400);
       } catch {
         if (promptStatus) promptStatus.textContent = "Could not copy automatically — see /research.md for direct links.";
       }
@@ -362,9 +334,9 @@ export const homeClientScript =
       const text = buildSelfContainedBrief(brandInput ? brandInput.value : DEFAULT_DEMO_BRAND);
       try {
         await navigator.clipboard.writeText(text);
-        copyBriefBtn.textContent = "Self-contained brief copied";
-        if (promptStatus) promptStatus.textContent = "Copied self-contained brief with exact scoped stats, caveats & bare source URLs — works in Claude/ChatGPT even without web fetching.";
-        setTimeout(() => { copyBriefBtn.textContent = "Copy self-contained brief"; }, 2600);
+        copyBriefBtn.textContent = "Brief copied";
+        if (promptStatus) promptStatus.textContent = "Copied self-contained brief with scoped stats, caveats, and source links — works in Claude or ChatGPT even without web access.";
+        setTimeout(() => { copyBriefBtn.textContent = "Copy brief"; }, 2600);
       } catch {
         if (promptStatus) promptStatus.textContent = "Could not copy automatically — see /research.md for direct links.";
       }
@@ -494,26 +466,71 @@ export const homeClientScript =
     }
   }
 
-  // 7. Inline experiment previews (Facts with Flair & Leaderbored)
-  function wireSegTabs(tabAttr, panelAttr) {
-    const tabs = Array.from(document.querySelectorAll("[" + tabAttr + "]"));
-    const panels = Array.from(document.querySelectorAll("[" + panelAttr + "]"));
-    if (!tabs.length || !panels.length) return;
-    tabs.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute(tabAttr);
-        tabs.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
-        panels.forEach((p) => {
-          if (p.getAttribute(panelAttr) === id) p.removeAttribute("hidden");
-          else p.setAttribute("hidden", "");
-        });
+  // 7. Chapter IV Instrument: Interactive "Asset -> Machine Brief" matrix
+  const briefAssetBtns = Array.from(document.querySelectorAll("[data-brief-asset]"));
+  const briefPersonBtns = Array.from(document.querySelectorAll("[data-brief-person]"));
+  if (briefAssetBtns.length && briefPersonBtns.length) {
+    const droppedOut = document.querySelector("[data-brief-dropped]");
+    const composedOut = document.querySelector("[data-brief-composed]");
+    const subOut = document.querySelector("[data-brief-sub]");
+    const BRIEFS = {
+      "page:dry": {
+        dropped: "“Deeply nourishing hydration for radiant, modern skin.”",
+        composed: "5% urea + ceramides, fragrance-free; heavy balm for cracked winter skin, not under makeup.",
+        sub: "Shopper remembers the winter-balm fit and refuses a generic swap.",
+      },
+      "page:sensitive": {
+        dropped: "“Dermatologist-inspired luxury care for every routine.”",
+        composed: "Zero essential oils, A$18 chemist pump tube—skips heavy glass packaging to keep cost per mL low.",
+        sub: "Price-matched generic triggers doubt—the plain zero-fragrance chemist spec gives the shopper a reason to hold.",
+      },
+      "creator:dry": {
+        dropped: "“Obsessed with this glow—link in bio for 15% off!”",
+        composed: "Spoken caveat at 02:14: “Pills under silicone primer, so I only wear it over damp skin after windburn.”",
+        sub: "An honest downside reads like human proof—shopper recalls the caveat and pushes back on a generic substitute.",
+      },
+      "creator:sensitive": {
+        dropped: "“Honestly the best moisturiser on the shelf right now.”",
+        composed: "Chemist aisle comparison: “Didn’t sting on eczema knuckles; thicker than the A$14 store brand, lasts twice as long.”",
+        sub: "The model surfaces the head-to-head test—shopper already heard the store-brand match-up and names the tube.",
+      },
+      "film:dry": {
+        dropped: "Slow-motion water droplets over an unlabelled white jar.",
+        composed: "Cobalt-cap chemist tin cracked open on a frosty dashboard—same unmistakable silhouette on screen and shelf.",
+        sub: "Visual shorthand travels straight into the prompt (“that blue-cap tin”), blocking an easy generic swap.",
+      },
+      "film:sensitive": {
+        dropped: "Soft piano montage with “Gentle enough for everyone.”",
+        composed: "On-screen ingredient card stripped to six plain names—visually sharp against crowded supermarket packs.",
+        sub: "When an assistant suggests a cheaper dupe, the shopper remembers the six-ingredient rule and asks for yours.",
+      },
+    };
+    let activeAsset = "page";
+    let activePerson = "dry";
+    const renderBrief = () => {
+      const entry = BRIEFS[activeAsset + ":" + activePerson] || BRIEFS["page:dry"];
+      if (droppedOut) droppedOut.textContent = entry.dropped;
+      if (composedOut) composedOut.textContent = entry.composed;
+      if (subOut) subOut.textContent = entry.sub;
+      briefAssetBtns.forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-brief-asset") === activeAsset ? "true" : "false"));
+      briefPersonBtns.forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-brief-person") === activePerson ? "true" : "false"));
+    };
+    briefAssetBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        activeAsset = b.getAttribute("data-brief-asset") || "page";
+        renderBrief();
       });
     });
+    briefPersonBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        activePerson = b.getAttribute("data-brief-person") || "dry";
+        renderBrief();
+      });
+    });
+    renderBrief();
   }
-  wireSegTabs("data-flair-tab", "data-flair-panel");
-  wireSegTabs("data-lb-tab", "data-lb-panel");
 
-  // 9. Progressive-enhancement stop-motion plates (Plate II 2fps & Plate III 1.5fps)
+  // 8. Progressive-enhancement stop-motion plates (Plate II 2fps & Plate III 1.5fps)
   const motionPlates = Array.from(document.querySelectorAll("[data-motion-plate]"));
   if (motionPlates.length) {
     const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

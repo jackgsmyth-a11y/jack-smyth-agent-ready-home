@@ -99,7 +99,7 @@ export const SPEND_GUARDRAILS = {
   hardCapMonthlyAud: 100,
   hardCapDailyAud: 10,
   autoPauseAtSpendAud: 95,
-  capEnforcementNote: "Google Ads campaign budget capped at A$100 AUD with a synced A$95 alert/sync threshold (executes a guarded campaigns:mutate PAUSED call when write credentials exist, or surfaces an alert threshold when read-only); Google Ads auction overdelivery and sync lag can settle within ~1% of cap (e.g. A$100.38 on Cycle 01).",
+  capEnforcementNote: "Google Ads campaign budget capped at A$100 with a synced A$95 alert/sync threshold (executes a guarded campaigns:mutate PAUSED call when write credentials exist, or surfaces an alert threshold when read-only); Google Ads auction overdelivery and sync lag can settle within ~1% of cap (e.g. A$100.38 on Cycle 01).",
   funnelIntegrityGuardrail: "Skeptic Agent halts/alerts if JS click-to-landing rate falls below 35% after 20+ paid clicks (prevents burning the A$100 cap on broken tracking or WebView drop-off).",
   statisticalFramework: "Exact Bayesian probability of superiority (deterministic 1D Beta-Binomial numerical quadrature with uniform Beta(1,1) prior)",
   minimumSignalPolicy: "Upper/mid-funnel high-volume signals only (impressions, 3s hold, CTR, micro-conversions). Down-funnel CPA tests rejected at A$100 scale.",
@@ -141,7 +141,7 @@ const INITIAL_CYCLE: LabCycle = {
       targeting: "Australian B2B marketing & growth decision-makers: Custom Intent segments (Google Ads, marketing attribution, AI marketing workflow, CMO benchmarks) + In-Market (Advertising & Marketing Services, Enterprise Software), excluding existing site visitors.",
       budgetAud: 100,
       primaryMetric: "Demand Gen Link CTR (clicks / impressions) as primary upper-funnel gate, paired with post-click >50% scroll depth rate on jacksmyth.fyi to test whether creative authenticity resolves Cycle 01's click-versus-scroll trade-off.",
-      expectedSampleSize: "At A$100 AUD total spend (~A$2.50–3.20 CPM on AU Demand Gen video), expect 30,000–40,000 total impressions (15,000–20,000 per variant), 400–620 link clicks (~1.3%–1.6% blended CTR), and 280–430 verified landing page sessions on jacksmyth.fyi (~70% click-to-land rate).",
+      expectedSampleSize: "At A$100 total spend (~A$2.50–3.20 CPM on AU Demand Gen video), expect 30,000–40,000 total impressions (15,000–20,000 per variant), 400–620 link clicks (~1.3%–1.6% blended CTR), and 280–430 verified landing page sessions on jacksmyth.fyi (~70% click-to-land rate).",
       falsificationCondition: "Using independent Beta(1,1) conjugate priors on both Link CTR and post-click >50% scroll depth, the hypothesis is falsified if Variant A achieves <80% posterior probability of beating Variant B by >=15% relative CTR lift (P(CTR_A >= 1.15 * CTR_B) < 0.80) OR if Variant A achieves <50% posterior probability of exceeding Variant B's >50% scroll depth rate (P(Scroll_A > Scroll_B) < 0.50) after budget exhaustion.",
       variants: [
         {
@@ -180,7 +180,7 @@ const INITIAL_CYCLE: LabCycle = {
       targeting: "B2B Marketing & Strategy Decision-Makers in Australia (Custom Intent keywords: 'B2B demand generation', 'marketing attribution', 'AI marketing creative', 'CMO benchmark' + In-Market Advertising & Marketing Services)",
       budgetAud: 100,
       primaryMetric: "Co-primary upper/mid-funnel signals: Demand Gen CTR (clicks / impressions) and post-click >50% page scroll depth rate on jacksmyth.fyi (server-verified landing views)",
-      expectedSampleSize: "At A$100 AUD (~A$0.14–0.20 CPC), ~30,000–42,000 impressions, 500–700 ad clicks, and 350–500 verified landing views (~175–250 per variant) over 14 days.",
+      expectedSampleSize: "At A$100 (~A$0.14–0.20 CPC), ~30,000–42,000 impressions, 500–700 ad clicks, and 350–500 verified landing views (~175–250 per variant) over 14 days.",
       falsificationCondition: "Using independent Beta(1,1) priors, the hypothesis is falsified if Variant A achieves <80% Bayesian posterior probability of clearing +10% relative CTR lift over Variant B (P(CTR_A > 1.10 * CTR_B) < 0.80) OR <80% posterior probability of beating Variant B on >50% on-site scroll depth (P(Scroll_A > Scroll_B) < 0.80).",
       variants: [
         {
@@ -214,12 +214,12 @@ const INITIAL_CYCLE: LabCycle = {
       bet: "anticipation",
       title: "Human-Sketched Agent Utility vs. Slick Gen-AI Editorial on Demand Gen",
       hypothesis: "On Australian B2B Demand Gen, visibly human-crafted, unpolished creative paired with an interactive agent-era utility hook (a raw, hand-annotated field-note offering a copyable Call-to-Agent / machine-readable brand spec and 60-second AI-readiness audit on jacksmyth.fyi) will outperform slick generative-AI creative paired with standard B2B editorial copy on both feed CTR (>=15% relative lift) and >50% on-site scroll depth.",
-      cmoRelevance: "Cycle 01 proved that third-party benchmarks win Demand Gen CTR (+29.4%) yet lose on >50% scroll depth (3.8% vs. 6.3%), exposing a costly attention-to-engagement leak. CMOs need to know whether visibly imperfect human craft plus a functional 'try-it-yourself' agent utility bridges the feed-to-page gap.",
+      cmoRelevance: "Cycle 01 showed that third-party benchmarks win Demand Gen CTR (+29.4%) yet lose on >50% scroll depth (3.8% vs. 6.3%), exposing a costly attention-to-engagement leak. CMOs need to know whether visibly imperfect human craft plus a functional 'try-it-yourself' agent utility bridges the feed-to-page gap.",
       channel: "Google Ads Demand Gen (YouTube In-Feed, Discover, Gmail) — Australia",
       targeting: "Australian B2B marketing & digital decision-makers (In-Market: Advertising & Marketing Services, Business Technology; Custom Segments around 'B2B creative fatigue', 'AI marketing tools', 'MCP brand context'), 50/50 even ad rotation, excluding existing site visitors.",
       budgetAud: 100,
       primaryMetric: "Co-primary Bayesian Beta-Binomial upper/mid-funnel rates: (1) Demand Gen CTR and (2) >50% on-site scroll depth per server landing view on jacksmyth.fyi.",
-      expectedSampleSize: "At A$100 AUD (~A$0.14–A$0.20 CPC in AU B2B Demand Gen): ~32,000–45,000 impressions, ~500–700 total clicks (~250–350 per variant), and ~350–500 server-verified landing views on jacksmyth.fyi.",
+      expectedSampleSize: "At A$100 (~A$0.14–0.20 CPC in AU B2B Demand Gen): ~32,000–45,000 impressions, ~500–700 total clicks (~250–350 per variant), and ~350–500 server-verified landing views on jacksmyth.fyi.",
       falsificationCondition: "Using a Beta(2, 98) prior for CTR and Beta(2, 30) prior for >50% scroll depth after A$100 spend (>=450 clicks total): the hypothesis is falsified if Variant A achieves <85% Bayesian posterior probability of beating Variant B on CTR by >=10% relative lift, OR if Variant A achieves <80% Bayesian posterior probability of beating Variant B on >50% on-site scroll depth.",
       variants: [
         {
@@ -337,22 +337,22 @@ const INITIAL_CYCLE01_VERDICT: PublishedVerdict = {
   cmoTakeaways: [
     "What we found (frozen 2026-12-03 verdict snapshot): Variant A (Independent Benchmark) delivered a 2.2% CTR versus 1.7% for Variant B (Brand Case Study), clearing the +15% relative lift threshold at 94.5% Bayesian probability (+29.4% lift, 99.9% probability of beating control) across A$100.38 settled spend (+0.38% Google Ads auction overdelivery past the A$100 cap). -> So what: In this single non-randomised AU Demand Gen flight, leading with a falsifiable third-party stat won more initial clicks than conventional vendor proof.",
     "What we found (frozen 2026-12-03 verdict snapshot): Across 542 server landing views (a 70.9% click-to-landing rate from 764 clicks), >50% scroll depth favoured the control at 6.3% versus 3.8% for Variant A (18.8% posterior probability on scroll). Later cumulative tracker counts (563 server / 273 JS landing views, 4.6% vs 6.7%) include residual post-flight arrivals and are reported separately below without overwriting this frozen verdict. -> So what: Never call a creative winner on CTR alone; cheap curiosity clicks can underperform intent-filtered clicks once people hit the page.",
-    "What we found: The entire field test ran between 2026-11-23 and 2026-12-02 for A$100.38 AUD across 41,584 impressions, yet still surfaced a sharp split between ad click and page depth. -> So what: Pair high-CTR benchmark hooks with an immediate, proof-rich first screen on the landing page before scaling media budget.",
+    "What we found: The entire field test ran between 2026-11-23 and 2026-12-02 for A$100.38 across 41,584 impressions, yet still surfaced a sharp split between ad click and page depth. -> So what: Pair high-CTR benchmark hooks with an immediate, proof-rich first screen on the landing page before scaling media budget.",
   ],
   limitations: [
-    "Uneven delivery and small Australian sample: On a A$100.38 AUD spend against a A$100 budget cap from 2026-11-23 to 2026-12-02, Google Ads Demand Gen served 11,617 impressions to Variant A versus 29,967 impressions to Variant B.",
+    "Uneven delivery and small Australian sample: On a A$100.38 spend against a A$100 budget cap from 2026-11-23 to 2026-12-02, Google Ads Demand Gen served 11,617 impressions to Variant A versus 29,967 impressions to Variant B.",
     "Thin post-click sample and landing drop-off: Only 542 server landing views were recorded from 764 clicks (a 70.9% click-to-landing rate), so the 3.8% versus 6.3% >50% scroll depth result (18.8% posterior probability) is a directional warning rather than settled proof.",
   ],
   articleMarkdown:
-    "Between 23 November and 2 December 2026, the Field Lab ran its first live ad test on Google Ads Demand Gen in Australia. On a A$100.38 AUD spend against a A$100 budget cap, the campaign served 41,584 impressions and generated 764 clicks. Variant A (Independent Benchmark) delivered 2.20% CTR versus 1.70% for Variant B (Brand Case Study), clearing +29.4% relative CTR lift (94.5% probability of >=+15% lift), while >50% on-site scroll depth favoured the case-study control at 6.3% versus 3.8%.",
+    "Between 23 November and 2 December 2026, the Living Lab ran its first live ad test on Google Ads Demand Gen in Australia. On a A$100.38 spend against a A$100 budget cap, the campaign served 41,584 impressions and generated 764 clicks. Variant A (Independent Benchmark) delivered 2.20% CTR versus 1.70% for Variant B (Brand Case Study), clearing +29.4% relative CTR lift (94.5% probability of >=+15% lift), while >50% on-site scroll depth favoured the case-study control at 6.3% versus 3.8%.",
   youtubeScript: {
     title: "A$100 Live AI Ad Test: +29.4% CTR vs. On-Site Scroll Depth (Cycle 01)",
     durationTarget: "1:20",
     scriptMarkdown:
-      "### 00:00 — The Verdict First\nAcross 41,584 impressions and A$100.38 AUD on Google Ads Demand Gen in Australia, Variant A (Independent Benchmark) lifted CTR by +29.4% (2.20% vs 1.70%), while >50% scroll depth flipped to 6.3% vs 3.8% in favour of the Brand Case Study control.",
+      "### 00:00 — The Verdict First\nAcross 41,584 impressions and A$100.38 on Google Ads Demand Gen in Australia, Variant A (Independent Benchmark) lifted CTR by +29.4% (2.20% vs 1.70%), while >50% scroll depth flipped to 6.3% vs 3.8% in favour of the Brand Case Study control.",
   },
   linkedinPost:
-    "Cycle 01 of the Agentic Field Lab finished on Google Ads Demand Gen in Australia: Variant A lifted CTR by +29.4% (2.2% vs 1.7%) on A$100.38 AUD, while >50% scroll depth favoured control (6.3% vs 3.8%). https://jacksmyth.fyi/experiments/field-lab",
+    "Cycle 01 of the Living Lab finished on Google Ads Demand Gen in Australia: Variant A lifted CTR by +29.4% (2.2% vs 1.7%) on A$100.38, while >50% scroll depth favoured control (6.3% vs 3.8%). https://jacksmyth.fyi/experiments/field-lab",
   metrics: {
     cycleId: "cycle-2026-11",
     month: "November 2026",
@@ -834,7 +834,7 @@ export function getLiveCampaignTracker() {
         step: "03",
         window: nextSwarm.window,
         title: nextSwarm.label,
-        detail: "Cloud Scheduler triggers a fresh Search Grounding scout + reader questions, and all three teams pitch again for next month's A$100 AUD media grant.",
+        detail: "Cloud Scheduler triggers a fresh Search Grounding scout + reader questions, and all three teams pitch again for next month's A$100 media grant.",
       },
       {
         step: "04",
@@ -959,11 +959,11 @@ export function wetLabMarkdown(base: string) {
     `Dedicated Field Lab MCP (read + human-approved voting/submission): ${base}/experiments/field-lab/mcp`,
     "",
     "## What this experiment is",
-    "The Living Lab is the working research bench for How machines see brands (Question -> Test -> Evidence including nulls -> Reflection -> Next question). Alongside four pre-registered/proposed frontier protocols (including the site self-study, fractal brand-fragment pilot, explicit-vs-generic preference test, and multimodal increment pilot), the lab preserves its A$100 AUD paid media-trial instrument: modelled on frontier AI labs making research teams pitch for compute, three competing agent teams pitch falsifiable Google Ads experiments for a finite A$100 AUD monthly media grant, get scored by a calibrated Judge Agent, open for public human and agent voting, and publish honest Bayesian verdicts for CMOs.",
+    "The Living Lab is the working research bench for How machines see brands (Question -> Test -> Evidence including nulls -> Reflection -> Next question). Across five tests—one completed paid flight (Cycle 01) plus four frontier protocols (one pre-registered site self-study and three proposed protocols locked with kill-criteria before any external run, including the fractal brand-fragment pilot, explicit-vs-generic preference test, and The Transcript Blindfold Test [proposed, not yet run])—the lab also runs bounded paid media trials: modelled on frontier AI labs making research teams pitch for compute, three competing agent teams pitch falsifiable Google Ads experiments for a finite A$100 monthly media grant, get scored by a calibrated Judge Agent, open for public human and agent voting, and publish open post-flight verdicts (with exact Bayesian posteriors and sample limits) for CMOs.",
     "",
     `## ${cycleLabel} Raw Test Notes & Landing Proof (${c.month} · ${c.id})`,
     `- Active leader: ${leader.team} (${leader.judge.total}/100) — "${leader.title}"`,
-    `- Why this test exists: Cycle 01 proved third-party stats won Demand Gen CTR (+29.4% relative lift; 2.20% vs 1.70% across A$100.38 AUD) while losing >50% on-site scroll depth (3.8% vs 6.3%; film: https://youtu.be/bhs_VLUqDkc). ${cycleLabel} isolates creative origin to test whether raw screen-recorded human craft beats a gemini-omni-1.2-flash studio spot on both CTR (bar >=80% at >=+15% lift) and >50% scroll depth (bar >=50%).`,
+    `- Why this test exists: Cycle 01 offered an early directional illustration (~17 vs ~10 deep readers across 542 server arrivals) of how feed clicks can diverge from reading depth—third-party stats won Demand Gen CTR (+29.4% relative lift; 2.20% vs 1.70% across A$100.38) while trailing on >50% on-site scroll depth (3.8% vs 6.3%; film: https://youtu.be/bhs_VLUqDkc). ${cycleLabel} isolates creative origin to test whether raw screen-recorded human craft beats a gemini-omni-1.2-flash studio spot on both CTR (bar >=80% at >=+15% lift) and >50% scroll depth (bar >=50%).`,
     `- Variant B studio control asset: ${base}/lab/cycle-2026-12/variant-b.mp4 (poster: ${base}/lab/cycle-2026-12/variant-b.jpg); Variant A remains strictly human-recorded.`,
     "",
     `## Active Cycle: ${c.month} (${c.id}) — Status: ${c.status} (${c.mode})`,
@@ -973,14 +973,14 @@ export function wetLabMarkdown(base: string) {
     ...c.pitches.flatMap((p) => [
       `### ${p.team} — ${p.title} (Judge: ${p.judge.total}/100 · Votes: ${p.votes})`,
       `- Hypothesis: ${p.hypothesis}`,
-      `- Channel: ${p.channel} | Budget: A$${p.budgetAud} AUD`,
+      `- Channel: ${p.channel} | Budget: A$${p.budgetAud}`,
       `- Primary metric: ${p.primaryMetric} | Expected sample: ${p.expectedSampleSize}`,
       `- Falsification condition: ${p.falsificationCondition}`,
       `- Judge verdict: ${p.judge.verdict}`,
       "",
     ]),
     "## Spend & Statistical Guardrails",
-    `- Monthly budget cap: A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD | Daily cap: A$${SPEND_GUARDRAILS.hardCapDailyAud} AUD | Synced alert/pause threshold: A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD (${SPEND_GUARDRAILS.capEnforcementNote})`,
+    `- Monthly budget cap: A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD | Daily cap: A$${SPEND_GUARDRAILS.hardCapDailyAud} | Synced alert/pause threshold: A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} (${SPEND_GUARDRAILS.capEnforcementNote})`,
     `- Statistical framework: ${SPEND_GUARDRAILS.statisticalFramework}`,
     `- Google Ads MCP: ${SPEND_GUARDRAILS.googleAdsMcp.server} (${SPEND_GUARDRAILS.googleAdsMcp.mode})`,
     "",
@@ -990,7 +990,7 @@ export function wetLabMarkdown(base: string) {
       return [
         `- Channel: ${t.channel} | Campaign: ${t.campaignName} | Stage: ${t.stage}`,
         `- Winning team: ${t.winningTeam} (${t.winningScore}/100) | Flight: ${t.flightStart} to ${t.flightEnd}`,
-        `- Spend: A$${t.spendAud.toFixed(2)} / A$${t.budgetCapAud} AUD cap | Ads clicks: ${t.totalClicks} | Ads impressions: ${t.totalImpressions} (non-randomised Demand Gen delivery: ${t.variants.variantA.impressions} vs ${t.variants.variantB.impressions})`,
+        `- Spend: A$${t.spendAud.toFixed(2)} / A$${t.budgetCapAud} cap | Ads clicks: ${t.totalClicks} | Ads impressions: ${t.totalImpressions} (non-randomised Demand Gen delivery: ${t.variants.variantA.impressions} vs ${t.variants.variantB.impressions})`,
         `- Variant A (${t.variants.variantA.utmKey}): ${t.variants.variantA.landingViews} JS landing views (${t.variants.variantA.serverLandingViews} server hits), ${t.variants.variantA.scroll50} >50% scrolls`,
         `- Variant B (${t.variants.variantB.utmKey}): ${t.variants.variantB.landingViews} JS landing views (${t.variants.variantB.serverLandingViews} server hits), ${t.variants.variantB.scroll50} >50% scrolls`,
         `- Skeptic funnel integrity: [${t.funnelHealth.status}] ${t.funnelHealth.message}`,
@@ -1027,27 +1027,19 @@ export function wetLabMarkdown(base: string) {
 }
 
 function pitchCard(p: LabPitch) {
+  const shortHyp = p.hypothesis.split(/(?<=\.)\s+/)[0] || p.hypothesis;
   return `<article class="surface fieldlab-pitch" data-pitch-id="${e(p.id)}">
     <div class="section-top">
-      <span class="quiet">${e(p.team)} · Bet: ${e(p.bet)}</span>
+      <span class="quiet">${e(p.team)}</span>
       <span class="tag">Judge ${p.judge.total}/100</span>
     </div>
     <h3>${e(p.title)}</h3>
-    <p>${e(p.hypothesis)}</p>
+    <p>${e(shortHyp)}</p>
     <div class="gb-meta">
-      <span>Channel · ${e(p.channel)}</span>
-      <span>Budget · A$${p.budgetAud} AUD</span>
-      <span>Metric · ${e(p.primaryMetric)}</span>
-      <span>Sample · ${e(p.expectedSampleSize)}</span>
+      <span>${e(p.channel.split("—")[0].trim())}</span>
+      <span>A$${p.budgetAud}</span>
+      <span>CMO ${p.judge.cmoActionability}/30 · Stats ${p.judge.statisticalFeasibility}/30</span>
     </div>
-    <details>
-      <summary>Creative variants, falsification &amp; Judge scorecard</summary>
-      <ul class="reasons">
-        ${p.variants.map((v) => `<li><b>${e(v.label)} (${e(v.format)})</b><br>“${e(v.hook)}” · CTA: ${e(v.cta)}</li>`).join("")}
-        <li><b>Falsification rule</b><br>${e(p.falsificationCondition)}</li>
-        <li><b>Judge verdict (${p.judge.total}/100)</b><br>${e(p.judge.verdict)} (CMO: ${p.judge.cmoActionability}/30 · Stats: ${p.judge.statisticalFeasibility}/30 · Rigour: ${p.judge.noveltyAndRigour}/20 · Safety: ${p.judge.policyAndBrandSafety}/20)</li>
-      </ul>
-    </details>
     <div class="actions">
       <button type="button" class="vote-btn" data-vote-pitch="${e(p.id)}">Cast advisory vote →</button>
       <span class="quiet">Advisory votes: <strong data-vote-count="${e(p.id)}">${p.votes}</strong></span>
@@ -1057,267 +1049,82 @@ function pitchCard(p: LabPitch) {
 
 function activePulseSignalsMarkup(c: LabCycle): string {
   if (c.id === "cycle-2026-12") {
-    return [
-      "1. Marketers report growing concern over generative-AI ads converging on identical tropes.",
-      "2. Buyers show rising scepticism toward suspected synthetic creative in feeds.",
-      "3. Cycle 01 left an open tension: benchmark copy won +29.4% CTR but lost &gt;50% scroll depth (3.8% vs 6.3%).",
-    ].join("<br>");
+    return "1. Concern over AI ad sameness.<br>2. Buyer scepticism toward synthetic creative.<br>3. Cycle 01 trade-off: +29.4% CTR vs. lower &gt;50% scroll (3.8% vs. 6.3%).";
   }
   if (c.id === "cycle-2026-11") {
-    return [
-      '1. Rising CMO search interest in "AI Overviews video citations" and "agentic commerce".',
-      "2. High skepticism of unmeasured B2B AI marketing claims.",
-      "3. Need for repeatable micro-budget creative tests.",
-    ].join("<br>");
+    return '1. Rising interest in AI Overviews video citations.<br>2. Scepticism of unmeasured B2B AI claims.<br>3. Demand for micro-budget creative tests.';
   }
-  return [
-    `1. Scout grounding: ${e(c.scoutSource)}.`,
-    `2. Core tension: ${e(c.researchQuestion)}`,
-    `3. Context: ${e(c.context.slice(0, 220))}`,
-  ].join("<br>");
+  return `1. ${e(c.scoutSource)}<br>2. ${e(c.researchQuestion)}`;
 }
 
 function glassBoxSchematic(c: LabCycle) {
   const leader = [...c.pitches].sort((a, b) => b.judge.total - a.judge.total)[0];
   const ctrThresh = c.id === "cycle-2026-11" ? 75 : 80;
   const scrollThresh = c.id === "cycle-2026-11" ? 75 : 50;
-  return `<section id="under-the-hood" class="glassbox" aria-label="How the Agentic Field Lab works under the hood">
+  return `<section id="under-the-hood" class="glassbox" aria-label="How the Living Lab works under the hood">
     <div class="section-top">
-      <div><h2>Literally transparent, under the hood.</h2></div>
-      <p class="quiet">Select any stage to inspect the exact Google AI models, rubric weights, spend circuit-breakers, and statistical rules governing this field lab.</p>
+      <div><h2>Under the hood.</h2></div>
+      <p class="quiet">Models, rubric weights, spend caps, and Bayesian rules.</p>
     </div>
-    <div class="gb-rail" role="tablist" aria-label="Agentic Field Lab stages">
+    <div class="gb-rail" role="tablist" aria-label="Living Lab stages">
       <button type="button" class="gb-node" role="tab" aria-selected="true" aria-controls="gb-p1" data-gb-tab="gb-p1">
-        <span class="gb-step">Stage 1</span><strong>Industry Pulse</strong><span class="gb-sub">Search + Trends</span>
+        <span class="gb-step">01</span><strong>Pulse</strong><span class="gb-sub">Search + Trends</span>
       </button>
       <button type="button" class="gb-node" role="tab" aria-selected="false" aria-controls="gb-p2" data-gb-tab="gb-p2">
-        <span class="gb-step">Stage 2</span><strong>3 Agent Teams</strong><span class="gb-sub">Compete for A$100</span>
+        <span class="gb-step">02</span><strong>3 Teams</strong><span class="gb-sub">A$100 pitch</span>
       </button>
       <button type="button" class="gb-node" role="tab" aria-selected="false" aria-controls="gb-p3" data-gb-tab="gb-p3">
-        <span class="gb-step">Stage 3</span><strong>Calibrated Rubric</strong><span class="gb-sub">100-pt audit</span>
+        <span class="gb-step">03</span><strong>Judge</strong><span class="gb-sub">100-pt rubric</span>
       </button>
       <button type="button" class="gb-node" role="tab" aria-selected="false" aria-controls="gb-p4" data-gb-tab="gb-p4">
-        <span class="gb-step">Stage 4</span><strong>Spend Breaker</strong><span class="gb-sub">Hard A$100 cap</span>
+        <span class="gb-step">04</span><strong>Cap</strong><span class="gb-sub">A$100 ceiling</span>
       </button>
       <button type="button" class="gb-node" role="tab" aria-selected="false" aria-controls="gb-p5" data-gb-tab="gb-p5">
-        <span class="gb-step">Stage 5</span><strong>Bayesian Audit</strong><span class="gb-sub">Open CMO data</span>
+        <span class="gb-step">05</span><strong>Audit</strong><span class="gb-sub">Beta-Binomial</span>
       </button>
     </div>
 
     <div class="gb-panel" id="gb-p1" role="tabpanel">
-      <h3>Agents take the industry’s pulse before a single human votes.</h3>
-      <p>Waiting for public vote volume stalls early labs. Instead, the Scout Agent queries <strong>Google Search Grounding</strong> and <strong>Google Trends</strong> each month to detect what CMOs are actively debating, combining those signals with reader-submitted questions to set one falsifiable monthly brief.</p>
-      <div class="gb-meta">
-        <span>Model: gemini-4-hydrogen</span>
-        <span>Grounding: ${e(c.scoutSource)}</span>
-        <span>Community votes: Advisory signal (never blocks autonomy)</span>
-      </div>
-      <div class="gb-cols">
-        <div class="gb-sub-block"><strong>Active Pulse Signals (${e(c.month)})</strong><p class="quiet">${activePulseSignalsMarkup(c)}</p></div>
-        <div class="gb-sub-block"><strong>Output Artefact</strong><p class="quiet">A single JSON research brief distributed identically to all three competing teams with a fixed token allowance and A$100 AUD ceiling.</p></div>
-      </div>
+      <h3>Scout sets one monthly brief from live search signals.</h3>
+      <p><code>gemini-4-hydrogen</code> combines Google Search Grounding, Trends, and submitted questions into one identical JSON brief. Votes remain advisory.</p>
+      <div class="gb-sub-block"><strong>Signals (${e(c.month)})</strong><p class="quiet">${activePulseSignalsMarkup(c)}</p></div>
     </div>
 
     <div class="gb-panel" id="gb-p2" role="tabpanel" hidden>
-      <h3>Three teams, three distinct hypotheses mirroring Jack’s three bets.</h3>
-      <p>Just as frontier AI labs allocate compute to competing internal proposals, three isolated agent teams pitch against each other for the month’s A$100 AUD media grant. Every pitch must state an explicit <strong>falsification condition</strong> defining what data would prove the team wrong.</p>
-      <div class="gb-meta">
-        <span>Strategy: gemini-4-hydrogen</span>
-        <span>Stills: gemini-nano-banana-2.1</span>
-        <span>Shorts: gemini-omni-1.2-flash</span>
-      </div>
+      <h3>Three isolated teams pitch for a A$100 media grant.</h3>
+      <p>Modelled on AI labs where teams pitch for compute, each team proposes a falsifiable test with a pre-declared failure rule. Stack: <code>gemini-4-hydrogen</code>, <code>gemini-nano-banana-2.1</code>, <code>gemini-omni-1.2-flash</code>.</p>
       <ul class="reasons">
-        ${c.pitches.map((p) => `<li><b>${e(p.team)}:</b> ${e(p.title)}<br><span class="quiet">${e(p.channel)} · ${e(p.expectedSampleSize)}</span></li>`).join("")}
+        ${c.pitches.map((p) => `<li><b>${e(p.team)} (${p.judge.total}/100):</b> ${e(p.title)}</li>`).join("")}
       </ul>
     </div>
 
     <div class="gb-panel" id="gb-p3" role="tabpanel" hidden>
-      <h3>Why ${e(leader.team)} currently leads (${leader.judge.total}/100).</h3>
-      <p>A separate Judge Agent scores every pitch against a locked 100-point rubric using <code>gemini-decision-1</code> calibrated scoring, eliminating hype and automatically rejecting experiments that cannot reach meaningful volume on A$100 AUD.</p>
+      <h3>${e(leader.team)} leads (${leader.judge.total}/100) on <code>gemini-decision-1</code>.</h3>
       <div class="rubric-row"><span>CMO Actionability (30)</span><meter class="rubric-meter" min="0" max="30" value="${leader.judge.cmoActionability}">${leader.judge.cmoActionability}/30</meter><strong>${leader.judge.cmoActionability}/30</strong></div>
       <div class="rubric-row"><span>Statistical Feasibility (30)</span><meter class="rubric-meter" min="0" max="30" value="${leader.judge.statisticalFeasibility}">${leader.judge.statisticalFeasibility}/30</meter><strong>${leader.judge.statisticalFeasibility}/30</strong></div>
       <div class="rubric-row"><span>Novelty &amp; Rigour (20)</span><meter class="rubric-meter" min="0" max="20" value="${leader.judge.noveltyAndRigour}">${leader.judge.noveltyAndRigour}/20</meter><strong>${leader.judge.noveltyAndRigour}/20</strong></div>
       <div class="rubric-row"><span>Policy &amp; Brand Safety (20)</span><meter class="rubric-meter" min="0" max="20" value="${leader.judge.policyAndBrandSafety}">${leader.judge.policyAndBrandSafety}/20</meter><strong>${leader.judge.policyAndBrandSafety}/20</strong></div>
-      <p class="fine">Judge verdict: ${e(leader.judge.verdict)}</p>
     </div>
 
     <div class="gb-panel" id="gb-p4" role="tabpanel" hidden>
       <h3>Spend limits live in code, never in a prompt.</h3>
-      <p>Agents connect to Google’s official <code>googleads/google-ads-mcp</code> (Propose &amp; Confirm dry-run validation + daily GAQL reporting) paired with a guarded Cloud Run sync boundary enforcing strict A$100 AUD Google Ads campaign ceilings and an A$95 alert/pause threshold.</p>
-      <div class="cap-track" aria-label="Spend guardrail: A$10 daily cap, A$95 alert/sync threshold, A$100 Google Ads campaign cap">
-        <div class="cap-seg day" title="Daily cap: A$10 AUD"></div>
-        <div class="cap-seg run" title="Active test window up to A$95 AUD"></div>
-        <div class="cap-seg stop" title="A$95 alert/sync threshold ahead of A$100 campaign cap"></div>
-      </div>
-      <div class="gb-meta">
-        <span>Daily Cap: A$${SPEND_GUARDRAILS.hardCapDailyAud} AUD</span>
-        <span>Alert / Pause Sync: A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} AUD</span>
-        <span>Hard Ceiling: A$${SPEND_GUARDRAILS.hardCapMonthlyAud} AUD</span>
-        <span>Allowed Domains: jacksmyth.fyi, youtube.com</span>
+      <p><code>googleads/google-ads-mcp</code> (dry-run + GAQL) paired with Cloud Run caps: A$${SPEND_GUARDRAILS.hardCapDailyAud}/day, A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} alert/pause, A$${SPEND_GUARDRAILS.hardCapMonthlyAud} hard ceiling.</p>
+      <div class="cap-track" aria-label="Spend guardrail: A$10 daily cap, A$95 alert threshold, A$100 cap">
+        <div class="cap-seg day" title="Daily cap: A$10"></div>
+        <div class="cap-seg run" title="Active test window up to A$95"></div>
+        <div class="cap-seg stop" title="A$95 alert threshold ahead of A$100 cap"></div>
       </div>
     </div>
 
     <div class="gb-panel" id="gb-p5" role="tabpanel" hidden>
-      <h3>Honest confidence intervals, not fake statistical certainty.</h3>
-      <p>Compare why the Judge Agent enforces upper/mid-funnel signals on A$100 AUD, and how a separate Skeptic Agent audits raw GAQL + Firestore UTM numbers before publishing back to <code>/llms.txt</code>, <code>/mcp</code>, and a verdict-first YouTube brief.</p>
-      <div class="seg-tabs" role="group" aria-label="Compare funnel economics on A$100 AUD">
+      <h3>Upper-funnel signals only at A$100 scale.</h3>
+      <div class="seg-tabs" role="group" aria-label="Compare funnel economics on A$100">
         <button type="button" data-bayes-mode="upper" aria-pressed="true">Upper-Funnel Shorts (Approved)</button>
-        <button type="button" data-bayes-mode="lower" aria-pressed="false">Down-Funnel B2B Lead CPA (Rejected)</button>
+        <button type="button" data-bayes-mode="lower" aria-pressed="false">Down-Funnel Lead CPA (Rejected)</button>
       </div>
       <div id="gb-bayes-readout" class="gb-sub-block" data-ctr-threshold="${ctrThresh}" data-scroll-threshold="${scrollThresh}">
-        <strong>Upper-Funnel YouTube Shorts / Demand Gen (A$100 AUD)</strong>
-        <p class="quiet">~30,000–40,000 impressions · 400–620 clicks · Beta-Binomial posterior tests +15% relative CTR at ≥${ctrThresh}% probability and &gt;50% on-site scroll depth at ≥${scrollThresh}% probability. Result is published transparently as directional evidence, never overclaimed.</p>
-      </div>
-    </div>
-  </section>`;
-}
-
-function teamCode(bet: LabPitch["bet"]): { code: string; sym: string } {
-  if (bet === "differentiation") return { code: "DIFF", sym: "Δ" };
-  if (bet === "multimodality") return { code: "MULTI", sym: "▶" };
-  return { code: "ANTIC", sym: "⚡" };
-}
-
-function swarmTheatre(c: LabCycle) {
-  const sorted = [...c.pitches].sort((a, b) => b.judge.total - a.judge.total);
-  const winner = sorted[0];
-  const winnerCode = teamCode(winner.bet).code;
-  const ctrThresh = c.id === "cycle-2026-11" ? 75 : 80;
-  const tokens = c.id === "cycle-2026-12"
-    ? ["·ai·sameness", "·synthetic·scepticism", "·raw·screen·vs·omni", "·scroll>50%·gap", "·A$100·cap"]
-    : c.id === "cycle-2026-11"
-      ? ["·ai·overviews", "·89%·skip·vendor·sites", "·b2b·citation·gap", "·micro·budget·A$100", "·falsifiable·cmo·test"]
-      : [`·${c.id}`, "·cmo·signals", "·upper·funnel", "·micro·budget·A$100", "·falsifiable·cmo·test"];
-  const swarmMeta = {
-    winnerCode,
-    tokens: [tokens[0], tokens[1], tokens[2], "-> brief.json"],
-    teams: sorted.map((p, idx) => ({
-      code: teamCode(p.bet).code,
-      sym: teamCode(p.bet).sym,
-      total: p.judge.total,
-      isWinner: idx === 0,
-    })),
-    argueLine: c.id === "cycle-2026-12" ? "ctr>=80% + scroll>50%" : "+4 var / -2 noise",
-    handoffText: `verdict -> ${winnerCode}`,
-  };
-  const handoffPipeline = winner.bet === "multimodality"
-    ? "raw screen-recording vs gemini-omni-1.2-flash (9:16)"
-    : winner.bet === "differentiation"
-      ? "gemini-nano-banana-2.1 (2 cards)"
-      : "Google Search / Demand Gen utility";
-  return `<section id="swarm-arena" class="swarm-arena" aria-labelledby="swarm-arena-title">
-    <div class="section-top">
-      <div>
-        <h2 id="swarm-arena-title">How the swarm works (${e(c.month)} · ${e(c.id)}).</h2>
-      </div>
-      <div class="swarm-controls">
-        <button type="button" class="secondary swarm-toggle" id="swarm-play-toggle">Pause animation</button>
-      </div>
-    </div>
-    <p class="quiet">Active cycle status: <strong>${e(c.status)}</strong> · Autonomous leader: <strong>${e(winner.team)} (${winner.judge.total}/100)</strong>. Step through how the Scout tokenises live CMO debate, three teams challenge each other’s maths, and the calibrated Judge awards the A$100 AUD grant.</p>
-
-    <div class="swarm-steps" role="group" aria-label="Swarm deliberation phases">
-      <button type="button" class="swarm-step-btn" data-swarm-btn="0" aria-pressed="true"><span class="sym" aria-hidden="true">⌕</span> Search</button>
-      <button type="button" class="swarm-step-btn" data-swarm-btn="1" aria-pressed="false"><span class="sym" aria-hidden="true">◈</span> Consider</button>
-      <button type="button" class="swarm-step-btn" data-swarm-btn="2" aria-pressed="false"><span class="sym" aria-hidden="true">⇌</span> Argue</button>
-      <button type="button" class="swarm-step-btn" data-swarm-btn="3" aria-pressed="false"><span class="sym" aria-hidden="true">∑</span> Pitch &amp; Judge</button>
-    </div>
-
-    <div class="swarm-stage surface" data-swarm-active="0">
-      <div class="ascii-theatre" aria-hidden="true">
-        <div class="ascii-whispers">
-          <span class="w1">gemini-4-hydrogen</span>
-          <span class="w2">Beta(1,1)</span>
-          <span class="w3">next pitch -&gt;</span>
-          <span class="w4">&lt;/argue&gt;</span>
-          <span class="w5">cap = A$100 AUD</span>
-          <span class="w6">P(A&gt;B) ≥ 0.${ctrThresh}</span>
-          <span class="w7">gemini-decision-1</span>
-          <span class="w8">CTR +15%</span>
-          <span class="w9">google-ads-au</span>
-          <span class="w10">utm_content=variant_a</span>
-        </div>
-        <pre class="ascii-grid" id="swarm-ascii-grid" data-swarm-meta="${e(JSON.stringify(swarmMeta))}">        |       -----\          |
-        *        \\\\\          |            gemini-4-hydrogen
-       .*:         \\\\         |
-  ------|-----------|-----------\-----------------
-      .:%+.         |            \\\        A$100 cap
-      .+*+          |             \\\
-     .++*:          |              \\       &lt;/turn&gt;
-    :+.*+:          |               \\
-   .::  :*+.        |                |      P(A&gt;B)
-         :+*:.      |                |
-           :+*%#*::.|.               |
-             .:+*%###@|@#%*----------|------------&gt;  LIVE ADS
-           :+%##%*+::.|.             |
-         .+%#%+:.   |                |      Beta(1,1)
-       .*#%+.       |               //
-      .+%*\\        |              //
-  ------|-----------/-------------///-------------
-       :*:         |            ///         ${e(winnerCode)} ${winner.judge.total}/100</pre>
-        <div class="ascii-hud"><span id="swarm-ascii-caption">PHASE 01 // SCOUT SWEEP · tokenising CMO search signals</span><span id="swarm-ascii-fps">LIVE ASCII · 15fps</span></div>
-      </div>
-      <div class="swarm-pane" data-swarm-pane="0">
-        <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">⌕</span> SCOUT · ${e(c.scoutSource)}</span><span class="swarm-clock" aria-hidden="true">t=0.4s · tokens→brief</span></div>
-        <div class="token-stream" aria-label="Tokenised CMO search signals">
-          <span class="tok t1">${e(tokens[0])}</span>
-          <span class="tok t2">${e(tokens[1])}</span>
-          <span class="tok t3">${e(tokens[2])}</span>
-          <span class="tok t4">${e(tokens[3])}</span>
-          <span class="tok t5">${e(tokens[4])}</span>
-          <span class="tok tok-arrow" aria-hidden="true">→</span>
-          <span class="tok tok-out">brief.json</span>
-        </div>
-        <p class="quiet">Scout converts live search signals and reader questions into one identical JSON brief, with zero hidden hints and a fixed token allowance per team.</p>
-      </div>
-
-      <div class="swarm-pane" data-swarm-pane="1" hidden>
-        <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">◈</span> CONSIDER · 3 isolated teams weighing sample math</span><span class="swarm-clock" aria-hidden="true">cap = A$100 AUD</span></div>
-        <div class="swarm-lanes">
-          ${c.pitches.map((p) => {
-            const tm = teamCode(p.bet);
-            return `<div class="swarm-lane">
-            <div class="lane-id"><span aria-hidden="true">${tm.sym}</span> ${e(p.team)}</div>
-            <code>channel: ${e(p.channel.split("—")[0].trim())}</code>
-            <code>metric: ${e(p.primaryMetric.slice(0, 68))}</code>
-            <code>score: ${p.judge.total}/100</code>
-          </div>`;
-          }).join("")}
-        </div>
-      </div>
-
-      <div class="swarm-pane" data-swarm-pane="2" hidden>
-        <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">⇌</span> ARGUE · cross-examination &amp; rubric deltas</span><span class="swarm-clock" aria-hidden="true">judge: gemini-decision-1</span></div>
-        <ol class="swarm-debate">
-          ${sorted.map((p, idx) => `<li class="d${idx + 1}">
-            <span class="deb-who">${e(p.team.replace("Team ", ""))} <span aria-hidden="true">→</span></span>
-            <span class="deb-say">“${e(p.title)}: ${e(p.hypothesis.slice(0, 175))}${p.hypothesis.length > 175 ? "…" : ""}”</span>
-            <span class="deb-delta ${idx === 0 ? "pos" : "warn"}">${p.judge.total}/100 · stats ${p.judge.statisticalFeasibility}/30</span>
-          </li>`).join("")}
-          <li class="d4 judge-line">
-            <span class="deb-who">Judge Agent <span aria-hidden="true">∑</span></span>
-            <span class="deb-say">“At A$100 AUD, clean variable isolation and sample feasibility decide. <strong>${e(winner.team)}</strong> leads (${winner.judge.total}/100).”</span>
-            <span class="deb-delta win">FUNDED ★</span>
-          </li>
-        </ol>
-      </div>
-
-      <div class="swarm-pane" data-swarm-pane="3" hidden>
-        <div class="swarm-head"><span class="swarm-badge"><span aria-hidden="true">∑</span> PITCH &amp; JUDGE · calibrated 100-pt logits</span><span class="swarm-clock" aria-hidden="true">→ Google Ads AU</span></div>
-        <div class="logit-board">
-          ${sorted.map((p, idx) => `<div class="logit-row ${idx === 0 ? "is-winner" : ""}">
-            <span class="logit-team">${e(p.team)}</span>
-            <meter class="rubric-meter" min="0" max="100" value="${p.judge.total}">${p.judge.total}/100</meter>
-            <span class="logit-score">${p.judge.total}/100</span>
-            <span class="logit-tag">${idx === 0 ? "FUNDED ★" : idx === 1 ? "RUNNER-UP" : "BENCHED"}</span>
-          </div>`).join("")}
-        </div>
-        <div class="handoff-strip">
-          <span>${e(winner.team)}</span><span aria-hidden="true">→</span>
-          <span>${e(handoffPipeline)}</span><span aria-hidden="true">→</span>
-          <span>Google Ads AU</span><span aria-hidden="true">→</span>
-          <span>A$100 AUD budget cap</span>
-        </div>
+        <strong>Upper-Funnel Demand Gen (A$100)</strong>
+        <p class="quiet">~30–40k impressions · 400–620 clicks · Beta(1,1) posterior tests +15% CTR (≥${ctrThresh}% bar) and &gt;50% scroll (≥${scrollThresh}% bar).</p>
       </div>
     </div>
   </section>`;
@@ -1330,49 +1137,46 @@ function liveCampaignTrackerSection() {
   const displayStage: CampaignSnapshot["stage"] =
     t.stage === "live" && todayIso > t.flightEnd ? "completed" : t.stage;
   const stageLabels: Record<CampaignSnapshot["stage"], string> = {
-    "draft-ready": "Draft staged · ready to publish",
+    "draft-ready": "Draft staged",
     "live": "Live in Australia",
-    "paused-at-cap": "A$95 alert/sync threshold (Google Ads A$100 campaign cap)",
-    "completed": "Flight completed · Bayesian audit ready",
+    "paused-at-cap": "A$95 alert/sync threshold (A$100 cap)",
+    "completed": "Completed · Bayesian audit ready",
   };
   const fmtCtr = (v: number | null) => (v === null ? "—" : `${v}%`);
   const fmtRate = (v: number | null) => (v === null ? "—" : `${v}%`);
   return `<section id="live-tracker" class="live-tracker" aria-labelledby="live-tracker-title">
     <div class="section-top">
-      <div>
-        <h2 id="live-tracker-title">Winning team in the field.</h2>
-      </div>
+      <div><h2 id="live-tracker-title">${e(cycleLabel)} cumulative tracker.</h2></div>
       <div class="tracker-actions">
         <span class="stage-pill stage-${e(displayStage)}" id="fl-stage-pill"><span class="pulse-dot" aria-hidden="true"></span>${e(stageLabels[displayStage])}</span>
-        <span class="sync-badge sync-${e(displayStage === "completed" ? "ok" : t.syncStatus)}" id="fl-sync-status">${displayStage === "completed" ? "Final flight snapshot" : t.syncStatus === "stale" ? "Sync delayed" : "Ads synced"} · <time id="fl-last-synced" datetime="${e(t.lastSyncedAt)}">${e(t.lastSyncedAt.slice(0, 16).replace("T", " "))} UTC</time></span>
-        <button type="button" class="secondary" id="fl-refresh-live">Refresh live data <span aria-hidden="true">↻</span></button>
+        <span class="sync-badge sync-${e(displayStage === "completed" ? "ok" : t.syncStatus)}" id="fl-sync-status">${displayStage === "completed" ? "Final snapshot" : t.syncStatus === "stale" ? "Sync delayed" : "Synced"} · <time id="fl-last-synced" datetime="${e(t.lastSyncedAt)}">${e(t.lastSyncedAt.slice(0, 16).replace("T", " "))} UTC</time></span>
+        <button type="button" class="secondary" id="fl-refresh-live">Refresh <span aria-hidden="true">↻</span></button>
       </div>
     </div>
 
     <div class="surface tracker-card">
       <div class="tracker-summary">
         <div>
-          <h3>${e(t.winningTeam)} (${t.winningScore}/100) · ${e(cycleLabel)}</h3>
-          <p class="quiet">${e(t.campaignName)} · ${e(t.channel)} · Flight <strong>${e(t.flightStart)}</strong> to <strong>${e(t.flightEnd)}</strong>.</p>
-          <p class="fine"><strong>Delivery note:</strong> Google Demand Gen dynamically allocates impression share (${t.variants.variantA.impressions.toLocaleString()} vs ${t.variants.variantB.impressions.toLocaleString()} impressions — non-randomised split).</p>
+          <h3>${e(t.winningTeam)} (${t.winningScore}/100) · ${e(t.flightStart)} to ${e(t.flightEnd)}</h3>
+          <p class="fine">Non-randomised Demand Gen delivery (${t.variants.variantA.impressions.toLocaleString()} vs ${t.variants.variantB.impressions.toLocaleString()} imp).</p>
         </div>
         <div class="spend-box">
-          <div class="spend-nums"><strong id="fl-spend">A$${t.spendAud.toFixed(2)}</strong> <span class="quiet">/ A$${t.budgetCapAud} AUD cap</span></div>
-          <meter id="fl-spend-meter" class="rubric-meter" min="0" max="${t.budgetCapAud}" value="${Math.min(t.spendAud, t.budgetCapAud)}">A$${t.spendAud.toFixed(2)} of A$${t.budgetCapAud} AUD</meter>
-          <span class="fine">Synced A$${t.autoPauseAud} alert/pause threshold (Google Ads A$${t.budgetCapAud} campaign cap; auction overdelivery can settle ~1% over) · Remaining: <strong id="fl-remaining">A$${t.spendRemainingAud.toFixed(2)}</strong></span>
+          <div class="spend-nums"><strong id="fl-spend">A$${t.spendAud.toFixed(2)}</strong> <span class="quiet">/ A$${t.budgetCapAud} cap</span></div>
+          <meter id="fl-spend-meter" class="rubric-meter" min="0" max="${t.budgetCapAud}" value="${Math.min(t.spendAud, t.budgetCapAud)}">A$${t.spendAud.toFixed(2)} of A$${t.budgetCapAud}</meter>
+          <span class="fine">A$${t.autoPauseAud} alert threshold · Remaining: <strong id="fl-remaining">A$${t.spendRemainingAud.toFixed(2)}</strong></span>
         </div>
       </div>
 
       <div class="table-wrap" tabindex="0">
         <table class="tracker-table">
-          <caption>${e(cycleLabel)} A/B performance: Google Ads snapshot paired with live $0 first-party UTM telemetry</caption>
+          <caption>${e(cycleLabel)} Google Ads snapshot + first-party UTM telemetry</caption>
           <thead>
             <tr>
-              <th scope="col">Creative Variant</th>
-              <th scope="col">Ads Imp.</th>
-              <th scope="col">Ads Clicks (CTR)</th>
-              <th scope="col">Landing Views (Live UTM)</th>
-              <th scope="col">&gt;50% Scroll Depth (Live)</th>
+              <th scope="col">Variant</th>
+              <th scope="col">Imp.</th>
+              <th scope="col">Clicks (CTR)</th>
+              <th scope="col">Landings (UTM)</th>
+              <th scope="col">&gt;50% Scroll</th>
             </tr>
           </thead>
           <tbody>
@@ -1395,27 +1199,11 @@ function liveCampaignTrackerSection() {
       </div>
 
       <div class="bayes-banner">
-        <strong>Bayesian audits (CTR &amp; &gt;50% scroll — cumulative tracker snapshot)</strong>
         <p id="fl-bayes-ctr">${e(t.bayesianCtrAudit.verdict)}</p>
         <p id="fl-bayes-verdict">${e(t.bayesianScrollAudit.verdict)}</p>
-        <p class="fine"><strong>Snapshot note:</strong> Cumulative tracker counts above include post-flight residual UTM arrivals (e.g., 563 server / 273 JS landings, 4.6% vs 6.7% on JS landings) and therefore differ slightly in denominator and posterior from the frozen 2026-12-03 verdict snapshot above (542 server arrivals, 3.8% vs 6.3%, 18.8% posterior). Neither overwrites the other. Spend settled at A$100.38 (+0.38% Google Ads auction overdelivery past the A$100 cap).</p>
-        <details class="agent-box">
-          <summary>Telemetry &amp; statistical methodology</summary>
-          <p id="fl-funnel-health" class="fine"><strong>Funnel telemetry check (${e(t.funnelHealth.status)}):</strong> ${e(t.funnelHealth.message)}</p>
-          <p class="fine">Prior: Beta(1,1) uniform prior over first-party zero-PII Firestore UTM telemetry paired with cached <code>google-ads-mcp</code> snapshots. Live JSON: <a href="/api/experiments/field-lab/live">/api/experiments/field-lab/live</a>.</p>
-        </details>
+        <p id="fl-funnel-health" class="fine"><strong>Funnel (${e(t.funnelHealth.status)}):</strong> ${e(t.funnelHealth.message)}</p>
+        <p class="fine">Cumulative UTM counts include post-flight arrivals and do not overwrite the frozen 2026-12-03 verdict snapshot. <a href="/api/experiments/field-lab/live">Live JSON →</a></p>
       </div>
-    </div>
-
-    <div class="next-roadmap">
-      <h3>${t.stage === "completed" || t.stage === "paused-at-cap" ? "Completed flight timeline (archived)" : "What happens next"}</h3>
-      <ol class="next-chain">
-        ${t.nextMilestones.map((m) => `<li>
-          <span class="next-step">${e(m.step)} · ${e(m.window)}</span>
-          <strong>${e(m.title)}</strong>
-          <p class="quiet">${e(m.detail)}</p>
-        </li>`).join("")}
-      </ol>
     </div>
   </section>`;
 }
@@ -1425,7 +1213,7 @@ function publishedVerdictsSection(base: string): string {
   return `<section id="verdicts">
     <div class="section-top">
       <div><h2>Published field verdicts.</h2></div>
-      <p class="quiet">Auto-published when a flight completes or hits its A$${SPEND_GUARDRAILS.autoPauseAtSpendAud} cap. Generated synthesis from verified GAQL + Firestore telemetry (not Jack Smyth speaking).</p>
+      <p class="quiet">Generated synthesis from verified Google Ads and site telemetry (not Jack Smyth speaking).</p>
     </div>
     ${publishedVerdicts.map((v) => {
       const vid = PUBLISHED_VERDICT_VIDEOS[v.cycleId];
@@ -1458,7 +1246,7 @@ function publishedVerdictsSection(base: string): string {
           <button type="button" class="yt-play" data-yt-embed="${e(vid.embedUrl)}?autoplay=1&amp;rel=0" data-yt-title="${e(vid.title)}">▶ Play verdict film (${e(vid.durationLabel)})</button>
         </div>
         <figcaption>
-          <span>Published on YouTube · ${e(vid.durationLabel)} · privacy-enhanced embed</span>
+          <span>YouTube · ${e(vid.durationLabel)} · privacy-enhanced embed</span>
           <a href="${e(vid.watchUrl)}" rel="noopener">Watch on YouTube →</a>
         </figcaption>
       </figure>
@@ -1466,15 +1254,15 @@ function publishedVerdictsSection(base: string): string {
         : "";
       const cycle01CreativesArchive = v.cycleId === "cycle-2026-11"
         ? `<details class="agent-box">
-        <summary>Cycle 01 matched A/B ad cards (archived evidence)</summary>
+        <summary>Cycle 01 matched A/B ad cards</summary>
         <div class="split">
           <figure class="surface creative-card">
             <img src="/lab/cycle-2026-11/variant-a.jpg" alt="Cycle 01 Variant A Demand Gen ad card: 89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark." width="1376" height="768" loading="lazy" decoding="async">
-            <figcaption><strong>Variant A · Independent Benchmark</strong><br><span class="quiet">2.20% CTR (+29.4% lift) · 3.8% &gt;50% scroll depth.</span></figcaption>
+            <figcaption><strong>Variant A · Benchmark</strong> · 2.20% CTR (+29.4%) · 3.8% &gt;50% scroll.</figcaption>
           </figure>
           <figure class="surface creative-card">
             <img src="/lab/cycle-2026-11/variant-b.jpg" alt="Cycle 01 Variant B Demand Gen ad card: How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study." width="1376" height="768" loading="lazy" decoding="async">
-            <figcaption><strong>Variant B · Brand Case Study (Control)</strong><br><span class="quiet">1.70% CTR · 6.3% &gt;50% scroll depth.</span></figcaption>
+            <figcaption><strong>Variant B · Case Study</strong> · 1.70% CTR · 6.3% &gt;50% scroll.</figcaption>
           </figure>
         </div>
       </details>`
@@ -1483,23 +1271,13 @@ function publishedVerdictsSection(base: string): string {
       <div class="gb-meta">
         <span>${e(v.month)} · ${e(v.cycleId)}</span>
         <span>Verdict: ${e(v.verdictStatus)}</span>
-        ${v.eicGate ? `<span>EIC gate: ${e(v.eicGate.verdict)}</span>` : ""}
-        <span>A$${v.metrics.spendAud.toFixed(2)} spent · ${v.metrics.totalImpressions.toLocaleString()} imp · ${v.metrics.totalClicks.toLocaleString()} clicks</span>
-        <span><a href="/experiments/field-lab/verdicts/${e(v.cycleId)}.md">Read full Markdown essay →</a></span>
+        <span>A$${v.metrics.spendAud.toFixed(2)} · ${v.metrics.totalImpressions.toLocaleString()} imp · ${v.metrics.totalClicks.toLocaleString()} clicks</span>
+        <span><a href="/experiments/field-lab/verdicts/${e(v.cycleId)}.md">Full verdict &amp; script (.md) →</a></span>
       </div>
       <h3>${e(v.headline)}</h3>
       <p>${e(v.executiveSummary)}</p>
       ${videoBlock}
-      <ul>${v.cmoTakeaways.map((t) => `<li>${e(t)}</li>`).join("")}</ul>
       ${cycle01CreativesArchive}
-      <details class="agent-box">
-        <summary>Verdict-first YouTube script &amp; LinkedIn draft (${e(v.youtubeScript.durationTarget)})</summary>
-        <p class="quiet"><strong>YouTube title:</strong> ${e(v.youtubeScript.title)}</p>
-        <pre tabindex="0"><code>${e(v.youtubeScript.scriptMarkdown)}</code></pre>
-        <p class="quiet"><strong>LinkedIn draft:</strong></p>
-        <pre tabindex="0"><code>${e(v.linkedinPost)}</code></pre>
-        <p class="quiet"><strong>Limitations:</strong> ${v.limitations.map((l) => e(l)).join(" · ")}</p>
-      </details>
     </article>`;
     }).join("\n")}
   </section>`;
@@ -1512,46 +1290,38 @@ function renderCreativesSection(c: LabCycle): string {
     const varB = leader.variants[1];
     return `<section id="creatives">
     <div class="section-top">
-      <div><h2>Cycle 02 creatives: Human Screen Craft vs. Generative-AI Studio Polish.</h2></div>
-      <p class="quiet">${e(leader.team)} (${leader.judge.total}/100) tests whether visibly human 9:16 screen craft beats a polished <code>gemini-omni-1.2-flash</code> studio spot on both Demand Gen CTR and &gt;50% on-site scroll depth.</p>
+      <div><h2>Next flight: Human Screen Craft vs. AI Studio Polish.</h2></div>
+      <p class="quiet">Testing whether visibly human 9:16 screen-capture beats a polished synthetic studio spot on both clicks and reading depth.</p>
     </div>
     <div class="split">
       <article class="surface creative-card creative-stage">
-        <div class="gb-meta">
-          <span>Variant A · Treatment</span>
-          <span>9:16 Human Screen-Recording + PiP</span>
-          <span>Staging: Human recording required</span>
-        </div>
-        <h3>${e(varA?.label || "Variant A (Human-Crafted Raw Screen-Recording)")}</h3>
-        <p>${e(varA?.hook || "")}</p>
-        <p class="quiet"><strong>Format:</strong> ${e(varA?.format || "")}</p>
-        <p class="notice"><strong>External prerequisite (strictly human):</strong> Variant A is never AI-generated. Launch waits on Jack’s raw 22s 9:16 desktop screen-recording with webcam PiP and YouTube upload before Google Ads flight activation.</p>
+        <div class="gb-meta"><span>Variant A · Human craft</span><span>Staged for recording</span></div>
+        <h3>${e(varA?.label || "Variant A · Human-Crafted Screen-Recording")}</h3>
+        <p>22s 9:16 unpolished desktop screen-capture with cursor friction, hand-drawn markups, and candid webcam PiP.</p>
+        <p class="notice"><strong>Human-only rule:</strong> Never AI-generated. The flight launches once I record and upload the real clip.</p>
       </article>
       <figure class="surface creative-card">
         <video class="creative-video" controls preload="metadata" playsinline poster="/lab/cycle-2026-12/variant-b.jpg" width="720" height="1280">
           <source src="/lab/cycle-2026-12/variant-b.mp4" type="video/mp4">
         </video>
-        <figcaption>
-          <strong>${e(varB?.label || "Variant B · Generative-AI Studio Spot Control")}</strong><br>
-          <span class="quiet">22s 9:16 studio control generated via <code>gemini-omni-1.2-flash</code>. CTA: ${e(varB?.cta || "Explore the live lab results on jacksmyth.fyi")}.</span>
-        </figcaption>
+        <figcaption><strong>${e(varB?.label || "Variant B · Generative-AI Studio Control")}</strong> · 22s 9:16 synthetic studio control.</figcaption>
       </figure>
     </div>
   </section>`;
   }
   return `<section id="creatives">
     <div class="section-top">
-      <div><h2>Matched A/B ad creatives isolating copy alone.</h2></div>
-      <p class="quiet">Identical visual palette, layout, and typography, isolating copy framing alone so A$100 AUD measures message truth rather than design noise.</p>
+      <div><h2>Matched A/B ad creatives.</h2></div>
+      <p class="quiet">Identical palette and layout isolating copy framing alone.</p>
     </div>
     <div class="split">
       <figure class="surface creative-card">
         <img src="/lab/cycle-2026-11/variant-a.jpg" alt="Variant A Demand Gen ad card: 89% of B2B AI citations skip vendor sites. Independent 2026 Channel Benchmark." width="1376" height="768" loading="lazy" decoding="async">
-        <figcaption><strong>Variant A · Verdict-First Independent Benchmark</strong><br><span class="quiet">Tests whether leading with a falsifiable third-party statistic lifts upper-funnel CTR.</span></figcaption>
+        <figcaption><strong>Variant A · Independent Benchmark</strong></figcaption>
       </figure>
       <figure class="surface creative-card">
         <img src="/lab/cycle-2026-11/variant-b.jpg" alt="Variant B Demand Gen ad card: How B2B marketing leaders grow pipeline smarter. Brand Growth Case Study." width="1376" height="768" loading="lazy" decoding="async">
-        <figcaption><strong>Variant B · Generic Brand Case Study (Control)</strong><br><span class="quiet">Matched charcoal-and-lemon editorial design with conventional B2B case-study framing.</span></figcaption>
+        <figcaption><strong>Variant B · Brand Case Study (Control)</strong></figcaption>
       </figure>
     </div>
   </section>`;
@@ -1563,26 +1333,21 @@ function fieldLabInlineStyles(nonce?: string): string {
 .lab-loop-step{min-width:0;display:flex;flex-direction:column;gap:2px}
 .lab-loop-num{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--vermilion)}
 .lab-loop-label{font:700 var(--text-sm) var(--sans);color:var(--fg)}
-.lab-loop-note{font-size:12px;color:var(--muted);line-height:1.4}
+.lab-loop-note{font-size:12px;color:var(--mut);line-height:1.4}
 .lab-bench-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 28px}
 .lab-card{min-width:0;padding:20px 22px;border:1px solid var(--line);border-radius:2px;background:var(--plate);display:flex;flex-direction:column;gap:10px}
 .lab-card-flagship{border-color:var(--fg);border-left:4px solid var(--vermilion)}
 .lab-card-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
-.lab-id{font:600 11px var(--mono);letter-spacing:.04em;color:var(--muted)}
+.lab-id{font:600 11px var(--mono);letter-spacing:.04em;color:var(--mut)}
 .lab-status{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--fg);border-radius:2px;color:var(--fg);background:var(--paper)}
 .lab-status-complete{border-color:var(--cobalt);color:var(--cobalt)}
 .lab-status-prereg{border-color:var(--vermilion);color:var(--vermilion)}
 .lab-card h3{margin:0;font-size:18px;line-height:1.3;color:var(--fg)}
 .lab-card p{margin:0;font-size:var(--text-sm);line-height:1.58;color:var(--body-ink)}
 .lab-dl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
-.lab-dl dt{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lab-dl dt{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .lab-dl dd{margin:0;color:var(--body-ink);overflow-wrap:anywhere}
-.lab-flagship-box{margin:20px 0 32px;padding:24px 26px;border:1px solid var(--fg);border-top:4px solid var(--vermilion);background:var(--plate);border-radius:2px}
-.lab-flagship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
-.lab-flagship-col{min-width:0;padding:14px 16px;border:1px solid var(--line);background:var(--paper);border-radius:2px}
-.lab-flagship-col h3{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
-.lab-flagship-col p,.lab-flagship-col li{font-size:13px;line-height:1.55;color:var(--body-ink)}
-.lab-flagship-col ul{margin:0;padding-left:18px}
+.lab-flagship-box{margin:20px 0 32px;padding:22px 24px;border:1px solid var(--fg);border-top:4px solid var(--vermilion);background:var(--plate);border-radius:2px}
 .lab-eval-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 24px}
 .lab-eval-card{min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:2px;background:var(--plate)}
 .lab-eval-reject{border-left:4px solid var(--vermilion)}
@@ -1592,9 +1357,8 @@ function fieldLabInlineStyles(nonce?: string): string {
 .lab-audit-box h3{margin:0 0 10px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
 .lab-audit-box ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:var(--body-ink)}
 .lab-audit-box li+li{margin-top:6px}
-.lab-template-pre{margin:10px 0 0;padding:14px;border:1px solid var(--line);background:var(--paper);font:400 12px/1.5 var(--mono);color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:2px}
-.lab-divider{margin:40px 0 24px;padding-top:24px;border-top:2px solid var(--fg)}
-.fl-proof-callout{margin:20px 0 28px;padding:22px 24px;border:1px solid var(--fg);border-left:4px solid var(--vermilion-plate);border-radius:2px;background:var(--plate)}
+.lab-divider{margin:40px 0 16px;padding-top:24px;border-top:2px solid var(--fg)}
+.fl-proof-callout{margin:16px 0 28px;padding:22px 24px;border:1px solid var(--fg);border-left:4px solid var(--vermilion-plate);border-radius:2px;background:var(--plate)}
 .fl-proof-callout h2{font-size:var(--text-body);font-weight:700;margin:0 0 8px;color:var(--fg)}
 .fl-proof-callout p{margin:0 0 12px;color:var(--body-ink);font-size:var(--text-body);line-height:1.6}
 .fl-proof-callout p strong{color:var(--fg)}
@@ -1605,7 +1369,7 @@ function fieldLabInlineStyles(nonce?: string): string {
 .creative-stage h3{margin:10px 0}
 @media (max-width: 760px){
   .lab-loop{grid-template-columns:1fr;gap:10px}
-  .lab-bench-grid,.lab-flagship-grid,.lab-eval-grid,.lab-audit-grid{grid-template-columns:1fr}
+  .lab-bench-grid,.lab-eval-grid,.lab-audit-grid{grid-template-columns:1fr}
   .lab-flagship-box,.lab-card{padding:16px}
 }
 </style>`;
@@ -1618,240 +1382,175 @@ function statusBadgeClass(status: LabExperimentRecord["status"]): string {
 }
 
 function humanStatusLabel(exp: LabExperimentRecord): string {
-  if (exp.status === "complete") return "Complete · Mixed result";
+  if (exp.status === "complete") return "Complete · Mixed";
   if (exp.status === "pre-registered") return "Pre-registered · Not yet run";
   if (exp.status === "proposed") return "Proposed · Not yet run";
   return exp.status;
 }
 
 function renderExperimentCard(exp: LabExperimentRecord): string {
-  const resultSummary =
-    exp.results.epistemic_status === "OBSERVED" && exp.results.observed
-      ? exp.results.observed
-      : exp.results.uncertainty;
   const lensLabels = exp.lenses.map((l) => l.charAt(0).toUpperCase() + l.slice(1)).join(" · ");
+  const isBlindfold = exp.id === "exp-multimodal-increment";
+  const isSelfStudy = exp.id === "exp-self-study-fidelity";
+  const heading = isBlindfold ? exp.title : exp.question;
+  const bodyCopy = isBlindfold
+    ? `<strong>${e(exp.question)}</strong> ${e(exp.why_it_matters_for_marketers)}`
+    : e(exp.why_it_matters_for_marketers);
+  const selfStudyBaseline = isSelfStudy
+    ? `<p class="fine">Flagship self-study · Baseline archived 2026-12-10 across 10 live surfaces with a frozen 12-question rubric tracking <strong>Fidelity</strong>, <strong>Generativity</strong>, and external <strong>Discovery</strong> separately.</p>`
+    : "";
   return `<article class="lab-card${exp.flagship ? " lab-card-flagship" : ""}" id="${e(exp.id)}">
     <div class="lab-card-top">
       <span class="lab-id">${e(lensLabels)}</span>
       <span class="${statusBadgeClass(exp.status)}">${e(humanStatusLabel(exp))}</span>
     </div>
-    <h3>${e(exp.question)}</h3>
-    <p>${e(exp.why_it_matters_for_marketers)}</p>
-    <dl class="lab-dl">
-      <div><dt>Where it stands</dt><dd>${e(resultSummary)}</dd></div>
-      <div><dt>What would prove it wrong</dt><dd>${e(exp.failure_criterion)}</dd></div>
-    </dl>
-    <details class="agent-box">
-      <summary>Protocol details (${e(exp.id)} · v${e(exp.version)}): method, comparator &amp; boundaries</summary>
-      <dl class="lab-dl">
-        <div><dt>Why proposed</dt><dd>${e(exp.why_proposed)}</dd></div>
-        <div><dt>Hypothesis</dt><dd>${e(exp.hypothesis)}</dd></div>
-        <div><dt>Competing hypothesis</dt><dd>${e(exp.competing_hypothesis)}</dd></div>
-        <div><dt>Intervention &amp; comparator</dt><dd>${e(exp.intervention)} Comparator: ${e(exp.comparator)}</dd></div>
-        <div><dt>Primary metric</dt><dd>${e(exp.primary_metric)}</dd></div>
-        <div><dt>Materials &amp; conditions</dt><dd>${e(exp.population_and_materials)} ${e(exp.conditions)}</dd></div>
-        <div><dt>Human editorial criterion</dt><dd>${e(exp.human_editorial_criterion)}</dd></div>
-        <div><dt>Cost &amp; permission boundary</dt><dd>${e(exp.cost_and_permission_boundary)}</dd></div>
-        <div><dt>Limitations</dt><dd>${exp.limitations.map((l) => e(l)).join(" · ")}</dd></div>
-        <div><dt>What would change our mind</dt><dd>${e(exp.what_would_change_our_mind)}</dd></div>
-        <div><dt>Next question</dt><dd>${e(exp.next_question)}</dd></div>
-      </dl>
-    </details>
+    <h3>${e(heading)}</h3>
+    <p>${bodyCopy}</p>
+    ${selfStudyBaseline}
+    <p class="fine"><a href="/experiments/field-lab/protocol.md">Protocol (.md)</a> · <a href="/api/experiments/field-lab/protocol">JSON</a></p>
   </article>`;
 }
 
 function renderLivingLabBench(): string {
-  const flagship = LAB_EXPERIMENTS.find((x) => x.flagship) ?? LAB_EXPERIMENTS[0];
   const frontier = LAB_EXPERIMENTS.filter((x) => x.family === "frontier-protocol");
-  const paidArchive = LAB_EXPERIMENTS.filter((x) => x.family === "paid-media-trial");
   const nextAfterCycle01 = deriveNextProposal("exp-paid-cycle-01");
-
-  const replicationTemplate = [
-    "RESEARCH QUESTION OR REPLICATION PROPOSAL (for Jack Smyth editorial review)",
-    "Lens (compression / selection / expansion / translation):",
-    "Question:",
-    "Hypothesis:",
-    "Competing hypothesis (what would prove it wrong):",
-    "Single-variable intervention & matched comparator:",
-    "Primary metric & failure criterion:",
-    "Public / consented materials (do NOT include confidential client data or PII):",
-    "Attribution preference (named with consent / anonymous):",
-  ].join("\n");
 
   return `
   <section id="research-loop" aria-label="Living Lab research loop">
     <div class="lab-loop">
-      <div class="lab-loop-step"><span class="lab-loop-num">01</span><span class="lab-loop-label">Question</span><span class="lab-loop-note">Named before any test or spend</span></div>
-      <div class="lab-loop-step"><span class="lab-loop-num">02</span><span class="lab-loop-label">Pre-registered Test</span><span class="lab-loop-note">Single variable, matched comparator</span></div>
-      <div class="lab-loop-step"><span class="lab-loop-num">03</span><span class="lab-loop-label">Evidence &amp; Nulls</span><span class="lab-loop-note">Observed separated from interpretation</span></div>
-      <div class="lab-loop-step"><span class="lab-loop-num">04</span><span class="lab-loop-label">Reflection</span><span class="lab-loop-note">Changes of mind logged transparently</span></div>
-      <div class="lab-loop-step"><span class="lab-loop-num">05</span><span class="lab-loop-label">Next Proposal</span><span class="lab-loop-note">Proposal-only; human approves</span></div>
+      <div class="lab-loop-step"><span class="lab-loop-num">01</span><span class="lab-loop-label">Question</span><span class="lab-loop-note">Named up front</span></div>
+      <div class="lab-loop-step"><span class="lab-loop-num">02</span><span class="lab-loop-label">Protocol</span><span class="lab-loop-note">One variable + control</span></div>
+      <div class="lab-loop-step"><span class="lab-loop-num">03</span><span class="lab-loop-label">Evidence</span><span class="lab-loop-note">Nulls beside wins</span></div>
+      <div class="lab-loop-step"><span class="lab-loop-num">04</span><span class="lab-loop-label">Reflection</span><span class="lab-loop-note">Mind-changes logged</span></div>
+      <div class="lab-loop-step"><span class="lab-loop-num">05</span><span class="lab-loop-label">Proposal</span><span class="lab-loop-note">Human approves</span></div>
     </div>
   </section>
 
   <section id="frontier-questions">
     <div class="section-top">
-      <div><h2>Four open questions worth testing.</h2></div>
-      <p class="quiet">Each question starts with why it matters to marketers, what would prove it wrong, and where the evidence actually stands—none of the four frontier tests have been run externally yet. Full specifications: <a href="/experiments/field-lab/protocol.md">Protocol Markdown</a> · <a href="/api/experiments/field-lab/protocol">JSON</a> · <a href="/research">Evidence catalogue</a>.</p>
+      <div><h2>Four frontier protocols.</h2></div>
+      <p class="quiet">Four frontier protocols below—one pre-registered site self-study and three proposed protocols locked with kill-criteria before any external run—sit alongside the completed Cycle 01 paid flight above (five tests in total). Full failure rules &amp; methods: <a href="/experiments/field-lab/protocol.md">Protocol (.md)</a> · <a href="/api/experiments/field-lab/protocol">JSON</a>.</p>
     </div>
     <div class="lab-bench-grid">
       ${frontier.map(renderExperimentCard).join("\n")}
     </div>
   </section>
 
-  <section id="flagship-protocol" class="lab-flagship-box" aria-label="Flagship self-study protocol">
-    <div class="lab-card-top">
-      <span class="lab-id">Flagship self-study · Pre-launch baseline archived</span>
-      <span class="lab-status lab-status-prereg">Pre-registered · Not yet run</span>
-    </div>
-    <h2>${e(flagship.question)}</h2>
-    <p class="quiet">Before recommending how brands should adapt for AI discovery, we are testing the trade-off on this site first. We archived a timestamped pre-launch baseline of live production before deployment and froze a 12-question held-out rubric. Retrospective snapshot comparisons check comprehension only—they cannot prove causality across a bundled launch. Unassisted external discovery is a separate prospective test after launch.</p>
-    <div class="lab-flagship-grid">
-      <div class="lab-flagship-col">
-        <h3>How we test it</h3>
-        <ul>
-          <li><strong>One change at a time:</strong> ${e(flagship.intervention)}</li>
-          <li><strong>Fair comparison:</strong> ${e(flagship.comparator)}</li>
-          <li><strong>Locked evaluation set:</strong> ${e(flagship.population_and_materials)}</li>
-          <li><strong>Repeated runs:</strong> ${e(flagship.sample_and_replications)}</li>
-        </ul>
-      </div>
-      <div class="lab-flagship-col">
-        <h3>Guardrails &amp; honest current state</h3>
-        <ul>
-          <li><strong>Three separate scores:</strong> Fidelity, Generativity, and external Discovery (never collapsed into clicks).</li>
-          <li><strong>Hard failure rule:</strong> ${e(flagship.failure_criterion)}</li>
-          <li><strong>Human editorial gate:</strong> ${e(flagship.human_editorial_criterion)}</li>
-          <li><strong>Current state:</strong> ${e(flagship.results.uncertainty)}</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
   <section id="learning-loops">
     <div class="section-top">
       <div><h2>How the lab learns—without auto-rewriting itself.</h2></div>
-      <p class="quiet">Automated merging is disabled for every tier. Every reflection or candidate change stays proposal-only until Jack Smyth reviews and approves it.</p>
+      <p class="quiet">Every reflection or proposed change stays a draft until I review and approve it—nothing merges or publishes automatically.</p>
     </div>
 
-    <div class="lab-eval-grid">
-      ${EXPERIENTIAL_EVAL_FIXTURES.map((d) => {
-        const isReject = d.decision !== "recommend_for_human_review";
-        const badge = isReject ? "Rejected by guardrails" : "Recommended for human review";
-        return `<article class="lab-eval-card ${isReject ? "lab-eval-reject" : "lab-eval-pass"}">
-          <div class="lab-card-top">
-            <span class="lab-id">Simulated guardrail walkthrough · ${e(d.run_mode)}</span>
-            <span class="lab-status">${e(badge)}</span>
-          </div>
-          <h3>${e(d.single_variable_change)}</h3>
-          <p class="quiet">${e(d.summary)}</p>
-          <p class="quiet"><strong>Synthetic walkthrough deltas (not empirical findings):</strong> Fidelity ${d.deltas.fidelity_delta >= 0 ? "+" : ""}${d.deltas.fidelity_delta} · Generativity ${d.deltas.generativity_delta >= 0 ? "+" : ""}${d.deltas.generativity_delta} · Discovery ${d.deltas.discovery_delta >= 0 ? "+" : ""}${d.deltas.discovery_delta}. Never auto-applied.</p>
-        </article>`;
-      }).join("\n")}
-    </div>
-
-    ${nextAfterCycle01 ? `<article class="surface">
-      <div class="lab-card-top">
-        <span class="lab-id">Structured editorial prompt · Not autonomous scientific discovery</span>
-        <span class="lab-status">Proposal only · Human approval required</span>
+    <details class="agent-box">
+      <summary>Governance guardrails, simulated walkthroughs &amp; telemetry audit (${e(TELEMETRY_AND_AUTOMATION_AUDIT.audited_at)})</summary>
+      <div class="lab-eval-grid">
+        ${EXPERIENTIAL_EVAL_FIXTURES.map((d) => {
+          const isReject = d.decision !== "recommend_for_human_review";
+          const badge = isReject ? "Rejected by guardrails" : "Recommended for review";
+          return `<article class="lab-eval-card ${isReject ? "lab-eval-reject" : "lab-eval-pass"}">
+            <div class="lab-card-top">
+              <span class="lab-id">Walkthrough · ${e(d.run_mode)}</span>
+              <span class="lab-status">${e(badge)}</span>
+            </div>
+            <h3>${e(d.single_variable_change)}</h3>
+            <p class="quiet"><strong>Synthetic deltas (not empirical findings):</strong> Fidelity ${d.deltas.fidelity_delta >= 0 ? "+" : ""}${d.deltas.fidelity_delta} · Generativity ${d.deltas.generativity_delta >= 0 ? "+" : ""}${d.deltas.generativity_delta} · Discovery ${d.deltas.discovery_delta >= 0 ? "+" : ""}${d.deltas.discovery_delta}.</p>
+          </article>`;
+        }).join("\n")}
       </div>
-      <h3>Follow-on question queued from Cycle 01’s mixed result</h3>
-      <p>${e(nextAfterCycle01.proposed_question)}</p>
-      <p class="quiet">Assembled deterministically from Cycle 01’s recorded trade-off (+29.4% CTR vs. 3.8% vs. 6.3% reading depth) and linked counterarguments as a starting prompt for Jack’s review—not an autonomous conclusion.</p>
-    </article>` : ""}
-
-    <div class="lab-audit-grid">
-      <div class="lab-audit-box">
-        <h3>What runs today (verified ${e(TELEMETRY_AND_AUTOMATION_AUDIT.audited_at)})</h3>
-        <ul>
-          ${TELEMETRY_AND_AUTOMATION_AUDIT.what_runs_today.map((item) => `<li>${e(item)}</li>`).join("")}
-        </ul>
+      ${nextAfterCycle01 ? `<article class="surface">
+        <div class="lab-card-top">
+          <span class="lab-id">Editorial prompt · Not autonomous scientific discovery</span>
+          <span class="lab-status">Proposal only</span>
+        </div>
+        <h3>Queued from Cycle 01’s mixed result</h3>
+        <p>${e(nextAfterCycle01.proposed_question)}</p>
+      </article>` : ""}
+      <div class="lab-audit-grid">
+        <div class="lab-audit-box">
+          <h3>Running today</h3>
+          <ul>${TELEMETRY_AND_AUTOMATION_AUDIT.what_runs_today.map((item) => `<li>${e(item)}</li>`).join("")}</ul>
+        </div>
+        <div class="lab-audit-box">
+          <h3>Not measured yet &amp; governance</h3>
+          <ul>
+            ${TELEMETRY_AND_AUTOMATION_AUDIT.what_is_not_measured_yet.map((item) => `<li><strong>Not measured:</strong> ${e(item)}</li>`).join("")}
+            ${TELEMETRY_AND_AUTOMATION_AUDIT.governance_gaps_flagged.map((item) => `<li><strong>Governance:</strong> ${e(item)}</li>`).join("")}
+          </ul>
+        </div>
       </div>
-      <div class="lab-audit-box">
-        <h3>Not measured yet &amp; governance status</h3>
-        <ul>
-          ${TELEMETRY_AND_AUTOMATION_AUDIT.what_is_not_measured_yet.map((item) => `<li><strong>Not measured:</strong> ${e(item)}</li>`).join("")}
-          ${TELEMETRY_AND_AUTOMATION_AUDIT.governance_gaps_flagged.map((item) => `<li><strong>Governance:</strong> ${e(item)}</li>`).join("")}
-        </ul>
-      </div>
-    </div>
+    </details>
   </section>
 
   <section id="contribute">
     <div class="section-top">
-      <div><h2>Contribute a question or replication.</h2></div>
-      <p class="quiet">Not a forum or social feed. Fellow travellers—CMOs, researchers, or their agents—can propose a falsifiable question or replication method. Nothing auto-publishes or triggers spend; Jack reviews every submission privately.</p>
+      <div><h2>Propose a test or replication.</h2></div>
+      <p class="quiet">Suggest a falsifiable question—I review every note privately and nothing publishes automatically.</p>
     </div>
     <form id="fieldlab-question-form" class="surface">
-      <label class="field" for="fieldlab-question">Research question, hypothesis, or replication idea (15–500 characters)</label>
-      <textarea id="fieldlab-question" minlength="15" maxlength="500" required placeholder="e.g. Does masking brand names in 15-second vertical product demos reduce model positioning accuracy compared with text descriptions?"></textarea>
-      <label class="field" for="fieldlab-submitter">Optional name, role, or handle (only published if approved with your consent)</label>
+      <label class="field" for="fieldlab-question">Question or replication idea (15–500 chars)</label>
+      <textarea id="fieldlab-question" minlength="15" maxlength="500" required placeholder="e.g. Does masking brand names in 15s demos reduce positioning accuracy vs. text?"></textarea>
+      <label class="field" for="fieldlab-submitter">Optional name or role</label>
       <input id="fieldlab-submitter" type="text" maxlength="80" placeholder="e.g. Strategy Director, Retail · or Anonymous">
-      <p class="quiet"><strong>Privacy &amp; moderation notice:</strong> Do not submit confidential client data, personal details, or private URLs. Submissions are rate-limited, sanitised, stored privately for moderation, and never auto-published or converted into paid spend.</p>
+      <p class="fine">No confidential client data or PII.</p>
       <div class="actions">
-        <button type="submit" id="fieldlab-submit-btn">Submit for editorial review →</button>
-        <span class="quiet">No login required · Zero auto-publish.</span>
+        <button type="submit" id="fieldlab-submit-btn">Submit for review →</button>
       </div>
       <div id="fieldlab-question-status" role="status" aria-live="polite"></div>
     </form>
-    <details class="agent-box">
-      <summary>Copyable structured replication template (for offline notes or your own agent)</summary>
-      <pre class="lab-template-pre" tabindex="0"><code>${e(replicationTemplate)}</code></pre>
-    </details>
-  </section>
-
-  <section id="paid-trials-archive" class="lab-divider">
-    <div class="section-top">
-      <div><h2>One instrument among several: A$100 paid media trials.</h2></div>
-      <p class="quiet">Modelled on frontier AI labs making researchers pitch for compute, these bounded A$100 Google Ads trials are one empirical instrument inside the Living Lab—not its whole identity. Cycle 01 completed with a mixed trade-off; Cycle 02 is staged awaiting human recording.</p>
-    </div>
-    <div class="lab-bench-grid">
-      ${paidArchive.map(renderExperimentCard).join("\n")}
-    </div>
   </section>`;
 }
 
 function wetLabBody(base: string, nonce?: string) {
   const c = activeCycle;
-  const leader = [...c.pitches].sort((a, b) => b.judge.total - a.judge.total)[0];
-  const cycleLabel = formatCycleLabel(c.id);
-  return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="PROTOCOL: /api/experiments/field-lab/protocol · PROTOCOL_MD: /experiments/field-lab/protocol.md · MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-omni-1.2-flash · CAP: A$100 AUD">
+  return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="PROTOCOL: /api/experiments/field-lab/protocol · PROTOCOL_MD: /experiments/field-lab/protocol.md · MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-omni-1.2-flash · CAP: A$100">
   <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/research">Research</a><span>/</span><span>Living Lab</span></div>
   <h1>What are we trying to find out?</h1>
-  <p class="deck">The Living Lab is the working research bench for <em>How machines see brands</em>. Questions become pre-registered tests; nulls and trade-offs sit beside wins; every reflection stays proposal-only until a human editor approves it. Bounded A$100 paid media trials—where three AI teams pitch for compute applied to real media spend—sit below as one instrument among several.</p>
+  <p class="deck">The working bench behind <em>How machines see brands</em>: bounded A$100 paid tests, locked frontier protocols, nulls beside wins, and human sign-off on every change.</p>
 
-  <div class="fl-jump-nav" role="navigation" aria-label="Living Lab sections">
-    <a href="#frontier-questions">Frontier Questions</a>
-    <a href="#flagship-protocol">Flagship Self-Study</a>
-    <a href="#learning-loops">Learning Loops</a>
-    <a href="#contribute">Contribute</a>
-    <a href="#cycle-02-proof">Paid Trials</a>
-    <a href="#under-the-hood">Under the Hood</a>
+  <div class="bet-head-plate">
+    <div class="context"><p>Every test starts with a named question, a matched control, and a pre-declared rule for what would prove me wrong.</p><small>Paid flights cap at A$100; frontier protocols stay proposal-only until I review and approve them.</small></div>
+    <figure class="js-plate">
+      <div class="js-plate-frame">
+        <img src="/plates/the-strip.jpg" alt="Editorial halftone collage splicing a human eye, a 16mm optical audio waveform, a vermilion bar chart, and a mouth mid-sentence under one cobalt attention bracket." width="1200" height="675" decoding="async">
+      </div>
+      <figcaption><span><strong>Plate III · The Strip</strong> — Sight, sound, chart, and speech on one bench.</span><span>Living Lab</span></figcaption>
+    </figure>
   </div>
 
-  ${renderLivingLabBench()}
+  <div class="fl-jump-nav" role="navigation" aria-label="Living Lab sections">
+    <a href="#cycle-02-proof">Cycle 01 Proof</a>
+    <a href="#creatives">Cycle 02 Creatives</a>
+    <a href="#frontier-questions">Frontier Protocols</a>
+    <a href="#exp-self-study-fidelity">Self-Study</a>
+    <a href="#contribute">Contribute</a>
+  </div>
 
-  <aside class="fl-proof-callout" id="cycle-02-proof" aria-label="Cycle 02 raw test notes and Cycle 01 proof">
-    <h2>${e(cycleLabel)} (Paid Trial Instrument) · ${e(leader.team)} leads (${leader.judge.total}/100) · ${e(c.month)}</h2>
-    <p><strong>Cycle 01 result (mixed):</strong> third-party benchmark copy lifted CTR by <strong>+29.4%</strong> (A$100.38 settled spend) but lost on-site scroll depth (3.8% vs. 6.3% on the frozen 2026-12-03 snapshot; 4.6% vs. 6.7% on cumulative JS landings). <strong>${e(cycleLabel)} tests</strong> whether visibly human 9:16 screen craft beats a <code>gemini-omni-1.2-flash</code> studio control on both CTR (≥80% bar) and &gt;50% scroll depth.</p>
+  <aside class="fl-proof-callout" id="cycle-02-proof" aria-label="Cycle 01 empirical illustration and Cycle 02 test">
+    <h2>Clicks can mislead: benchmark copy won +29.4% CTR, yet trailed on reading depth.</h2>
+    <p>My first bounded A$100 Google Ads flight (Cycle 01: 41,584 impressions, 764 clicks, 542 server arrivals) offered an early directional illustration (~17 vs ~10 deep readers across 542 server arrivals) of how feed clicks can diverge from reading depth—third-party benchmark copy won clicks (<strong>2.20% vs. 1.70% CTR, +29.4%</strong>) while the quieter control held deeper on-site reading (<strong>6.3% vs. 3.8% &gt;50% scroll</strong>, directional at small post-click sample). Next up: testing visibly human screen craft against a polished AI studio spot.</p>
     <div class="fl-proof-links">
-      <a href="#creatives">Watch ${e(cycleLabel)} creatives →</a>
-      <a href="#pitches">Inspect &amp; vote on pitches →</a>
-      <a href="#verdicts">Cycle 01 verdict film &amp; essay →</a>
-      <a href="#live-tracker">Cumulative telemetry table →</a>
-      <a href="#under-the-hood">Under the hood →</a>
+      <a href="#verdicts">Cycle 01 film &amp; verdict →</a>
+      <a href="#creatives">Cycle 02 creatives →</a>
+      <a href="#pitches">Pitches &amp; votes →</a>
+      <a href="#live-tracker">Live results →</a>
+      <a href="#under-the-hood">How it works →</a>
     </div>
   </aside>
 
   ${renderCreativesSection(c)}
 
+  <details class="fl-drawer" id="drawer-verdicts">
+    <summary>Cycle 01 published verdict film &amp; archived creatives</summary>
+    ${publishedVerdictsSection(base)}
+  </details>
+
+  ${renderLivingLabBench()}
+
   <details class="fl-drawer" id="drawer-pitches">
-    <summary>Cycle 02 competing agent pitches, Judge scorecards &amp; advisory voting (3 pitches)</summary>
+    <summary>Cycle 02 competing pitches &amp; advisory voting (3 teams)</summary>
     <section id="pitches">
-      <div class="section-top">
-        <div><h2>Three competing agent pitches (Cycle 02 paid trial).</h2></div>
-        <p class="quiet">Scored by the Judge Agent on CMO actionability, statistical feasibility at A$100, and policy safety. Votes below are advisory signals of CMO interest—they do not directly allocate funds or trigger live spend.</p>
-      </div>
+      <p class="quiet">Scored by <code>gemini-decision-1</code>. Votes are advisory and never trigger spend. <a href="/api/experiments/field-lab/cycle">Full JSON →</a></p>
       <div id="fieldlab-vote-status" role="status" aria-live="polite"></div>
       <div class="fieldlab-grid">
         ${c.pitches.map(pitchCard).join("\n")}
@@ -1859,51 +1558,21 @@ function wetLabBody(base: string, nonce?: string) {
     </section>
   </details>
 
-  <details class="fl-drawer" id="drawer-verdicts">
-    <summary>Cycle 01 published verdict film, frozen snapshot (2026-12-03) &amp; scripts</summary>
-    ${publishedVerdictsSection(base)}
-  </details>
-
   <details class="fl-drawer" id="drawer-live-tracker">
-    <summary>Cycle 01 cumulative tracker &amp; live UTM telemetry</summary>
+    <summary>Cycle 01 cumulative tracker &amp; campaign telemetry</summary>
     ${liveCampaignTrackerSection()}
   </details>
 
   <details class="fl-drawer" id="drawer-under-the-hood">
-    <summary>Under the hood: models, 100-point rubric, spend breaker &amp; Bayesian audit</summary>
+    <summary>Under the hood: models, 100-point rubric, spend cap &amp; Bayesian audit</summary>
     ${glassBoxSchematic(c)}
   </details>
 
-  <details class="fl-drawer">
-    <summary>Legacy paid-trial brief &amp; ASCII swarm replay</summary>
-    <section id="brief">
-      <div class="section-top">
-        <div><h2>Active cycle brief (${e(c.month)}).</h2></div>
-        <span class="quiet">${e(c.id)} · ${e(c.status)}</span>
-      </div>
-      <div class="surface">
-        <h3>${e(c.researchQuestion)}</h3>
-        <p class="quiet">${e(c.context)}</p>
-        <div class="gb-meta">
-          <span>Scout · ${e(c.scoutSource)}</span>
-          <span>Hard Cap · A$${SPEND_GUARDRAILS.hardCapMonthlyAud}/mo</span>
-          <span>Alert / Pause Sync · A$${SPEND_GUARDRAILS.autoPauseAtSpendAud}</span>
-          <span>Stats · Bayesian Beta-Binomial</span>
-        </div>
-      </div>
-    </section>
-
-    ${swarmTheatre(c)}
-  </details>
-
   <details class="fl-drawer" id="guardrails">
-    <summary>Spend guardrails, Bayesian methodology &amp; Living Lab MCP</summary>
+    <summary>Spend guardrails &amp; Living Lab MCP</summary>
     <section class="method">
-      <h2>Google-native stack &amp; spend guardrails.</h2>
-      <p><strong>Why A$100 works:</strong> At A$100/month, down-funnel purchase conversions have too little sample size. The Judge Agent rejects low-volume CPA tests and restricts v1 experiments to high-volume upper/mid-funnel signals (impressions, 3-second hold, CTR, on-site micro-conversions), reported with Bayesian probability of superiority rather than overclaimed p-values.</p>
-      <p><strong>Google Ads MCP + Guarded Execution (v1):</strong> Agents use Google's official <code>googleads/google-ads-mcp</code> for GAQL performance queries and dry-run asset creation (Propose &amp; Confirm). Google Ads campaign budgets are capped at <code>A$100/mo</code> (<code>A$10/day</code>) with a synced <code>A$95</code> pause/alert threshold monitored in code (Google Ads auction overdelivery and sync lag can settle ~1% over cap, e.g. <code>A$100.38</code> on Cycle 01).</p>
-      <p><strong>YouTube-in-AI Flywheel:</strong> Every completed cycle auto-generates a verdict-first YouTube video brief (<code>${e(c.youtubeVideoBrief.title)}</code>) so the empirical findings feed directly back into multimodal AI citations.</p>
-      <p class="quiet">Dedicated Living Lab MCP endpoint (separate from the read-only identity MCP): <code>/experiments/field-lab/mcp</code> · <a href="/experiments/field-lab/protocol.md">Research protocol (Markdown)</a> · <a href="/api/experiments/field-lab/protocol">Protocol JSON</a> · <a href="/experiments/field-lab.md">Legacy guide</a> · <a href="/api/experiments/field-lab/cycle">Live cycle JSON</a>.</p>
+      <p>Google Ads budgets lock at <code>A$100/mo</code> (<code>A$10/day</code>) with an <code>A$95</code> pause alert (~1% auction overdelivery possible). Judge rejects down-funnel CPA at A$100 scale and scores upper/mid-funnel rates via exact Beta(1,1) posteriors.</p>
+      <p class="quiet">Living Lab MCP: <code>/experiments/field-lab/mcp</code> · <a href="/experiments/field-lab/protocol.md">protocol.md</a> · <a href="/api/experiments/field-lab/protocol">protocol JSON</a> · <a href="/experiments/field-lab.md">field-lab.md</a> · <a href="/api/experiments/field-lab/cycle">cycle JSON</a>.</p>
     </section>
   </details>
 
@@ -1918,7 +1587,7 @@ function buildWetLabMcpServer() {
   const server = new McpServer(
     { name: "jack-smyth-field-lab", version: "0.2.0" },
     {
-      instructions: "Agentic Field Lab MCP. Modelled on frontier AI research teams pitching for compute—here competing for an A$100 AUD monthly Google Ads media grant. Read the active grant cycle, inspect hard-coded spend guardrails, submit CMO research questions, or cast an explicitly approved vote.",
+      instructions: "Agentic Field Lab MCP. Modelled on frontier AI research teams pitching for compute—here competing for an A$100 monthly Google Ads media grant. Read the active grant cycle, inspect hard-coded spend guardrails, submit CMO research questions, or cast an explicitly approved vote.",
     },
   );
 
@@ -1940,7 +1609,7 @@ function buildWetLabMcpServer() {
     {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       title: "Get spend and statistical guardrails",
-      description: "Returns the hard-coded A$100 AUD monthly media-grant cap, Bayesian statistical policy, and Google Ads MCP integration boundaries.",
+      description: "Returns the hard-coded A$100 monthly media-grant cap, Bayesian statistical policy, and Google Ads MCP integration boundaries.",
       inputSchema: {},
     },
     async () => ({
@@ -1990,7 +1659,7 @@ function buildWetLabMcpServer() {
     {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       title: "Submit a CMO research question for next month",
-      description: "Submits a marketing research question to the Scout Agent queue for future A$100 AUD media-grant cycles.",
+      description: "Submits a marketing research question to the Scout Agent queue for future A$100 media-grant cycles.",
       inputSchema: {
         question: z.string().min(15).max(500),
         submittedBy: z.string().max(80).optional(),
@@ -2865,7 +2534,7 @@ export function registerWetLab(app: Express, origin: (r: Request) => string) {
     res.type("html").send(page(base, {
       path: "/experiments/field-lab",
       title: "Living Lab — open brand & AI research · Jack Smyth",
-      description: "The Living Lab for How machines see brands: four pre-registered research questions, proposal-only learning loops, and bounded A$100 paid media trials audited with Bayesian honesty.",
+      description: "The Living Lab for How machines see brands: one completed A$100 paid flight, one pre-registered self-study, three proposed frontier protocols locked with kill-criteria, and proposal-only learning loops.",
       body: wetLabBody(base, res.locals.nonce),
       script: `/field-lab.js?v=${FIELD_LAB_JS_VER}`,
     }, res.locals.nonce));

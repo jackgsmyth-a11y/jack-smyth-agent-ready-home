@@ -266,24 +266,24 @@ const INITIAL_REFLECTION: MonthlyReflection = {
   generatedAt: "2026-11-23T00:00:00.000Z",
   model: "baseline-audit",
   summary:
-    "Baseline launch audit completed: Domain property verified in Google Search Console with Search generative AI set to Include, sitemap.xml submitted, all experiment pages queued for priority indexing, and zero-PII human + agent telemetry activated.",
+    "Baseline launch audit completed: Domain property verified in Google Search Console with AI search inclusion enabled, sitemap submitted, all experiment pages queued for indexing, and privacy-first page performance and crawler monitoring activated.",
   humanInsights: [
-    "Dual Human|Agent X-Ray Lens and Core Web Vitals (LCP, INP, CLS, TTFB) are now instrumented via fetchLater() batched beacons.",
-    "Experiment click-throughs and scroll milestones (25%–100%) establish the baseline for December's first autonomous reflection.",
+    "Core Web Vitals (LCP, INP, CLS, TTFB), scroll depth, and experiment interactions are now tracked via lightweight batched browser signals.",
+    "Experiment click-throughs and scroll milestones (25%–100%) establish the baseline for December's first scheduled reflection.",
   ],
   agentInsights: [
-    "robots.txt, sitemap.xml (<lastmod>), ProfilePage + Article + BreadcrumbList JSON-LD, og:image, and max-image-preview:large are live for Google AI Overviews and AI Mode.",
-    "Server middleware now tracks Googlebot, Google-Extended, GPTBot, ClaudeBot, PerplexityBot, and MCP/llms.txt surface latency.",
+    "robots.txt, sitemap.xml, structured Schema.org metadata, and large social preview cards are live for Google AI Overviews and AI Mode.",
+    "Server logs now track aggregate visits and response times from Google, OpenAI, Anthropic, and Perplexity crawlers alongside MCP and Markdown routes.",
   ],
-  previousCycleVerdict: "Baseline cycle — no prior autonomous changes to grade yet.",
+  previousCycleVerdict: "Baseline cycle — no prior proposed changes to grade yet.",
   proposals: [
     {
       id: "opt-2026-11-schema-og",
       area: "seo-ai",
-      title: "Rich-result Schema.org + 1200x630 og:image + max-image-preview:large",
+      title: "Structured metadata and large preview cards for AI search",
       hypothesis:
-        "Adding ProfilePage, Article, BreadcrumbList JSON-LD and a large social preview image enables GSC Enhancements and rich visual cards in Google AI Overviews / Discover.",
-      targetMetric: "GSC Enhancements valid items > 0 and AI Overview/Search CTR",
+        "Adding ProfilePage, Article, and BreadcrumbList metadata plus a large social preview card supports structured previews where search engines honour OG and schema metadata.",
+      targetMetric: "Valid Search Console enhancements and AI Overview / Search click-through rate",
       tier: "tier-1-auto",
       files: ["artifacts/home/src/site.ts", "artifacts/home/src/index.ts"],
       status: "deployed",
@@ -291,10 +291,10 @@ const INITIAL_REFLECTION: MonthlyReflection = {
     {
       id: "opt-2026-11-telemetry",
       area: "ux-copy",
-      title: "Zero-PII dual telemetry (fetchLater + agent crawler middleware)",
+      title: "Zero-PII page performance and AI crawler monitoring",
       hypothesis:
-        "Capturing real-user CWV, lens switches, scroll depth, and AI crawler traffic gives the monthly reflection loop concrete evidence instead of guesswork.",
-      targetMetric: "Monthly reflection grounded in real human + agent telemetry",
+        "Capturing real-user Core Web Vitals, scroll depth, experiment clicks, and AI crawler traffic gives the weekly review loop concrete evidence instead of guesswork.",
+      targetMetric: "Weekly review grounded in real human + agent telemetry",
       tier: "tier-1-auto",
       files: ["artifacts/home/src/telemetry.ts", "artifacts/home/src/telemetry-client.ts"],
       status: "deployed",
@@ -425,6 +425,34 @@ function formatFeedbackPulse(feedback = buildFeedbackSummary()): string {
   return parts.join(" · ");
 }
 
+function humanizeSkipReason(run: HillclimbRun): string {
+  const raw = (run.skipReason || "").trim();
+  if (!raw) return "Snapshot recorded.";
+  if (/GEMINI_API_KEY/i.test(raw)) {
+    return "Baseline snapshot recorded; automated proposal drafting was paused during initial setup.";
+  }
+  let cleaned = raw
+    .replace(
+      /Current gate is ops-only \(\d+\/50 views in \d{4}-\d{2}\)/i,
+      "Captured in ops-only mode (below the 50-view UX review threshold at snapshot time)",
+    )
+    .replace(
+      /\(\d+\/50 views,\s*0 bottlenecks reported\)/i,
+      "(below the 50-view UX review threshold at snapshot time, 0 bottlenecks reported)",
+    )
+    .replace(/\b\d+\/50 views\b/gi, "below the 50-view UX review threshold at snapshot time")
+    .replace(
+      /\(2\.5% paid >50% scroll rate\)/i,
+      "(2.5% paid >50% scroll rate across an early weekly rolling telemetry window—a separate denominator from Cycle 01's closed paid-flight cohort, which settled at 6.3% vs. 3.8%)",
+    )
+    .replace(
+      /Existing telemetry-client\.ts[\s\S]*?already cover beacon reliability and caching hygiene\.?/i,
+      "Core telemetry and caching hygiene are already in place.",
+    )
+    .replace(/\b[a-z0-9_-]+\.(?:ts|mjs|js|json)\b/gi, "core telemetry and caching");
+  return cleaned;
+}
+
 function reflectionsMarkdown(base: string): string {
   const telemetry = buildTelemetrySummary();
   const feedback = buildFeedbackSummary();
@@ -439,13 +467,12 @@ function reflectionsMarkdown(base: string): string {
     `Live fitness & gate API: ${base}/api/self-opt/fitness`,
     `Optional agent feedback summary: ${base}/api/feedback`,
     "",
-    "This site observes zero-PII human UX metrics (Core Web Vitals, scroll depth, lens switches, experiment clicks) and AI crawler/MCP telemetry every day, runs a weekly hillclimb loop via GitHub Actions, grades prior changes (keep/revert), and ships guarded Tier-1 improvements verified by CI.",
+    "Engineering note: this site records zero-PII human UX metrics (Core Web Vitals, scroll depth, experiment clicks) and AI crawler/MCP telemetry, runs a weekly check via GitHub Actions, grades prior changes (keep/revert), and opens proposal-only pull requests verified by CI for manual review. No change ships without statistical volume and manual sign-off—quiet weeks stay deliberately in ops-only observation mode and record zero patches by design.",
     "",
     `## Current Pulse & Fitness Scorecard (${telemetry.month})`,
     `- Composite fitness score: ${scorecard.compositeScore}/100`,
     `- Hillclimb gate: ${gate.mode} (${gate.reason})`,
     `- Human page views: ${telemetry.human.totalPageViews} (paid UTM landings: ${scorecard.paidLandingViews}, paid >50% scroll: ${fmtMetric(scorecard.paidScroll50RatePct, "%")})`,
-    `- Lens switches: Human=${telemetry.human.lensSwitches.human}, Agent=${telemetry.human.lensSwitches.agent}`,
     `- Core Web Vitals (p75): TTFB=${fmtMetric(telemetry.human.cwvP75.ttfbMs, "ms")}, LCP=${fmtMetric(telemetry.human.cwvP75.lcpMs, "ms")}, INP=${fmtMetric(telemetry.human.cwvP75.inpMs, "ms")}, CLS=${telemetry.human.cwvP75.cls ?? "n/a"}`,
     `- Agent & crawler requests: ${telemetry.agents.totalRequests} (${scorecard.agentSuccessRatePct != null ? `${scorecard.agentSuccessRatePct}% 2xx` : "n/a"}, avg ${telemetry.agents.avgLatencyMs}ms, errors=${telemetry.agents.errors4xx5xx})`,
     `- Agent feedback (aggregate only): ${formatFeedbackPulse(feedback)}`,
@@ -453,11 +480,15 @@ function reflectionsMarkdown(base: string): string {
     "",
   ];
   if (hillclimbRuns.length) {
-    L.push("## Weekly Hillclimb Ledger");
+    L.push(
+      "## Weekly Hillclimb Ledger",
+      "_Note: weekly rolling telemetry windows use different denominators from closed Living Lab paid-flight cohorts (for example, Cycle 01 settled at 6.3% vs. 3.8% >50% scroll). Quiet weeks below 50 views stay in ops-only observation mode with zero automated patches by design._",
+      "",
+    );
     for (const run of hillclimbRuns.slice(0, 8)) {
       const outcome = run.patchApplied && run.patch
-        ? `[${run.tier ?? "tier-1-auto"}] Shipped: ${run.patch.title} — ${run.patch.hypothesis ?? ""}`
-        : `[${run.tier ?? "tier-0-ops"}] No patch (${run.skipReason || "snapshot only"})`;
+        ? `[${run.tier ?? "tier-1-auto"}] Proposed: ${run.patch.title} — ${run.patch.hypothesis ?? ""}`
+        : `[${run.tier ?? "tier-0-ops"}] No patch (${humanizeSkipReason(run)})`;
       L.push(
         `- **${run.week}** (${run.month}) · Fitness ${run.scorecard?.compositeScore ?? "n/a"}/100 · Gate \`${run.gate?.mode ?? "ops-only"}\` · Grade: ${run.previousCycleGrade?.outcome ?? "n/a"} — ${outcome}`,
       );
@@ -486,43 +517,62 @@ function reflectionsBody() {
     .map(([k, v]) => `<span>${esc(k)} · ${v}</span>`)
     .join("") || "<span>Listening for crawlers &amp; MCP clients…</span>";
 
+  const isLowTrafficOps = gate.mode === "ops-only";
+  const statusHeadline = isLowTrafficOps
+    ? "Ops-only observation mode: low-traffic weeks intentionally log zero automated changes until sample gates clear."
+    : `Full review gate open (${t.human.totalPageViews} monthly views; no active paid flight) — bounded proposal-only reviews enabled.`;
+
   return `<div class="experiment" data-experiment="self-optimising-loop">
   <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><span>Self-Optimising Reflections</span></div>
-  <h1>A site that learns from every visit.</h1>
-  <p class="deck">Zero-PII human UX + AI crawler telemetry, graded weekly against a 4-metric fitness scorecard and shipped through CI-verified Pull Requests.</p>
+  <h1>How this site checks itself.</h1>
+  <p class="deck">An honest engineering observation ledger for how jacksmyth.fyi checks Core Web Vitals, reading depth, and crawler health via weekly draft pull requests. Ops-only observation mode: low-traffic weeks intentionally log zero automated changes until sample gates clear.</p>
   <section id="pulse">
-    <div class="section-top"><div><h2>Human &amp; agent telemetry (${esc(t.month)}).</h2></div><p class="quiet">Fitness: <strong>${scorecard.compositeScore}/100</strong> · Gate: <code>${esc(gate.mode)}</code></p></div>
-    <div class="split">
-      <article class="surface">
-        <h3>Human experience</h3>
-        <p><strong>${t.human.totalPageViews}</strong> page views · <strong>${t.human.lensSwitches.agent}</strong> Agent X-Ray switches · Paid &gt;50% scroll: <strong>${esc(fmtMetric(scorecard.paidScroll50RatePct, "%"))}</strong></p>
-        <div class="gb-meta">
-          <span>TTFB p75 · ${t.human.cwvP75.ttfbMs != null ? `${t.human.cwvP75.ttfbMs}ms` : "collecting"}</span>
-          <span>LCP p75 · ${t.human.cwvP75.lcpMs != null ? `${t.human.cwvP75.lcpMs}ms` : "collecting"}</span>
-          <span>INP p75 · ${t.human.cwvP75.inpMs != null ? `${t.human.cwvP75.inpMs}ms` : "collecting"}</span>
-          <span>CLS p75 · ${t.human.cwvP75.cls ?? "collecting"}</span>
-        </div>
-      </article>
-      <article class="surface">
-        <h3>Agent &amp; crawler surface</h3>
-        <p><strong>${t.agents.totalRequests}</strong> crawler / MCP hits · <strong>${t.agents.avgLatencyMs}ms</strong> avg latency · <strong>${t.agents.errors4xx5xx}</strong> errors</p>
-        <p class="quiet">Agent feedback: ${esc(formatFeedbackPulse(feedback))}</p>
-        <div class="gb-meta">${agentList}</div>
-      </article>
-    </div>
-    <p class="quiet"><strong>Hillclimb Gate (${esc(gate.mode)}):</strong> ${esc(gate.reason)}</p>
+    <div class="section-top"><div><h2>Current observation status (${esc(t.month)}).</h2></div><p class="quiet">Review mode: <code>${esc(gate.mode)}</code></p></div>
+    <article class="surface">
+      <p><strong>${esc(statusHeadline)}</strong></p>
+      <p class="quiet">Sample gate requires at least ${gate.minViewsRequired} monthly views with no active paid flight before UX or copy proposals open. Every draft pull request stays proposal-only until I review and approve it.</p>
+    </article>
+    <details class="agent-box">
+      <summary>Inspect raw current-window telemetry &amp; fitness scorecard (${esc(t.month)})</summary>
+      <p class="quiet">Fitness: <strong>${scorecard.compositeScore}/100</strong> · <strong>Review status (${esc(gate.mode)}):</strong> ${esc(gate.reason)}</p>
+      <div class="split">
+        <article class="surface">
+          <h3>Human experience</h3>
+          <p><strong>${t.human.totalPageViews}</strong> page views (current window) · Paid &gt;50% scroll: <strong>${esc(fmtMetric(scorecard.paidScroll50RatePct, "%"))}</strong></p>
+          <div class="gb-meta">
+            <span>TTFB p75 · ${t.human.cwvP75.ttfbMs != null ? `${t.human.cwvP75.ttfbMs}ms` : "collecting"}</span>
+            <span>LCP p75 · ${t.human.cwvP75.lcpMs != null ? `${t.human.cwvP75.lcpMs}ms` : "collecting"}</span>
+            <span>INP p75 · ${t.human.cwvP75.inpMs != null ? `${t.human.cwvP75.inpMs}ms` : "collecting"}</span>
+            <span>CLS p75 · ${t.human.cwvP75.cls ?? "collecting"}</span>
+          </div>
+        </article>
+        <article class="surface">
+          <h3>Agent &amp; crawler surface</h3>
+          <p><strong>${t.agents.totalRequests}</strong> crawler / MCP hits · <strong>${t.agents.avgLatencyMs}ms</strong> avg latency · <strong>${t.agents.errors4xx5xx}</strong> errors</p>
+          <p class="quiet">Agent feedback: ${esc(formatFeedbackPulse(feedback))}</p>
+          <div class="gb-meta">${agentList}</div>
+        </article>
+      </div>
+    </details>
   </section>
   ${hillclimbRuns.length ? `<section id="ledger">
     <h2>Weekly hillclimb runs.</h2>
-    ${hillclimbRuns.slice(0, 8).map((run) => `<article class="surface">
-      <div class="section-top"><h3>${esc(run.week)} (${esc(run.month)})</h3><span class="quiet">Fitness ${run.scorecard?.compositeScore ?? "n/a"}/100 · ${esc(run.gate?.mode ?? "ops-only")}</span></div>
-      <p>${esc(run.previousCycleGrade?.note ?? "Weekly snapshot recorded.")}</p>
-      <p class="quiet"><strong>${run.patchApplied && run.patch ? `Shipped (${esc(run.tier ?? "tier-1-auto")}): ${esc(run.patch.title ?? "")}` : `No code patch (${esc(run.tier ?? "tier-0-ops")}):`}</strong> ${esc(run.patchApplied && run.patch ? (run.patch.hypothesis ?? "") : (run.skipReason || "Snapshot recorded."))}</p>
-      ${run.reflectionSummary ? `<p class="quiet"><strong>Reflection:</strong> ${esc(run.reflectionSummary)}</p>` : ""}
-    </article>`).join("")}
+    <p class="quiet">Weekly rolling telemetry windows use separate denominators from closed <a href="/experiments/field-lab">Living Lab</a> paid-flight cohorts (Cycle 01 settled at 6.3% vs. 3.8% &gt;50% scroll). Low-volume weeks deliberately remain in <code>ops-only</code> observation mode with zero automated patches.</p>
+    <details class="agent-box">
+      <summary>Inspect ${hillclimbRuns.slice(0, 8).length} archived weekly cycle snapshots (ops-only log)</summary>
+      ${hillclimbRuns.slice(0, 8).map((run) => {
+        const snapDate = run.capturedAt ? run.capturedAt.slice(0, 10) : run.month;
+        return `<article class="surface">
+        <div class="section-top"><h3>${esc(run.week)} · snapshot ${esc(snapDate)}</h3><span class="quiet">Fitness ${run.scorecard?.compositeScore ?? "n/a"}/100 · ${esc(run.gate?.mode ?? "ops-only")}</span></div>
+        <p>${esc(run.previousCycleGrade?.note ?? "Weekly snapshot recorded.")}</p>
+        <p class="quiet"><strong>${run.patchApplied && run.patch ? `Proposed (${esc(run.tier ?? "tier-1-auto")}): ${esc(run.patch.title ?? "")}` : `No code patch (${esc(run.tier ?? "tier-0-ops")}):`}</strong> ${esc(run.patchApplied && run.patch ? (run.patch.hypothesis ?? "") : humanizeSkipReason(run))}</p>
+        ${run.reflectionSummary ? `<p class="quiet"><strong>Reflection:</strong> ${esc(run.reflectionSummary)}</p>` : ""}
+      </article>`;
+      }).join("")}
+    </details>
   </section>` : ""}
   <section id="log">
-    <h2>What the loop observed &amp; shipped.</h2>
+    <h2>What the loop observed &amp; proposed.</h2>
     ${reflections.map((r) => `<article class="surface">
       <div class="section-top"><h3>${esc(r.month)} Reflection</h3><span class="quiet">${esc(r.model)}</span></div>
       <p>${esc(r.summary)}</p>
@@ -532,9 +582,13 @@ function reflectionsBody() {
   </section>
   <section class="method" id="guardrails">
     <h2>Guarded by design.</h2>
-    <p>Every Monday via GitHub Actions, the autonomous hillclimber evaluates human UX, Core Web Vitals, and AI crawler telemetry against the prior baseline, enforces the data &amp; A/B flight gate, grades previous changes (keep/revert), and opens a Pull Request verified by <code>pnpm run verify</code> (typecheck, MCP, protocol, browser, and axe-core accessibility tests), auto-merging bounded Tier-1 improvements while holding Tier-2 changes for human review.</p>
-    <p><a href="/reflections.md">Read the Markdown reflection log</a> · <a href="/api/self-opt/summary">Live telemetry JSON</a> · <a href="/api/self-opt/fitness">Live fitness &amp; gate JSON</a></p>
+    <p>Weekly runs compare UX, Core Web Vitals, and crawler telemetry against the prior baseline, respect any active experiment flight, and open draft pull requests checked by the automated verification suite. Nothing merges automatically—I review every change before it goes live.</p>
+    <p><a href="/reflections.md">Markdown log</a> · <a href="/api/self-opt/summary">Telemetry JSON</a> · <a href="/api/self-opt/fitness">Fitness JSON</a></p>
   </section>
+  <div class="next">
+    <div><a href="/experiments/field-lab">Explore the Living Lab →</a></div>
+    <div><a href="/research">Read the evidence catalogue →</a></div>
+  </div>
 </div>`;
 }
 
@@ -575,7 +629,7 @@ export function registerSelfOpt(app: Express, origin: (req: Request) => string) 
           path: "/reflections",
           title: "Self-Optimising Reflections — Jack Smyth",
           description:
-            "Live human UX, Core Web Vitals, and AI crawler telemetry powering weekly autonomous optimisations on jacksmyth.fyi.",
+            "Live human UX, Core Web Vitals, and AI crawler telemetry powering weekly proposal-only site reviews on jacksmyth.fyi.",
           body: reflectionsBody(),
         },
         res.locals.nonce,

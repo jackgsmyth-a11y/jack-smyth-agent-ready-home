@@ -109,7 +109,7 @@ export const experimentScript = String.raw`
       data=d.categories;
       const links=data.map(c=>{const a=el('a',c.name,'pick');a.href='?category='+c.id;a.setAttribute('data-category',c.id);a.setAttribute('aria-current',String(c.id===categoryId));return a;});
       $('category-picker').replaceChildren(...links);selectCategory(data.some(c=>c.id===categoryId)?categoryId:data[0]?.id);
-      $('category-freshness').textContent='Native Cloud Run category reference themes (sample data, not measured market share).';
+      $('category-freshness').textContent='Reference category themes (sample data, not measured market share).';
     }).catch(()=>{$('category-freshness').textContent='Showing the bundled October 2026 sample snapshot. Live service availability is unverified.';});
     picker($('category-picker'),'data-category',selectCategory);
     $('approve-credit').addEventListener('change',update);

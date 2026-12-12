@@ -79,7 +79,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     title: "Self-study: Faithful machine understanding without flattening human appeal",
     question: "Can machines understand this site without making it dull?",
     why_it_matters_for_marketers:
-      "Every brand publishing for AI discovery faces the same tension: make your pages easy for machines to parse without turning your brand voice into dull SEO copy. We are testing that trade-off openly on this site first.",
+      "Every brand publishing for AI discovery faces the same tension: make your pages easy for machines to parse without turning your brand voice into dull SEO copy. I am testing that trade-off openly on this site first.",
     lenses: ["compression", "selection", "expansion", "translation"],
     origin: "Jack Smyth personal inquiry",
     date: "2026-12-10",
@@ -284,70 +284,70 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
   {
     id: "exp-multimodal-increment",
     family: "frontier-protocol",
-    version: "1.0",
+    version: "1.1",
     superseded_by: null,
-    title: "Multimodal incremental-information pilot: Text-only vs. audiovisual",
+    title: "The Transcript Blindfold Test",
     question: "What does a model learn from watching rather than reading?",
     why_it_matters_for_marketers:
-      "Before shifting creative budgets toward video for AI discovery, marketers need to know whether models genuinely read visual craft and tone—or whether they mostly scrape the spoken transcript.",
+      "Before shifting creative budgets toward video for AI discovery, marketers need to know whether models genuinely read visual craft, comedy, and physical product proof—or whether they mostly scrape the spoken transcript.",
     lenses: ["expansion"],
     origin: "Jack Smyth personal inquiry",
     date: "2026-12-10",
     owner: "Jack Smyth",
     status: "proposed",
     hypothesis:
-      "Multimodal models ingesting video + audio will surface verifiable non-textual brand attributes (visual craft, emotional tone, physical product context, pacing) that are absent from verbatim transcripts alone, with bounded hallucination rates.",
+      "Native audiovisual runs on Gemini will surface verifiable non-textual brand attributes (visual comedy payoffs, craft/emotional pacing, physical product proof) that are absent from blindfolded verbatim transcripts and Share of Model text baselines, with bounded hallucination rates.",
     competing_hypothesis:
-      "Multimodal models derive almost all of their usable brand summary from spoken transcripts and on-screen text, adding little verifiable non-textual signal while introducing visual over-interpretation or hallucinations.",
+      "Multimodal models derive almost all usable brand meaning from spoken transcripts, on-screen captions, and metadata, adding fewer than 1 verifiable non-textual attribute per spot on average or generating more hallucinations than genuine audiovisual increments.",
     predecessor_evidence_ids: [
       "ev-expansion-spoken-tradeoffs",
       "ev-expansion-visual-null",
       "ev-expansion-brxnd-video",
     ],
     why_proposed:
-      "Expansion is the creative frontier of the essay, but we explicitly note that we have not proven models notice more than humans or interpret video identically across architectures. This pilot isolates what audiovisual input actually adds over text.",
+      "Expansion is the creative frontier of the essay, but our 16-pair pilot found spoken comparison language (2.3x spoken cues per minute) while visual metrics stayed flat at pilot size. This 12-ad Transcript Blindfold Test isolates what native video ingestion actually adds over text baselines and verbatim transcripts.",
     intervention:
-      "Provide multimodal models with complete short-form brand videos (audio + frames) and ask for structured extraction of brand attributes, tone, and proof points.",
+      "Arm B (Native Audiovisual): Feed complete short-form brand commercials (15–60s) natively to Gemini via YouTube fileData.fileUri under an identical structured extraction rubric capturing brand positioning, tonal craft, physical proof, and timestamped visual/audio cues.",
     comparator:
-      "Tightly matched text-only condition containing the exact verbatim spoken transcript, on-screen text captions, and title/description metadata—no video frames or audio waveform.",
+      "Arm A (Transcript Blindfold): Tightly matched text-only condition containing only the verbatim spoken transcript, on-screen text captions, and title/description metadata—zero video frames or audio waveform—paired with Share of Model text baselines via SoM MCP.",
     population_and_materials:
-      "10–15 publicly available or consented short-form brand films (15–60s) spanning visually rich craft categories and functional product demos, with human-coded ground-truth checklists of visual-only vs. spoken attributes.",
+      "12 publicly available or consented short-form brand commercials split evenly across 3 creative archetypes: 4 visual comedy spots, 4 craft/emotion spots, and 4 product-proof spots—explicitly including 3 fresh 2026 leakage-control spots (one per archetype) to guard against pretraining recall. Runnable harness: artifacts/home/scripts/multimodal-blindfold-pilot.mjs.",
     conditions:
-      "Identical extraction rubric across >=2 multimodal model families, repeated independent runs (>=5 per asset per condition), blind human coding of extracted claims into: (a) verbatim-from-text, (b) verifiable visual/audio increment, (c) unsupported/hallucinated.",
+      "Identical structured extraction rubric across Arm A (blindfolded text) and Arm B (native audiovisual YouTube fileData.fileUri), paired with optional Share of Model text baselines via SoM MCP. Every extracted claim is audited by gemini-decision-1 plus blind human review into three strict buckets: (a) verbatim_from_text, (b) verifiable_audiovisual_increment (requiring a verified MM:SS timestamp and genuine brand-positioning relevance), and (c) unsupported_or_hallucinated.",
     primary_metric:
-      "Net verifiable incremental attributes surfaced in audiovisual vs. text-only condition, reported alongside unsupported/hallucination rate (%) and cross-model agreement.",
+      "Net verifiable timestamped audiovisual increments surfaced in Arm B over Arm A per commercial, reported alongside hallucination rate (%), Share of Model text-baseline overlap, and fresh-2026 leakage-control parity.",
     failure_criterion:
-      "Audiovisual input adds fewer than 1 verifiable non-textual attribute per asset on average, OR hallucination rate exceeds verifiable incremental attributes.",
+      "Pre-registered null gate: publish a null result if native audiovisual input adds fewer than 1.0 verifiable non-textual brand attribute per asset on average, OR if total unsupported/hallucinated claims exceed total verifiable audiovisual increments.",
     human_editorial_criterion:
-      "Human coders verify whether surfaced visual/audio details are genuinely meaningful for brand positioning rather than trivial scene-description filler ('person wears blue shirt').",
+      "Blind human reviewers verify timestamps and confirm surfaced visual/audio cues reflect real brand meaning, comedy payoff, or product proof rather than trivial scene-description filler ('person wears blue shirt').",
     sample_and_replications:
-      "Proposed pilot: 12 videos × 2 conditions (audiovisual vs. matched text-only) × 5 runs per model.",
+      "Proposed pilot: 12 commercials (4 visual comedy, 4 craft/emotion, 4 product proof; including 3 fresh 2026 leakage-control spots) × 2 arms (Arm A blindfolded text vs. Arm B native audiovisual) audited by gemini-decision-1 + blind human review via artifacts/home/scripts/multimodal-blindfold-pilot.mjs.",
     cost_and_permission_boundary:
-      "PROPOSED ONLY. Zero paid spend committed; requires explicit human approval before running multimodal API calls.",
+      "PROPOSED ONLY. Dry-run harness runs locally at zero cost (--dry-run); live Gemini API + SoM MCP runs require explicit human approval and GEMINI_API_KEY.",
     data_provenance:
-      "Protocol only; zero live runs executed.",
+      "Protocol and runnable zero-dependency script (artifacts/home/scripts/multimodal-blindfold-pilot.mjs) staged in repository; zero live runs executed.",
     results: {
       epistemic_status: "NOT_YET_RUN",
       observed: null,
       nulls_and_error_rates: null,
-      uncertainty: "Not yet run. Expect high variance across model providers and frame-sampling rates.",
+      uncertainty: "Not yet run. Expect variance across creative archetypes (visual comedy vs. product proof) and fresh 2026 leakage-control spots vs. iconic archive ads.",
       interpretation: null,
       hypothesised_implication:
-        "Distinguishes genuine multimodal brand expansion from transcript-only retrieval dressed up as video understanding.",
+        "Distinguishes genuine multimodal brand expansion from transcript-only retrieval or pretraining memorisation dressed up as video comprehension.",
     },
     limitations: [
+      "12-ad pilot measures model extraction increment across input modalities, not downstream search ranking or human purchase persuasion.",
       "Different multimodal models sample frames and audio differently; findings are model- and version-specific.",
-      "Does not measure human viewer attention directly—only compares model extraction across input modalities.",
     ],
     reflection:
-      "Keeps our Expansion claims honest by separating what audiovisual models actually extract from what we hope they might notice.",
+      "Keeps our Expansion claims honest by forcing native video runs through a blindfolded transcript control, fresh 2026 leakage controls, gemini-decision-1 auditing, and blind human review.",
     what_would_change_our_mind:
-      "If audiovisual runs add mostly trivial scene descriptions or hallucinations compared with clean transcripts, multimodal brand expansion is overstated for current models.",
+      "If native audiovisual runs add <1 verifiable non-textual brand attribute per spot on average—or hallucinate more than they genuinely see—multimodal brand expansion is overstated for current models and we publish the null.",
     next_question:
-      "When a brand invests in visual craft versus spoken proof points, which one survives into downstream category recommendations?",
+      "When a brand invests in visual comedy, craft/emotion, or physical product proof, which archetype survives cleanest into downstream category recommendations?",
     timestamps: {
       created_at: "2026-12-10T00:00:00Z",
-      updated_at: "2026-12-10T00:00:00Z",
+      updated_at: "2026-12-12T00:00:00Z",
     },
   },
   {
@@ -359,9 +359,9 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     question:
       "Does leading a B2B Demand Gen ad with a falsifiable third-party benchmark ('89% of B2B AI citations skip vendor sites') lift both upper-funnel CTR and on-site reading depth compared with generic case-study framing?",
     why_it_matters_for_marketers:
-      "Shows why optimising for click-through rate alone misleads marketers: a sharp third-party stat won +29.4% more clicks, yet lost on-site reading depth to the quieter control.",
+      "Offered an early directional illustration (~17 vs ~10 deep readers across 542 server arrivals; Cycle 01 paid flight: 41,584 impressions, 764 clicks) of how feed clicks can diverge from reading depth: a sharp third-party stat won +29.4% relative CTR, yet trailed the quieter control on >50% reading depth (3.8% vs. 6.3%, directional).",
     lenses: ["selection", "translation"],
-    origin: "Jack Smyth personal inquiry · Field Lab A$100 media-trial instrument",
+    origin: "Jack Smyth personal inquiry · Living Lab A$100 media-trial instrument",
     date: "2026-11-18",
     owner: "Jack Smyth",
     status: "complete",
@@ -371,7 +371,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
       "A sharp curiosity-gap statistic wins clicks from casual scrollers while conventional framing attracts fewer but deeper readers.",
     predecessor_evidence_ids: ["ev-selection-creator-share"],
     why_proposed:
-      "First live A$100 AUD Field Lab media-trial instrument testing whether empirical candour outperforms generic B2B growth copy in a real auction.",
+      "First live A$100 Living Lab media-trial instrument testing whether empirical candour outperforms generic B2B growth copy in a real auction.",
     intervention:
       "Variant A: Verdict-first independent benchmark headline on matched charcoal-and-lemon card.",
     comparator:
@@ -379,7 +379,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     population_and_materials:
       "Australian Google Ads Demand Gen impressions (2026-11-18 to 2026-12-02), matched static creative cards isolating copy framing alone.",
     conditions:
-      "Google Ads Demand Gen (AU), hard monthly cap A$100 AUD (A$10/day, A$95 synced pause alert), Bayesian Beta-Binomial evaluation + server-side UTM landing telemetry.",
+      "Google Ads Demand Gen (AU), hard monthly cap A$100 (A$10/day, A$95 synced pause alert), Bayesian Beta-Binomial evaluation + server-side UTM landing telemetry.",
     primary_metric:
       "Relative CTR lift (%) with Bayesian P(A > B) and P(A > 1.15B), paired with secondary on-site >50% scroll depth rate.",
     failure_criterion:
@@ -387,9 +387,9 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     human_editorial_criterion:
       "Both ad variants use grounded, non-misleading claims matching the landing page content.",
     sample_and_replications:
-      "41,584 total impressions, 764 clicks; frozen verdict snapshot (2026-12-03): 542 server HTML arrivals; later cumulative tracker snapshot (2026-12-10): 563 server HTML arrivals / 273 JS landing views; settled spend A$100.38 AUD (+0.38% Google Ads auction overdelivery past the A$100 cap).",
+      "41,584 total impressions, 764 clicks; frozen verdict snapshot (2026-12-03): 542 server HTML arrivals; later cumulative tracker snapshot (2026-12-10): 563 server HTML arrivals / 273 JS landing views; settled spend A$100.38 (+0.38% Google Ads auction overdelivery past the A$100 cap).",
     cost_and_permission_boundary:
-      "Hard-capped A$100 AUD Google Ads grant (settled A$100.38 AUD due to 0.38% auction overdelivery). Closed and archived; zero ongoing spend.",
+      "Hard-capped A$100 Google Ads grant (settled A$100.38 due to 0.38% auction overdelivery). Closed and archived; zero ongoing spend.",
     data_provenance:
       "Observed via Google Ads API v20 (campaign 23764501130, AU) + atomic Firestore UTM telemetry. Two dated snapshots preserved without silent overwrite: frozen post-flight verdict (2026-12-03, n=542 server arrivals, /experiments/field-lab/verdicts/cycle-2026-11.md) and later cumulative tracker (2026-12-10, n=563 server / 273 JS arrivals).",
     results: {
@@ -406,11 +406,11 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
         "Creative format and human authenticity—not just sharper statistics—may be needed to hold attention past the click, motivating Cycle 02.",
     },
     limitations: [
-      "Small single-market A$100 AUD flight; not generalisable to purchase conversions or enterprise pipeline.",
+      "Small single-market A$100 flight; not generalisable to purchase conversions or enterprise pipeline.",
       "High click-to-JS-landing attrition on Demand Gen placements limits downstream engagement precision.",
     ],
     reflection:
-      "Cycle 01 proved the value of tracking a counter-metric alongside CTR: had we looked only at clicks, we would have declared an unqualified win and missed the scroll-depth inversion.",
+      "Cycle 01 showed the value of tracking a counter-metric alongside CTR: had we looked only at clicks, we would have declared an unqualified win and missed the scroll-depth inversion.",
     what_would_change_our_mind:
       "Replicating across a higher-intent placement or video format where verdict-first framing wins both CTR and >50% reading depth.",
     next_question:
@@ -433,7 +433,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     why_it_matters_for_marketers:
       "Tests a live budget question for 2026 creative teams: does raw, visibly human craft hold attention past the click better than polished AI-generated video?",
     lenses: ["expansion", "translation"],
-    origin: "Jack Smyth personal inquiry · Field Lab A$100 media-trial instrument",
+    origin: "Jack Smyth personal inquiry · Living Lab A$100 media-trial instrument",
     date: "2026-12-07",
     owner: "Jack Smyth",
     status: "pre-registered",
@@ -451,7 +451,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     population_and_materials:
       "Australian Google Ads Demand Gen 9:16 vertical placements; Team Multimodality winning pitch (87/100 Judge score).",
     conditions:
-      "Dry-run v1 staged; flight waits on Jack's human recording and explicit flight activation. Hard cap A$100 AUD unchanged.",
+      "Dry-run v1 staged; flight waits on Jack's human recording and explicit flight activation. Hard cap A$100 unchanged.",
     primary_metric:
       "Bayesian P(A > B) on CTR (>=80% threshold) paired with Bayesian P(A > B) on >50% scroll depth (>=50% threshold).",
     failure_criterion:
@@ -459,9 +459,9 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
     human_editorial_criterion:
       "Variant A must be genuinely recorded by Jack without synthetic avatar/voice substitution.",
     sample_and_replications:
-      "Single A$100 AUD Demand Gen flight (~20,000–40,000 projected impressions based on Cycle 01 CPM).",
+      "Single A$100 Demand Gen flight (~20,000–40,000 projected impressions based on Cycle 01 CPM).",
     cost_and_permission_boundary:
-      "Hard-capped A$100 AUD monthly grant; currently staged in dry-run-v1 with zero active spend until human recording and approval.",
+      "Hard-capped A$100 monthly grant; currently staged in dry-run-v1 with zero active spend until human recording and approval.",
     data_provenance:
       "Staged in wet-lab.ts (cycle-2026-12). Zero live impressions or spend to date.",
     results: {
@@ -474,7 +474,7 @@ export const LAB_EXPERIMENTS: LabExperimentRecord[] = [
         "Tests whether visible human craft earns higher reading depth than synthetic studio polish in a real paid auction.",
     },
     limitations: [
-      "Single A$100 AUD flight cannot separate novelty of raw screen-recording from generalisable 'human vs. AI' preference.",
+      "Single A$100 flight cannot separate novelty of raw screen-recording from generalisable 'human vs. AI' preference.",
     ],
     reflection:
       "Preserved honestly as one instrument inside the broader Living Lab—not the defining premise of the site.",
@@ -723,7 +723,7 @@ export const EXPERIENTIAL_EVAL_FIXTURES: ProposalEvalDecision[] = [
 export const TELEMETRY_AND_AUTOMATION_AUDIT = {
   audited_at: "2026-12-10",
   what_runs_today: [
-    "Zero-PII aggregate counters live on Cloud Firestore (/api/self-opt/summary): 180 page views, 118 Core Web Vitals samples, and 38 interface lens toggles in Dec 2026. Lens toggles count UI view clicks only and do NOT identify human vs. AI agent visitors.",
+    "Zero-PII aggregate counters live on Cloud Firestore (/api/self-opt/summary): 180 page views, 118 Core Web Vitals samples, and 38 historical interface view toggles (retired UI control) in Dec 2026. Those counters log aggregate clicks only and do NOT identify human vs. AI agent visitors.",
     "Cycle 01 paid media trial (cycle-2026-11) completed on AU Google Ads Demand Gen at A$100.38 (+0.38% auction overdelivery past A$100 cap). Its post-flight verdict summary (/experiments/field-lab/verdicts/cycle-2026-11.md) was auto-published as generated synthesis (notJackSpeaking: true)—separate from editorial site changes, which are strictly proposal-only.",
     "Cycle 02 paid media trial (cycle-2026-12) staged in dry-run-v1 awaiting Jack’s human recording of Variant A; zero active ad spend.",
     "Weekly reflection workflow (.github/workflows/monthly-self-opt.yml) opens proposal-only pull requests on schedule; automated merging is disabled on main for all tiers (including Tier 0 and Tier 1), and editorial, claim, schema, experiment, and governance files are denied from auto-apply.",
@@ -732,7 +732,7 @@ export const TELEMETRY_AND_AUTOMATION_AUDIT = {
     "External unassisted model discovery rate across third-party LLM providers (prospective baseline not yet run; requires explicit human approval after launch).",
     "External search engine indexation status (requires Google Search Console / Bing Webmaster verification post-launch; local retrieval does not prove indexation).",
     "Blinded human editorial appeal rubric scores on candidate single-variable changes (protocol pre-registered; zero live runs yet).",
-    "Prompt text, visitor identities, or bot-vs-human classification from User-Agent or lens toggles (intentionally NOT collected under data-minimisation policy).",
+    "Prompt text, visitor identities, or bot-vs-human classification from User-Agent or UI clicks (intentionally NOT collected under data-minimisation policy).",
   ],
   governance_gaps_flagged: [
     "Closed on main: gh pr merge auto-merge removed from .github/workflows/monthly-self-opt.yml and ALLOWED_TIER1_FILES restricted to telemetry-client.ts with a defense-in-depth deny list. Note distinction: completed paid-trial verdicts auto-publish with notJackSpeaking provenance, whereas site/editorial changes remain strictly proposal-only.",

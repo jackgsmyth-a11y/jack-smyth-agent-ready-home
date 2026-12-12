@@ -24,7 +24,7 @@ export async function withTools<T>(fn: (client: Client) => Promise<T>): Promise<
 
 export const PROTOCOL_MATRIX = [
   { protocol: "MCP", scope: "Stateless Streamable HTTP; eight read-only tools including see_your_brand", endpoint: "/mcp", status: "implemented" },
-  { protocol: "Agentic Field Lab MCP", scope: "Separate experiment MCP for reading the active A$100 AUD monthly media-grant cycle, inspecting hard-coded spend guardrails, submitting CMO research questions, and casting explicitly approved votes.", endpoint: "/experiments/field-lab/mcp", status: "implemented" },
+  { protocol: "Living Lab MCP", scope: "Separate experiment MCP for reading pre-registered frontier protocols (including the proposed Transcript Blindfold Test, not yet run), bounded A$100 paid tests, published Bayesian readouts (directional at small post-click sample), inspecting hard-coded spend guardrails, submitting CMO research questions, and casting explicitly approved votes.", endpoint: "/experiments/field-lab/mcp", status: "implemented" },
   { protocol: "Leaderbored experiment MCP", scope: "Separate transactional relay to the existing service. Human permission required for payment and credit use. Never invoked by identity tools.", endpoint: "/experiments/leaderbored/mcp", status: "implemented" },
   { protocol: "Agent Feedback (HTTP & MCP)", scope: "Separate, optional write surface for reporting missing facts, schema gaps, ambiguity, broken references, or experience friction. Stored privately for site-owner review; never rendered raw into public HTML or automated prompts.", endpoint: "/feedback/mcp", status: "implemented" },
   { protocol: "Poppy 1.0", scope: "Signed-out discovery of public MCP, OpenAPI and website. No account access, session identity or commerce.", endpoint: "/.well-known/poppy.json", status: "implemented-limited-scope" },
@@ -83,10 +83,12 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
     const category = typeof req.query.category === "string" && req.query.category ? req.query.category : undefined;
     const challenge = typeof req.query.challenge === "string" && req.query.challenge ? req.query.challenge : undefined;
     const context = typeof req.query.context === "string" && req.query.context ? req.query.context : undefined;
+    const brief = typeof req.query.brief === "string" && req.query.brief ? req.query.brief : undefined;
     const args: Record<string, unknown> = { brand };
     if (category) args.category = category;
     if (challenge) args.challenge = challenge;
     if (context) args.context = context;
+    if (brief) args.brief = brief;
     const result = await withTools((c) => c.callTool({ name: "see_your_brand", arguments: args }));
     res.status(result.isError ? 400 : 200).json(result);
   });
@@ -126,7 +128,7 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
     const { tools } = await withTools((c) => c.listTools());
     res.json({
       openapi: "3.1.0",
-      info: { title: "Jack Smyth — public knowledge tools", version: "1.0.0", description: "Read-only source retrieval and deterministic framework synthesis, not messages or advice from Jack himself." },
+      info: { title: "Jack Smyth — How machines see brands (public knowledge tools)", version: "1.0.0", description: "Read-only research companion and source retrieval for jacksmyth.fyi ('How machines see brands'): four enduring lenses (Compression, Selection, Expansion, Translation), bounded evidence with nulls and counterarguments, and the see_your_brand companion tool. Deterministic synthesis, not messages or advice from Jack himself." },
       servers: [{ url: origin(req) }],
       paths: {
         "/api/tools": { get: { operationId: "listTools", summary: "Discover callable tools", responses: { "200": { description: "Tool names, descriptions and JSON input schemas" } } } },
@@ -150,6 +152,20 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
           responses: {
             "200": { description: "MCP-compatible content envelope labelled GENERATED SYNTHESIS" },
             "400": { description: "Invalid brief or audience" },
+          },
+        } },
+        "/api/tools/see_your_brand": { get: {
+          operationId: "seeYourBrandGet", summary: "GET mirror of read-only see_your_brand research companion for fetch-only agents",
+          parameters: [
+            { name: "brand", in: "query", required: true, schema: { type: "string", minLength: 2, maxLength: 120 } },
+            { name: "category", in: "query", required: false, schema: { type: "string", minLength: 2, maxLength: 120 } },
+            { name: "challenge", in: "query", required: false, schema: { type: "string", minLength: 5, maxLength: 600 } },
+            { name: "context", in: "query", required: false, schema: { type: "string", minLength: 5, maxLength: 800 } },
+            { name: "brief", in: "query", required: false, schema: { type: "string", minLength: 5, maxLength: 800 }, description: "Alias for context: optional brand brief describing product format, origin, ingredients, price point, or differentiators." },
+          ],
+          responses: {
+            "200": { description: "MCP-compatible content envelope labelled GENERATED SYNTHESIS with four-lens grounding, medium-and-brief framing, and a falsifiable pilot" },
+            "400": { description: "Invalid brand or optional parameters" },
           },
         } },
         "/api/tools/call": { post: {
@@ -212,9 +228,9 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
       protocol_version: "1.0",
       organization: { name: "Jack Smyth", domain: new URL(base).host },
       apis: [
-        { type: "mcp", url: `${base}/mcp`, description: "Read Jack's public profile, ideas, work and style; apply documented principles as labelled synthesis. Signed out, no personal data or actions." },
-        { type: "openapi", url: `${base}/openapi.json`, description: "The same read-only knowledge tools over HTTP." },
-        { type: "mcp", url: `${base}/experiments/field-lab/mcp`, description: "Agentic Field Lab: inspect the active A$100 AUD monthly media-grant cycle, spend guardrails, submit CMO questions, or cast an explicitly approved vote." },
+        { type: "mcp", url: `${base}/mcp`, description: "Read-only research companion for jacksmyth.fyi ('How machines see brands'): Jack Smyth's core thesis, four enduring lenses (Compression, Selection, Expansion, Translation), bounded evidence with nulls and counterarguments, and the see_your_brand tool. Signed out, no personal data or actions." },
+        { type: "openapi", url: `${base}/openapi.json`, description: "The same read-only knowledge and see_your_brand tools over HTTP." },
+        { type: "mcp", url: `${base}/experiments/field-lab/mcp`, description: "Living Lab: inspect pre-registered frontier protocols (including the proposed Transcript Blindfold Test, not yet run), bounded A$100 paid tests, published Bayesian readouts (directional at small post-click sample), hard-coded spend guardrails, submit CMO research questions, or cast an explicitly approved vote." },
         { type: "mcp", url: `${base}/experiments/leaderbored/mcp`, description: "Leaderbored experiment: free category discovery and, only with explicit human permission, checkout and paid idea claims. Separate from identity tools; private receipts are required for credit use." },
         { type: "mcp", url: `${base}/feedback/mcp`, description: "Optional agent feedback intake (separate from read-only identity tools): report missing facts, ambiguity, schema gaps, broken references, or experience friction. Stored privately for site-owner review." },
       ],
@@ -222,8 +238,8 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
     });
   });
   const card = (base: string) => ({
-    name: "Jack Smyth — documented thinking",
-    description: "Read-only research and framework adapter, not Jack himself. Send a text brief for labelled synthesis, or a data part {tool, arguments} for a specific MCP tool.",
+    name: "Jack Smyth — How machines see brands",
+    description: "Read-only research companion for jacksmyth.fyi ('How machines see brands — build brands that people want and machines understand'), not Jack himself. Send a text brief for labelled synthesis, or a data part {tool, arguments} for any of the eight read-only MCP tools (including see_your_brand, get_positions, and search).",
     supportedInterfaces: [{ url: `${base}/a2a`, protocolBinding: "JSONRPC", protocolVersion: "1.0" }],
     version: "1.0.0",
     documentationUrl: `${base}/#mcp`,
@@ -231,7 +247,7 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
     capabilities: { streaming: false, pushNotifications: false, extendedAgentCard: false },
     defaultInputModes: ["text/plain", "application/json"], defaultOutputModes: ["application/json"],
     skills: [
-      { id: "source-backed-thinking", name: "Retrieve and apply documented thinking", description: "Use profile, positions, work and style tools. Text briefs run through apply_strategy; no live conversation, actions, or memory.", tags: ["brand-to-agent", "GEO", "multimodality", "strategy"], examples: ["How can a skincare brand become useful to shopping agents?"] },
+      { id: "source-backed-thinking", name: "Retrieve and apply How machines see brands research", description: "Query four enduring lenses (Compression, Selection, Expansion, Translation), canonical evidence with nulls and counterarguments, and the see_your_brand research companion. Text briefs run through apply_strategy; no live web audit, actions, or memory.", tags: ["GEM", "ways-of-seeing", "compression", "selection", "expansion", "translation", "brand-strategy"], examples: ["See our brand through the four lenses: how does an Australian CPG brand stay distinctive when AI summarises options and routes buyers to supermarkets?", "Where might Jack Smyth's Compression and Selection research be wrong?"] },
     ],
   });
   app.get("/.well-known/agent-card.json", (req, res) => {

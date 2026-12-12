@@ -139,8 +139,14 @@ body[data-lens="agent"] {
   color: var(--mut);
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 8px 16px;
   flex-wrap: wrap;
+}
+
+.js-plate figcaption > span {
+  flex: 1 1 220px;
+  min-width: 0;
 }
 
 .js-plate figcaption strong {
@@ -158,6 +164,7 @@ body[data-lens="agent"] {
   margin: 0 !important;
   font: 500 0.75rem var(--mono) !important;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .plate-motion-btn:hover {
@@ -229,13 +236,13 @@ body[data-lens="agent"] .js-scrubber-stage img {
 }
 
 .js-scrubber-plate-top {
-  opacity: 0.72;
+  opacity: 0.8;
 }
 
 .js-scrubber-copy {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -266,7 +273,7 @@ body[data-lens="agent"] .js-scrubber-stage img {
   background: var(--plate);
   border-left: 3px solid var(--vermilion-plate);
   padding: 18px 20px;
-  font: 400 1.05rem/1.6 var(--sans);
+  font: 400 1.05rem/1.62 var(--sans);
   color: var(--fg);
   min-height: 112px;
 }
@@ -280,12 +287,18 @@ body[data-lens="agent"] .js-scrubber-stage img {
 .js-scrubber-readout .tok-smoothed {
   color: var(--vermilion);
   font-weight: 500;
+  text-decoration: underline dotted var(--vermilion-plate);
+  text-underline-offset: 3px;
+}
+
+.js-scrubber-snaps {
+  align-self: flex-start;
 }
 
 .js-scrubber-control {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .js-scrubber-labels {
@@ -295,6 +308,38 @@ body[data-lens="agent"] .js-scrubber-stage img {
   gap: 4px 12px;
   font: 500 0.8125rem var(--mono);
   color: var(--mut);
+}
+
+.js-scrubber-ticks {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-items: start;
+  margin-top: -6px;
+  font: 500 0.75rem var(--mono);
+  color: var(--mut);
+}
+
+.js-scrubber-ticks span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.js-scrubber-ticks span:first-child {
+  align-items: flex-start;
+}
+
+.js-scrubber-ticks span:last-child {
+  align-items: flex-end;
+}
+
+.js-scrubber-ticks span::before {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 7px;
+  background: var(--mut);
 }
 
 .js-scrubber-range {
@@ -758,7 +803,7 @@ body[data-lens="agent"] .js-ruler-notch[aria-pressed="true"] {
 }
 
 /* ==========================================================================
-   Monograph Chapters — 4 Ways an AI Sees (Berger 1972 -> 2026)
+   Monograph Chapters — 4 Ways an AI Sees (McLuhan 1964 · Berger 1972 -> 2026)
    ========================================================================== */
 
 .chapter {
@@ -1250,6 +1295,12 @@ body[data-lens="agent"] .fractal-kicker {
   text-decoration: none;
 }
 
+.mcp-launch-footnote {
+  margin: 10px 0 0;
+  font: 400 0.8125rem/1.45 var(--mono);
+  color: var(--mut);
+}
+
 .mcp-copy-drawer {
   margin-top: 18px;
   padding-top: 12px;
@@ -1392,6 +1443,12 @@ body[data-lens="agent"] .fl-drawer[open] {
   }
 }
 
+@media (max-width: 640px) {
+  .hero-plate img {
+    max-height: 184px;
+  }
+}
+
 .essay-rhythm {
   margin: 20px 0 30px;
   max-width: 64ch;
@@ -1427,6 +1484,114 @@ body[data-lens="agent"] .fl-drawer[open] {
 
 body[data-lens="agent"] .essay-rhythm .essay-beat {
   border-left-color: var(--cobalt);
+}
+
+/* ── Chapter II: 1-tap "Same question, different person" Medium Proof ─────── */
+.person-proof {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--vermilion-plate);
+  border-radius: 2px;
+  background: var(--surface);
+  padding: 18px 20px;
+  margin: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.person-proof-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+
+.person-proof-kicker {
+  font: 600 0.78rem var(--mono);
+  color: var(--vermilion);
+  letter-spacing: 0.03em;
+}
+
+body[data-lens="agent"] .person-proof-kicker {
+  color: var(--cobalt);
+}
+
+.person-proof-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.person-proof-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+}
+
+.person-proof-label {
+  font: 600 0.75rem var(--mono);
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.person-proof-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.person-proof-cell {
+  background: var(--plate);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.person-proof-cell.is-primary {
+  background: var(--surface);
+  border-color: var(--fg);
+  border-left: 3px solid var(--vermilion-plate);
+}
+
+body[data-lens="agent"] .person-proof-cell.is-primary {
+  border-left-color: var(--cobalt);
+}
+
+.person-proof-cell-label {
+  font: 600 0.75rem/1.35 var(--mono);
+  color: var(--mut);
+}
+
+.person-proof-val {
+  font: 700 1.15rem/1.2 var(--display);
+  color: var(--fg);
+  letter-spacing: -0.025em;
+}
+
+.person-proof-status {
+  font: 500 0.8125rem/1.4 var(--mono);
+  color: var(--mut);
+}
+
+.person-proof-cell.is-primary .person-proof-status {
+  color: var(--vermilion);
+}
+
+body[data-lens="agent"] .person-proof-cell.is-primary .person-proof-status {
+  color: var(--cobalt);
+}
+
+.person-proof-foot {
+  margin: 0;
+  font: 400 0.78rem/1.45 var(--mono) !important;
+  color: var(--mut) !important;
 }
 
 .studies-anchor {
@@ -1505,36 +1670,152 @@ body[data-lens="agent"] .essay-rhythm .essay-beat {
   flex-shrink: 0;
 }
 
-.fan-contrast {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin: 16px 0 18px;
+/* ── Chapter IV: Interactive "Asset -> Machine Brief" Instrument ─────────── */
+.brief-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0 18px;
 }
 
-.fan-contrast-col {
-  padding: 14px 16px;
+.brief-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.brief-group-label {
+  font: 600 0.75rem var(--mono);
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.brief-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.brief-row {
+  padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--plate);
 }
 
-.fan-contrast-col.is-clear {
+.brief-row-label {
+  display: block;
+  font: 600 0.75rem var(--mono);
+  color: var(--mut);
+  margin-bottom: 4px;
+}
+
+.brief-row p {
+  margin: 0;
+  font: 400 0.93rem/1.52 var(--sans);
+  color: var(--body-ink);
+  max-width: none;
+}
+
+.brief-row.is-dropped p {
+  color: var(--mut);
+  text-decoration: line-through;
+  text-decoration-color: var(--mut);
+}
+
+.brief-row.is-composed {
   background: var(--surface);
+  border-color: var(--fg);
   border-left: 3px solid var(--vermilion-plate);
 }
 
-.fan-contrast-col span {
-  display: block;
-  font: 600 0.78rem var(--mono);
-  color: var(--mut);
-  margin-bottom: 6px;
+.brief-row.is-composed .brief-row-label {
+  color: var(--vermilion);
 }
 
-.fan-contrast-col p {
+.brief-row.is-composed p {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.brief-row.is-sub {
+  background: var(--surface);
+  border-left: 3px solid var(--cobalt);
+}
+
+.brief-row.is-sub .brief-row-label {
+  color: var(--cobalt);
+}
+
+.spotlight-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+
+/* ── "Three moves before Monday" Strip (Above #mcp) ──────────────────────── */
+.monday-strip {
+  padding: 52px 0;
+  border-top: 2px solid var(--fg);
+}
+
+.gem-signature {
+  margin: 0 0 28px;
+  padding-left: 18px;
+  border-left: 3px solid var(--vermilion-plate);
+  max-width: 66ch;
+  font: 500 clamp(1.12rem, 1.9vw, 1.32rem)/1.45 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+body[data-lens="agent"] .gem-signature {
+  border-left-color: var(--cobalt);
+}
+
+.monday-head h2 {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: var(--text-heading);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--fg);
+}
+
+.monday-grid {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 28px;
+}
+
+.monday-grid li {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.monday-num {
+  font: 700 0.875rem var(--mono);
+  color: var(--vermilion);
+}
+
+body[data-lens="agent"] .monday-num {
+  color: var(--cobalt);
+}
+
+.monday-grid p {
   margin: 0;
-  font: 400 0.92rem/1.55 var(--sans);
-  color: var(--body-ink);
+  font: 500 1.02rem/1.55 var(--sans);
+  color: var(--fg);
 }
 
 /* ── Research Catalogue (/research) ──────────────────────────────────────── */
@@ -1588,7 +1869,8 @@ body[data-lens="agent"] .res-jump span { color: var(--cobalt); }
 
 @media (max-width: 820px) {
   .mcp-steps,
-  .fan-contrast,
+  .person-proof-stage,
+  .monday-grid,
   .res-frames,
   .ev-grid,
   .res-counter-box,
@@ -1597,6 +1879,25 @@ body[data-lens="agent"] .res-jump span { color: var(--cobalt); }
   }
   .res-jump {
     grid-template-columns: 1fr 1fr;
+  }
+  .monday-strip {
+    padding: 36px 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .toc-row {
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+  .toc-stat {
+    font-size: 1.45rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .res-jump {
+    grid-template-columns: 1fr;
   }
 }
 
