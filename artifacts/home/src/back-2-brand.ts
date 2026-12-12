@@ -36,7 +36,7 @@ export function back2BrandMarkdown(base: string): string {
     "- In Ways of Seeing, John Berger was dissecting publicity, not applauding it—showing how advertising sells a feeling of who we might become rather than a spec sheet. Inside an agentic market, that tension divides into two jobs with two budgets: brand media builds the human preference that refuses an algorithmic swap, while independent creators supply the lived verification machines demand before they back the claim.",
     "",
     "## Next",
-    "Pairing this machine-side Australian dataset with RMIT's MarTech Lab to test whether Australian shoppers actually accept an agent's veto when it steers them away from a favourite brand.",
+    "Pairing this machine-side Australian dataset with a planned behavioural buyer-choice study to test whether Australian shoppers actually accept an agent's veto when it steers them away from a favourite brand.",
     "",
     "## Methodology & data transparency",
     "- YouTube AI Citations: 767 YouTube videos (412 AI-cited, 355 uncited; a separate focused 7-brand, 6-category benchmark—distinct from the broader 38-brand, 2,409 AI-cited YouTube video Australian creator graph in /content-or-creator) audited via Share of Model (built at Jellyfish / The Brandtech Group, where Jack Smyth leads Australia). Official channel share (1.9%, 8/412) disambiguates unrelated Woolworths South Africa channels from Woolworths AU/NZ; observational commercial enrichment (any commercial signal: 26.5% vs. 10.7%, OR = 3.01, Fisher's exact p = 2.87e-07; explicit sponsorship: 4.3% [17/396] vs. 0.4% [1/280], OR = 12.5, Fisher's exact p = 0.0011) is tested strictly within the 676 independent creator videos (396 cited vs. 280 uncited) to avoid denominator confounding. Observational odds ratios do not establish causality.",
@@ -143,7 +143,7 @@ const BACK_2_BRAND_BODY = `  <h1>B2A is really Back 2 Brand</h1>
   <p>Hats off to Profound for putting B2A squarely on the executive agenda. The agentic shift is real, it is accelerating, and nobody should sleep through it.</p>
   <p>They mapped the <strong>agent</strong>. Now it is time to put the <strong>brand</strong>—and real commercial budgets—back into the equation. Because in Australia, at least, you do not win an agent by turning your website into a machine-readable encyclopedia. You win by building a brand people ask for by name, backing the creators who prove it works, and owning the retail shelf where the agent actually sends the basket.</p>
   <p>In <em>Ways of Seeing</em>, John Berger was dissecting publicity, not applauding it—showing how advertising sells a feeling of who we might become rather than a spec sheet. Inside an agentic market, that tension divides into two jobs with two budgets: brand media builds the human preference that refuses an algorithmic swap, while independent creators supply the lived verification machines demand before they back the claim.</p>
-  <p>Next up, we are pairing this machine-side Australian dataset with <strong>RMIT’s MarTech Lab</strong> to test the other half of the equation: when an AI agent vetoes an Australian shopper’s favourite brand, do they actually listen?</p>
+  <p>Next up, we are pairing this machine-side Australian dataset with a <strong>planned behavioural buyer-choice study</strong> to test the other half of the equation: when an AI agent vetoes an Australian shopper’s favourite brand, do they actually listen?</p>
 
   <div class="essay-method">
     <details>

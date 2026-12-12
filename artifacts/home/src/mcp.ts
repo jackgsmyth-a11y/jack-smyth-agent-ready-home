@@ -115,7 +115,7 @@ const GEM_BUDGET_TRIAD = [
   {
     lever: "1. Brand media (human desire & substitution resistance)",
     role: "Build human memory and preference so buyers ask for your brand by name and refuse a cheaper swap suggested by an assistant.",
-    grounding: "Anchored in B2A is really Back 2 Brand (https://jacksmyth.fyi/back-2-brand); Profound's US named-brand lift is REPORTED_UNVERIFIED, and real-shopper refusal remains unproven until the planned RMIT choice study runs.",
+    grounding: "Anchored in B2A is really Back 2 Brand (https://jacksmyth.fyi/back-2-brand); Profound's US named-brand lift is REPORTED_UNVERIFIED, and real-shopper refusal remains unproven until a planned buyer-choice study runs.",
   },
   {
     lever: "2. Creator partnership ads (independent third-party proof)",
@@ -762,14 +762,14 @@ function buildFourWaysReassessment(brand: string, cat: string, analysis: BrandCo
       : `Separate multimodal capability from retrieval lift for ${brand}: Gemini extracted metadata-absent charts and visual cues directly from video frames (ev-expansion-brxnd-video), while our 16-pair AU pilot separated cited videos on spoken trade-offs (2.3x) with keyframes flat (ev-expansion-visual-null). Pair concrete on-screen proof with explicit spoken verdicts; visual retrieval lift beyond transcripts remains unproven pending exp-multimodal-increment (NOT YET RUN).`;
 
   const translationText = isB2b
-    ? `Our AU Meta Muse consumer baseline showed no fixed static #1 ranking on identical prompts (ev-selection-muse-instability), and testing whether models reframe ${brand} differently across B2B roles (practitioner vs. team lead vs. procurement) remains an open test. Pair clean structured product/pricing facts for AI-assisted research with human brand preference strong enough to win team sign-off (Profound's US named-brand lift is REPORTED_UNVERIFIED; real-buyer substitution refusal remains unproven pending RMIT).`
+    ? `Our AU Meta Muse consumer baseline showed no fixed static #1 ranking on identical prompts (ev-selection-muse-instability), and testing whether models reframe ${brand} differently across B2B roles (practitioner vs. team lead vs. procurement) remains an open test. Pair clean structured product/pricing facts for AI-assisted research with human brand preference strong enough to win team sign-off (Profound's US named-brand lift is REPORTED_UNVERIFIED; real-buyer substitution refusal remains unproven until tested with real buyers).`
     : isGrocery
-      ? `In AU Meta Muse, shopper context steered supermarket routing (Coles 85–92%, Woolworths 80–93%, V = 0.85; 2.8% in-chat checkout) while repeat runs shifted #1 picks (ev-selection-muse-instability). Fixed-brand cross-persona copy re-composition and real-shopper refusal of cheaper AI substitutes remain open tests (RMIT choice study next up).`
+      ? `In AU Meta Muse, shopper context steered supermarket routing (Coles 85–92%, Woolworths 80–93%, V = 0.85; 2.8% in-chat checkout) while repeat runs shifted #1 picks (ev-selection-muse-instability). Fixed-brand cross-persona copy re-composition and real-shopper refusal of cheaper AI substitutes remain open tests (buyer-choice study next up).`
       : isInsurance
-        ? `In AU Meta Muse insurance runs, 100% of generic click-out links routed to comparison aggregators while repeat runs shifted #1 picks (ev-selection-muse-instability). Pair clean structured policy facts with human brand desire strong enough to resist the cheapest aggregator quote (RMIT substitution study next up).`
+        ? `In AU Meta Muse insurance runs, 100% of generic click-out links routed to comparison aggregators while repeat runs shifted #1 picks (ev-selection-muse-instability). Pair clean structured policy facts with human brand desire strong enough to resist the cheapest aggregator quote (behavioural substitution study next up).`
         : isConsumerDtc
-          ? `Brand equity for ${brand}${priceTag} cashes out at substitution: when an assistant nudges a shopper toward a cheaper pharmacy default, human desire determines whether they refuse the swap. Real-shopper refusal (RMIT choice study next up) and fixed-brand cross-persona copy re-composition remain open tests (Profound's US named-brand lift is REPORTED_UNVERIFIED; our Meta Muse routing baseline covers AU grocery and insurance).`
-          : `Our AU Meta Muse consumer baseline showed repeat-run instability on identical prompts (ev-selection-muse-instability) and low in-chat checkout (2.8%). Pair clean structured facts for AI-assisted legwork with human brand preference strong enough to refuse cheaper substitutes (RMIT choice study next up; Profound's US named-brand lift is REPORTED_UNVERIFIED).`;
+          ? `Brand equity for ${brand}${priceTag} cashes out at substitution: when an assistant nudges a shopper toward a cheaper pharmacy default, human desire determines whether they refuse the swap. Real-shopper refusal (buyer-choice study next up) and fixed-brand cross-persona copy re-composition remain open tests (Profound's US named-brand lift is REPORTED_UNVERIFIED; our Meta Muse routing baseline covers AU grocery and insurance).`
+          : `Our AU Meta Muse consumer baseline showed repeat-run instability on identical prompts (ev-selection-muse-instability) and low in-chat checkout (2.8%). Pair clean structured facts for AI-assisted legwork with human brand preference strong enough to refuse cheaper substitutes (buyer-choice study next up; Profound's US named-brand lift is REPORTED_UNVERIFIED).`;
 
   return [
     {
@@ -859,7 +859,7 @@ function companionGuidanceForBrand(
       next_experiment: {
         design_stage: "exploratory-pilot (two-part: prompt compression audit + blinded real-buyer substitution check; zero paid media required)",
         single_intervention: `Run (a) a paired model audit comparing unbranded ${cat} prompts vs. specific buyer-need prompts to log whether models preserve ${brandPoss} differentiators or swap in a cheaper default, and (b) a blinded real-buyer choice check (n >= 30 category buyers) testing whether shoppers refuse a cheaper assistant-suggested substitute and ask for the brand by name.`,
-        hypothesis: `Distinctive product proof and human brand memory—not merely repeating the brand name in a prompt—determine whether shoppers refuse a cheaper assistant-suggested substitute. Note: Profound's US named-brand prompt lift is REPORTED_UNVERIFIED; whether real shoppers refuse AI-suggested substitutes remains unproven until tested with real buyers—RMIT choice study next up.`,
+        hypothesis: `Distinctive product proof and human brand memory—not merely repeating the brand name in a prompt—determine whether shoppers refuse a cheaper assistant-suggested substitute. Note: Profound's US named-brand prompt lift is REPORTED_UNVERIFIED; whether real shoppers refuse AI-suggested substitutes remains unproven until tested with real buyers—a planned buyer-choice study is next.`,
         comparator: `Unbranded ${cat} prompts vs. concrete buyer-need prompts across models (>=20 runs per model), paired with a blinded human choice test comparing ${brand} against an assistant-suggested cheaper chemist substitute.`,
         what_to_measure: "Masked differentiator retention and machine-swap rate across >=20 repeated runs per model, plus real-shopper substitution refusal rate in the n >= 30 buyer choice check.",
         failure_criterion: `Models flatten ${brand} into generic ${cat} copy on >=50% of runs, or real shoppers accept the cheaper assistant-suggested substitute at the same rate as an unbranded control.`,
@@ -933,7 +933,7 @@ function companionGuidanceForBrand(
         next_experiment: {
           design_stage: "exploratory-pilot (low-cost prompt audit + blinded buyer choice check; zero paid spend required)",
           single_intervention: `Run paired model prompts (generic ${cat} vs. specific buyer-need constraints) alongside a blinded buyer-choice check (n >= 30) testing refusal of an assistant-suggested cheaper substitute.`,
-          hypothesis: "Concrete buying-job proof reduces machine-level swapping while real human brand memory drives shopper refusal. Note: Profound's US named-brand prompt lift is REPORTED_UNVERIFIED; whether real shoppers refuse AI-suggested substitutes remains unproven until tested with real buyers—RMIT choice study next up.",
+          hypothesis: "Concrete buying-job proof reduces machine-level swapping while real human brand memory drives shopper refusal. Note: Profound's US named-brand prompt lift is REPORTED_UNVERIFIED; whether real shoppers refuse AI-suggested substitutes remains unproven until tested with real buyers—a planned buyer-choice study is next.",
           comparator: "Randomized paired prompts across identical model versions, plus a blinded buyer-choice control comparing an assistant-suggested substitute against a named-brand baseline.",
           what_to_measure: "Shortlist inclusion rate, run-to-run top-pick stability (Cohen's kappa across >=20 independent runs), destination routing, and real-buyer refusal rate.",
           failure_criterion: "Concrete buyer-need proof fails to improve shortlist inclusion or stability over generic controls, or buyers accept the assistant-suggested substitute at parity.",
@@ -1154,7 +1154,7 @@ export function buildServer() {
       const hasSpecificLensFocus = /\b(compress|smooth|select|shortlist|creator|expand|expansion|multimodal|video|visual|translat|substitut|muse|retail|fractal)\b/i.test(lowerQ);
 
       const CRITIQUE_PRIORITY_BOOST: Record<string, number> = {
-        "ev-translation-profound-named": 4.5, // REPORTED_UNVERIFIED US dependency + RMIT substitution test not yet run
+        "ev-translation-profound-named": 4.5, // REPORTED_UNVERIFIED US dependency + behavioural substitution test not yet run
         "ev-expansion-visual-null": 4.2,      // 16-pair AU visual null + pilot caveat
         "ev-selection-paid-observational": 4.0, // small-n OR = 12.5 single-uncited-video + observational causality risk
         "ev-smoothing-functional-sharpening": 3.8, // Canva/Figma -50% counterexample
@@ -1190,7 +1190,7 @@ export function buildServer() {
         const blob = `${l.id} ${l.title} ${l.plate} ${l.question} ${l.summary} ${l.strongestCounterargument} ${l.whatWouldChangeOurMind} ${l.openQuestions.join(" ")}`;
         let s = score(blob, q);
         if (isCritiqueQuery && !hasSpecificLensFocus && l.id === "translation") {
-          s += 3.5; // Surface Translation/substitution risk (2.8% checkout + RMIT test not yet run)
+          s += 3.5; // Surface Translation/substitution risk (2.8% checkout + behavioural substitution test not yet run)
         } else if (isCritiqueQuery && s > 0) {
           s += 2;
         }
@@ -1474,7 +1474,7 @@ export function buildServer() {
           return "Sector boundary: observed routing data (ev-selection-muse-retail) covers AU consumer grocery and insurance, not B2B SaaS; fixed-brand copy re-composition across buyer personas remains an open test.";
         }
         if (lid === "translation" && analysis.sector === "consumer_dtc_premium") {
-          return "Sector boundary: observed routing data (ev-selection-muse-retail) covers AU grocery and insurance; Profound's US named-brand lift is REPORTED_UNVERIFIED, and real-shopper refusal remains unproven pending RMIT.";
+          return "Sector boundary: observed routing data (ev-selection-muse-retail) covers AU grocery and insurance; Profound's US named-brand lift is REPORTED_UNVERIFIED, and real-shopper refusal remains unproven until tested with real buyers.";
         }
         return undefined;
       };

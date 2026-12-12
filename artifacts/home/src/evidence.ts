@@ -184,7 +184,7 @@ export const LENSES: ResearchLens[] = [
     title: "Translation",
     question: "How does human desire become choice—or action?",
     summary:
-      "Examines the last mile where human desire passes through an assistant into a shortlist or human-approved action: AU Meta Muse showed buyer-context routing alongside repeat-run instability on identical prompts (`ev-selection-muse-retail`, `ev-selection-muse-instability`), while framing AI as an active editor is an INTERPRETED worldview. Fixed-brand cross-persona copy re-composition and real-shopper refusal of cheaper AI substitutes remain open tests (RMIT choice study next up; Profound's US named-brand lift is REPORTED_UNVERIFIED).",
+      "Examines the last mile where human desire passes through an assistant into a shortlist or human-approved action: AU Meta Muse showed buyer-context routing alongside repeat-run instability on identical prompts (`ev-selection-muse-retail`, `ev-selection-muse-instability`), while framing AI as an active editor is an INTERPRETED worldview. Fixed-brand cross-persona copy re-composition and real-shopper refusal of cheaper AI substitutes remain open tests (a planned buyer-choice study is next; Profound's US named-brand lift is REPORTED_UNVERIFIED).",
     legacyBets: ["anticipation", "differentiation"],
     anchor: "/#translation",
     workIds: ["w-leaderbored", "w-fwf", "w-b2a", "w-agent-audit", "w-social-agents"],
@@ -192,7 +192,7 @@ export const LENSES: ResearchLens[] = [
     strongestCounterargument:
       "Autonomous agent purchasing remains rare in everyday categories (2.8% native in-chat checkout in our Australian Meta Muse sample), and consumers may resist delegating emotionally expressive or habitual brand choices to agents.",
     whatWouldChangeOurMind:
-      "Behavioural studies (such as our planned RMIT substitution tests) showing shoppers routinely accept agent brand substitutions—or conversely, showing agent interfaces remain research tools rather than transactional actors.",
+      "Behavioural buyer-choice studies showing shoppers routinely accept agent brand substitutions—or conversely, showing agent interfaces remain research tools rather than transactional actors.",
     openQuestions: [
       "How do we design agent interfaces and brand systems so human curiosity and taste stay in charge?",
       "In which categories will people actually delegate choice versus only delegating legwork?",
@@ -564,9 +564,9 @@ export const EVIDENCE: EvidenceObject[] = [
     method: "Reported by Profound; raw run logs not independently audited by jacksmyth.fyi.",
     source_url: "https://jacksmyth.fyi/back-2-brand",
     source_section: "Premise & Methodology (External references)",
-    limitations_and_conflicts: "External vendor-reported figure (REPORTED_UNVERIFIED) focused on US DTC durables and B2B SaaS; untested in Australia, not independently replicated here, and the planned RMIT behavioural substitution test has not yet run—making Translation's substitution claim the least empirically tested link in the thesis.",
-    counterargument: "Brand-named prompt lift may be much smaller in supermarket-locked CPG or regulated insurance where retailer/aggregator routing overrides direct brand selection—and until the planned RMIT substitution tests run, shopper refusal of cheaper AI-suggested substitutes remains unproven empirically.",
-    what_would_change_our_mind: "Independent replication in Australian CPG and services (plus the planned RMIT behavioural substitution tests) showing shoppers routinely accept or reject agent substitutions.",
+    limitations_and_conflicts: "External vendor-reported figure (REPORTED_UNVERIFIED) focused on US DTC durables and B2B SaaS; untested in Australia, not independently replicated here, and a planned behavioural substitution test has not yet run—making Translation's substitution claim the least empirically tested link in the thesis.",
+    counterargument: "Brand-named prompt lift may be much smaller in supermarket-locked CPG or regulated insurance where retailer/aggregator routing overrides direct brand selection—and until planned behavioural substitution tests run, shopper refusal of cheaper AI-suggested substitutes remains unproven empirically.",
+    what_would_change_our_mind: "Independent replication in Australian CPG and services (plus planned behavioural substitution tests) showing shoppers routinely accept or reject agent substitutions.",
   },
   {
     id: "ev-legacy-b2a-conversion",

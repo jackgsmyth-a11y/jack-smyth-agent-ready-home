@@ -640,9 +640,38 @@ async function main() {
     return;
   }
 
+  const buildVerbatimTranscribePayload = (slot) => ({
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { fileData: { mimeType: "video/mp4", fileUri: slot.youtubeUrl } },
+          {
+            text: [
+              "Return ONLY valid JSON with two keys: verbatim_transcript and on_screen_text.",
+              "1) verbatim_transcript: exact spoken dialogue/narration ONLY. ZERO visual stage directions, ZERO scene descriptions, ZERO facial/mood commentary.",
+              "2) on_screen_text: exact literal titles, captions, price cards, or pack text shown on screen ONLY.",
+            ].join("\n"),
+          },
+        ],
+      },
+    ],
+    generationConfig: { temperature: 0.0, responseMimeType: "application/json" },
+  });
+
   const slotResults = [];
   const judgments = [];
-  for (const slot of slots) {
+  for (const rawSlot of slots) {
+    let slot = rawSlot;
+    if (!slot.verbatimTranscript || !slot.verbatimTranscript.trim()) {
+      console.error(`[${slot.id}] Stage 0: Extracting strict verbatim speech + literal on-screen text via ${opts.model}...`);
+      const tr = await callGemini(opts.model, apiKey, buildVerbatimTranscribePayload(slot));
+      slot = {
+        ...slot,
+        verbatimTranscript: typeof tr.verbatim_transcript === "string" ? tr.verbatim_transcript : "",
+        onScreenText: typeof tr.on_screen_text === "string" ? tr.on_screen_text : (slot.onScreenText || ""),
+      };
+    }
     const somBaseline = somBaselines ? somBaselines[slot.id] ?? somBaselines[slot.brand] ?? null : null;
     console.error(`[${slot.id}] Running Arm A (transcript blindfold) via ${opts.model}...`);
     const armA = await callGemini(opts.model, apiKey, buildArmAPayload(slot, somBaseline));
@@ -658,6 +687,7 @@ async function main() {
       leakage_control_2026: Boolean(slot.leakageControl2026),
       youtube_url: slot.youtubeUrl,
       som_baseline_attached: Boolean(somBaseline),
+      verbatim_transcript_chars: (slot.verbatimTranscript || "").length,
       arm_a: armA,
       arm_b: armB,
       judge,

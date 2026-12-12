@@ -697,7 +697,7 @@ ${view ? view.body : `
     <p>Every product page, creator clip, and brand film is a brief the machine composes from. McLuhan showed new media change the environment; optimising only for blue links treats an active medium like a directory.</p>
     <p>Human desire comes first. Ask for <em>“a good moisturiser”</em> and AI guesses from clichés. Ask for <em>“that unfragranced chemist moisturiser my sister swears by”</em>—when AI suggests a cheaper substitute, does the shopper accept it, or push back?</p>
     <p>Berger diagnosed how publicity manufactures desire. In an AI medium, that splits into <strong>Berger’s paradox</strong>: brand building creates the pull to ask by name, while independent voices supply the proof machines check.</p>
-    <p class="essay-bridge">Equity shows up when a shopper refuses the swap. We haven’t measured that in an AI checkout yet—RMIT is next. Build brands that <strong>people want and machines understand</strong>—so buyers ask for yours.</p>
+    <p class="essay-bridge">Equity shows up when a shopper refuses the swap. We haven’t measured that in an AI checkout yet—a buyer-choice study is next. Build brands that <strong>people want and machines understand</strong>—so buyers ask for yours.</p>
   </div>
   <div class="chapter-spread">
     <figure class="js-plate">
