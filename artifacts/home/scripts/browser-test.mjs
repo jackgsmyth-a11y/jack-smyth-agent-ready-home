@@ -42,36 +42,17 @@ try {
     await wait(2200);
     console.log("Browser page:", JSON.stringify(await evaluate("({url:location.href,title:document.title,spotlights:document.querySelectorAll('.spotlight').length})")), navigation.errorText || "");
     check(`${vp.label}: no horizontal overflow`, await evaluate("document.documentElement.scrollWidth <= innerWidth"));
-    check(`${vp.label}: experiment links stay inside the core app`, await evaluate("!!document.querySelector('.spotlight a[href=\"/experiments/facts-with-flair\"]') && !!document.querySelector('.spotlight a[href=\"/experiments/leaderbored\"]')"));
+    check(`${vp.label}: all four interactive plates and permanent inquiry links render`, await evaluate("document.querySelectorAll('[data-fw-plate]').length === 4 && !!document.querySelector('a[href=\"/compression\"]') && !!document.querySelector('a[href=\"/selection\"]') && !!document.querySelector('a[href=\"/expansion\"]') && !!document.querySelector('a[href=\"/translation\"]')"));
     if (vp.mobile) {
       const layoutAudit = await evaluate(`(() => {
         const issues = [];
-        const mainWidth = document.querySelector('main')?.getBoundingClientRect().width || innerWidth;
-        for (const bet of document.querySelectorAll('.bet')) {
-          const id = bet.id || 'unknown';
-          const headMain = bet.querySelector('.bet-head-main');
-          const ascii = bet.querySelector('.bet-head .bet-ascii');
-          const thesis = bet.querySelector('.thesis');
-          if (headMain) {
-            const r = headMain.getBoundingClientRect();
-            const childrenBottom = Math.max(...[...headMain.children].map(c => c.getBoundingClientRect().bottom));
-            const deadSpace = Math.round(r.bottom - childrenBottom);
-            if (deadSpace > 32) issues.push(id + ': .bet-head-main has ' + deadSpace + 'px vertical dead space');
-            const next = ascii || thesis;
-            if (next) {
-              const gap = Math.round(next.getBoundingClientRect().top - childrenBottom);
-              if (gap > 64) issues.push(id + ': gap below heading is ' + gap + 'px (> 64px)');
-            }
-          }
-          if (ascii) {
-            const ar = ascii.getBoundingClientRect();
-            if (ar.right > innerWidth + 1) issues.push(id + ': .bet-ascii overflows viewport');
-            if (ar.width < (mainWidth - 40) * 0.9) issues.push(id + ': .bet-ascii too narrow on mobile (' + Math.round(ar.width) + 'px)');
-          }
+        for (const ch of document.querySelectorAll('.fw-ch')) {
+          const r = ch.getBoundingClientRect();
+          if (r.right > innerWidth + 1) issues.push((ch.id || 'ch') + ': overflows viewport');
         }
         return issues;
       })()`);
-      check(`${vp.label}: no mobile vertical dead space or lopsided headers`, layoutAudit.length === 0 || (console.error("Layout issues:", layoutAudit), false));
+      check(`${vp.label}: no mobile layout overflow`, layoutAudit.length === 0 || (console.error("Layout issues:", layoutAudit), false));
     }
     const shot = await command("Page.captureScreenshot", { format: "png" });
     await writeFile(`/tmp/jack-home-${vp.width}.png`, Buffer.from(shot.data, "base64"));
@@ -85,9 +66,12 @@ try {
       await evaluate("window.scrollTo(0, 0)");
     }
   }
+  await command("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  await command("Page.navigate", { url: base + "/research" });
+  await wait(1200);
   await evaluate("document.getElementById('q').value='Flint'; document.getElementById('f').requestSubmit();");
   await wait(700);
-  check("Human search produces sourced results", await evaluate("document.querySelectorAll('#answer .hit').length > 0"));
+  check("Human search on /research produces sourced results", await evaluate("document.querySelectorAll('#answer .hit').length > 0"));
   const state = await evaluate("({native: !!document.modelContext, legacy: !!navigator.modelContext, registration: document.documentElement.dataset.webmcp})");
   console.log("WebMCP browser capability:", JSON.stringify(state));
   if (state.registration === "ready") {

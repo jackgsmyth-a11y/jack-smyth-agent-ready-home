@@ -13,10 +13,16 @@ export interface EssaySpec {
   description: string;
   /** Concise data-agent-spec summary for AGENT lens */
   agentSpec: string;
+  /** Essay template variant: dated studies vs permanent inquiries */
+  variant?: "study" | "inquiry";
   /** Canonical Markdown renderer for /<slug>.md and Accept: text/markdown */
   markdown: (base: string) => string;
   /** Inner <article> HTML (without wrapper <style> or <article> tag) */
   bodyHtml: string;
+  /** Optional per-request HTML renderer (used for server-gated private preview insets) */
+  renderBodyHtml?: (base: string) => string;
+  /** Optional custom JSON-LD / schema or social metadata overrides */
+  articleClass?: string;
 }
 
 const registeredPaths = new Set<string>();
@@ -27,18 +33,33 @@ export function registeredEssayPaths(): string[] {
 }
 
 export function registeredEssays(): readonly EssaySpec[] {
+  return registeredSpecs.filter((s) => (s.variant || "study") === "study");
+}
+
+export function registeredInquiries(): readonly EssaySpec[] {
+  return registeredSpecs.filter((s) => s.variant === "inquiry");
+}
+
+export function allRegisteredEditorialSpecs(): readonly EssaySpec[] {
   return registeredSpecs;
 }
 
 function renderEssayMarkdown(spec: EssaySpec, base: string): string {
   const body = spec.markdown(base).trimEnd();
-  const crumb = `← [All pages](${base}/llms.txt) · [All research](${base}/agents.md)\n\n`;
-  const siblings = registeredSpecs.filter((other) => other.path !== spec.path);
+  const variant = spec.variant || "study";
+  const crumb =
+    variant === "inquiry"
+      ? `← [How machines see brands](${base}/index.md) · [Evidence index](${base}/research.md) · [All pages](${base}/llms.txt)\n\n`
+      : `← [All pages](${base}/llms.txt) · [All research](${base}/agents.md)\n\n`;
+  const siblings = registeredSpecs.filter(
+    (other) => other.path !== spec.path && (other.variant || "study") === variant,
+  );
+  const heading = variant === "inquiry" ? "## Other ways of seeing (Markdown)" : "## Related studies (Markdown)";
   const related = [
     "",
     "---",
     "",
-    "## Related Markdown",
+    heading,
     ...siblings.map((other) => `- [${other.title.replace(/ · Jack Smyth$/, "")}](${base}${other.path}.md)`),
     `- [Full site bundle (llms-full.txt)](${base}/llms-full.txt)`,
   ].join("\n");
@@ -48,9 +69,11 @@ function renderEssayMarkdown(spec: EssaySpec, base: string): string {
 export function essayStyles(nonce: string): string {
   return `<style nonce="${nonce}">
 .essay{max-width:760px;margin:0 auto;padding:28px 0 88px}
+.essay.inquiry{max-width:780px;padding:24px 0 72px}
 body[data-lens=agent] .essay{padding-top:16px}
 .essay .crumb{margin-bottom:14px}
 .essay h1{font-family:var(--display);font-size:clamp(2.2rem,5vw,3.3rem);line-height:1.06;letter-spacing:-.04em;margin:0 0 16px;color:var(--fg)}
+.essay.inquiry h1{font-size:clamp(1.95rem,4.4vw,2.85rem);line-height:1.08;margin:6px 0 18px}
 .essay-lead{font-size:clamp(1.1rem,2vw,1.3rem);line-height:1.5;color:var(--body-ink);margin:0 0 28px;max-width:60ch}
 .essay-meta{display:flex;flex-wrap:wrap;gap:6px 20px;padding:12px 0;border-top:1.5px solid var(--fg);border-bottom:1px solid var(--line);margin-bottom:36px;font:500 var(--text-sm) var(--mono);color:var(--mut)}
 .essay-meta a{display:inline-block;padding:4px 0;color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
@@ -60,6 +83,7 @@ body[data-lens=agent] .essay{padding-top:16px}
 .essay p strong{color:var(--fg)}
 .essay p.punch{font-family:var(--display);font-size:1.24rem;font-weight:600;line-height:1.38;letter-spacing:-.02em;color:var(--fg);margin:28px 0;padding-left:16px;border-left:3px solid var(--vermilion-plate)}
 .essay h2{font-family:var(--display);font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;letter-spacing:-.03em;margin:56px 0 18px;padding-top:24px;border-top:1.5px solid var(--fg);color:var(--fg)}
+.essay.inquiry h2{font-size:clamp(1.25rem,2.4vw,1.5rem);margin:36px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
 .essay ul,.essay ol{margin:0 0 24px;padding-left:20px;list-style:disc}
 .essay ol{list-style:decimal}
 .essay li{font-size:1.03rem;line-height:1.65;color:var(--body-ink);margin-bottom:10px}
@@ -111,7 +135,7 @@ function enhanceEssayBody(rawHtml: string): string {
   // 2. Build crisp bottom Continue reading .next strip above .essay-foot-cta, and add "Test this on your brand →" to .essay-foot-cta.
   const continueItems = companionLinks.length
     ? companionLinks
-    : [`<a href="/research">All studies &amp; evidence →</a>`];
+    : [`<a href="/research">Evidence index →</a>`];
   const continueStrip = `<nav class="essay-continue" aria-label="Continue reading">\n    <div class="essay-continue-label">Continue reading</div>\n    <div class="next">${continueItems.map((link) => `<div>${link}</div>`).join("")}</div>\n  </nav>\n\n  `;
 
   html = html.replace(
@@ -119,10 +143,10 @@ function enhanceEssayBody(rawHtml: string): string {
     (_match, inner: string) => {
       const btnMatch = inner.match(/<a\b[^>]*class="btn[^"]*"[^>]*>[\s\S]*?<\/a>/i);
       if (!btnMatch) {
-        return `${continueStrip}<aside class="essay-foot-cta">${inner}<div class="essay-foot-actions"><a class="btn ghost" href="/#mcp">Test this on your brand →</a></div></aside>`;
+        return `${continueStrip}<aside class="essay-foot-cta">${inner}<div class="essay-foot-actions"><a class="btn ghost" href="/#mcp">Try your brand →</a></div></aside>`;
       }
       const withoutBtn = inner.replace(btnMatch[0], "").trim();
-      const brandCta = `<a class="btn ghost" href="/#mcp">Test this on your brand →</a>`;
+      const brandCta = `<a class="btn ghost" href="/#mcp">Try your brand →</a>`;
       return `${continueStrip}<aside class="essay-foot-cta">\n    ${withoutBtn}\n    <div class="essay-foot-actions">${btnMatch[0]}${brandCta}</div>\n  </aside>`;
     },
   );
@@ -130,12 +154,19 @@ function enhanceEssayBody(rawHtml: string): string {
   return html;
 }
 
+const STUDY_RETURNS: Record<string, { primaryHref: string; primaryLabel: string; secondaryHref?: string; secondaryLabel?: string }> = {
+  "/ai-smoothing": { primaryHref: "/compression", primaryLabel: "Compression" },
+  "/content-or-creator": { primaryHref: "/selection", primaryLabel: "Selection", secondaryHref: "/expansion", secondaryLabel: "Expansion" },
+  "/back-2-brand": { primaryHref: "/selection", primaryLabel: "Selection", secondaryHref: "/translation", secondaryLabel: "Translation" },
+};
+
 export function registerEssay(
   app: express.Express,
   origin: (req: express.Request) => string,
   spec: EssaySpec,
 ) {
   const mdPath = `${spec.path}.md`;
+  const variant = spec.variant || "study";
   registeredPaths.add(spec.path);
   if (!registeredSpecs.some((s) => s.path === spec.path)) {
     registeredSpecs.push(spec);
@@ -156,10 +187,22 @@ export function registerEssay(
     }
     recordServerCampaignLanding(req);
     const nonce = res.locals.nonce;
-    const body = `${essayStyles(nonce)}\n<article class="essay" data-agent-spec="${escapeAttr(spec.agentSpec)}">\n<div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/research">Studies</a></div>\n${enhanceEssayBody(spec.bodyHtml)}\n</article>`;
+    const base = origin(req);
+    const rawBody = spec.renderBodyHtml ? spec.renderBodyHtml(base) : spec.bodyHtml;
+    let body: string;
+    if (variant === "inquiry") {
+      const cls = spec.articleClass ? `essay inquiry ${spec.articleClass}` : "essay inquiry";
+      body = `${essayStyles(nonce)}\n<article class="${cls}" data-agent-spec="${escapeAttr(spec.agentSpec)}">\n${rawBody}\n</article>`;
+    } else {
+      const ret = STUDY_RETURNS[spec.path];
+      const crumbHtml = ret
+        ? `<div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="${ret.primaryHref}">${ret.primaryLabel}</a>${ret.secondaryHref ? `<span>·</span><a href="${ret.secondaryHref}">${ret.secondaryLabel}</a>` : ""}<span>/</span><a href="/research">Evidence index</a></div>`
+        : `<div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/research">Evidence index</a></div>`;
+      body = `${essayStyles(nonce)}\n<article class="essay" data-agent-spec="${escapeAttr(spec.agentSpec)}">\n${crumbHtml}\n${enhanceEssayBody(rawBody)}\n</article>`;
+    }
     res.type("html").send(
       page(
-        origin(req),
+        base,
         {
           path: spec.path,
           title: spec.title,

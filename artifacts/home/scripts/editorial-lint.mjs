@@ -116,15 +116,16 @@ for (const w of localEssays) {
 }
 
 // 1b. Site-wide EIC invariants (learned from first full-site audit)
-const [homeHtml, llmsTxt, agentsMd, reflHtml] = await Promise.all([
+const [homeHtml, researchHtml, llmsTxt, agentsMd, reflHtml] = await Promise.all([
   fetch(`${base}/`).then((r) => r.text()),
+  fetch(`${base}/research`).then((r) => r.text()),
   fetch(`${base}/llms.txt`).then((r) => r.text()),
   fetch(`${base}/agents.md`).then((r) => r.text()),
   fetch(`${base}/reflections`).then((r) => r.text()),
 ]);
-check("Homepage surfaces Latest Research strip (#research)", homeHtml.includes('id="research"'));
+check("Homepage preserves #research (Selection) and links all four permanent inquiries", homeHtml.includes('id="research"') && ["/compression", "/selection", "/expansion", "/translation"].every((p) => homeHtml.includes(`href="${p}"`)));
 for (const w of localEssays) {
-  check(`Homepage links ${w.path}`, homeHtml.includes(`href="${w.path}"`));
+  check(`Evidence index (/research) links ${w.path}`, researchHtml.includes(`href="${w.path}"`));
   check(`/agents.md lists ${w.path}.md`, agentsMd.includes(`${w.path}.md`));
 }
 check("/llms.txt has zero relative (/...) work links", !/\(\/(?:back-2-brand|ai-smoothing|experiments\/)/.test(llmsTxt));

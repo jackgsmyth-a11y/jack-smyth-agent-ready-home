@@ -9,7 +9,7 @@ let count = 0;
 const check = (text, value) => { assert.ok(value, text); console.log("PASS ", text); count++; };
 const b = await browser();
 try {
-  for (const width of [1280, 390]) for (const path of ["/", "/experiments/facts-with-flair", "/experiments/leaderbored", "/experiments/field-lab"]) {
+  for (const width of [1280, 390]) for (const path of ["/", "/compression", "/selection", "/expansion", "/translation", "/research", "/experiments/facts-with-flair", "/experiments/leaderbored", "/experiments/field-lab"]) {
     await b.navigate(base + path, width); await wait(300);
     check(`${path} ${width}px: no horizontal overflow`, await b.evaluate("document.documentElement.scrollWidth <= innerWidth"));
     check(`${path} ${width}px: shared paper theme and actual display font`, await b.evaluate("getComputedStyle(document.body).backgroundColor==='rgb(245, 240, 230)' && document.fonts.check('600 40px \"Space Grotesk\"')"));
@@ -21,7 +21,9 @@ try {
   }
   check("Real-page loading produced no CSP errors", b.securityErrors.length === 0);
   await b.navigate(base + "/experiments/field-lab", 1280); await wait(300);
-  check("Field Lab Cycle 02 proof callout sits strictly below H1 and Variant B video asset renders", await b.evaluate("(() => { const h1 = document.querySelector('h1'); const proof = document.getElementById('cycle-02-proof'); const vid = document.querySelector('#creatives video.creative-video'); return Boolean(h1 && proof && vid && h1.getBoundingClientRect().bottom <= proof.getBoundingClientRect().top && vid.getAttribute('poster') === '/lab/cycle-2026-12/variant-b.jpg'); })()"));
+  await b.evaluate("['drawer-paid-trials','drawer-how-it-works','drawer-under-the-hood','drawer-live-tracker'].forEach(id => { const el = document.getElementById(id); if (el) el.open = true; })");
+  await wait(120);
+  check("Field Lab Cycle 01 proof callout sits strictly below H1 and Variant B video asset renders", await b.evaluate("(() => { const h1 = document.querySelector('h1'); const proof = document.getElementById('cycle-02-proof'); const vid = document.querySelector('#creatives video.creative-video'); return Boolean(h1 && proof && vid && h1.getBoundingClientRect().bottom <= proof.getBoundingClientRect().top && vid.getAttribute('poster') === '/lab/cycle-2026-12/variant-b.jpg'); })()"));
   await b.evaluate("document.querySelector('[data-gb-tab=\"gb-p5\"]').click()");
   check("Field Lab Glass-Box tabs switch cleanly", await b.evaluate("!document.getElementById('gb-p5').hidden && document.getElementById('gb-p1').hidden"));
   await b.evaluate("document.querySelector('[data-bayes-mode=\"lower\"]').click()");
@@ -89,6 +91,7 @@ try {
     return null;
   });
   await b.navigate(base + "/experiments/facts-with-flair", 1280); await wait(500);
+  await b.evaluate("const d = document.getElementById('try'); if (d) d.open = true;");
   await b.evaluate("document.querySelectorAll('[data-example]')[1].click()");
   check("Product picker changes a real example without leaving the core route", await b.evaluate("document.getElementById('example-title').textContent.includes('Sony') && location.pathname==='/experiments/facts-with-flair'"));
   await b.evaluate("document.getElementById('product-url').value='https://shop.example/product';document.getElementById('flair-form').requestSubmit()");

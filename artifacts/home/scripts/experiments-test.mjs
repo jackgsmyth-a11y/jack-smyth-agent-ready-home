@@ -28,7 +28,7 @@ for (const slug of ["facts-with-flair", "leaderbored"]) {
   const response = await get(path);
   const html = await response.text();
   check(`${slug}: native, not an iframe or embedded standalone site`, html.includes('data-experiment="' + slug + '"') && !html.includes("<iframe"));
-  check(`${slug}: shared home navigation and brand`, html.includes('class="bet-nav"') && html.includes('href="/#multimodality"') && html.includes(">Jack Smyth</a>"));
+  check(`${slug}: shared home navigation and brand`, html.includes('class="primary-nav"') && html.includes('href="/expansion"') && html.includes(">Jack Smyth</a>"));
   check(`${slug}: canonical URL is inside core app`, html.includes('rel="canonical" href="' + base + path + '"'));
   check(`${slug}: shared Ways of Seeing /brand.css tokens and self-hosted fonts`, html.includes('<link rel="stylesheet" href="/brand.css">') && html.includes('/fonts/spacegrotesk-0640890476.woff2'));
   check(`${slug}: no third-party font request required`, !html.includes("fonts.googleapis.com") && !html.includes("fonts.gstatic.com"));
@@ -42,8 +42,9 @@ for (const slug of ["facts-with-flair", "leaderbored"]) {
   check(`${slug}: receipt-friendly no-store and no-referrer policy`, response.headers.get("cache-control") === "no-store" && response.headers.get("referrer-policy") === "no-referrer");
   check(`${slug}: per-request correlation ID`, /^[a-f0-9-]{36}$/.test(response.headers.get("x-request-id")));
 }
-check("Home's primary experiment links are internal", home.includes('href="/experiments/facts-with-flair"') && home.includes('href="/experiments/leaderbored"'));
-check("Home frames the four transformations and preserves legacy three-bets archive", home.includes("Compression") && home.includes("Selection") && home.includes("Expansion") && home.includes("Translation") && home.includes('id="three-bets"'));
+const researchPage = await (await get("/research")).text();
+check("Evidence index links standalone experiments internally", researchPage.includes('href="/experiments/facts-with-flair"') && researchPage.includes('href="/experiments/leaderbored"'));
+check("Home frames the four ways of seeing and preserves legacy three-bets target", home.includes("Compression") && home.includes("Selection") && home.includes("Expansion") && home.includes("Translation") && home.includes('id="three-bets"'));
 const examples = await (await get("/api/experiments/facts-with-flair/examples")).json();
 check("All eight genuine retailer snapshots retained", examples.examples.length === 8 && examples.examples.every(e => e.sourceUrl.startsWith("https://") && e.sourceCheckedAt && e.facts.length));
 check("Every source fact still has its exact quote", examples.examples.every(e => e.facts.every(f => typeof f.quote === "string" && f.quote.includes(f.value))));

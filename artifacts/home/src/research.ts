@@ -7,6 +7,7 @@ import {
   LENSES,
   WORLDVIEW_AND_HYPOTHESES,
   evidenceForLens,
+  ownedEvidenceForLens,
   type EpistemicStatus,
   type EvidenceObject,
   type ProvenanceScope,
@@ -203,7 +204,8 @@ export function researchMarkdown(base: string): string {
   }
 
   for (const lens of LENSES) {
-    const evs = evidenceForLens(lens.id);
+    const evs = ownedEvidenceForLens(lens.id);
+    const secondaryEvs = evidenceForLens(lens.id).filter((ev) => !evs.some((o) => o.id === ev.id));
     const works = lens.workIds
       .map((id) => WORKS.find((w) => w.id === id))
       .filter((w): w is (typeof WORKS)[number] => Boolean(w));
@@ -216,10 +218,10 @@ export function researchMarkdown(base: string): string {
       "",
       lens.summary,
       "",
-      `- Essay chapter anchor: ${base}${lens.anchor}`,
+      `- Permanent inquiry: ${base}${lens.path}`,
       `- Legacy taxonomy mapping: ${lens.legacyBets.join(", ")}`,
       "",
-      "### Evidence, Nulls & Counterevidence",
+      "### Evidence, Nulls & Counterevidence (Owned by This Lens)",
       "",
     );
 
@@ -242,6 +244,14 @@ export function researchMarkdown(base: string): string {
             ]
           : []),
         `- Version: ${ev.version}${ev.superseded_by ? ` (superseded by ${ev.superseded_by})` : " (current)"}`,
+        "",
+      );
+    }
+
+    if (secondaryEvs.length) {
+      L.push(
+        "### Cross-Referenced Records (Owned Elsewhere)",
+        ...secondaryEvs.map((ev) => `- ${ev.id}: ${renderEvidenceHeadline(ev)} (${base}/research#${ev.id})`),
         "",
       );
     }
@@ -288,6 +298,25 @@ export function researchMarkdown(base: string): string {
   return L.join("\n") + "\n";
 }
 
+const CONCISE_FINDINGS: Record<string, { label: string; scope: string; challenge?: string }> = {
+  "ev-smoothing-vocab": { label: "72% distinctive website words absent in AI", scope: "33 sites · 1,369 answers" },
+  "ev-smoothing-rival-proximity": { label: "66% pairs closer to rival (+52% overlap)", scope: "44 pairs" },
+  "ev-smoothing-functional-sharpening": { label: "Canva, Figma, Affinity: −50% overlap (UK baby −28%)", scope: "Counterexample", challenge: "Sharpening" },
+  "ev-smoothing-utilities-flat": { label: "UK breakdown sites already flat (33% blind ID)", scope: "Null", challenge: "Null" },
+  "ev-selection-creator-share": { label: "396 creators vs 8 brand channels cited", scope: "412/767 videos · 7 brands" },
+  "ev-selection-direct-answer": { label: "82% pair win rate for direct answers", scope: "28 pairs (113 videos)" },
+  "ev-selection-polish-null": { label: "Polish 50%; authenticity flat", scope: "Same 28 pairs", challenge: "Null" },
+  "ev-selection-multiplatform": { label: "2.27× odds on 2+ platforms (subs 0.84×)", scope: "744 creators · 403 profiles" },
+  "ev-selection-paid-observational": { label: "Commercial creators cited more (observational)", scope: "779 entities · 676 videos" },
+  "ev-selection-muse-retail": { label: "94.6% AU grocery runs routed to 3 supermarkets", scope: "111 runs · 245 journeys" },
+  "ev-selection-muse-instability": { label: "Retailers 0.79 vs #1 brand κ = 0.24", scope: "86 repeat pairs", challenge: "Instability" },
+  "ev-expansion-spoken-tradeoffs": { label: "2.3× spoken comparisons/min in cited videos", scope: "16 Travel & Auto pairs" },
+  "ev-expansion-visual-null": { label: "8 keyframes/video: no visual lift", scope: "Same 16 pairs", challenge: "Null" },
+  "ev-expansion-brxnd-video": { label: "3 on-screen details read from 11:22 talk", scope: "Single-video check" },
+  "ev-translation-profound-named": { label: "US named-brand lift (#2: 9.2% → 72.4%)", scope: "External · 294 US runs" },
+  "ev-legacy-b2a-conversion": { label: "2025 B2A forecast (denominator unpublished)", scope: "The Drum · Jun 2025" },
+};
+
 function renderEvidenceCard(ev: EvidenceObject): string {
   const statusCls =
     ev.epistemic_status === "OBSERVED"
@@ -297,122 +326,122 @@ function renderEvidenceCard(ev: EvidenceObject): string {
       : ev.epistemic_status === "REPORTED_UNVERIFIED"
       ? "ev-badge is-rep"
       : "ev-badge";
-  const card = HUMAN_CARDS[ev.id];
-  const provNote = HUMAN_PROV_LABEL[ev.provenance];
-  const isBrxndDelta = ev.id === "ev-expansion-brxnd-video";
-  const statusPill = isBrxndDelta
-    ? `<span class="ev-badge is-obs">Observed (video test)</span><span class="ev-badge is-rep">Delta case: Reported · unverified</span>`
-    : `<span class="${statusCls}">${esc(STATUS_LABEL[ev.epistemic_status])}</span>`;
-  const sourcesHtml = (ev.source_urls?.length ? ev.source_urls : [ev.source_url])
-    .map((u, idx) => `<a href="${esc(u)}" rel="noopener">${idx === 0 ? esc(ev.source_section) : esc(u.replace(/^https?:\/\/[^/]+/, ""))} ↗</a>`)
-    .join(" · ");
-  const supportingNote =
-    ev.supporting_case && !isBrxndDelta
-      ? `<p><strong>Supporting case (${esc(STATUS_LABEL[ev.supporting_case.epistemic_status])}):</strong> Delta 91% mention / average rank 7 slide — Reported · unverified (BRXND 2025 talk; denominator unpublished).</p>`
-      : "";
+  const row = CONCISE_FINDINGS[ev.id];
+  const label = row ? row.label : renderEvidenceHeadline(ev);
+  const scope = row ? row.scope : ev.denominator_and_sample;
+  const sourceHref = ev.source_url.startsWith("https://jacksmyth.fyi")
+    ? ev.source_url.replace("https://jacksmyth.fyi", "")
+    : ev.source_url;
+  const isExt = sourceHref.startsWith("http");
   return `<article class="ev-card${ev.is_null_or_counterevidence ? " is-counter" : ""}" id="${esc(ev.id)}">
     <div class="ev-top">
-      ${statusPill}
-      ${ev.is_null_or_counterevidence ? `<span class="ev-badge is-null">Null / counterevidence</span>` : ""}
-      ${provNote ? `<span class="ev-prov">${esc(provNote)}</span>` : ""}
+      <span class="${statusCls}">${esc(STATUS_LABEL[ev.epistemic_status])}</span>
+      ${ev.is_null_or_counterevidence ? `<span class="ev-badge is-null">${esc(row?.challenge || "Challenge")}</span>` : ""}
     </div>
-    <h4>${esc(renderEvidenceHeadline(ev))}</h4>
-    <p>${esc(card ? card.takeaway : humanizeResearchText(ev.statement))}</p>
-    <p class="ev-measure"><strong>${esc(card ? card.figure : humanizeResearchText(ev.value))}</strong></p>
-    <p class="r-meta">${sourcesHtml}</p>
+    <h4>${esc(label)}</h4>
+    <p class="r-meta">${esc(scope)} · <a href="${esc(sourceHref)}"${isExt ? ' rel="noopener"' : ""}>Source${isExt ? " ↗" : ""}</a></p>
     <details class="ev-method">
-      <summary>Method, stats &amp; caveat</summary>
-      <p><strong>Exact measure:</strong> ${esc(humanizeResearchText(ev.value))} · ${esc(ev.denominator_and_sample)}</p>
-      ${ev.id === "ev-expansion-visual-null" ? `<p><strong>Method:</strong> 8 chronological keyframes per video scored via Qwen2.5-VL-3B-Instruct (a lightweight 3B vision model, not a frontier native video encoder); paired sign tests.</p>` : ""}
-      <p><strong>Caveat:</strong> ${esc(humanizeResearchText(ev.counterargument))}</p>
-      ${supportingNote}
-      <p class="r-meta"><a href="/research.md">Full record &amp; method (.md) →</a></p>
+      <summary>Notes</summary>
+      <p><strong>Finding:</strong> ${esc(humanizeResearchText(ev.statement))}</p>
+      <p><strong>Sample:</strong> ${esc(ev.denominator_and_sample)} (${esc(ev.collection_context)})</p>
+      <p><strong>Limitations:</strong> ${esc(humanizeResearchText(ev.limitations_and_conflicts))}</p>
+      <p><strong>Counterargument:</strong> ${esc(humanizeResearchText(ev.counterargument))}</p>
+      <p><strong>What would change my mind:</strong> ${esc(humanizeResearchText(ev.what_would_change_our_mind))}</p>
+      ${ev.supporting_case ? `<p><strong>Supporting case (${esc(STATUS_LABEL[ev.supporting_case.epistemic_status])}):</strong> ${esc(ev.supporting_case.statement)}</p>` : ""}
+      <p class="r-meta"><code>${esc(ev.id)}</code> · v${esc(ev.version)} · <a href="/research.md">Full record (.md)</a></p>
     </details>
   </article>`;
 }
 
 function researchHtml(base: string): string {
-  const framesHtml = WORLDVIEW_AND_HYPOTHESES.map(
-    (f) => `<article class="res-frame" id="${esc(f.id)}">
-      <div class="ev-top">
-        <span class="ev-badge ${f.kind === "HYPOTHESIS" ? "is-hyp" : ""}">${esc(f.kind === "HYPOTHESIS" ? "Hypothesis" : "Worldview")} · ${esc(STATUS_LABEL[f.epistemic_status])}</span>
-      </div>
-      <h3>${esc(f.title)}</h3>
-      <p>${esc(humanFrameStatement(f))}</p>
-      <p class="res-boundary">${esc(f.not_claimed)}${f.what_would_falsify ? ` <a href="/research.md">Test design (.md) →</a>` : ""}</p>
-    </article>`,
-  ).join("");
-
   const lensesHtml = LENSES.map((lens) => {
-    const allEvs = evidenceForLens(lens.id);
-    const primaryEvs = allEvs.filter((ev) => ev.lenses[0] === lens.id);
-    const crossEvs = allEvs.filter((ev) => ev.lenses[0] !== lens.id);
-    const works = lens.workIds
-      .map((id) => WORKS.find((w) => w.id === id))
-      .filter((w): w is (typeof WORKS)[number] => Boolean(w));
-    const exps = lens.experimentIds
-      .map((id) => EXPERIMENTS.find((e) => e.id === id))
-      .filter((e): e is (typeof EXPERIMENTS)[number] => Boolean(e));
-    const crossRefsHtml = crossEvs.length
-      ? `<p class="r-meta"><strong>Also relevant:</strong> ${crossEvs
-          .map((ev) => `<a href="#${esc(ev.id)}">${esc(renderEvidenceHeadline(ev))}</a>`)
-          .join(" · ")}</p>`
-      : "";
-    return `<section class="res-lens" id="${esc(lens.id)}" data-agent-spec="LENS: ${esc(lens.id)} · EVIDENCE COUNT: ${allEvs.length} · LEGACY BETS: ${esc(lens.legacyBets.join(","))}">
+    const ownedEvs = ownedEvidenceForLens(lens.id);
+    const secondaryEvs = evidenceForLens(lens.id).filter((ev) => !ownedEvs.some((o) => o.id === ev.id));
+    return `<section class="res-lens" id="${esc(lens.id)}" data-agent-spec="LENS: ${esc(lens.id)} · OWNED: ${ownedEvs.length}">
       <div class="res-lens-head">
-        <span class="chapter-num">${esc(lens.numeral)} · ${esc(lens.plate.toUpperCase())} · ${esc(lens.title.toUpperCase())}</span>
-        <h2>${esc(lens.question)}</h2>
+        <h2><a href="${esc(lens.path)}">${esc(lens.numeral)} · ${esc(lens.title)} →</a></h2>
       </div>
-      <div class="ev-grid">${primaryEvs.map(renderEvidenceCard).join("")}</div>
-      ${crossRefsHtml}
-      <div class="res-counter-box">
-        <div>
-          <h3>Strongest counterargument</h3>
-          <p>${esc(humanizeResearchText(lens.strongestCounterargument))}</p>
-        </div>
-        <div>
-          <h3>What would change my mind</h3>
-          <p>${esc(humanizeResearchText(lens.whatWouldChangeOurMind))}</p>
-        </div>
-      </div>
-      <div class="res-links">
-        <div>
-          <h3>Studies &amp; experiments</h3>
-          <ul>${works
-            .map((w) => {
-              const href = w.url || `/work/${w.id}.md`;
-              const isExt = href.startsWith("http");
-              return `<li><a href="${esc(href)}"${isExt ? ' rel="noopener"' : ""}>${esc(w.title)}</a></li>`;
-            })
-            .join("")}${exps.map((e) => `<li><a href="${esc(e.path)}">${esc(e.id === "field-lab" ? "Living Lab" : e.title)} →</a></li>`).join("")}</ul>
-        </div>
-        <div>
-          <h3>Open questions</h3>
-          <ul>${lens.openQuestions.map((q) => `<li>${esc(humanizeResearchText(q))}</li>`).join("")}</ul>
-        </div>
-      </div>
+      <div class="ev-grid">${ownedEvs.map(renderEvidenceCard).join("")}</div>
+      <details class="ev-method">
+        <summary>Counterargument &amp; falsifier${secondaryEvs.length ? ` (+${secondaryEvs.length})` : ""}</summary>
+        <p><strong>Strongest counterargument:</strong> ${esc(humanizeResearchText(lens.strongestCounterargument))}</p>
+        <p><strong>What would change my mind:</strong> ${esc(humanizeResearchText(lens.whatWouldChangeOurMind))}</p>
+        ${secondaryEvs.length ? `<p><strong>Also relevant:</strong> ${secondaryEvs.map((ev) => `<a href="#${esc(ev.id)}">${esc(CONCISE_FINDINGS[ev.id]?.label || ev.id)}</a>`).join(" · ")}</p>` : ""}
+      </details>
     </section>`;
   }).join("");
 
+  const publicSources = SOURCES.filter((s) => s.id !== "s-owner");
+
   return `<div class="res-page">
-  <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><span>Research Catalogue</span></div>
-  <h1>Research Catalogue</h1>
-  <p class="res-lead">The empirical backing behind <em>How machines see brands</em>—wins, nulls, and counterarguments organised by four enduring questions. Unless marked as a personal inquiry or external source, empirical studies below are Brandtech Share of Model-enabled (zero client data). Full methods and raw statistics live in <a href="/research.md">/research.md</a> and <a href="/knowledge.json">/knowledge.json</a>.</p>
-  <div class="res-meta-bar">
-    <span>${EVIDENCE.length} evidence records, including ${EVIDENCE.filter((e) => e.is_null_or_counterevidence).length} counterexamples/nulls (distilled from ${SOURCES.length - 1} published sources)</span>
-    <a href="/research.md">Markdown (.md)</a>
-    <a href="/knowledge.json">JSON</a>
-    <a href="/#mcp">MCP →</a>
+  <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><span>Evidence index</span></div>
+  <h1>Evidence index</h1>
+  <p class="res-lead">${EVIDENCE.length} records (5 challenges/nulls) · ${publicSources.length} sources · <a href="/research.md">.md</a> · <a href="/knowledge.json">.json</a></p>
+
+  <div class="ask" role="search">
+    <form id="f" toolautosubmit toolname="search_knowledge_form" tooldescription="Search Jack Smyth's source-backed evidence, counterarguments, positions and work." action="/search" method="get">
+      <input id="q" name="q" aria-label="Search the evidence" toolparamdescription="Keywords for Jack's evidence, counterarguments, profile, positions, apps and writing." placeholder="Search evidence, nulls, sources…" autocomplete="off" minlength="2" maxlength="200" required>
+      <button type="submit">Search</button>
+    </form>
+    <div id="answer" aria-live="polite"></div>
   </div>
-  <div class="res-jump" role="navigation" aria-label="Enduring research questions">
-    ${LENSES.map((l) => `<a href="#${esc(l.id)}"><span>${esc(l.numeral)} · ${esc(l.plate.toUpperCase())}</span><strong>${esc(l.title)}</strong><small>${esc(l.question)}</small></a>`).join("")}
-  </div>
-  <section aria-label="Worldview versus unproven hypotheses">
-    <h2 class="res-section-title">Worldview vs. unproven hypotheses</h2>
-    <div class="res-frames">${framesHtml}</div>
+
+  <section id="studies" class="res-studies">
+    <h2>Dated studies</h2>
+    <ul>
+      <li><a href="/ai-smoothing">The AI Smoothing Test</a> · Dec 2026</li>
+      <li><a href="/content-or-creator">Content or creator?</a> · Dec 2026</li>
+      <li><a href="/back-2-brand">B2A is really Back 2 Brand</a> · Dec 2026</li>
+    </ul>
   </section>
+
   ${lensesHtml}
-  <p class="r-meta res-foot-meta">Shared source of truth with <a href="/knowledge.json">/knowledge.json</a>, <a href="/research.md">/research.md</a>, and <a href="/#mcp">/mcp</a> (${EVIDENCE.length} evidence records distilled from ${SOURCES.length - 1} published sources).</p>
+
+  <section class="res-interpret" aria-labelledby="what-happening">
+    <h2 id="what-happening">What I think is happening</h2>
+    <blockquote><p>I call this Generative Engine Marketing. I’d back brand media to build the memory, creator partnerships to demonstrate the trade-offs and retail media where the sale might land. Whether that memory survives a cheaper alternative is a question I still want to put to shoppers.</p></blockquote>
+    <div class="res-frames">
+      <article class="res-frame" id="wv-one-audience">
+        <span class="ev-badge">Interpretation</span>
+        <h3>One audience, mediated by machines</h3>
+        <details class="ev-method">
+          <summary>Scope</summary>
+          <p>${esc(humanFrameStatement(WORLDVIEW_AND_HYPOTHESES[0]))}</p>
+          <p class="r-meta">${esc(WORLDVIEW_AND_HYPOTHESES[0].not_claimed)}</p>
+        </details>
+      </article>
+      <article class="res-frame" id="hyp-fractal-equity">
+        <span class="ev-badge is-hyp">Hypothesis</span>
+        <h3>Fractal brand equity</h3>
+        <details class="ev-method">
+          <summary>Test &amp; falsifier</summary>
+          <p>${esc(humanFrameStatement(WORLDVIEW_AND_HYPOTHESES[1]))}</p>
+          <p><strong>Falsifier:</strong> ${esc(WORLDVIEW_AND_HYPOTHESES[1].what_would_falsify || "")}</p>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section id="three-bets" class="res-archive">
+    <h2>Earlier work</h2>
+    <p class="r-meta"><a href="/experiments/facts-with-flair">Facts with Flair</a> · <a href="/experiments/leaderbored">Leaderbored</a> · <a href="/experiments/field-lab">Field Lab</a></p>
+    <details class="ev-method">
+      <summary>${WORKS.length} works &amp; ${publicSources.length} sources</summary>
+      <ul>
+        ${WORKS.map((w) => {
+          const href = w.url || `/work/${w.id}.md`;
+          const isExt = href.startsWith("http");
+          return `<li><a href="${esc(href)}"${isExt ? ' rel="noopener"' : ""}>${esc(w.title)}</a> (${esc(w.type)} · ${esc(w.status)})${w.relationship ? ` — ${esc(w.relationship)}` : ""}</li>`;
+        }).join("")}
+      </ul>
+      <details class="ev-method">
+        <summary>Published sources (${publicSources.length})</summary>
+        <ul>
+          ${publicSources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a> — ${esc(s.publisher)}${s.date ? ` (${esc(s.date)})` : ""}</li>`).join("")}
+        </ul>
+      </details>
+    </details>
+  </section>
 </div>`;
 }
 
@@ -436,11 +465,11 @@ export function registerResearch(app: express.Express, origin: (req: express.Req
         base,
         {
           path: "/research",
-          title: "Research Catalogue — How Machines Mediate Brands · Jack Smyth",
+          title: "Evidence index · Jack Smyth",
           description:
-            "Canonical index of empirical studies, null results, counterevidence, and open hypotheses organised by four enduring questions: Compression, Selection, Expansion, and Translation.",
+            "Evidence index of 16 empirical records, 5 challenges/nulls, dated studies, and earlier work across Compression, Selection, Expansion and Translation.",
           body: researchHtml(base),
-          agentSpec: `RESEARCH CATALOGUE · ${EVIDENCE.length} CANONICAL EVIDENCE OBJECTS · OBSERVED / INTERPRETED / HYPOTHESISED · /research.md`,
+          agentSpec: `EVIDENCE INDEX · ${EVIDENCE.length} CANONICAL EVIDENCE OBJECTS · OBSERVED / INTERPRETED / HYPOTHESISED · /research.md`,
           agentHref: "/research.md",
           agentLinkLabel: "Inspect /research.md ↗",
         },

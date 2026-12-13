@@ -101,16 +101,24 @@ export const experimentScript = String.raw`
     const resetApproval=()=>{$('approve-credit').checked=false;update();};
     function selectCategory(id) {
       if(busy||checkoutBusy)return false;const c=data.find(c=>c.id===id);if(!c)return false;categoryId=id;resetApproval();
-      $('category-name').textContent=c.name;$('claim-category').textContent='One idea for '+c.name;
+      $('category-name').textContent=c.name;$('claim-category').textContent='Save one idea · '+c.name+' (A$0.10)';
       $('category-name').parentElement.querySelector('.tag').textContent='Sample data · '+(c.latestMonth||'undated');
-      $('category-patterns').replaceChildren(...c.patterns.map(p=>{const div=el('div',undefined,'theme');div.append(el('strong',p.theme),el('p',(p.keywords||[]).join(' · ')));return div;}));
+      const makeTheme=(p,limit)=>{const div=el('div',undefined,'theme');const kw=limit?(p.keywords||[]).slice(0,limit):(p.keywords||[]);div.append(el('strong',p.theme),el('p',kw.join(' · ')));return div;};
+      const first=c.patterns.slice(0,3).map(p=>makeTheme(p,4));
+      const rest=c.patterns.slice(3);
+      if(rest.length){
+        const det=el('details',undefined,'agent-box');
+        det.append(el('summary','All themes ('+c.patterns.length+')'),...rest.map(p=>makeTheme(p,0)));
+        first.push(det);
+      }
+      $('category-patterns').replaceChildren(...first);
     }
     fetch('/api/experiments/leaderbored/categories').then(r=>r.json()).then(d=>{
       data=d.categories;
       const links=data.map(c=>{const a=el('a',c.name,'pick');a.href='?category='+c.id;a.setAttribute('data-category',c.id);a.setAttribute('aria-current',String(c.id===categoryId));return a;});
       $('category-picker').replaceChildren(...links);selectCategory(data.some(c=>c.id===categoryId)?categoryId:data[0]?.id);
-      $('category-freshness').textContent='Reference category themes (sample data, not measured market share).';
-    }).catch(()=>{$('category-freshness').textContent='Showing the bundled October 2026 sample snapshot. Live service availability is unverified.';});
+      $('category-freshness').textContent='Sample themes, not measured market share.';
+    }).catch(()=>{$('category-freshness').textContent='Showing bundled October 2026 sample snapshot.';});
     picker($('category-picker'),'data-category',selectCategory);
     $('approve-credit').addEventListener('change',update);
     $('receipt').addEventListener('input',()=>{verified=false;resetApproval();$('credit-status').replaceChildren();});

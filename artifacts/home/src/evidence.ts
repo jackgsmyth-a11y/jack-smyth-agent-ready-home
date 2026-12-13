@@ -13,6 +13,7 @@ export type ProvenanceScope = "brandtech-enabled" | "jack-personal-inquiry" | "e
 export interface ResearchLens {
   id: LensId;
   numeral: "I" | "II" | "III" | "IV";
+  path: `/${LensId}`;
   plate: string;
   plateUrl: string;
   title: string;
@@ -113,6 +114,7 @@ export const LENSES: ResearchLens[] = [
   {
     id: "compression",
     numeral: "I",
+    path: "/compression",
     plate: "The Stack",
     plateUrl: "/plates/the-stack.jpg",
     title: "Compression",
@@ -135,6 +137,7 @@ export const LENSES: ResearchLens[] = [
   {
     id: "selection",
     numeral: "II",
+    path: "/selection",
     plate: "The Mask",
     plateUrl: "/plates/the-mask.jpg",
     title: "Selection",
@@ -157,6 +160,7 @@ export const LENSES: ResearchLens[] = [
   {
     id: "expansion",
     numeral: "III",
+    path: "/expansion",
     plate: "The Strip",
     plateUrl: "/plates/the-strip.jpg",
     title: "Expansion",
@@ -179,6 +183,7 @@ export const LENSES: ResearchLens[] = [
   {
     id: "translation",
     numeral: "IV",
+    path: "/translation",
     plate: "The Fan",
     plateUrl: "/plates/the-fan.jpg",
     title: "Translation",
@@ -593,8 +598,32 @@ export const EVIDENCE: EvidenceObject[] = [
   },
 ];
 
+// Section 04 single-owner-per-fact table for /research grouping (each of 16 records owned by exactly one lens)
+export const EVIDENCE_OWNERS: Record<string, LensId> = {
+  "ev-smoothing-vocab": "compression",
+  "ev-smoothing-rival-proximity": "compression",
+  "ev-smoothing-functional-sharpening": "compression",
+  "ev-smoothing-utilities-flat": "compression",
+  "ev-selection-creator-share": "selection",
+  "ev-selection-direct-answer": "selection",
+  "ev-selection-polish-null": "selection",
+  "ev-selection-multiplatform": "selection",
+  "ev-selection-paid-observational": "selection",
+  "ev-selection-muse-retail": "selection",
+  "ev-selection-muse-instability": "selection",
+  "ev-expansion-spoken-tradeoffs": "expansion",
+  "ev-expansion-visual-null": "expansion",
+  "ev-expansion-brxnd-video": "expansion",
+  "ev-translation-profound-named": "translation",
+  "ev-legacy-b2a-conversion": "translation",
+};
+
 export function evidenceForLens(lensId: LensId): EvidenceObject[] {
   return EVIDENCE.filter((e) => e.lenses.includes(lensId));
+}
+
+export function ownedEvidenceForLens(lensId: LensId): EvidenceObject[] {
+  return EVIDENCE.filter((e) => (EVIDENCE_OWNERS[e.id] || e.lenses[0]) === lensId);
 }
 
 export function lensById(id: string): ResearchLens | undefined {

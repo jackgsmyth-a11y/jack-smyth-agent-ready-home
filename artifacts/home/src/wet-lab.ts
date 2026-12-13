@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { createHash, timingSafeEqual } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
@@ -1243,11 +1244,9 @@ function publishedVerdictsSection(base: string): string {
         ? `<figure class="verdict-video">
         <div class="yt-facade">
           <img src="${e(vid.posterPath)}" width="1920" height="1080" loading="lazy" alt="${e(vid.title)} — video poster showing +29.4% relative CTR for Variant A and directional scroll depth twist">
-          <button type="button" class="yt-play" data-yt-embed="${e(vid.embedUrl)}?autoplay=1&amp;rel=0" data-yt-title="${e(vid.title)}">▶ Play verdict film (${e(vid.durationLabel)})</button>
         </div>
         <figcaption>
-          <span>YouTube · ${e(vid.durationLabel)} · privacy-enhanced embed</span>
-          <a href="${e(vid.watchUrl)}" rel="noopener">Watch on YouTube →</a>
+          <a class="btn yt-play" href="${e(vid.watchUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube (${e(vid.durationLabel)}) ↗</a>
         </figcaption>
       </figure>
       ${videoJsonLd}`
@@ -1392,107 +1391,102 @@ function renderExperimentCard(exp: LabExperimentRecord): string {
   const lensLabels = exp.lenses.map((l) => l.charAt(0).toUpperCase() + l.slice(1)).join(" · ");
   const isBlindfold = exp.id === "exp-multimodal-increment";
   const isSelfStudy = exp.id === "exp-self-study-fidelity";
-  const heading = isBlindfold ? exp.title : exp.question;
-  const bodyCopy = isBlindfold
-    ? `<strong>${e(exp.question)}</strong> ${e(exp.why_it_matters_for_marketers)}`
-    : e(exp.why_it_matters_for_marketers);
-  const selfStudyBaseline = isSelfStudy
-    ? `<p class="fine">Flagship self-study · Baseline archived 2026-12-10 across 10 live surfaces with a frozen 12-question rubric tracking <strong>Fidelity</strong>, <strong>Generativity</strong>, and external <strong>Discovery</strong> separately.</p>`
-    : "";
-  return `<article class="lab-card${exp.flagship ? " lab-card-flagship" : ""}" id="${e(exp.id)}">
+  const leadLens = exp.lenses[0] || "compression";
+  const inquiryPath = `/${leadLens}`;
+  const inquiryLabel =
+    leadLens === "compression"
+      ? "I · Compression"
+      : leadLens === "selection"
+      ? "II · Selection"
+      : leadLens === "expansion"
+      ? "III · Expansion"
+      : "IV · Translation";
+  const shortLine =
+    exp.id === "exp-multimodal-increment"
+      ? "12 ads vs. blindfolded transcripts, supers and metadata."
+      : exp.id === "exp-self-study-fidelity"
+      ? "Frozen 10 Dec baseline across 10 surfaces; Fidelity vs. prose."
+      : exp.id === "exp-fractal-fragments"
+      ? "Masked brand fragments across text, image and video."
+      : "Named-brand vs. generic category prompts across 6 categories.";
+  const versionTag = exp.id === "exp-multimodal-increment" ? ` · v${exp.version}` : "";
+  return `<article class="lab-card" id="${e(exp.id)}">
     <div class="lab-card-top">
-      <span class="lab-id">${e(lensLabels)}</span>
-      <span class="${statusBadgeClass(exp.status)}">${e(humanStatusLabel(exp))}</span>
+      <a class="lab-id" href="${inquiryPath}">${e(inquiryLabel)}</a>
+      <span class="${statusBadgeClass(exp.status)}">${e(exp.status)}${e(versionTag)} · ${e(exp.date)}</span>
     </div>
-    <h3>${e(heading)}</h3>
-    <p>${bodyCopy}</p>
-    ${selfStudyBaseline}
-    <p class="fine"><a href="/experiments/field-lab/protocol.md">Protocol (.md)</a> · <a href="/api/experiments/field-lab/protocol">JSON</a></p>
+    <h3>${e(exp.title)}</h3>
+    <p class="quiet">${e(shortLine)}</p>
+    <p class="fine"><a href="/experiments/field-lab/protocol.md">Protocol</a> · <a href="${inquiryPath}">Inquiry</a></p>
   </article>`;
 }
 
+function renderPrivateRehearsalStrip(): string {
+  if (process.env.FOUR_WAYS_PRIVATE_PREVIEW !== "1") return "";
+  const file = process.env.FOUR_WAYS_PRIVATE_REHEARSAL_FILE;
+  if (!file || !existsSync(file)) return "";
+  try {
+    const raw = JSON.parse(readFileSync(file, "utf8")) as Array<{
+      key?: string;
+      run?: string;
+      mode?: string;
+      assets?: number;
+      plannedObservations?: number;
+      fixtures?: Array<{
+        kind?: string;
+        paired?: Array<{ control?: string; wins?: number; losses?: number; ties?: number; net?: number }>;
+        nextProposal?: string;
+      }>;
+    }>;
+    if (!Array.isArray(raw) || !raw.length) return "";
+    const rows = raw.map((d) => {
+      const pos = d.fixtures?.find((f) => f.kind === "positive");
+      const rev = d.fixtures?.find((f) => f.kind === "reversed");
+      const revNet = rev?.paired?.[0]?.net ?? 0;
+      return `<p class="quiet"><strong>${e(d.key || "design")}</strong> (${e(d.mode || "SYNTHETIC_ONLY")} · ${d.assets ?? 12} units · run <code>${e((d.run || "").slice(0, 10))}</code>): Predicted positive (net +${pos?.paired?.[0]?.net ?? 12}) vs. reversed fixture (net ${revNet}) → Queued follow-up: ${e(rev?.nextProposal || pos?.nextProposal || "matched replication")}.</p>`;
+    });
+    return `<section class="iq-private-inset" data-private-rehearsal="1" aria-label="Private two-cycle offline rehearsal">
+      <p class="iq-private-cap">Private preview · Offline synthetic rehearsal (zero live inference, zero spend, never published)</p>
+      ${rows.join("")}
+    </section>`;
+  } catch {
+    return "";
+  }
+}
+
 function renderLivingLabBench(): string {
-  const frontier = LAB_EXPERIMENTS.filter((x) => x.family === "frontier-protocol");
-  const nextAfterCycle01 = deriveNextProposal("exp-paid-cycle-01");
+  const ORDER = [
+    "exp-multimodal-increment",
+    "exp-self-study-fidelity",
+    "exp-fractal-fragments",
+    "exp-explicit-vs-generic",
+  ];
+  const frontier = ORDER.map((id) => LAB_EXPERIMENTS.find((x) => x.id === id)).filter(
+    (x): x is LabExperimentRecord => Boolean(x),
+  );
 
   return `
-  <section id="research-loop" aria-label="Living Lab research loop">
-    <div class="lab-loop">
-      <div class="lab-loop-step"><span class="lab-loop-num">01</span><span class="lab-loop-label">Question</span><span class="lab-loop-note">Named up front</span></div>
-      <div class="lab-loop-step"><span class="lab-loop-num">02</span><span class="lab-loop-label">Protocol</span><span class="lab-loop-note">One variable + control</span></div>
-      <div class="lab-loop-step"><span class="lab-loop-num">03</span><span class="lab-loop-label">Evidence</span><span class="lab-loop-note">Nulls beside wins</span></div>
-      <div class="lab-loop-step"><span class="lab-loop-num">04</span><span class="lab-loop-label">Reflection</span><span class="lab-loop-note">Mind-changes logged</span></div>
-      <div class="lab-loop-step"><span class="lab-loop-num">05</span><span class="lab-loop-label">Proposal</span><span class="lab-loop-note">Human approves</span></div>
-    </div>
-  </section>
-
   <section id="frontier-questions">
-    <div class="section-top">
-      <div><h2>Four frontier protocols.</h2></div>
-      <p class="quiet">Four frontier protocols below—one pre-registered site self-study and three proposed protocols locked with kill-criteria before any external run—sit alongside the completed Cycle 01 paid flight above (five tests in total). Full failure rules &amp; methods: <a href="/experiments/field-lab/protocol.md">Protocol (.md)</a> · <a href="/api/experiments/field-lab/protocol">JSON</a>.</p>
-    </div>
+    <h2>Open questions</h2>
     <div class="lab-bench-grid">
       ${frontier.map(renderExperimentCard).join("\n")}
     </div>
   </section>
 
-  <section id="learning-loops">
-    <div class="section-top">
-      <div><h2>How the lab learns—without auto-rewriting itself.</h2></div>
-      <p class="quiet">Every reflection or proposed change stays a draft until I review and approve it—nothing merges or publishes automatically.</p>
-    </div>
+  ${renderPrivateRehearsalStrip()}
 
-    <details class="agent-box">
-      <summary>Governance guardrails, simulated walkthroughs &amp; telemetry audit (${e(TELEMETRY_AND_AUTOMATION_AUDIT.audited_at)})</summary>
-      <div class="lab-eval-grid">
-        ${EXPERIENTIAL_EVAL_FIXTURES.map((d) => {
-          const isReject = d.decision !== "recommend_for_human_review";
-          const badge = isReject ? "Rejected by guardrails" : "Recommended for review";
-          return `<article class="lab-eval-card ${isReject ? "lab-eval-reject" : "lab-eval-pass"}">
-            <div class="lab-card-top">
-              <span class="lab-id">Walkthrough · ${e(d.run_mode)}</span>
-              <span class="lab-status">${e(badge)}</span>
-            </div>
-            <h3>${e(d.single_variable_change)}</h3>
-            <p class="quiet"><strong>Synthetic deltas (not empirical findings):</strong> Fidelity ${d.deltas.fidelity_delta >= 0 ? "+" : ""}${d.deltas.fidelity_delta} · Generativity ${d.deltas.generativity_delta >= 0 ? "+" : ""}${d.deltas.generativity_delta} · Discovery ${d.deltas.discovery_delta >= 0 ? "+" : ""}${d.deltas.discovery_delta}.</p>
-          </article>`;
-        }).join("\n")}
-      </div>
-      ${nextAfterCycle01 ? `<article class="surface">
-        <div class="lab-card-top">
-          <span class="lab-id">Editorial prompt · Not autonomous scientific discovery</span>
-          <span class="lab-status">Proposal only</span>
-        </div>
-        <h3>Queued from Cycle 01’s mixed result</h3>
-        <p>${e(nextAfterCycle01.proposed_question)}</p>
-      </article>` : ""}
-      <div class="lab-audit-grid">
-        <div class="lab-audit-box">
-          <h3>Running today</h3>
-          <ul>${TELEMETRY_AND_AUTOMATION_AUDIT.what_runs_today.map((item) => `<li>${e(item)}</li>`).join("")}</ul>
-        </div>
-        <div class="lab-audit-box">
-          <h3>Not measured yet &amp; governance</h3>
-          <ul>
-            ${TELEMETRY_AND_AUTOMATION_AUDIT.what_is_not_measured_yet.map((item) => `<li><strong>Not measured:</strong> ${e(item)}</li>`).join("")}
-            ${TELEMETRY_AND_AUTOMATION_AUDIT.governance_gaps_flagged.map((item) => `<li><strong>Governance:</strong> ${e(item)}</li>`).join("")}
-          </ul>
-        </div>
-      </div>
-    </details>
+  <section id="learning-loops">
+    <h2>What changed my mind</h2>
+    <p class="quiet">No new published conclusion has overturned an inquiry yet. Proposals, clicks and machine checks can suggest a test; only reviewed evidence changes a conclusion.</p>
   </section>
 
   <section id="contribute">
-    <div class="section-top">
-      <div><h2>Propose a test or replication.</h2></div>
-      <p class="quiet">Suggest a falsifiable question—I review every note privately and nothing publishes automatically.</p>
-    </div>
+    <h2>Suggest a test</h2>
     <form id="fieldlab-question-form" class="surface">
       <label class="field" for="fieldlab-question">Question or replication idea (15–500 chars)</label>
-      <textarea id="fieldlab-question" minlength="15" maxlength="500" required placeholder="e.g. Does masking brand names in 15s demos reduce positioning accuracy vs. text?"></textarea>
-      <label class="field" for="fieldlab-submitter">Optional name or role</label>
-      <input id="fieldlab-submitter" type="text" maxlength="80" placeholder="e.g. Strategy Director, Retail · or Anonymous">
-      <p class="fine">No confidential client data or PII.</p>
+      <textarea id="fieldlab-question" minlength="15" maxlength="500" required placeholder="Suggest one falsifiable test…"></textarea>
+      <label class="field" for="fieldlab-submitter">Name or role (optional)</label>
+      <input id="fieldlab-submitter" type="text" maxlength="80" placeholder="Optional">
       <div class="actions">
         <button type="submit" id="fieldlab-submit-btn">Submit for review →</button>
       </div>
@@ -1503,83 +1497,86 @@ function renderLivingLabBench(): string {
 
 function wetLabBody(base: string, nonce?: string) {
   const c = activeCycle;
-  return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="PROTOCOL: /api/experiments/field-lab/protocol · PROTOCOL_MD: /experiments/field-lab/protocol.md · MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts · MODELS: gemini-4-hydrogen + gemini-decision-1 + gemini-omni-1.2-flash · CAP: A$100">
-  <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/research">Research</a><span>/</span><span>Living Lab</span></div>
-  <h1>What are we trying to find out?</h1>
-  <p class="deck">The working bench behind <em>How machines see brands</em>: bounded A$100 paid tests, locked frontier protocols, nulls beside wins, and human sign-off on every change.</p>
+  const liveTracker = getLiveCampaignTracker();
+  const statusLine =
+    liveTracker.stage === "live"
+      ? `Active paid flight: ${liveTracker.campaignName}`
+      : "Nothing running · all four frontier tests are proposed or pre-registered.";
+  const nextAfterCycle01 = deriveNextProposal("exp-paid-cycle-01");
 
-  <div class="bet-head-plate">
-    <div class="context"><p>Every test starts with a named question, a matched control, and a pre-declared rule for what would prove me wrong.</p><small>Paid flights cap at A$100; frontier protocols stay proposal-only until I review and approve them.</small></div>
-    <figure class="js-plate">
-      <div class="js-plate-frame">
-        <img src="/plates/the-strip.jpg" alt="Editorial halftone collage splicing a human eye, a 16mm optical audio waveform, a vermilion bar chart, and a mouth mid-sentence under one cobalt attention bracket." width="1200" height="675" decoding="async">
-      </div>
-      <figcaption><span><strong>Plate III · The Strip</strong> — Sight, sound, chart, and speech on one bench.</span><span>Living Lab</span></figcaption>
-    </figure>
-  </div>
-
-  <div class="fl-jump-nav" role="navigation" aria-label="Living Lab sections">
-    <a href="#cycle-02-proof">Cycle 01 Proof</a>
-    <a href="#creatives">Cycle 02 Creatives</a>
-    <a href="#frontier-questions">Frontier Protocols</a>
-    <a href="#exp-self-study-fidelity">Self-Study</a>
-    <a href="#contribute">Contribute</a>
-  </div>
-
-  <aside class="fl-proof-callout" id="cycle-02-proof" aria-label="Cycle 01 empirical illustration and Cycle 02 test">
-    <h2>Clicks can mislead: benchmark copy won +29.4% CTR, yet trailed on reading depth.</h2>
-    <p>My first bounded A$100 Google Ads flight (Cycle 01: 41,584 impressions, 764 clicks, 542 server arrivals) offered an early directional illustration (~17 vs ~10 deep readers across 542 server arrivals) of how feed clicks can diverge from reading depth—third-party benchmark copy won clicks (<strong>2.20% vs. 1.70% CTR, +29.4%</strong>) while the quieter control held deeper on-site reading (<strong>6.3% vs. 3.8% &gt;50% scroll</strong>, directional at small post-click sample). Next up: testing visibly human screen craft against a polished AI studio spot.</p>
-    <div class="fl-proof-links">
-      <a href="#verdicts">Cycle 01 film &amp; verdict →</a>
-      <a href="#creatives">Cycle 02 creatives →</a>
-      <a href="#pitches">Pitches &amp; votes →</a>
-      <a href="#live-tracker">Live results →</a>
-      <a href="#under-the-hood">How it works →</a>
-    </div>
-  </aside>
-
-  ${renderCreativesSection(c)}
-
-  <details class="fl-drawer" id="drawer-verdicts">
-    <summary>Cycle 01 published verdict film &amp; archived creatives</summary>
-    ${publishedVerdictsSection(base)}
-  </details>
+  return `${fieldLabInlineStyles(nonce)}<div class="experiment" data-experiment="field-lab" data-agent-spec="PROTOCOL: /api/experiments/field-lab/protocol · PROTOCOL_MD: /experiments/field-lab/protocol.md · MCP: /experiments/field-lab/mcp · API: /api/experiments/field-lab/cycle · LIVE: /api/experiments/field-lab/live · VERDICTS: /api/experiments/field-lab/verdicts">
+  <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><span>Currently testing</span></div>
+  <h1>Currently testing</h1>
+  <p class="deck">${e(statusLine)} <a href="/experiments/field-lab/protocol.md">Protocol (.md)</a></p>
 
   ${renderLivingLabBench()}
 
-  <details class="fl-drawer" id="drawer-pitches">
-    <summary>Cycle 02 competing pitches &amp; advisory voting (3 teams)</summary>
-    <section id="pitches">
-      <p class="quiet">Scored by <code>gemini-decision-1</code>. Votes are advisory and never trigger spend. <a href="/api/experiments/field-lab/cycle">Full JSON →</a></p>
-      <div id="fieldlab-vote-status" role="status" aria-live="polite"></div>
-      <div class="fieldlab-grid">
-        ${c.pitches.map(pitchCard).join("\n")}
+  <details class="fl-drawer" id="drawer-paid-trials">
+    <summary>Paid trials (Cycle 01 complete · Cycle 02 pre-registered)</summary>
+    <article id="exp-paid-cycle-01" class="fl-proof-callout">
+      <div id="cycle-02-proof">
+        <h3>Cycle 01 · complete (2026-11-18)</h3>
+        <p>The benchmark ad got more clicks per impression than the case study (2.20% versus 1.70%). A smaller share scrolled past halfway (3.8% versus 6.3% in the original snapshot). I’d have picked a different winner depending on where I stopped counting.</p>
+        <p class="fine">One non-randomised Australian trial · small reading sample · <a href="/experiments/field-lab/verdicts/cycle-2026-11.md">Original verdict (.md)</a> · <a href="#verdicts">Verdict &amp; film</a></p>
       </div>
-    </section>
+    </article>
+
+    <div id="exp-paid-cycle-02">
+      <p class="fine"><strong>Cycle 02 · pre-registered</strong> · Operational status: ${e(c.status)} (${e(c.month)}).</p>
+      ${renderCreativesSection(c)}
+    </div>
+
+    <details class="fl-drawer" id="drawer-verdicts">
+      <summary>Cycle 01 verdict film &amp; archived creatives</summary>
+      ${publishedVerdictsSection(base)}
+    </details>
+
+    <details class="fl-drawer" id="drawer-pitches">
+      <summary>Cycle 02 competing pitches &amp; advisory voting (3 teams)</summary>
+      <section id="pitches">
+        <p class="quiet">Scored by <code>gemini-decision-1</code>. Votes are advisory and never trigger spend. <a href="/api/experiments/field-lab/cycle">Full JSON →</a></p>
+        <div id="fieldlab-vote-status" role="status" aria-live="polite"></div>
+        <div class="fieldlab-grid">
+          ${c.pitches.map(pitchCard).join("\n")}
+        </div>
+      </section>
+    </details>
+
+    <details class="fl-drawer" id="drawer-live-tracker">
+      <summary>Cycle 01 cumulative tracker &amp; campaign telemetry</summary>
+      ${liveCampaignTrackerSection()}
+    </details>
   </details>
 
-  <details class="fl-drawer" id="drawer-live-tracker">
-    <summary>Cycle 01 cumulative tracker &amp; campaign telemetry</summary>
-    ${liveCampaignTrackerSection()}
+  <details class="fl-drawer" id="drawer-how-it-works">
+    <summary>How the Lab works (methods, guardrails &amp; MCP)</summary>
+    <details class="fl-drawer" id="drawer-under-the-hood">
+      <summary>Models, 100-point rubric, spend cap &amp; Bayesian audit</summary>
+      ${glassBoxSchematic(c)}
+    </details>
+    <details class="fl-drawer" id="guardrails">
+      <summary>Spend guardrails &amp; Living Lab MCP</summary>
+      <section class="method">
+        <p>Google Ads budgets lock at <code>A$100/mo</code> (<code>A$10/day</code>) with an <code>A$95</code> pause alert. Judge scores upper/mid-funnel rates via exact Beta(1,1) posteriors.</p>
+        <p class="quiet">Living Lab MCP: <code>/experiments/field-lab/mcp</code> · <a href="/experiments/field-lab/protocol.md">protocol.md</a> · <a href="/api/experiments/field-lab/protocol">protocol JSON</a> · <a href="/experiments/field-lab.md">field-lab.md</a> · <a href="/api/experiments/field-lab/cycle">cycle JSON</a>.</p>
+      </section>
+    </details>
+    <details class="fl-drawer">
+      <summary>Governance guardrails &amp; telemetry audit (${e(TELEMETRY_AND_AUTOMATION_AUDIT.audited_at)})</summary>
+      ${nextAfterCycle01 ? `<p class="quiet"><strong>Queued from Cycle 01:</strong> ${e(nextAfterCycle01.proposed_question)}</p>` : ""}
+      <div class="lab-eval-grid">
+        ${EXPERIENTIAL_EVAL_FIXTURES.map((d) => `<article class="lab-eval-card"><p class="quiet"><strong>${e(d.single_variable_change)}</strong> (${e(d.decision)})</p></article>`).join("")}
+      </div>
+    </details>
   </details>
 
-  <details class="fl-drawer" id="drawer-under-the-hood">
-    <summary>Under the hood: models, 100-point rubric, spend cap &amp; Bayesian audit</summary>
-    ${glassBoxSchematic(c)}
+  <details class="fl-drawer" id="drawer-earlier-tools">
+    <summary>Earlier tools</summary>
+    <ul>
+      <li><a href="/experiments/facts-with-flair">Facts with Flair</a> — Free dated retailer comparisons; external Flint service for live URLs.</li>
+      <li><a href="/experiments/leaderbored">Leaderbored</a> — Browse category clichés free; saving an idea costs one credit (A$0.10) with explicit approval.</li>
+    </ul>
   </details>
-
-  <details class="fl-drawer" id="guardrails">
-    <summary>Spend guardrails &amp; Living Lab MCP</summary>
-    <section class="method">
-      <p>Google Ads budgets lock at <code>A$100/mo</code> (<code>A$10/day</code>) with an <code>A$95</code> pause alert (~1% auction overdelivery possible). Judge rejects down-funnel CPA at A$100 scale and scores upper/mid-funnel rates via exact Beta(1,1) posteriors.</p>
-      <p class="quiet">Living Lab MCP: <code>/experiments/field-lab/mcp</code> · <a href="/experiments/field-lab/protocol.md">protocol.md</a> · <a href="/api/experiments/field-lab/protocol">protocol JSON</a> · <a href="/experiments/field-lab.md">field-lab.md</a> · <a href="/api/experiments/field-lab/cycle">cycle JSON</a>.</p>
-    </section>
-  </details>
-
-  <div class="next">
-    <div><a href="/research">Read the evidence catalogue →</a></div>
-    <div><a href="/experiments/leaderbored">Try Leaderbored →</a></div>
-  </div>
 </div>`;
 }
 

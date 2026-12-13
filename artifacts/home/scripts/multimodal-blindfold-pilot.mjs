@@ -23,6 +23,7 @@
  *   GEMINI_JUDGE_MODEL   Optional judge model (default: gemini-decision-1)
  */
 
+import { createSign } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import process from "node:process";
@@ -437,30 +438,63 @@ export function evaluateFalsificationGate(slotJudgments) {
   };
 }
 
-function validateSlots(slots) {
+// Metadata checks cannot establish rights, genre or transcript fidelity.
+// A reviewer must explicitly attest those checks against the frozen materials.
+export function validateSlots(slots) {
+  if (!Array.isArray(slots) || !slots.length) throw new Error("Expected a non-empty array of spots");
   const counts = { "visual-comedy": 0, "craft-emotion": 0, "product-proof": 0 };
-  let leakageControls = 0;
-  const placeholderIds = [];
-
-  for (const s of slots) {
-    if (counts[s.archetype] !== undefined) counts[s.archetype] += 1;
-    if (s.leakageControl2026) leakageControls += 1;
-    if (!s.youtubeUrl || s.youtubeUrl.includes("PLACEHOLDER_")) {
-      placeholderIds.push(s.id);
+  const fresh = { ...counts };
+  const errors = [];
+  const ids = new Set(), videos = new Set(), placeholderIds = [];
+  for (const slot of slots) {
+    const { id, archetype, durationSec, youtubeUrl, releaseYear, leakageControl2026 } = slot;
+    const fail = (reason) => errors.push({ id: id ?? null, reason });
+    if (typeof id !== "string" || !id.trim() || ids.has(id.trim())) fail("missing_or_duplicate_id");
+    else ids.add(id.trim());
+    if (!Number.isFinite(durationSec) || durationSec < 15 || durationSec > 60) fail("outside_15_to_60_seconds");
+    if (!Number.isInteger(releaseYear) || typeof leakageControl2026 !== "boolean") fail("invalid_date_or_control");
+    if (leakageControl2026 && releaseYear !== 2026) fail("wrong_control_year");
+    if (!Object.hasOwn(counts, archetype)) fail("unknown_archetype");
+    else {
+      counts[archetype]++;
+      if (leakageControl2026 === true && releaseYear === 2026) fresh[archetype]++;
     }
+    if (!youtubeUrl || String(youtubeUrl).includes("PLACEHOLDER_")) placeholderIds.push(id);
+    let videoId;
+    try {
+      const u = new URL(youtubeUrl);
+      if (u.protocol === "https:" && !u.username && !u.password && !u.port) {
+        if (["youtube.com", "www.youtube.com", "m.youtube.com"].includes(u.hostname)) {
+          videoId = u.pathname === "/watch" && u.searchParams.getAll("v").length === 1
+            ? u.searchParams.get("v") : u.pathname.match(/^\/(?:shorts|embed)\/([\w-]{11})$/)?.[1];
+        } else if (u.hostname === "youtu.be") videoId = u.pathname.slice(1);
+      }
+    } catch { /* invalid URL below */ }
+    if (!/^[\w-]{11}$/.test(videoId ?? "") || videos.has(videoId) || placeholderIds.includes(id))
+      fail("invalid_or_duplicate_video");
+    else videos.add(videoId);
+    if (slot.review?.commercial !== true || slot.review?.rights !== true ||
+        slot.review?.archetype !== true || slot.review?.textControl !== true ||
+        (leakageControl2026 && slot.review?.freshness !== true)) fail("review_missing");
+    const fields = [slot.verbatimTranscript, slot.onScreenText, slot.metadata?.title, slot.metadata?.description];
+    if (fields.some(x => typeof x !== "string" || /^\s*\[(Paste|TBD|YouTube)/i.test(x)) ||
+        !slot.metadata?.title?.trim() ||
+        (!slot.verbatimTranscript?.trim() && slot.review?.noSpeech !== true) ||
+        (!slot.onScreenText?.trim() && slot.review?.noSupers !== true)) fail("unverified_text_control");
   }
-
+  const balanced4x3 = slots.length === 12 && Object.values(counts).every(n => n === 4);
+  const hasRequired3LeakageControls = Object.values(fresh).every(n => n === 1);
+  if (!balanced4x3) errors.push({ reason: "unbalanced_archetypes" });
+  if (!hasRequired3LeakageControls) errors.push({ reason: "need_one_fresh_control_per_archetype" });
   return {
     totalSlots: slots.length,
     archetypeCounts: counts,
-    balanced4x3:
-      slots.length === 12 &&
-      counts["visual-comedy"] === 4 &&
-      counts["craft-emotion"] === 4 &&
-      counts["product-proof"] === 4,
-    leakageControl2026Count: leakageControls,
-    hasRequired3LeakageControls: leakageControls >= 3,
+    balanced4x3,
+    leakageControl2026Count: slots.filter(s => s.leakageControl2026 === true).length,
+    hasRequired3LeakageControls,
     placeholderIds,
+    errors,
+    eligible: errors.length === 0,
   };
 }
 
@@ -471,42 +505,101 @@ function parseJsonResponse(rawText) {
   return JSON.parse(candidate);
 }
 
-async function callGemini(model, apiKey, payload) {
-  const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
+let cachedVertexAuth = null;
+async function getVertexAuth() {
+  if (cachedVertexAuth && Date.now() < cachedVertexAuth.expiresAt) return cachedVertexAuth;
+  const raw = process.env.GCP_SA_KEY_JSON;
+  if (!raw) throw new Error("GCP_SA_KEY_JSON is required for --vertex mode.");
+  const sa = JSON.parse(raw);
+  const now = Math.floor(Date.now() / 1000);
+  const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+  const claim = Buffer.from(
+    JSON.stringify({
+      iss: sa.client_email,
+      scope: "https://www.googleapis.com/auth/cloud-platform",
+      aud: "https://oauth2.googleapis.com/token",
+      iat: now,
+      exp: now + 3600,
+    }),
+  ).toString("base64url");
+  const sig = createSign("RSA-SHA256").update(`${header}.${claim}`).sign(sa.private_key, "base64url");
+  const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(120_000),
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: `${header}.${claim}.${sig}`,
+    }),
   });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const msg = body?.error?.message || `HTTP ${res.status}`;
-    throw new Error(`Gemini API (${model}) failed: ${msg}`);
+  const tok = await res.json();
+  if (!res.ok || !tok.access_token) {
+    throw new Error(`Vertex OAuth failed: ${JSON.stringify(tok)}`);
   }
-  const text = body?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-  return parseJsonResponse(text);
+  cachedVertexAuth = {
+    projectId: sa.project_id,
+    accessToken: tok.access_token,
+    expiresAt: Date.now() + 50 * 60 * 1000,
+  };
+  return cachedVertexAuth;
+}
+
+async function callGemini(model, auth, payload) {
+  const backoffMs = [8_000, 20_000, 45_000, 75_000];
+  for (let attempt = 0; attempt <= backoffMs.length; attempt++) {
+    let url;
+    const headers = { "content-type": "application/json" };
+    if (auth.mode === "vertex") {
+      const v = await getVertexAuth();
+      url = `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(v.projectId)}/locations/global/publishers/google/models/${encodeURIComponent(model)}:generateContent`;
+      headers.authorization = `Bearer ${v.accessToken}`;
+    } else {
+      url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(auth.apiKey)}`;
+    }
+    const res = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(180_000),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok) {
+      const text = body?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+      return parseJsonResponse(text);
+    }
+    const msg = body?.error?.message || `HTTP ${res.status}`;
+    if ((res.status === 429 || res.status === 500 || res.status === 503) && attempt < backoffMs.length) {
+      const wait = backoffMs[attempt];
+      console.error(`  [retry ${attempt + 1}/${backoffMs.length}] ${model} HTTP ${res.status} — waiting ${wait / 1000}s...`);
+      await new Promise((r) => setTimeout(r, wait));
+      continue;
+    }
+    throw new Error(`Gemini API (${auth.mode}:${model}) failed: ${msg}`);
+  }
 }
 
 function parseCliArgs(argv) {
   const opts = {
     dryRun: false,
+    vertex: false,
     help: false,
     slotsPath: null,
     somBaselinePath: null,
     outPath: null,
     model: DEFAULT_EXTRACTION_MODEL,
     judgeModel: DEFAULT_JUDGE_MODEL,
+    transcribeModel: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--dry-run") opts.dryRun = true;
+    else if (arg === "--vertex") opts.vertex = true;
     else if (arg === "--help" || arg === "-h") opts.help = true;
     else if (arg === "--slots") opts.slotsPath = argv[++i];
     else if (arg === "--som-baseline") opts.somBaselinePath = argv[++i];
     else if (arg === "--out") opts.outPath = argv[++i];
     else if (arg === "--model") opts.model = argv[++i];
     else if (arg === "--judge-model") opts.judgeModel = argv[++i];
+    else if (arg === "--transcribe-model") opts.transcribeModel = argv[++i];
     else throw new Error(`Unknown CLI argument: ${arg}`);
   }
   return opts;
@@ -611,7 +704,7 @@ async function main() {
         id: s.id,
         archetype: s.archetype,
         leakageControl2026: Boolean(s.leakageControl2026),
-        readyForLiveRun: !s.youtubeUrl.includes("PLACEHOLDER_"),
+        readyForLiveRun: slotValidation.eligible,
       })),
     };
 
@@ -625,21 +718,24 @@ async function main() {
     return;
   }
 
-  // ---- Live execution path (requires explicit GEMINI_API_KEY and populated non-placeholder slots) ----
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    console.error("ERROR: GEMINI_API_KEY is required for live runs. Use --dry-run to verify the harness without keys.");
-    process.exitCode = 1;
-    return;
-  }
-  if (slotValidation.placeholderIds.length > 0) {
-    console.error(
-      `ERROR: Cannot run live with placeholder YouTube URLs (${slotValidation.placeholderIds.join(", ")}). Pass a populated --slots <file.json> or run with --dry-run.`,
-    );
+  // Reject the whole batch before any credentials or external calls.
+  if (!slotValidation.eligible) {
+    console.error("Ineligible blindfold manifest. Use --dry-run to inspect errors.", slotValidation.errors);
     process.exitCode = 1;
     return;
   }
 
+  // ---- Live execution path (requires --vertex + GCP_SA_KEY_JSON or GEMINI_API_KEY) ----
+  const auth = opts.vertex
+    ? { mode: "vertex" }
+    : { mode: "apikey", apiKey: process.env.GEMINI_API_KEY };
+  if (auth.mode === "apikey" && !auth.apiKey) {
+    console.error("ERROR: GEMINI_API_KEY (or --vertex with GCP_SA_KEY_JSON) is required for live runs. Use --dry-run to verify without keys.");
+    process.exitCode = 1;
+    return;
+  }
+
+  const transcribeModel = opts.transcribeModel || opts.model;
   const buildVerbatimTranscribePayload = (slot) => ({
     contents: [
       {
@@ -659,13 +755,64 @@ async function main() {
     generationConfig: { temperature: 0.0, responseMimeType: "application/json" },
   });
 
+  let existingById = new Map();
+  if (opts.outPath) {
+    try {
+      const prev = JSON.parse(await readFile(opts.outPath, "utf8"));
+      if (Array.isArray(prev?.slots)) {
+        for (const s of prev.slots) {
+          if (s?.slot_id && s?.judge) existingById.set(s.slot_id, s);
+        }
+      }
+    } catch {
+      // Fresh run
+    }
+  }
+
   const slotResults = [];
   const judgments = [];
+  const buildReport = (statusLabel) => {
+    const gateSummary = evaluateFalsificationGate(judgments);
+    const leakageSubset = slotResults.filter((r) => Boolean(r.leakage_control_2026)).map((r) => r.judge);
+    const leakageGateSummary = evaluateFalsificationGate(leakageSubset);
+    return {
+      protocol_id: PROTOCOL_ID,
+      title: PROTOCOL_TITLE,
+      run_mode: opts.vertex ? "LIVE_VERTEX_AI_RUN" : "LIVE_GEMINI_RUN",
+      executed_at: new Date().toISOString(),
+      models: { transcribe: transcribeModel, extraction: opts.model, judge: opts.judgeModel },
+      epistemic_status: statusLabel,
+      slot_validation: slotValidation,
+      overall_gate: gateSummary,
+      fresh_2026_leakage_control_gate: leakageGateSummary,
+      blind_human_review_sheet: slotResults.flatMap((r) =>
+        (r.arm_b?.claims || []).map((c) => ({
+          slot_id: r.slot_id,
+          youtube_url: r.youtube_url,
+          claim_id: c.claim_id,
+          attribute: c.attribute,
+          cited_timestamp_mm_ss: c.timestamp_mm_ss ?? null,
+          human_bucket: null,
+          human_positioning_relevant: null,
+          human_notes: "",
+        })),
+      ),
+      slots: slotResults,
+    };
+  };
+
   for (const rawSlot of slots) {
+    if (existingById.has(rawSlot.id)) {
+      const cached = existingById.get(rawSlot.id);
+      console.error(`[${rawSlot.id}] Resuming from saved checkpoint.`);
+      slotResults.push(cached);
+      judgments.push(cached.judge);
+      continue;
+    }
     let slot = rawSlot;
     if (!slot.verbatimTranscript || !slot.verbatimTranscript.trim()) {
-      console.error(`[${slot.id}] Stage 0: Extracting strict verbatim speech + literal on-screen text via ${opts.model}...`);
-      const tr = await callGemini(opts.model, apiKey, buildVerbatimTranscribePayload(slot));
+      console.error(`[${slot.id}] Stage 0: Extracting strict verbatim speech + literal on-screen text via ${transcribeModel}...`);
+      const tr = await callGemini(transcribeModel, auth, buildVerbatimTranscribePayload(slot));
       slot = {
         ...slot,
         verbatimTranscript: typeof tr.verbatim_transcript === "string" ? tr.verbatim_transcript : "",
@@ -674,54 +821,39 @@ async function main() {
     }
     const somBaseline = somBaselines ? somBaselines[slot.id] ?? somBaselines[slot.brand] ?? null : null;
     console.error(`[${slot.id}] Running Arm A (transcript blindfold) via ${opts.model}...`);
-    const armA = await callGemini(opts.model, apiKey, buildArmAPayload(slot, somBaseline));
+    const armA = await callGemini(opts.model, auth, buildArmAPayload(slot, somBaseline));
     console.error(`[${slot.id}] Running Arm B (native YouTube audiovisual) via ${opts.model}...`);
-    const armB = await callGemini(opts.model, apiKey, buildArmBPayload(slot));
+    const armB = await callGemini(opts.model, auth, buildArmBPayload(slot));
     console.error(`[${slot.id}] Auditing increments vs. hallucinations via ${opts.judgeModel}...`);
-    const judge = await callGemini(opts.judgeModel, apiKey, buildJudgePayload(slot, armA, armB, somBaseline));
+    const judge = await callGemini(opts.judgeModel, auth, buildJudgePayload(slot, armA, armB, somBaseline));
 
     judgments.push(judge);
     slotResults.push({
       slot_id: slot.id,
       archetype: slot.archetype,
+      brand: slot.brand,
+      category: slot.category,
+      publish_date: slot.publishDate || null,
       leakage_control_2026: Boolean(slot.leakageControl2026),
       youtube_url: slot.youtubeUrl,
+      creator_name: slot.creatorName || null,
+      som_source_file: slot.somSourceFile || null,
       som_baseline_attached: Boolean(somBaseline),
       verbatim_transcript_chars: (slot.verbatimTranscript || "").length,
+      on_screen_text_chars: (slot.onScreenText || "").length,
       arm_a: armA,
       arm_b: armB,
       judge,
     });
+    if (opts.outPath) {
+      await writeFile(opts.outPath, JSON.stringify(buildReport("IN_PROGRESS_CHECKPOINT"), null, 2) + "\n", "utf8");
+    }
+    // Small pacing gap to avoid Vertex 429 bursts
+    await new Promise((r) => setTimeout(r, 2_500));
   }
 
-  const gateSummary = evaluateFalsificationGate(judgments);
-  const leakageSubset = judgments.filter((_, idx) => Boolean(slots[idx]?.leakageControl2026));
-  const leakageGateSummary = evaluateFalsificationGate(leakageSubset);
-
-  const report = {
-    protocol_id: PROTOCOL_ID,
-    title: PROTOCOL_TITLE,
-    run_mode: "LIVE_GEMINI_RUN",
-    executed_at: new Date().toISOString(),
-    models: { extraction: opts.model, judge: opts.judgeModel },
-    epistemic_status: "PENDING_BLIND_HUMAN_REVIEW",
-    slot_validation: slotValidation,
-    overall_gate: gateSummary,
-    fresh_2026_leakage_control_gate: leakageGateSummary,
-    blind_human_review_sheet: slotResults.flatMap((r) =>
-      (r.arm_b?.claims || []).map((c) => ({
-        slot_id: r.slot_id,
-        youtube_url: r.youtube_url,
-        claim_id: c.claim_id,
-        attribute: c.attribute,
-        cited_timestamp_mm_ss: c.timestamp_mm_ss ?? null,
-        human_bucket: null,
-        human_positioning_relevant: null,
-        human_notes: "",
-      })),
-    ),
-    slots: slotResults,
-  };
+  const report = buildReport("PENDING_BLIND_HUMAN_REVIEW");
+  const gateSummary = report.overall_gate;
 
   const output = JSON.stringify(report, null, 2);
   if (opts.outPath) {

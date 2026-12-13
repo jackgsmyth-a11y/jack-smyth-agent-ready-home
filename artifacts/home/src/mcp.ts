@@ -106,7 +106,7 @@ const LENS_KEYWORDS: Record<LensId, string[]> = {
   compression: ["smooth", "compress", "distinction", "voice", "vocabulary", "copy", "generic", "same", "rival", "position", "saas", "software", "luxury", "differenti", "website", "summarise", "summarize", "fractal"],
   selection: ["shortlist", "cite", "citation", "creator", "influencer", "retail", "supermarket", "cpg", "grocery", "insurance", "muse", "rank", "paid", "partnership", "sponsor", "authority", "verified", "follower", "platform"],
   expansion: ["video", "youtube", "multimodal", "audio", "spoken", "visual", "film", "frame", "chart", "gemini", "humour", "humor", "watch", "listen", "transcript", "chapter", "fractal", "creative"],
-  translation: ["action", "checkout", "buy", "purchase", "agent", "shopping", "cliche", "cliché", "prompt", "desire", "choice", "named", "delegat", "workflow", "ctai", "leaderbored", "flair", "substitute", "substitution", "cheaper", "alternative", "premium", "price", "dtc", "skincare", "botanical", "refillable", "override", "equity"],
+  translation: ["action", "checkout", "buy", "purchase", "agent", "shopping", "cliche", "cliché", "prompt", "desire", "choice", "named", "delegat", "workflow", "ctai", "leaderbored", "flair", "substitute", "substitution", "cheaper", "alternative", "premium", "price", "dtc", "skincare", "botanical", "refillable", "override", "equity", "silent", "tick", "confirm", "confirmation", "sonic", "rhythm", "bank", "payment", "medium", "recognis", "recogniz"],
 };
 
 const CRITIQUE_TRIGGERS = ["wrong", "against", "counter", "limit", "null", "falsif", "critic", "flaw", "weak", "bias", "disagree", "challenge", "caveat", "doubt", "sceptic", "skeptic"];
@@ -1503,6 +1503,8 @@ export function buildServer() {
         "Generated a tailored research-companion scaffold (medium-and-brief move, CMO priority action, overlooked question, and falsifiable next pilot).",
       ];
 
+      const isSilentConfirmationAsk = /\b(?:silent|tick|confirmation|sonic|rhythm|payment\s+clear)/i.test(combinedContext);
+
       return okCompact({
         label: LABELS.synthesis,
         notJackSpeaking: true,
@@ -1549,6 +1551,18 @@ export function buildServer() {
             differentiator_cues: analysis.differentiatorCues,
             primary_lenses_selected: primaryLensIds,
           },
+          ...(isSilentConfirmationAsk
+            ? {
+                silent_confirmation_distinction: {
+                  understanding_payment_success:
+                    "A checkmark or confirmation state tells the person that the payment succeeded (functional comprehension).",
+                  recognising_rhythm:
+                    "Noticing a distinct beat spacing is perceptual pattern detection, not brand attribution.",
+                  recognising_the_bank:
+                    `Attributing that silent rhythm specifically to ${brand} (distinguishing it from rival banks' confirmations) is a separate, untested editorial question—do not conflate understanding payment success with brand recognition or brand equity.`,
+                },
+              }
+            : {}),
           medium_and_brief: {
             why_ai_is_a_medium: mediumExplanationForSector(brand, cat, analysis),
             bergers_paradox: bergersParadoxForSector(brand, cat, analysis),

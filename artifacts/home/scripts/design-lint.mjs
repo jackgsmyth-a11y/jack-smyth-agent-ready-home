@@ -16,11 +16,16 @@ assert(base, "Usage: node artifacts/home/scripts/design-lint.mjs <baseOrigin>");
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const ROUTES = [
   { slug: "home", path: "/" },
+  { slug: "compression", path: "/compression" },
+  { slug: "selection", path: "/selection" },
+  { slug: "expansion", path: "/expansion" },
+  { slug: "translation", path: "/translation" },
   { slug: "research", path: "/research" },
   { slug: "content-or-creator", path: "/content-or-creator" },
   { slug: "ai-smoothing", path: "/ai-smoothing" },
   { slug: "back-2-brand", path: "/back-2-brand" },
   { slug: "field-lab", path: "/experiments/field-lab" },
+  { slug: "facts-with-flair", path: "/experiments/facts-with-flair" },
   { slug: "leaderbored", path: "/experiments/leaderbored" },
   { slug: "reflections", path: "/reflections" },
 ];
@@ -48,7 +53,7 @@ function check(label, ok, detail = "") {
   );
 }
 
-// 1b. Public Ways of Seeing Canon contract endpoints & canonical plates
+// 1b. Public Ways of Seeing Canon contract endpoints & canonical plates (legacy + new layered WebP)
 {
   const [designRes, cssRes] = await Promise.all([
     fetch(`${base}/design.md`),
@@ -56,7 +61,10 @@ function check(label, ok, detail = "") {
   ]);
   check("GET /design.md returns 200 text/markdown", designRes.status === 200 && (designRes.headers.get("content-type") || "").includes("text/markdown"));
   check("GET /brand.css returns 200 text/css", cssRes.status === 200 && (cssRes.headers.get("content-type") || "").includes("text/css"));
-  for (const plate of ["the-stack.jpg", "the-stack-unstacked.jpg", "the-strip.jpg", "the-strip-animated.webp", "the-mask.jpg", "the-mask-animated.webp", "the-fan.jpg"]) {
+  for (const plate of [
+    "the-stack.jpg", "the-stack-unstacked.jpg", "the-strip.jpg", "the-strip-animated.webp", "the-mask.jpg", "the-mask-animated.webp", "the-fan.jpg",
+    "fw-wine-clean.webp", "fw-wine-mark-1-sisters.webp", "fw-bag-closed.webp", "fw-bag-open-glove.webp", "fw-door-landing.webp", "fw-door-landing-mobile.webp", "fw-fan-leaves.webp", "fw-sisters-crop-clean.webp",
+  ]) {
     const r = await fetch(`${base}/plates/${plate}`);
     check(`GET /plates/${plate} returns 200 image`, r.status === 200 && (r.headers.get("content-type") || "").startsWith("image/"));
   }

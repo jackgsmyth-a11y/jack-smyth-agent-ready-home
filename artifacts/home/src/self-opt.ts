@@ -512,33 +512,31 @@ function reflectionsBody() {
   const scorecard = computeFitnessScorecard(t, undefined, feedback);
   const gate = evaluateHillclimbGate(t);
   const hillclimbRuns = loadHillclimbRuns();
+  const latestRun = hillclimbRuns[0];
+  const latestDate = latestRun?.capturedAt ? latestRun.capturedAt.slice(0, 10) : t.month;
   const agentList = Object.entries(t.agents.byAgent)
     .sort((a, b) => b[1] - a[1])
     .map(([k, v]) => `<span>${esc(k)} · ${v}</span>`)
     .join("") || "<span>Listening for crawlers &amp; MCP clients…</span>";
 
-  const isLowTrafficOps = gate.mode === "ops-only";
-  const statusHeadline = isLowTrafficOps
-    ? "Ops-only observation mode: low-traffic weeks intentionally log zero automated changes until sample gates clear."
-    : `Full review gate open (${t.human.totalPageViews} monthly views; no active paid flight) — bounded proposal-only reviews enabled.`;
+  const gateDecision =
+    gate.mode === "ops-only"
+      ? `Ops-only observation (${t.human.totalPageViews}/${gate.minViewsRequired} monthly views). Zero automated patches.`
+      : `Review gate open (${t.human.totalPageViews} monthly views). Draft pull requests require manual approval.`;
 
   return `<div class="experiment" data-experiment="self-optimising-loop">
-  <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><span>Self-Optimising Reflections</span></div>
+  <div class="crumb"><a href="/">Jack Smyth</a><span>/</span><span>How this site checks itself</span></div>
   <h1>How this site checks itself.</h1>
-  <p class="deck">An honest engineering observation ledger for how jacksmyth.fyi checks Core Web Vitals, reading depth, and crawler health via weekly draft pull requests. Ops-only observation mode: low-traffic weeks intentionally log zero automated changes until sample gates clear.</p>
   <section id="pulse">
-    <div class="section-top"><div><h2>Current observation status (${esc(t.month)}).</h2></div><p class="quiet">Review mode: <code>${esc(gate.mode)}</code></p></div>
-    <article class="surface">
-      <p><strong>${esc(statusHeadline)}</strong></p>
-      <p class="quiet">Sample gate requires at least ${gate.minViewsRequired} monthly views with no active paid flight before UX or copy proposals open. Every draft pull request stays proposal-only until I review and approve it.</p>
-    </article>
+    <p class="deck">${esc(gateDecision)}</p>
+    <p class="quiet">Last check: <strong>${esc(latestDate)}</strong> · Mode: <code>${esc(gate.mode)}</code> · Nothing publishes without human sign-off. <a href="/reflections.md">Markdown log</a></p>
     <details class="agent-box">
-      <summary>Inspect raw current-window telemetry &amp; fitness scorecard (${esc(t.month)})</summary>
-      <p class="quiet">Fitness: <strong>${scorecard.compositeScore}/100</strong> · <strong>Review status (${esc(gate.mode)}):</strong> ${esc(gate.reason)}</p>
+      <summary>Current telemetry &amp; fitness (${esc(t.month)} · ${scorecard.compositeScore}/100)</summary>
+      <p class="quiet"><strong>Review gate (${esc(gate.mode)}):</strong> ${esc(gate.reason)}</p>
       <div class="split">
         <article class="surface">
           <h3>Human experience</h3>
-          <p><strong>${t.human.totalPageViews}</strong> page views (current window) · Paid &gt;50% scroll: <strong>${esc(fmtMetric(scorecard.paidScroll50RatePct, "%"))}</strong></p>
+          <p><strong>${t.human.totalPageViews}</strong> page views · Paid &gt;50% scroll: <strong>${esc(fmtMetric(scorecard.paidScroll50RatePct, "%"))}</strong></p>
           <div class="gb-meta">
             <span>TTFB p75 · ${t.human.cwvP75.ttfbMs != null ? `${t.human.cwvP75.ttfbMs}ms` : "collecting"}</span>
             <span>LCP p75 · ${t.human.cwvP75.lcpMs != null ? `${t.human.cwvP75.lcpMs}ms` : "collecting"}</span>
@@ -548,47 +546,48 @@ function reflectionsBody() {
         </article>
         <article class="surface">
           <h3>Agent &amp; crawler surface</h3>
-          <p><strong>${t.agents.totalRequests}</strong> crawler / MCP hits · <strong>${t.agents.avgLatencyMs}ms</strong> avg latency · <strong>${t.agents.errors4xx5xx}</strong> errors</p>
-          <p class="quiet">Agent feedback: ${esc(formatFeedbackPulse(feedback))}</p>
+          <p><strong>${t.agents.totalRequests}</strong> requests · <strong>${t.agents.avgLatencyMs}ms</strong> avg · <strong>${t.agents.errors4xx5xx}</strong> errors</p>
+          <p class="quiet">Feedback: ${esc(formatFeedbackPulse(feedback))}</p>
           <div class="gb-meta">${agentList}</div>
         </article>
       </div>
     </details>
   </section>
-  ${hillclimbRuns.length ? `<section id="ledger">
-    <h2>Weekly hillclimb runs.</h2>
-    <p class="quiet">Weekly rolling telemetry windows use separate denominators from closed <a href="/experiments/field-lab">Living Lab</a> paid-flight cohorts (Cycle 01 settled at 6.3% vs. 3.8% &gt;50% scroll). Low-volume weeks deliberately remain in <code>ops-only</code> observation mode with zero automated patches.</p>
-    <details class="agent-box">
-      <summary>Inspect ${hillclimbRuns.slice(0, 8).length} archived weekly cycle snapshots (ops-only log)</summary>
-      ${hillclimbRuns.slice(0, 8).map((run) => {
+  ${
+    hillclimbRuns.length
+      ? `<details class="agent-box" id="ledger">
+    <summary>Automation log (${hillclimbRuns.slice(0, 8).length} dated snapshots)</summary>
+    ${hillclimbRuns
+      .slice(0, 8)
+      .map((run) => {
         const snapDate = run.capturedAt ? run.capturedAt.slice(0, 10) : run.month;
         return `<article class="surface">
-        <div class="section-top"><h3>${esc(run.week)} · snapshot ${esc(snapDate)}</h3><span class="quiet">Fitness ${run.scorecard?.compositeScore ?? "n/a"}/100 · ${esc(run.gate?.mode ?? "ops-only")}</span></div>
-        <p>${esc(run.previousCycleGrade?.note ?? "Weekly snapshot recorded.")}</p>
-        <p class="quiet"><strong>${run.patchApplied && run.patch ? `Proposed (${esc(run.tier ?? "tier-1-auto")}): ${esc(run.patch.title ?? "")}` : `No code patch (${esc(run.tier ?? "tier-0-ops")}):`}</strong> ${esc(run.patchApplied && run.patch ? (run.patch.hypothesis ?? "") : humanizeSkipReason(run))}</p>
-        ${run.reflectionSummary ? `<p class="quiet"><strong>Reflection:</strong> ${esc(run.reflectionSummary)}</p>` : ""}
-      </article>`;
-      }).join("")}
-    </details>
-  </section>` : ""}
-  <section id="log">
-    <h2>What the loop observed &amp; proposed.</h2>
-    ${reflections.map((r) => `<article class="surface">
-      <div class="section-top"><h3>${esc(r.month)} Reflection</h3><span class="quiet">${esc(r.model)}</span></div>
+      <div class="section-top"><h3>${esc(run.week)} · ${esc(snapDate)}</h3><span class="quiet">Fitness ${run.scorecard?.compositeScore ?? "n/a"}/100 · ${esc(run.gate?.mode ?? "ops-only")}</span></div>
+      <p>${esc(run.previousCycleGrade?.note ?? "Weekly snapshot recorded.")}</p>
+      <p class="quiet"><strong>${run.patchApplied && run.patch ? `Proposed: ${esc(run.patch.title ?? "")}` : "No code patch:"}</strong> ${esc(run.patchApplied && run.patch ? (run.patch.hypothesis ?? "") : humanizeSkipReason(run))}</p>
+    </article>`;
+      })
+      .join("")}
+  </details>`
+      : ""
+  }
+  <details class="agent-box" id="log">
+    <summary>Monthly machine reflections (${reflections.length})</summary>
+    ${reflections
+      .map(
+        (r) => `<article class="surface">
+      <div class="section-top"><h3>${esc(r.month)}</h3><span class="quiet">${esc(r.model)}</span></div>
       <p>${esc(r.summary)}</p>
-      <p class="quiet"><strong>Prior cycle verdict:</strong> ${esc(r.previousCycleVerdict)}</p>
-      <ul class="reasons">${r.proposals.map((p) => `<li><b>[${esc(p.status)}] ${esc(p.title)}</b><br>${esc(p.hypothesis)}<br><small>Target: ${esc(p.targetMetric)}</small></li>`).join("")}</ul>
-    </article>`).join("")}
-  </section>
-  <section class="method" id="guardrails">
-    <h2>Guarded by design.</h2>
-    <p>Weekly runs compare UX, Core Web Vitals, and crawler telemetry against the prior baseline, respect any active experiment flight, and open draft pull requests checked by the automated verification suite. Nothing merges automatically—I review every change before it goes live.</p>
-    <p><a href="/reflections.md">Markdown log</a> · <a href="/api/self-opt/summary">Telemetry JSON</a> · <a href="/api/self-opt/fitness">Fitness JSON</a></p>
-  </section>
-  <div class="next">
-    <div><a href="/experiments/field-lab">Explore the Living Lab →</a></div>
-    <div><a href="/research">Read the evidence catalogue →</a></div>
-  </div>
+      <p class="quiet"><strong>Prior verdict:</strong> ${esc(r.previousCycleVerdict)}</p>
+      <ul class="reasons">${r.proposals.map((p) => `<li><b>[${esc(p.status)}] ${esc(p.title)}</b> — ${esc(p.hypothesis)}</li>`).join("")}</ul>
+    </article>`,
+      )
+      .join("")}
+  </details>
+  <details class="agent-box" id="guardrails">
+    <summary>Diagnostics &amp; API endpoints</summary>
+    <p class="quiet">Operational checks stay separate from intellectual revisions. <a href="/reflections.md">reflections.md</a> · <a href="/api/self-opt/summary">summary JSON</a> · <a href="/api/self-opt/fitness">fitness JSON</a> · <a href="/experiments/field-lab">Currently testing</a>.</p>
+  </details>
 </div>`;
 }
 

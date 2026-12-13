@@ -70,7 +70,7 @@ const preLink = preRefHtmlRes.headers.get("link") || "";
 assert.match(preLink, /<\/reflections\.md>;\s*rel="alternate";\s*type="text\/markdown"/, "Missing alternate Markdown Link header on /reflections");
 const preRefHtml = await preRefHtmlRes.text();
 assert.doesNotMatch(preRefHtml, /n\/ams|n\/a%/, "/reflections HTML must never render n/ams or n/a%");
-assert.match(preRefHtml, /Weekly hillclimb runs\./, "Expected bundled weekly hillclimb runs section on /reflections");
+assert.match(preRefHtml, /Automation log/, "Expected bundled weekly automation log disclosure on /reflections");
 
 const preRefMdRes = await fetch(`${base}/reflections.md`);
 assert.equal(preRefMdRes.status, 200);
@@ -132,8 +132,8 @@ assert.ok(
 const refHtmlRes = await fetch(`${base}/reflections`);
 assert.equal(refHtmlRes.status, 200);
 const refHtml = await refHtmlRes.text();
-assert.match(refHtml, /Self-Optimising Reflections/);
-assert.match(refHtml, /Agent feedback:/, "Expected live aggregate agent feedback pulse on /reflections");
+assert.match(refHtml, /How this site checks itself/);
+assert.match(refHtml, /Feedback:/, "Expected live aggregate agent feedback pulse on /reflections");
 
 const refMdRes = await fetch(`${base}/reflections.md`);
 assert.equal(refMdRes.status, 200);

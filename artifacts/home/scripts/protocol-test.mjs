@@ -33,19 +33,25 @@ const negotiated = await get("/", { accept: "text/markdown" });
 check("Markdown content negotiation and Vary header", negotiated.headers.get("content-type").includes("text/markdown") && negotiated.headers.get("vary").includes("Accept"));
 check("Canonical markdown equals llms.txt", await negotiated.text() === md);
 const html = await (await get("/")).text();
-check("Server-rendered HTML contains all three bets", ["Differentiation", "Multimodality", "Anticipation"].every(b => html.includes(b)));
-check("No JavaScript needed to discover work and sources", html.includes("Facts with Flair") && html.includes("Harvard Business Review") && html.includes("https://jacksmyth.fyi/experiments/leaderbored.md"));
+const researchHtml = await (await get("/research")).text();
+check("Server-rendered HTML contains all four ways of seeing and legacy home aliases", ["/compression", "/selection", "/expansion", "/translation", 'id="differentiation"', 'id="research"', 'id="multimodality"', 'id="anticipation"'].every(b => html.includes(b)));
+check("No JavaScript needed to discover work and sources on Evidence index", researchHtml.includes("Facts with Flair") && researchHtml.includes("Harvard Business Review") && researchHtml.includes("/experiments/leaderbored"));
 const ld = JSON.parse(html.match(/<script[^>]*type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 check("HBR JSON-LD uses published authors, not Jack", ld["@graph"].filter(n => n.url?.includes("hbr.org")).every(n => Array.isArray(n.author) && !JSON.stringify(n.author).includes("#jack")));
-check("WebMCP declarative search form annotated", html.includes('toolname="search_knowledge_form"') && html.includes('toolparamdescription='));
+check("WebMCP declarative search form annotated on /research", researchHtml.includes('toolname="search_knowledge_form"') && researchHtml.includes('toolparamdescription='));
 check("WebMCP progressive enhancement included", html.includes('src="/webmcp.js"'));
 const robots = await (await get("/robots.txt")).text();
 check("robots.txt advertises Content-Signal for search, ai-input, and ai-train", robots.includes("Content-Signal: search=yes, ai-input=yes, ai-train=yes"));
 await get("/sitemap.xml"); await get("/index.md");
+for (const slug of ["/compression", "/selection", "/expansion", "/translation"]) {
+  const iqMd = await (await get(`${slug}.md`)).text();
+  const iqNeg = await get(slug, { accept: "text/markdown" });
+  check(`${slug}: Accept: text/markdown negotiates identical markdown`, iqNeg.headers.get("content-type").includes("text/markdown") && await iqNeg.text() === iqMd);
+}
 const llmsFull = await (await get("/llms-full.txt")).text();
-check("llms-full.txt bundles short index, full essays, and experiment guides", llmsFull.includes("## Full Empirical Research Essays") && llmsFull.includes("## Full Experiment Guides") && llmsFull.includes("# Agentic Field Lab") && llmsFull.includes("Content or creator"));
+check("llms-full.txt bundles short index, four inquiries, dated studies, and experiment guides", llmsFull.includes("## Four Permanent Inquiries") && llmsFull.includes("## Dated Empirical Research Studies") && llmsFull.includes("## Full Experiment Guides") && llmsFull.includes("# Agentic Field Lab") && llmsFull.includes("Content or creator"));
 const essayMd = await (await get("/content-or-creator.md")).text();
-check("Essay Markdown has breadcrumb and sibling .md cross-links", essayMd.startsWith(`← [All pages](${base}/llms.txt)`) && essayMd.includes("## Related Markdown") && essayMd.includes(`${base}/ai-smoothing.md`));
+check("Essay Markdown has breadcrumb and sibling .md cross-links", essayMd.startsWith(`← [All pages](${base}/llms.txt)`) && essayMd.includes("## Related studies (Markdown)") && essayMd.includes(`${base}/ai-smoothing.md`));
 const expMd = await (await get("/experiments/facts-with-flair.md")).text();
 check("Experiment Markdown has breadcrumb and sibling .md cross-links", expMd.startsWith(`← [All pages](${base}/llms.txt)`) && expMd.includes("## Other experiments (Markdown)") && expMd.includes(`${base}/experiments/leaderbored.md`));
 

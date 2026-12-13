@@ -52,7 +52,7 @@ const [resHtml, resMd, resNeg, knowledge, sitemap, agentsMd, homeHtml] = await P
   homeResp.text(),
 ]);
 check("GET /research Accept: text/markdown matches /research.md exactly", resNegResp.status === 200 && resNeg === resMd);
-check("Research page contains all four enduring questions and worldview vs hypothesis separation", ["Compression", "Selection", "Expansion", "Translation", "Fractal brand equity", "Worldview vs. unproven hypotheses"].every((t) => resHtml.includes(t)));
+check("Research page contains all four enduring questions and worldview vs hypothesis separation", ["Compression", "Selection", "Expansion", "Translation", "Fractal brand equity", "What I think is happening"].every((t) => resHtml.includes(t)));
 check("Research page has zero hardcoded #fffefa", !/#fffefa/i.test(resHtml));
 
 // 2. Canonical Evidence Architecture & Epistemic Hygiene in /knowledge.json
@@ -76,13 +76,13 @@ check("Nulls and counterevidence are first-class (>= 4 records)", nullCount >= 4
 check("Legacy bets and claim IDs preserved alongside new architecture", Boolean(knowledge.bets?.differentiation) && knowledge.claims.some((c) => c.id === "d-12"));
 
 // 3. Discovery, Sitemap, & Prompt Launcher Fallback
-check("/sitemap.xml includes /research and /research.md and excludes /brand.css", sitemap.includes("/research</loc>") && sitemap.includes("/research.md</loc>") && !sitemap.includes("/brand.css</loc>"));
+check("/sitemap.xml includes four inquiries, /research and /research.md and excludes /brand.css", ["/compression</loc>", "/selection</loc>", "/expansion</loc>", "/translation</loc>", "/research</loc>", "/research.md</loc>"].every((s) => sitemap.includes(s)) && !sitemap.includes("/brand.css</loc>"));
 check("/agents.md advertises eight read-only tools and /research.md", agentsMd.includes("eight read-only tools") && agentsMd.includes("/research.md"));
-check("Homepage includes no-MCP public-research fallback button and honest client-support notice", homeHtml.includes('id="mcp-copy-nomcp"') && homeHtml.includes("do not install or connect MCP automatically") && homeHtml.includes('href="/research"'));
-check("Homepage preserves precision edits (lexical absence != semantic loss, Cohen's kappa = 0.24, separated 2.9x/3.0x odds)",
-  homeHtml.includes("Lexical absence is not proof of semantic loss") &&
-  homeHtml.includes("Cohen’s κ = 0.24") &&
-  !homeHtml.includes("2.9×–3.0× more often")
+check("Homepage includes no-MCP public-research fallback button and honest client-support notice", homeHtml.includes('id="mcp-copy-nomcp"') && homeHtml.includes("They don’t connect MCP or run an audit.") && homeHtml.includes('href="/research"'));
+check("Evidence index preserves precision edits (lexical absence != semantic loss, Cohen's kappa = 0.24, separated 2.9x/3.0x odds)",
+  resHtml.includes("Lexical absence measures summarisation compression") &&
+  resHtml.includes("Cohen's kappa = 0.24") &&
+  !resHtml.includes("2.9×–3.0× more often")
 );
 
 // 4. 10-Query Reproducible Retrieval & Fidelity Evaluation Corpus
@@ -192,39 +192,29 @@ const evalLog = [];
   const uiJs = uiJsMatch ? await fetch(`${base}${uiJsMatch[0]}`).then((r) => r.text()) : "";
   const toolsCall405 = await fetch(`${base}/api/tools/call`).then((r) => r.text());
 
-  check("Homepage default brand input & pill use Good Molecules",
+  check("Homepage companion starts empty, includes #mcp-challenge, and puts Good Molecules behind Try an example",
     homeHtml.includes('id="mcp-brand-input"') &&
-    homeHtml.includes('value="Good Molecules"') &&
-    homeHtml.includes('data-brand-pill="Good Molecules" aria-pressed="true"')
+    homeHtml.includes('value=""') &&
+    homeHtml.includes('id="mcp-challenge"') &&
+    homeHtml.includes('id="mcp-example-toggle"') &&
+    homeHtml.includes('data-brand-pill="Good Molecules"')
   );
-  check("Homepage surfaces explicit illustrative public-sources qualifier and self-contained brief button",
-    /Illustrative example using public sources only; not client research or a measured result/i.test(homeHtml) &&
-    homeHtml.includes('id="mcp-copy-brief"')
+  check("Homepage companion includes Copy brief, honest external notice, and zero preset consent declaration",
+    homeHtml.includes('id="mcp-copy-brief"') &&
+    homeHtml.includes("They don’t connect MCP or run an audit.") &&
+    !homeHtml.includes("I approve opening these public sources")
   );
-
-  const claudeHrefMatch = homeHtml.match(/id="mcp-open-claude"\s+href="([^"]+)"/);
-  const chatgptHrefMatch = homeHtml.match(/id="mcp-open-chatgpt"\s+href="([^"]+)"/);
-  const decodePrompt = (href) => {
-    if (!href) return "";
-    const unescaped = href.replace(/&amp;/g, "&");
-    const q = new URL(unescaped).searchParams.get("q") || "";
-    return q;
-  };
-  const claudePrompt = decodePrompt(claudeHrefMatch?.[1]);
-  const chatgptPrompt = decodePrompt(chatgptHrefMatch?.[1]);
-  const hasBareLines = (p) =>
-    p.includes("I approve opening these public sources. Please read them before answering:") &&
-    /\nhttps?:\/\/[^\s(),]+\/research\.md\nhttps?:\/\/[^\s(),]+\/ai-smoothing\.md\nhttps?:\/\/[^\s(),]+\/content-or-creator\.md\nhttps?:\/\/[^\s(),]+\/back-2-brand\.md\n/.test(p) &&
-    !/[(),]https?:\/\/[^\s]+\.md|\.md[(),]/.test(p) &&
-    p.includes("Good Molecules") &&
-    /unaffiliated rivals/i.test(p) &&
-    /Use the research as a framework, not evidence about this brand/i.test(p) &&
-    /illustrative exercise using public sources only/i.test(p);
-
-  check("Open in Claude SSR handoff uses bare line-separated URLs, approval phrasing, framework line, and Good Molecules", hasBareLines(claudePrompt));
-  check("Open in ChatGPT SSR handoff uses bare line-separated URLs, approval phrasing, framework line, and Good Molecules", hasBareLines(chatgptPrompt));
+  check("Client script builds Section 05 task prompt without preset consent and enforces 2,000-char URL limit",
+    uiJs.includes("MAX_ASSISTANT_URL_LEN=2000") &&
+    !uiJs.includes("I approve opening these public sources") &&
+    uiJs.includes("Pick one detail")
+  );
 
   const publicPaths = [
+    "/compression",
+    "/selection",
+    "/expansion",
+    "/translation",
     "/research",
     "/research.md",
     "/knowledge.json",

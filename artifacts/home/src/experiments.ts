@@ -35,15 +35,19 @@ function highlight(text: string, highlights: { phrase: string }[]) {
   return out + e(text.slice(cursor));
 }
 const provider = `<a href="https://springboards.ai/models/flint-alpha" rel="noopener">Flint from Springboards</a>`;
-const breadcrumb = (anchor: string, label: string, name: string) => `<div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="/#${anchor}">${label}</a><span>/</span><span>${name}</span></div>`;
+const breadcrumb = (path: string, label: string, name: string) => `<div class="crumb"><a href="/">Jack Smyth</a><span>/</span><a href="${path}">${label}</a><span>/</span><span>${name}</span></div>`;
 function comparison(example: typeof flair.examples[number]) {
-  return `<div class="section-top"><h3 id="example-title">${e(example.productName)}</h3><span class="quiet">${e(example.retailer)} · checked ${e(example.sourceCheckedAt)}</span></div>
-  <div class="split"><article class="surface"><div class="flair-col-label">The source</div><p class="source-copy" id="source-copy">${e(example.sourceExcerpt)}</p><a id="source-link" class="quiet" href="${e(example.sourceUrl)}" rel="noopener">Open the retailer source ↗</a></article>
-  <article class="surface"><div class="flair-col-label">A different frame · same source facts</div><h3 id="rewrite-headline">${e(example.headline)}</h3><p class="reframed" id="rewrite-copy">${highlight(example.description, example.highlights)}</p><div class="facts" id="fact-chips">${example.facts.map(f => `<span>${e(f.label)} · ${e(f.value)}</span>`).join("")}</div></article></div>
-  <div class="surface"><div class="flair-col-label">What changed</div><p id="what-changed">${e(example.meaningfulChange)}</p><ul class="reasons" id="example-reasons">${example.highlights.map((h, i) => `<li id="example-note-${i}"><b>${e(h.phrase)}</b><br>${e(h.explanation)}${RESEARCH[h.researchId] ? ` <a class="fine" href="${RESEARCH[h.researchId].url}">${RESEARCH[h.researchId].title} ↗</a>` : ""}</li>`).join("")}</ul><p class="fine">Pre-generated with Flint, editorially refined and separately reviewed. This is not the live six-gate QA certification.</p></div>`;
+  return `<div class="section-top"><h3 id="example-title">${e(example.productName)}</h3><span class="quiet">${e(example.retailer)} · ${e(example.sourceCheckedAt)}</span></div>
+  <div class="split"><article class="surface"><div class="flair-col-label">Original</div><p class="source-copy" id="source-copy">${e(example.sourceExcerpt)}</p><a id="source-link" class="quiet" href="${e(example.sourceUrl)}" rel="noopener">Retailer source ↗</a></article>
+  <article class="surface"><div class="flair-col-label">Rewrite · same facts</div><h3 id="rewrite-headline">${e(example.headline)}</h3><p class="reframed" id="rewrite-copy">${highlight(example.description, example.highlights)}</p><div class="facts" id="fact-chips">${example.facts.map(f => `<span>${e(f.label)} · ${e(f.value)}</span>`).join("")}</div></article></div>
+  <p id="what-changed" class="quiet"><strong>What changed:</strong> ${e(example.meaningfulChange)}</p>
+  <details class="agent-box"><summary>Check the rewrite</summary><ul class="reasons" id="example-reasons">${example.highlights.map((h, i) => `<li id="example-note-${i}"><b>${e(h.phrase)}</b> — ${e(h.explanation)}${RESEARCH[h.researchId] ? ` <a class="fine" href="${RESEARCH[h.researchId].url}">${RESEARCH[h.researchId].title} ↗</a>` : ""}</li>`).join("")}</ul><p class="fine">Pre-generated with ${provider}, editorially refined and separately reviewed. Dated snapshot; not a ranking claim.</p></details>`;
 }
 function categoryView(category: typeof categories[number]) {
-  return `<div class="section-top"><h3 id="category-name">${e(category.name)}</h3><span class="tag">Sample themes · ${e(category.latestMonth)}</span></div><p class="quiet">Reference themes as a starting point for divergence, not measured market share.</p><div id="category-patterns">${category.patterns.map(p => `<div class="theme"><strong>${e(p.theme)}</strong><p>${e(p.keywords.join(" · "))}</p></div>`).join("")}</div>`;
+  const firstThree = category.patterns.slice(0, 3);
+  const rest = category.patterns.slice(3);
+  return `<div class="section-top"><h3 id="category-name">${e(category.name)}</h3><span class="tag">${e(category.latestMonth)}</span></div>
+  <div id="category-patterns">${firstThree.map(p => `<div class="theme"><strong>${e(p.theme)}</strong><p>${e(p.keywords.slice(0, 4).join(" · "))}</p></div>`).join("")}${rest.length ? `<details class="agent-box"><summary>All themes (${category.patterns.length})</summary>${rest.map(p => `<div class="theme"><strong>${e(p.theme)}</strong><p>${e(p.keywords.join(" · "))}</p></div>`).join("")}</details>` : ""}</div>`;
 }
 export function experimentMarkdown(id: string, base: string) {
   const exp = EXPERIMENTS.find(x => x.id === id)!;
@@ -85,52 +89,42 @@ export function experimentMarkdown(id: string, base: string) {
 }
 function flairBody(selected?: string) {
   const example = flair.examples.find(x => x.id === selected) || flair.examples[0];
-  return `<div class="experiment" data-experiment="facts-with-flair" data-agent-spec="EXPERIMENT: Facts with Flair (Compression · legacy Bet 01) · DATA: /api/experiments/facts-with-flair/examples">
-  ${breadcrumb("differentiation", "Compression", "Facts with Flair")}
+  return `<div class="experiment" data-experiment="facts-with-flair" data-agent-spec="EXPERIMENT: Facts with Flair (Compression) · DATA: /api/experiments/facts-with-flair/examples">
+  ${breadcrumb("/compression", "I · Compression", "Facts with Flair")}
   <h1>Facts with Flair</h1><p class="deck">Same product. Same specs. A clearer reason to choose.</p>
-  <div class="bet-head-plate">
-    <div class="context"><p>A practical test of compression and distinction: help a shopping agent see a concrete buying decision, not another list of interchangeable features.</p><small>Every rewrite stays locked to the exact specifications from the retailer source.</small></div>
-    <figure class="js-plate">
-      <div class="js-plate-frame">
-        <img src="/plates/the-stack.jpg" alt="Overexposed halftone layers stacked into one muddy grey centroid with one razor-cut Signal-Vermilion silhouette refusing to register." width="1080" height="810" decoding="async">
-      </div>
-      <figcaption><span><strong>Plate I · The Stack</strong> — What survives compression.</span><span>Compression</span></figcaption>
-    </figure>
-  </div>
-  <section id="compare"><div class="section-top"><div><h2>A product, reframed.</h2></div><p class="quiet">Eight Australian retailer examples. See the source, the rewrite and exactly what changed before trying your own.</p></div>
-  <div class="picker" id="example-picker" aria-label="Product examples">${flair.examples.map(x => `<a class="pick" href="?example=${x.id}" data-example="${x.id}" aria-current="${x.id === example.id ? "true" : "false"}">${e(x.category)}</a>`).join("")}</div>
-  <div id="comparison">${comparison(example)}</div></section>
-  <section id="try"><h2>Your product. The same constraint.</h2><p class="quiet">Flint reads the page, writes from its extracted facts, then checks the result. Usually 1–3 minutes. Review before publishing.</p><p class="fine">Live URL extraction depends on an external service and may occasionally be unavailable; all 8 Australian retailer comparisons above run natively here.</p>
-  <form id="flair-form" class="surface"><label class="field" for="product-url">Public product page</label><input id="product-url" type="url" inputmode="url" placeholder="https://retailer.com/product" required maxlength="2000">
-  <div id="paste-fallback" hidden><label class="field" for="source-text">The retailer blocked access. Paste its product details instead.</label><textarea id="source-text" minlength="80" maxlength="10000" placeholder="Paste the description and exact specifications from the page."></textarea><p class="fine">Keep the original product URL. This uses your pasted text, not an independently fetched page.</p></div>
-  <div class="actions"><button id="optimise" type="submit">Optimise this product →</button><span class="quiet">Powered by ${provider}</span></div><div id="flair-status" role="status" aria-live="polite"></div></form>
-  <div id="flair-output" hidden></div></section>
-  <section class="method" id="method"><h2>The method is part of the point.</h2><p>The examples are dated source snapshots, not live prices or stock. Flint drafted; editorial refinement and a separate Flint review improved the framing. No retailer endorsement, market-uniqueness proof or ranking uplift is implied.</p><p>Live runs preserve exact source values and return specifications, narrative, three “Why this one” lines, agent-readable attributes and six QA gates. A failed gate stays visible. Automated QA checks the extracted source; it is not independent verification. Page reads and generated output are not persisted by this core app.</p><p>The experiment runs here; the existing Facts with Flair service handles page extraction, model calls and temporary step verification. ${provider} provides the generative model. <a href="https://openai.com/index/chatgpt-shopping-research">Shopping research</a> and <a href="https://arxiv.org/html/2511.22978">ShoppingComp</a> inform the emphasis on explicit, comparable facts, not a claim that a phrasing change causes better rankings.</p></section>
-  <details class="agent-box"><summary>Use this experiment with your agent</summary><p class="quiet">The identity MCP's <code>get_work</code> tool, id <code>w-fwf</code>, explains the experiment. The <a href="/experiments/facts-with-flair.md">Markdown guide</a> and <a href="/api/experiments/facts-with-flair/examples">example data</a> expose exactly the same source-backed comparisons.</p></details>
-  <div class="next"><div><a href="/#differentiation">Why compression matters →</a></div><div><a href="/#research">Explore Selection →</a></div></div></div>`;
+  <section id="compare">
+    <div class="picker" id="example-picker" aria-label="Product examples">${flair.examples.map(x => `<a class="pick" href="?example=${x.id}" data-example="${x.id}" aria-current="${x.id === example.id ? "true" : "false"}">${e(x.category)}</a>`).join("")}</div>
+    <div id="comparison">${comparison(example)}</div>
+  </section>
+  <details class="agent-box" id="try"><summary>Try a product URL</summary>
+    <p class="quiet">External service notice: live URL extraction depends on ${provider}. All eight dated comparisons above run locally.</p>
+    <form id="flair-form" class="surface"><label class="field" for="product-url">Public product page</label><input id="product-url" type="url" inputmode="url" placeholder="https://retailer.com/product" required maxlength="2000">
+    <div id="paste-fallback" hidden><label class="field" for="source-text">The retailer blocked access. Paste its product details instead.</label><textarea id="source-text" minlength="80" maxlength="10000" placeholder="Paste the description and exact specifications from the page."></textarea></div>
+    <div class="actions"><button id="optimise" type="submit">Optimise this product →</button></div><div id="flair-status" role="status" aria-live="polite"></div></form>
+    <div id="flair-output" hidden></div>
+  </details>
+  <details class="agent-box" id="method"><summary>Method &amp; JSON</summary>
+    <p class="quiet">Dated snapshots drafted with ${provider}; automated QA checks extracted source facts and is not independent verification. Nothing is stored here. <a href="/experiments/facts-with-flair.md">Markdown guide</a> · <a href="/api/experiments/facts-with-flair/examples">Examples JSON</a>.</p>
+  </details>
+  <div class="next"><div><a href="/compression">← I · Compression</a></div><div><a href="/research">Evidence →</a></div></div></div>`;
 }
 function leaderBody(selected?: string) {
   const category = categories.find(x => x.id === selected) || categories.find(x => x.id === "beauty") || categories[0];
-  return `<div class="experiment" data-experiment="leaderbored" data-agent-spec="EXPERIMENT: Leaderbored (Translation · legacy Bet 03) · TRANSACTIONAL MCP: /experiments/leaderbored/mcp">${breadcrumb("anticipation", "Translation", "Leaderbored")}
-  <h1>An agency for agents.</h1><p class="deck">Leaderbored gives a creative agent somewhere to buy an idea, not just another answer to a prompt.</p>
-  <div class="bet-head-plate">
-    <div class="context"><p>Translation from human desire to action requires useful delegation, not permissionless autonomy. The human still approves the spend.</p><small>Category browsing is free; every saved idea costs A$0.10 (1 credit) with explicit human sign-off.</small></div>
-    <figure class="js-plate">
-      <div class="js-plate-frame">
-        <img src="/plates/the-fan.jpg" alt="Riveted printer's swatch-fan of heavy grey cliché strips clustered tightly together with one crisp Signal-Vermilion slip pulled upward in cobalt brackets." width="1080" height="810" decoding="async">
-      </div>
-      <figcaption><span><strong>Plate IV · The Fan</strong> — Pulling one distinct slip clear of category habit.</span><span>Translation</span></figcaption>
-    </figure>
-  </div>
-  <section id="categories"><div class="section-top"><div><h2>Know the category. Then try something different.</h2></div><p class="quiet">Browse the sample reference themes first. They supply a starting point for divergence, not proof of what the market is doing.</p></div>
-  <div class="picker" id="category-picker" aria-label="Categories">${categories.map(c => `<a class="pick" href="?category=${c.id}" data-category="${c.id}" aria-current="${c.id === category.id ? "true" : "false"}">${e(c.name)}</a>`).join("")}</div>
-  <div class="surface" id="category-view">${categoryView(category)}</div><p class="fine" id="category-freshness">Reference category themes (sample data, not measured market share).</p></section>
-  <section id="delegate"><h2>A small budget. A concrete deliverable.</h2>
-  <div class="split"><div class="surface"><h3>A credit pack</h3><p class="price">A$1.00 <small>for 10 credits</small></p><p>One credit buys one saved idea: a concept, a suggested execution and why it differs from the supplied category themes.</p><p class="quiet">Powered natively by Gemini. Saved concepts are not resold within Leaderbored; originality elsewhere, IP exclusivity and campaign results are not guaranteed.</p><button id="buy-pack" type="button">Set up a 10-credit checkout (A$1.00)</button><div id="checkout-result" aria-live="polite"></div><p class="fine">No charge happens here. Continue to Stripe in a new tab, complete payment yourself, then return here and verify it.</p></div>
-  <div class="surface"><h3>Your private credit receipt</h3><label class="field" for="receipt">Restore a receipt, or use the checkout created here</label><input id="receipt" type="password" autocomplete="off" spellcheck="false" maxlength="250" placeholder="Private checkout receipt"><div class="actions"><button id="verify-pack" class="secondary" type="button">Verify credits</button><button id="copy-receipt" class="secondary" type="button">Back up receipt</button></div><div id="credit-status" role="status" aria-live="polite"></div><p class="fine">Your receipt acts as your account key. It stays only in this page's memory, never in URLs, local storage or this site's database. Keep a private backup before leaving.</p></div></div>
-  <div class="js-gate"><h3 id="claim-category">One idea for ${e(category.name)}</h3><p class="quiet">Choose a category above, verify your credits, then explicitly approve using one. No automatic generation happens when you browse or pay.</p><div class="js-gate-cost">Spend gate · <strong>A$0.10 / credit</strong> · explicit human approval required</div><label class="check"><input id="approve-credit" type="checkbox"><span>I approve using one credit (A$0.10) to generate and save one idea for the selected category.</span></label><div class="actions"><button id="claim-idea" type="button" disabled>Approve &amp; spend 1 credit (A$0.10)</button><button id="load-history" class="secondary" type="button">My saved ideas</button></div><p class="fine">If you reload while an idea is generating, restore your receipt and check My saved ideas before starting a new claim. This page does not save receipts or in-progress requests.</p><div id="idea-status" role="status" aria-live="polite"></div><div id="idea-output"></div></div></section>
-  <section class="method" id="for-agents"><h2>The agent gets a real interface.</h2><p>Category discovery is free. Payment and credit use require the human's approval. The transactional MCP is deliberately separate from my read-only identity MCP, so asking for my research can never accidentally buy an idea.</p><pre tabindex="0" aria-label="Leaderbored transactional MCP endpoint"><code>/experiments/leaderbored/mcp</code></pre><p><a href="/experiments/leaderbored.md">Read the agent guide</a> · <a href="/#mcp">Read my research first</a></p><p>Balances, purchased ideas, Stripe payment verification and duplicate-safe claims run natively on this site; purchase history is never publicly exposed.</p></section>
-  <div class="next"><div><a href="/#anticipation">Why translation matters →</a></div><div><a href="/experiments/facts-with-flair">Try Facts with Flair →</a></div></div></div>`;
+  return `<div class="experiment" data-experiment="leaderbored" data-agent-spec="EXPERIMENT: Leaderbored (Translation) · TRANSACTIONAL MCP: /experiments/leaderbored/mcp">${breadcrumb("/translation", "IV · Translation", "Leaderbored")}
+  <h1>Leaderbored</h1><p class="deck">Category clichés free; saving one idea costs A$0.10 with your approval.</p>
+  <section id="categories">
+    <div class="picker" id="category-picker" aria-label="Categories">${categories.map(c => `<a class="pick" href="?category=${c.id}" data-category="${c.id}" aria-current="${c.id === category.id ? "true" : "false"}">${e(c.name)}</a>`).join("")}</div>
+    <div class="surface" id="category-view">${categoryView(category)}</div><p class="fine" id="category-freshness">Sample themes, not measured market share.</p>
+  </section>
+  <section id="delegate">
+    <div class="split"><div class="surface"><h3>Credits · A$1.00 / 10</h3><p class="quiet">External Stripe checkout; no automatic generation.</p><button id="buy-pack" type="button">10-credit checkout (A$1.00)</button><div id="checkout-result" aria-live="polite"></div></div>
+    <div class="surface"><h3>Private receipt</h3><label class="field" for="receipt">Page-memory only</label><input id="receipt" type="password" autocomplete="off" spellcheck="false" maxlength="250" placeholder="Private checkout receipt"><div class="actions"><button id="verify-pack" class="secondary" type="button">Verify credits</button><button id="copy-receipt" class="secondary" type="button">Back up</button></div><div id="credit-status" role="status" aria-live="polite"></div></div></div>
+    <div class="js-gate"><h3 id="claim-category">Save one idea · ${e(category.name)} (A$0.10)</h3><label class="check"><input id="approve-credit" type="checkbox"><span>I approve spending 1 credit (A$0.10) for one idea.</span></label><div class="actions"><button id="claim-idea" type="button" disabled>Approve &amp; spend 1 credit (A$0.10)</button><button id="load-history" class="secondary" type="button">Saved ideas</button></div><div id="idea-status" role="status" aria-live="polite"></div><div id="idea-output"></div></div>
+  </section>
+  <details class="agent-box" id="for-agents"><summary>Transactional MCP</summary>
+    <p class="quiet">Separate transactional MCP: <code>/experiments/leaderbored/mcp</code> · <a href="/experiments/leaderbored.md">Agent guide</a>. Discovery is free; checkout and claims require explicit approval.</p>
+  </details>
+  <div class="next"><div><a href="/translation">← IV · Translation</a></div><div><a href="/research">Evidence →</a></div></div></div>`;
 }
 
 const token = z.string().min(8).max(230000);

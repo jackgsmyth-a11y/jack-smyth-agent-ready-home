@@ -35,9 +35,12 @@ const [homeHtml, researchHtml] = await Promise.all([
   fetch(base + "/research").then((r) => r.text()),
 ]);
 check(
-  "Homepage Studies nav links to /research and /research uses natural record count phrasing",
-  homeHtml.includes('href="/research">Studies</a>') &&
-    researchHtml.includes("16 evidence records, including 5 counterexamples/nulls"),
+  "Homepage primary nav links to four inquiries and /research shows natural 16-record count",
+  homeHtml.includes('href="/compression">Compression</a>') &&
+    homeHtml.includes('href="/selection">Selection</a>') &&
+    homeHtml.includes('href="/expansion">Expansion</a>') &&
+    homeHtml.includes('href="/translation">Translation</a>') &&
+    researchHtml.includes("16 records (5 challenges/nulls)"),
 );
 
 // ---- 2. Phase 3 Living Lab Protocol JSON & Markdown ----
@@ -186,13 +189,15 @@ check(
 
 const labHtml = await fetch(base + "/experiments/field-lab").then((r) => r.text());
 check(
-  "Living Lab HTML asks 'What are we trying to find out?', clarifies simulated walkthroughs & aggregate telemetry, never leaks unmoderated submissions, and has zero inline style attributes",
-  labHtml.includes("<h1>What are we trying to find out?</h1>") &&
-    labHtml.includes("exp-self-study-fidelity") &&
-    labHtml.includes("SIMULATED_FIXTURE_ONLY") &&
-    labHtml.includes("not empirical findings") &&
-    labHtml.includes("Not autonomous scientific discovery") &&
-    labHtml.includes("do NOT identify human vs. AI agent visitors") &&
+  "Living Lab HTML leads with Currently testing, exposes all 4 frontier + 2 paid anchors, never leaks unmoderated submissions, and has zero inline style attributes",
+  labHtml.includes("<h1>Currently testing</h1>") &&
+    labHtml.includes('id="exp-multimodal-increment"') &&
+    labHtml.includes('id="exp-self-study-fidelity"') &&
+    labHtml.includes('id="exp-fractal-fragments"') &&
+    labHtml.includes('id="exp-explicit-vs-generic"') &&
+    labHtml.includes('id="exp-paid-cycle-01"') &&
+    labHtml.includes('id="cycle-02-proof"') &&
+    labHtml.includes('id="exp-paid-cycle-02"') &&
     !labHtml.includes(sentinel) &&
     !labHtml.includes('style="'),
 );
