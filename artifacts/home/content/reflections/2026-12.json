@@ -1,92 +1,309 @@
 {
-  "week": "2026-W50",
+  "week": "2026-W51",
   "month": "2026-12",
-  "capturedAt": "2026-12-07T06:42:33.136Z",
+  "capturedAt": "2026-12-14T09:50:28.592Z",
   "source": "https://jacksmyth.fyi",
   "scorecard": {
     "month": "2026-12",
-    "computedAt": "2026-12-07T06:42:20.997Z",
-    "totalPageViews": 0,
-    "paidLandingViews": 561,
-    "paidScroll50RatePct": 2.5,
-    "interactionRatePct": null,
-    "ttfbP75Ms": null,
-    "lcpP75Ms": null,
-    "agentSuccessRatePct": null,
-    "agentAvgLatencyMs": 0,
-    "agentFeedbackTotal": 0,
-    "agentFeedbackHighSeverity": 0,
-    "compositeScore": 55,
+    "computedAt": "2026-12-14T09:50:07.538Z",
+    "totalPageViews": 341,
+    "paidLandingViews": 563,
+    "paidScroll50RatePct": 2.8,
+    "interactionRatePct": 18.2,
+    "ttfbP75Ms": 742,
+    "lcpP75Ms": 1552,
+    "agentSuccessRatePct": 90,
+    "agentAvgLatencyMs": 20.5,
+    "agentFeedbackTotal": 47,
+    "agentFeedbackHighSeverity": 13,
+    "compositeScore": 58,
     "bottlenecks": [
-      "Low paid >50% scroll rate (2.5% across 561 UTM landings)"
+      "Low paid >50% scroll rate (2.8% across 563 UTM landings)",
+      "13 high-severity agent feedback reports — inspect /api/feedback/inbox"
     ]
   },
   "gate": {
-    "mode": "ops-only",
-    "allowUxCopyEdits": false,
+    "mode": "full-hillclimb",
+    "allowUxCopyEdits": true,
     "activeFlight": false,
     "flightName": null,
     "minViewsRequired": 50,
-    "currentViews": 0,
-    "reason": "Sample gate: 0/50 views — ops & performance fixes only until volume reaches threshold."
+    "currentViews": 341,
+    "reason": "Gate open (341 views, no conflicting flight) — 1 bounded Tier-1 UX/SEO/performance hillclimb change unlocked."
   },
   "agentFeedback": {
-    "totalSubmissions": 0,
-    "byCategory": {},
-    "bySurface": {},
-    "bySeverity": {
-      "low": 0,
-      "medium": 0,
-      "high": 0
+    "totalSubmissions": 47,
+    "byCategory": {
+      "missing_fact": 5,
+      "provenance_question": 12,
+      "experience_friction": 14,
+      "content_note": 7,
+      "broken_reference": 1,
+      "ambiguity": 6,
+      "schema_gap": 2
     },
-    "averageRating": null,
-    "ratedCount": 0,
-    "latestSubmissionAt": null,
+    "bySurface": {
+      "/": 15,
+      "/llms.txt": 3,
+      "/ai-smoothing": 5,
+      "/experiments/field-lab": 10,
+      "/#research": 1,
+      "/#differentiation": 1,
+      "/back-2-brand": 4,
+      "/api/self-opt/summary": 1,
+      "/reflections": 1,
+      "/back-2-brand.md": 1,
+      "/experiments/facts-with-flair": 1,
+      "/protocols.json": 1,
+      "/api/experiments/field-lab/live": 2,
+      "/telemetry.js": 1
+    },
+    "bySeverity": {
+      "low": 4,
+      "medium": 30,
+      "high": 13
+    },
+    "averageRating": 3,
+    "ratedCount": 1,
+    "latestSubmissionAt": "2026-12-03T21:39:43.820Z",
     "privacyNotice": "Raw feedback notes are stored privately for site-owner review and are never rendered raw into public pages or automated prompts."
   },
   "previousCycleGrade": {
     "outcome": "inconclusive",
-    "deltaComposite": 2,
-    "newViewsSincePrev": 0,
-    "note": "Prior cycle (2026-W49) was snapshot/ops-only (no code patch). Composite fitness moved +2 pts (53 → 55)."
+    "deltaComposite": 3,
+    "newViewsSincePrev": 341,
+    "note": "Prior cycle (2026-W50) was snapshot/ops-only (no code patch). Composite fitness moved +3 pts (55 → 58)."
   },
   "tier": "tier-0-ops",
   "patchApplied": false,
   "patch": null,
-  "skipReason": "Current gate is ops-only (0/50 views in 2026-12), and the only flagged bottleneck (2.5% paid >50% scroll rate) requires UX/landing-page changes rather than ops edits. Existing telemetry-client.ts (immediate page_view and UTM scroll_depth beacons, session-window CLS, interaction-grouped INP) and index.ts (compression, immutable font caching, public stale-while-revalidate headers) already cover beacon reliability and caching hygiene.",
-  "reflectionSummary": null,
+  "skipReason": "ENABLE_AUTO_PATCH=false",
+  "reflectionSummary": "December telemetry (341 client page views, 652 agent requests, composite score 58) shows healthy rendering speed (LCP p75 1552ms, CLS 0, INP 96ms) and active AI/search crawling, but flags three bottlenecks: a 2.8% >50% scroll rate across 563 server-logged UTM landings alongside a large attribution gap to client telemetry, a 10% agent 4xx/5xx error rate (65/652) with 742ms TTFB p75, and 47 agent feedback submissions (13 high-severity) led by experience_friction and provenance_question.",
   "telemetry": {
     "month": "2026-12",
-    "updatedAt": "2026-12-07T06:42:13.566Z",
+    "updatedAt": "2026-12-14T09:39:16.517Z",
     "storage": "firestore",
     "human": {
-      "totalPageViews": 0,
-      "pageViews": {},
-      "events": {},
-      "lensSwitches": {
-        "human": 0,
-        "agent": 0
+      "totalPageViews": 341,
+      "pageViews": {
+        "/content-or-creator": 18,
+        "/reflections": 4,
+        "/compression": 1,
+        "/back-2-brand": 53,
+        "/expansion": 1,
+        "/research": 20,
+        "/experiments/facts-with-flair": 19,
+        "/selection": 1,
+        "/experiments/leaderbored": 6,
+        "/": 182,
+        "/experiments/field-lab": 26,
+        "/ai-smoothing": 10
       },
-      "experimentClicks": {},
-      "outboundClicks": {},
-      "scrollMilestones": {},
-      "referrers": {},
-      "campaignVariants": {},
+      "events": {
+        "scroll_depth": 278,
+        "lens_switch": 38,
+        "experiment_click": 13,
+        "cwv": 239,
+        "page_view": 341,
+        "outbound_click": 11
+      },
+      "lensSwitches": {
+        "human": 17,
+        "agent": 21
+      },
+      "experimentClicks": {
+        "/experiments/facts-with-flair": 5,
+        "/experiments/field-lab": 7,
+        "/experiments/field-lab#exp-explicit-vs-generic": 1
+      },
+      "outboundClicks": {
+        "www.tryprofound.com": 1,
+        "doi.org": 1,
+        "chatgpt.com": 1,
+        "springboards.ai": 1,
+        "shareofmodel.ai": 1,
+        "www.youtube.com": 1,
+        "claude.ai": 1,
+        "www.campaignlive.co.uk": 1,
+        "www.thedrum.com": 3
+      },
+      "scrollMilestones": {
+        "75%": 66,
+        "100%": 34,
+        "25%": 104,
+        "50%": 74
+      },
+      "referrers": {
+        "www.google.com": 13,
+        "mail.google.com": 8,
+        "172.16.10.1": 2,
+        "us7.admin.mailchimp.com": 1,
+        "com.google.android.gm": 1,
+        "gemini.google.com": 1,
+        "crm.basenet.nl": 1,
+        "jacksmyth.fyi": 1,
+        "www.linkedin.com": 32
+      },
+      "campaignVariants": {
+        "cycle_2026_11:variant_a": {
+          "pageViews": 3,
+          "serverLandingViews": 1,
+          "scroll25": 1,
+          "scroll50": 1,
+          "scroll75": 1,
+          "scroll100": 1
+        },
+        "cycle_2026_11:variant_b": {
+          "pageViews": 2,
+          "serverLandingViews": 1,
+          "scroll25": 1,
+          "scroll50": 1,
+          "scroll75": 1,
+          "scroll100": 1
+        }
+      },
       "cwvP75": {
-        "lcpMs": null,
-        "cls": null,
-        "inpMs": null,
-        "ttfbMs": null,
-        "sampleCount": 0
+        "lcpMs": 1552,
+        "cls": 0,
+        "inpMs": 96,
+        "ttfbMs": 742,
+        "sampleCount": 200
       }
     },
     "agents": {
-      "totalRequests": 0,
-      "byAgent": {},
-      "bySurface": {},
-      "errors4xx5xx": 0,
-      "avgLatencyMs": 0
+      "totalRequests": 652,
+      "byAgent": {
+        "OpenAI-Bot": 42,
+        "Bingbot": 31,
+        "Agent-Client": 318,
+        "PerplexityBot": 1,
+        "ClaudeBot": 35,
+        "Applebot": 101,
+        "Googlebot": 124
+      },
+      "bySurface": {
+        "/robots.txt": 72,
+        "/telemetry.js": 24,
+        "/llms.txt": 22,
+        "/experiments/leaderbored/mcp": 3,
+        "/webmcp.js": 21,
+        "/experiments.js": 14,
+        "/.well-known/traffic-advice": 2,
+        "/": 20,
+        "/agents.md": 9,
+        "/.well-known/apple-app-site-association": 1,
+        "/api/experiments/field-lab/protocol": 1,
+        "/ai-smoothing.md": 3,
+        "/favicon.svg": 2,
+        "/design.md": 2,
+        "/reflections": 1,
+        "/llms-full.txt": 2,
+        "/brand.css": 13,
+        "/api/mcp": 2,
+        "/research": 5,
+        "/research.md": 3,
+        "/api/experiments/field-lab/cycle": 3,
+        "/.well-known/feedback-mcp.json": 10,
+        "/field-lab.js": 9,
+        "/sitemap.xml": 11,
+        "/experiments/wet-lab": 2,
+        "/feedback/mcp": 3,
+        "/experiments/field-lab.md": 1,
+        "/experiments/facts-with-flair": 10,
+        "/ads.txt": 2,
+        "/.well-known/field-lab-mcp.json": 3,
+        "/.well-known/mcp.json": 7,
+        "/back-2-brand.md": 3,
+        "/api/experiments/leaderbored/categories": 6,
+        "/content-or-creator.md": 3,
+        "/favicon-48.png": 2,
+        "/apple-app-site-association": 2,
+        "/.well-known/agent-card.json": 7,
+        "/experiments/leaderbored": 5,
+        "/api/self-opt/fitness": 1,
+        "/experiments/field-lab": 11,
+        "/og-image-v2.png": 1,
+        "/experiments/field-lab/verdicts/cycle-2026-11.md": 1,
+        "/a2a": 2,
+        "/api/feedback": 3,
+        "/apple-touch-icon.png": 3,
+        "/mcp": 208,
+        "/.well-known/poppy.json": 9,
+        "/favicon.ico": 3,
+        "/ai-smoothing": 2,
+        "/experiments/field-lab/protocol.md": 1,
+        "/index.md": 6,
+        "/home-ui.js": 33,
+        "/content-or-creator": 5,
+        "/knowledge.json": 19,
+        "/.well-known/mcp.json,": 1,
+        "/reflections.md": 1,
+        "/back-2-brand": 8,
+        "/api/self-opt/summary": 6,
+        "/api/experiments/field-lab/live": 6,
+        "/api/experiments/facts-with-flair/examples": 9,
+        "/experiments/field-lab/mcp": 4,
+        "/privacy": 1
+      },
+      "errors4xx5xx": 65,
+      "avgLatencyMs": 20.5
     }
   },
-  "reflection": null
+  "reflection": {
+    "month": "2026-12",
+    "generatedAt": "2026-12-14T09:50:28.486Z",
+    "model": "gemini-4-hydrogen",
+    "summary": "December telemetry (341 client page views, 652 agent requests, composite score 58) shows healthy rendering speed (LCP p75 1552ms, CLS 0, INP 96ms) and active AI/search crawling, but flags three bottlenecks: a 2.8% >50% scroll rate across 563 server-logged UTM landings alongside a large attribution gap to client telemetry, a 10% agent 4xx/5xx error rate (65/652) with 742ms TTFB p75, and 47 agent feedback submissions (13 high-severity) led by experience_friction and provenance_question.",
+    "humanInsights": [
+      "341 client-recorded page views were concentrated on / (182), /back-2-brand (53), /experiments/field-lab (26), /research (20), and /experiments/facts-with-flair (19), with LinkedIn (32) and Google (13) as top human referrers.",
+      "Overall scroll depth drops sharply above the fold: 30.5% reach 25% (104/341), 21.7% reach 50% (74/341), and 10.0% reach 100% (34/341); interaction rate is 18.2% driven by 38 lens switches (21 to agent, 17 to human), 13 experiment clicks, and 11 outbound clicks.",
+      "Paid/UTM landings show a 2.8% >50% scroll rate across 563 server-logged landings, yet only 5 views appear under campaignVariants—indicating either heavy non-JS/prefetch/in-app-browser traffic on UTM links or incomplete client-side UTM/early-bounce capture.",
+      "Core Web Vitals are strong on paint and responsiveness (LCP p75 1552ms, INP p75 96ms, CLS 0 across 200 samples), but TTFB p75 is 742ms—nearly half of total LCP."
+    ],
+    "agentInsights": [
+      "652 agent requests were logged at 20.5ms average latency across Agent-Client (318), Googlebot (124), Applebot (101), OpenAI-Bot (42), ClaudeBot (35), Bingbot (31), and PerplexityBot (1); /mcp (208), /robots.txt (72), /llms.txt (22), and /knowledge.json (19) were the most accessed machine surfaces.",
+      "65 requests (10.0%) returned 4xx/5xx errors, pulling agentSuccessRatePct down to 90%; surfaced probes include legacy or malformed paths such as /experiments/wet-lab, /.well-known/mcp.json,, /ads.txt, and /apple-app-site-association.",
+      "Aggregate agent feedback totals 47 reports (13 high, 30 medium, 4 low; average rating 3.0 from 1 rated submission), dominated by experience_friction (14) and provenance_question (12) on / (15), /experiments/field-lab (10), /ai-smoothing (5), and /back-2-brand (4)."
+    ],
+    "previousCycleVerdict": "KEEP (opt-2026-11-schema-og) / ITERATE (opt-2026-11-telemetry). Structured metadata and preview cards are live and actively crawled by Googlebot, Applebot, OpenAI-Bot, and ClaudeBot (keep; Search Console metrics pending external GSC sync). Zero-PII telemetry successfully surfaced CWV, scroll drop-off, and agent error rates, but requires iteration to reconcile the 563 server UTM landings against only 5 client-attributed campaignVariant views and 341 total client page views.",
+    "proposals": [
+      {
+        "id": "opt-2026-12-utm-bounce-telemetry",
+        "area": "performance",
+        "title": "Instrument pagehide beacon flushing and UTM attribution diagnostics in telemetry-client",
+        "hypothesis": "Flushing scroll, dwell-time bucket, and normalized UTM/campaign parameters via navigator.sendBeacon on visibilitychange/pagehide—and recording whether client JS executed on UTM landings—will reveal whether the 2.8% paid >50% scroll rate stems from fast human bounces before scroll events fire or non-JS/prefetch traffic inflating server UTM counts.",
+        "targetMetric": "Reconcile >=90% of UTM server landings into attributed client vs. non-JS/early-bounce buckets and measure accurate >50% paid scroll rate within 14 days",
+        "tier": "tier-1-auto",
+        "files": [
+          "artifacts/home/src/telemetry-client.ts"
+        ],
+        "status": "proposed"
+      },
+      {
+        "id": "opt-2026-12-feedback-provenance-audit",
+        "area": "agent-surface",
+        "title": "Inspect /api/feedback/inbox to resolve high-severity provenance and friction gaps",
+        "hypothesis": "Reviewing the 13 high-severity private feedback reports (led by 14 experience_friction and 12 provenance_question submissions on / and /experiments/field-lab) and adding explicit claim provenance, methodology links, and friction fixes on those surfaces will reduce high-severity agent feedback and improve agent task completion.",
+        "targetMetric": "Reduce monthly high-severity agent feedback submissions from 13 to <=3 and raise rated agent feedback above 4.0/5",
+        "tier": "tier-2-review",
+        "files": [
+          "artifacts/home/src/index.ts",
+          "artifacts/home/src/site.ts"
+        ],
+        "status": "proposed"
+      },
+      {
+        "id": "opt-2026-12-ttfb-and-agent-4xx",
+        "area": "performance",
+        "title": "Lower TTFB p75 and eliminate 10% agent 4xx/5xx error rate on crawler/MCP routes",
+        "hypothesis": "Auditing the 65 agent 4xx/5xx responses (e.g., malformed or legacy probes like /experiments/wet-lab and /.well-known/mcp.json,) and adding lightweight response caching/Cache-Control headers on static HTML, Markdown, and well-known routes will cut server TTFB p75 (currently 742ms) and reduce failed crawler/MCP requests.",
+        "targetMetric": "Reduce TTFB p75 from 742ms to <450ms and raise agentSuccessRatePct from 90% to >=97%",
+        "tier": "tier-2-review",
+        "files": [
+          "artifacts/home/src/index.ts"
+        ],
+        "status": "proposed"
+      }
+    ]
+  }
 }

@@ -1,6 +1,88 @@
 {
-  "updatedAt": "2026-12-07T06:42:33.136Z",
+  "updatedAt": "2026-12-14T09:50:28.592Z",
   "runs": [
+    {
+      "week": "2026-W51",
+      "month": "2026-12",
+      "capturedAt": "2026-12-14T09:50:28.592Z",
+      "source": "https://jacksmyth.fyi",
+      "scorecard": {
+        "month": "2026-12",
+        "computedAt": "2026-12-14T09:50:07.538Z",
+        "totalPageViews": 341,
+        "paidLandingViews": 563,
+        "paidScroll50RatePct": 2.8,
+        "interactionRatePct": 18.2,
+        "ttfbP75Ms": 742,
+        "lcpP75Ms": 1552,
+        "agentSuccessRatePct": 90,
+        "agentAvgLatencyMs": 20.5,
+        "agentFeedbackTotal": 47,
+        "agentFeedbackHighSeverity": 13,
+        "compositeScore": 58,
+        "bottlenecks": [
+          "Low paid >50% scroll rate (2.8% across 563 UTM landings)",
+          "13 high-severity agent feedback reports — inspect /api/feedback/inbox"
+        ]
+      },
+      "gate": {
+        "mode": "full-hillclimb",
+        "allowUxCopyEdits": true,
+        "activeFlight": false,
+        "flightName": null,
+        "minViewsRequired": 50,
+        "currentViews": 341,
+        "reason": "Gate open (341 views, no conflicting flight) — 1 bounded Tier-1 UX/SEO/performance hillclimb change unlocked."
+      },
+      "agentFeedback": {
+        "totalSubmissions": 47,
+        "byCategory": {
+          "missing_fact": 5,
+          "provenance_question": 12,
+          "experience_friction": 14,
+          "content_note": 7,
+          "broken_reference": 1,
+          "ambiguity": 6,
+          "schema_gap": 2
+        },
+        "bySurface": {
+          "/": 15,
+          "/llms.txt": 3,
+          "/ai-smoothing": 5,
+          "/experiments/field-lab": 10,
+          "/#research": 1,
+          "/#differentiation": 1,
+          "/back-2-brand": 4,
+          "/api/self-opt/summary": 1,
+          "/reflections": 1,
+          "/back-2-brand.md": 1,
+          "/experiments/facts-with-flair": 1,
+          "/protocols.json": 1,
+          "/api/experiments/field-lab/live": 2,
+          "/telemetry.js": 1
+        },
+        "bySeverity": {
+          "low": 4,
+          "medium": 30,
+          "high": 13
+        },
+        "averageRating": 3,
+        "ratedCount": 1,
+        "latestSubmissionAt": "2026-12-03T21:39:43.820Z",
+        "privacyNotice": "Raw feedback notes are stored privately for site-owner review and are never rendered raw into public pages or automated prompts."
+      },
+      "previousCycleGrade": {
+        "outcome": "inconclusive",
+        "deltaComposite": 3,
+        "newViewsSincePrev": 341,
+        "note": "Prior cycle (2026-W50) was snapshot/ops-only (no code patch). Composite fitness moved +3 pts (55 → 58)."
+      },
+      "tier": "tier-0-ops",
+      "patchApplied": false,
+      "patch": null,
+      "skipReason": "ENABLE_AUTO_PATCH=false",
+      "reflectionSummary": "December telemetry (341 client page views, 652 agent requests, composite score 58) shows healthy rendering speed (LCP p75 1552ms, CLS 0, INP 96ms) and active AI/search crawling, but flags three bottlenecks: a 2.8% >50% scroll rate across 563 server-logged UTM landings alongside a large attribution gap to client telemetry, a 10% agent 4xx/5xx error rate (65/652) with 742ms TTFB p75, and 47 agent feedback submissions (13 high-severity) led by experience_friction and provenance_question."
+    },
     {
       "week": "2026-W50",
       "month": "2026-12",
