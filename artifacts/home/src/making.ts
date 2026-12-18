@@ -208,7 +208,7 @@ export function renderMakingBody(): string {
   return `<article class="mk-page">
 <section class="mk-open">
   <h1>Ways of making.</h1>
-  <p class="mk-lead">Four working instruments built to test how machines compress, select, monitor, and act on brands. Each runs independently at its own URL, with its own MCP server.</p>
+  <p class="mk-lead">Working instruments built to test how models compress, read in parallel, triangulate, and express brands. Each runs independently at its own URL, with its own MCP server.</p>
   <nav class="mk-index" aria-label="Jump to an experiment">${indexLinks}</nav>
 </section>
 
@@ -221,7 +221,7 @@ ${sections}
     <div>
       <span class="doorway-kicker">The front door · Warm paper</span>
       <strong>Read Ways of Seeing</strong>
-      <span>Four interactive plates on how machines mediate a brand’s relationship with people.</span>
+      <span>Four interactive plates on how models compress, parse, triangulate, and refract brands.</span>
     </div>
     <span class="doorway-arrow" aria-hidden="true">←</span>
   </a>

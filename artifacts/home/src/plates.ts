@@ -1,211 +1,230 @@
-// Shared SSR plate renderers for Ways of Seeing (/).
-// Optimised with responsive 800w/1200w srcset, lazy below-the-fold loading,
-// explicit dimensions (0.00 CLS), and zero inline styles (strict nonce CSP).
+// SSR interactive plate renderers for Ways of Seeing (/).
+// Plate I   · Compression: 3-stage side-by-side commercial copy scrubber (B2B SaaS / Beauty / Finserv)
+// Plate II  · Parallels:   16:9 YouTuber Swiss-watch scroll-parallax modality teardown (Video / Image / Voice / Text)
+// Plate III · Affinity:    Scroll-parallax zoom-out from the exact 16:9 frame into 121 YouTube creators
+// Plate IV  · Expression:  Real Gemini 4 YouTube multimodal membrane / refraction explorer (closes the loop on Plate I)
 
-import sistersContours from "./data/sisters-contours.json";
+import { PLATE1_CATEGORIES, PLATE4_REFRACTIONS, type StageToken } from "./plate-data.js";
 
-export type PlateMode = "home" | "inquiry";
+const esc = (s: string) =>
+  s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-export const WINE_STEPS: readonly string[] = [
-  "Three sisters in Marananga hand-picked this Barossa Grenache. Eighteen days on skins. Wild fennel on the nose.",
-  "Our winemakers hand-picked this Barossa Grenache. Eighteen days on skins. Wild fennel on the nose.",
-  "Our winemakers made this Barossa Grenache. Eighteen days on skins. Wild fennel on the nose.",
-  "Our winemakers made this red wine. Eighteen days on skins. Wild fennel on the nose.",
-  "Our winemakers made this red wine. Carefully crafted. Wild fennel on the nose.",
-  "Our winemakers made this red wine. Carefully crafted. A smooth, balanced finish.",
-];
+function renderTokens(tokens: readonly StageToken[]): string {
+  return tokens
+    .map((t) => {
+      if (!t.kind) return esc(t.text);
+      return `<span class="p1-tok p1-tok-${t.kind}">${esc(t.text)}</span>`;
+    })
+    .join("");
+}
 
-export const WINE_MARKS = [
-  { step: 1, key: "sisters", file: "/plates/fw-wine-mark-1-sisters.webp", label: "Three etched sisters" },
-  { step: 2, key: "thumbprint", file: "/plates/fw-wine-mark-2-thumbprint.webp", label: "Vermilion thumbprint" },
-  { step: 3, key: "hillside", file: "/plates/fw-wine-mark-3-hillside.webp", label: "Hillside contour" },
-  { step: 4, key: "tally", file: "/plates/fw-wine-mark-4-tally.webp", label: "Fermentation tally" },
-  { step: 5, key: "fennel", file: "/plates/fw-wine-mark-5-fennel.webp", label: "Wild fennel sprig" },
-] as const;
+export function renderPlateI(): string {
+  const first = PLATE1_CATEGORIES[0];
+  const tabs = PLATE1_CATEGORIES.map(
+    (c, idx) =>
+      `<button type="button" class="fw-chip p1-cat-btn" data-p1-cat="${c.id}" aria-pressed="${idx === 0 ? "true" : "false"}">${esc(c.label)}</button>`,
+  ).join("");
 
-export function renderPlateI(mode: PlateMode): string {
-  const loadAttr = `loading="lazy" decoding="async"`;
-
-  return `<figure class="fw-plate fw-plate-i" data-fw-plate="compression" data-fw-mode="${mode}" data-step="0" data-keep-words="0">
-  <div class="fw-stage fw-stage-wine" aria-live="polite">
-    <div class="fw-wine-detail">
-    <img class="fw-layer fw-layer-base" src="/plates/fw-wine-clean.webp" width="1200" height="900" alt="Unbranded dark glass wine bottle carrying a textured cotton letterpress label." ${loadAttr} data-fw-fallback="/plates/fw-wine-full.webp">
-    ${WINE_MARKS.map(
-      (m) =>
-        `<img class="fw-layer fw-layer-mark fw-mark-${m.step}" data-fw-mark="${m.step}" src="${m.file}" width="1200" height="900" alt="" aria-hidden="true" ${loadAttr}>`,
-    ).join("\n    ")}
+  return `<figure class="fw-plate fw-plate-i" data-fw-plate="compression" data-cat="${first.id}" data-stage="0">
+  <div class="p1-head">
+    <div class="p1-cats" role="group" aria-label="Select anonymised brand category">${tabs}</div>
+    <span class="p1-arch" data-p1-arch>${esc(first.archetype)}</span>
+  </div>
+  <div class="p1-grid" data-p1-grid>
+    <div class="p1-col p1-col-brand is-active" data-p1-col="0">
+      <div class="p1-col-head">
+        <span class="p1-col-num">01</span>
+        <strong>Brand</strong>
+        <span class="p1-badge">Distinctive copy</span>
+      </div>
+      <p class="p1-copy" data-p1-text="brand">${renderTokens(first.brandTokens)}</p>
+      <div class="p1-col-foot" data-p1-note="brand">${esc(first.metrics.brand.note)}</div>
     </div>
-    <div class="fw-wine-copy-box">
-      <span aria-hidden="true" class="fw-wine-space">${WINE_STEPS[0]}</span>
-      <p class="fw-wine-copy" data-fw-wine-text>${WINE_STEPS[0]}</p>
+    <div class="p1-col p1-col-latent" data-p1-col="1">
+      <div class="p1-col-head">
+        <span class="p1-col-num">02</span>
+        <strong>Latent space</strong>
+        <span class="p1-badge">Vector-smoothed</span>
+      </div>
+      <p class="p1-copy" data-p1-text="latent">${renderTokens(first.latentTokens)}</p>
+      <div class="p1-col-foot" data-p1-note="latent">${esc(first.metrics.latent.note)}</div>
+    </div>
+    <div class="p1-col p1-col-answer" data-p1-col="2">
+      <div class="p1-col-head">
+        <span class="p1-col-num">03</span>
+        <strong>AI answer</strong>
+        <span class="p1-badge">Category convention</span>
+      </div>
+      <p class="p1-copy" data-p1-text="answer">${renderTokens(first.answerTokens)}</p>
+      <div class="p1-col-foot" data-p1-note="answer">${esc(first.metrics.answer.note)}</div>
     </div>
   </div>
-  <div class="fw-controls fw-js-only" data-fw-controls>
+  <div class="fw-controls fw-js-only">
     <div class="fw-range-head">
-      <span class="fw-end-label">Original</span>
-      <output class="fw-counter" data-fw-wine-count for="smoothing-scrubber">0 of 5 details replaced</output>
-      <span class="fw-end-label">Category wallpaper</span>
+      <div class="p1-stops" role="group" aria-label="Jump to compression stage">
+        <button type="button" class="p1-stop-btn" data-p1-jump="0" aria-pressed="true">01 Brand</button>
+        <button type="button" class="p1-stop-btn" data-p1-jump="50" aria-pressed="false">02 Latent space</button>
+        <button type="button" class="p1-stop-btn" data-p1-jump="100" aria-pressed="false">03 AI answer</button>
+      </div>
+      <output class="fw-counter" data-p1-meter for="smoothing-scrubber">100% distinctive · Brand stage</output>
     </div>
     <div class="fw-range-row">
-      <button type="button" class="fw-step-btn" data-fw-step-dir="-1" aria-label="Restore one detail">−</button>
-      <input id="smoothing-scrubber" class="fw-range" type="range" min="0" max="5" step="1" value="0" aria-label="Replace details on the wine label" aria-valuetext="0 of 5 details replaced">
-      <button type="button" class="fw-step-btn" data-fw-step-dir="1" aria-label="Remove one detail">+</button>
+      <input id="smoothing-scrubber" class="fw-range" type="range" min="0" max="100" step="1" value="0" aria-label="Slide from brand copy through latent space to AI answer" aria-valuetext="Brand stage, 100 percent distinctive">
     </div>
   </div>
   <noscript>
     <div class="fw-noscript">
-      <p><strong>Original (0 of 5):</strong> ${WINE_STEPS[0]}</p>
-      <p><strong>Category wallpaper (5 of 5):</strong> ${WINE_STEPS[5]}</p>
+      <p><strong>Brand → AI answer (B2B SaaS):</strong> Distinctive terms (“keyboard-first builders who despise status meetings”) are smoothed in latent space (“workflow clarity”) and flattened in AI answers (“modern project management platform”).</p>
     </div>
   </noscript>
-  <figcaption class="fw-cap"><strong>How to lose a vineyard.</strong> Fictional label. Drag to rewrite it.</figcaption>
+  <figcaption class="fw-cap"><strong>Three stages of compression.</strong> Slide across to watch commercial distinctiveness cross out, soften into embeddings, and collapse into category convention. Anonymised by category.</figcaption>
 </figure>`;
 }
 
-export function renderPlateII(mode: PlateMode): string {
-  const loadAttr = `loading="lazy" decoding="async"`;
-
-  return `<figure class="fw-plate fw-plate-ii" data-fw-plate="selection" data-fw-mode="${mode}" data-open="0" data-question="gloves">
-  <div class="fw-stage fw-stage-bag" data-fw-bag-stage>
-    <img class="fw-layer fw-layer-base" src="/plates/thumbs/fw-bag-closed-800.webp" srcset="/plates/thumbs/fw-bag-closed-800.webp 800w, /plates/fw-bag-closed.webp 1200w" sizes="(max-width: 780px) 100vw, 740px" width="800" height="600" alt="Vermilion canvas overnight bag with a large brass ring zip." ${loadAttr}>
-    <div class="fw-mask-reveal" data-fw-mask-reveal>
-      <img class="fw-layer fw-layer-reveal" src="/plates/thumbs/fw-bag-open-glove-800.webp" srcset="/plates/thumbs/fw-bag-open-glove-800.webp 800w, /plates/fw-bag-open-glove.webp 1200w" sizes="(max-width: 780px) 100vw, 740px" width="800" height="600" alt="A bulky charcoal ski glove gripping the brass ring zip and pulling the vermilion bag open." ${loadAttr}>
-    </div>
-    <span class="fw-swing-tag" aria-hidden="true">Easy to use</span>
-    <svg class="fw-zip-rail fw-js-only" viewBox="0 0 1000 750" aria-label="Bag zipper track">
-      <line class="fw-rail-track" x1="256" y1="294" x2="640" y2="294"></line>
-      <line class="fw-rail-fill" data-fw-rail-fill x1="256" y1="294" x2="256" y2="294"></line>
-      <g class="fw-ring-handle" data-fw-ring role="slider" tabindex="0" aria-label="Pull the zip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Closed">
-        <circle class="fw-ring-hit" cx="256" cy="294" r="46"></circle>
-        <circle class="fw-ring-outer" cx="256" cy="294" r="18"></circle>
-        <circle class="fw-ring-inner" cx="256" cy="294" r="10"></circle>
-      </g>
-    </svg>
-  </div>
-  <div class="fw-controls fw-js-only">
-    <div class="fw-action-row">
-      <button type="button" class="fw-btn" data-fw-zip-btn aria-pressed="false">Pull the zip</button>
-      <p class="fw-reveal-line" data-fw-bag-line aria-live="polite"></p>
-    </div>
-  </div>
-  <noscript>
-    <div class="fw-noscript">
-      <p><strong>Claim:</strong> Swing tag reads “Easy to use.”</p>
-      <p><strong>Pulled open (gloves):</strong> The tag makes a claim. The glove gives you something to check.</p>
-    </div>
-  </noscript>
-  <figcaption class="fw-cap">Illustration · fictional product.</figcaption>
-</figure>`;
-}
-
-export function renderPlateIII(mode: PlateMode): string {
-  const loadAttr = `loading="lazy" decoding="async"`;
-
-  return `<figure class="fw-plate fw-plate-iii" data-fw-plate="expansion" data-fw-mode="${mode}" data-track="idle" data-playing="0">
-  <div class="fw-stage fw-stage-door" data-fw-door-stage>
-    <picture>
-      <source media="(max-width: 640px)" srcset="/plates/fw-door-landing-mobile.webp" width="800" height="600">
-      <img class="fw-layer fw-layer-base" src="/plates/fw-door-landing.webp" width="1280" height="720" alt="The same vermilion canvas bag resting on a pre-dawn apartment landing beside a closed door with a strip of warm light beneath it." ${loadAttr}>
-    </picture>
-    <div class="fw-door-threshold" aria-hidden="true">
-      <div class="fw-door-shadow" data-fw-door-shadow></div>
-    </div>
-    <div class="fw-door-latch" data-fw-door-latch aria-hidden="true"></div>
-    <div class="fw-strip-progress" aria-hidden="true"><span class="fw-strip-bar" data-fw-strip-bar></span></div>
-  </div>
-  <div class="fw-controls fw-js-only">
-    <div class="fw-action-row">
-      <button type="button" class="fw-btn" data-fw-audio="A" aria-pressed="false">Listen A</button>
-      <button type="button" class="fw-btn" data-fw-audio="B" aria-pressed="false">Listen B</button>
-      <button type="button" class="fw-chip" data-fw-audio="silent" aria-pressed="false">Silent</button>
-      <button type="button" class="fw-chip" data-fw-audio="stop">Stop</button>
-      <span class="fw-status-note" data-fw-strip-status aria-live="polite">Still · 6 s loop</span>
-    </div>
-    <p class="fw-sound-desc">A · warm rising chord / B · unresolved close notes</p>
-  </div>
-  <noscript>
-    <div class="fw-noscript">
-      <p><strong>Six-second sequence (identical pixels):</strong> 0 s landing still → 2.5 s shadow crosses light → 4.8 s latch turns.</p>
-      <p><strong>Soundtracks:</strong> A · warm rising chord / B · unresolved close notes.</p>
-    </div>
-  </noscript>
-  <figcaption class="fw-cap"><strong>Is someone coming home?</strong> Same six seconds. Two soundtracks.</figcaption>
-</figure>`;
-}
-
-export function renderPlateIV(mode: PlateMode): string {
-  const loadAttr = `loading="lazy" decoding="async"`;
-
-  return `<figure class="fw-plate fw-plate-iv" data-fw-plate="translation" data-fw-mode="${mode}" data-t2="180" data-played="0">
-  <div class="fw-stage fw-stage-fan">
-    <img class="fw-layer fw-layer-base" src="/plates/thumbs/fw-fan-leaves-800.webp" srcset="/plates/thumbs/fw-fan-leaves-800.webp 800w, /plates/fw-fan-leaves.webp 1200w" sizes="(max-width: 780px) 100vw, 740px" width="800" height="600" alt="Three cut-paper embossed fan leaves with restrained vermilion edges radiating from one hinge." ${loadAttr}>
-    <svg class="fw-tick-svg" viewBox="0 0 400 300" role="img" aria-label="Restrained two-stroke confirmation tick animated on three beats">
-      <path class="fw-tick-ghost" d="M 132 162 L 176 204 L 268 106"></path>
-      <path class="fw-tick-stroke fw-tick-down" data-fw-tick-1 d="M 132 162 L 176 204"></path>
-      <path class="fw-tick-stroke fw-tick-up" data-fw-tick-2 d="M 176 204 L 268 106"></path>
-      <circle class="fw-tick-settle" data-fw-tick-3 cx="268" cy="106" r="6"></circle>
-    </svg>
-  </div>
-  <div class="fw-controls fw-js-only">
-    <div class="fw-beat-head">
-      <span class="fw-beat-label">Move the middle note.</span>
-      <output class="fw-counter" data-fw-beat-readout>0 · 180 · 660 ms</output>
-    </div>
-    <div class="fw-beat-rail" data-fw-beat-rail>
-      <span class="fw-beat-track" aria-hidden="true"></span>
-      <span class="fw-beat-dot fw-beat-fixed fw-beat-start" aria-hidden="true"></span>
-      <button type="button" class="fw-beat-dot fw-beat-mid" data-fw-beat-mid role="slider" aria-label="Middle beat timing in milliseconds" aria-valuemin="100" aria-valuemax="560" aria-valuenow="180" aria-valuetext="180 milliseconds"></button>
-      <span class="fw-beat-dot fw-beat-fixed fw-beat-end" aria-hidden="true"></span>
-    </div>
-    <div class="fw-action-row">
-      <button type="button" class="fw-btn" data-fw-fan-watch>Watch again</button>
-      <button type="button" class="fw-chip" data-fw-fan-hear>Hear it</button>
-      <button type="button" class="fw-chip" data-fw-fan-reset>Reset</button>
-    </div>
-  </div>
-  <noscript>
-    <div class="fw-noscript">
-      <p><strong>Default rhythm:</strong> 0 ms (392 Hz downstroke) · 180 ms (494 Hz upstroke) · 660 ms (587 Hz settle).</p>
-    </div>
-  </noscript>
-  <figcaption class="fw-cap">A thought experiment.</figcaption>
-</figure>`;
-}
-
-export function renderLabelReturn(mode: PlateMode): string {
-  const contoursJson = JSON.stringify(sistersContours).replaceAll("<", "\\u003c");
-  return `<div class="fw-return" data-fw-return data-fw-mode="${mode}" data-state="idle">
-  <div class="fw-return-head fw-js-only">
-    <button type="button" class="fw-btn" data-fw-return-play>Play it back on the label</button>
-  </div>
-  <div class="fw-return-crop" data-fw-return-crop hidden>
-    <div class="fw-stage fw-stage-sisters">
-      <img class="fw-layer fw-layer-base" src="/plates/fw-sisters-crop-clean.webp" width="600" height="303" alt="Close crop of the letterpress wine label where the three etched sisters sit." loading="lazy" decoding="async">
-      <img class="fw-layer fw-sister-ink fw-sister-1" data-fw-sister="1" src="/plates/fw-sister-1.webp" width="600" height="303" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <img class="fw-layer fw-sister-ink fw-sister-2" data-fw-sister="2" src="/plates/fw-sister-2.webp" width="600" height="303" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <img class="fw-layer fw-sister-ink fw-sister-3" data-fw-sister="3" src="/plates/fw-sister-3.webp" width="600" height="303" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <img class="fw-layer fw-sister-emboss fw-emboss-1" data-fw-emboss="1" src="/plates/fw-sister-1-emboss.webp" width="600" height="303" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <img class="fw-layer fw-sister-emboss fw-emboss-2" data-fw-emboss="2" src="/plates/fw-sister-2-emboss.webp" width="600" height="303" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <img class="fw-layer fw-sister-emboss fw-emboss-3" data-fw-emboss="3" src="/plates/fw-sister-3-emboss.webp" width="600" height="303" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <div class="fw-beat-markers" aria-hidden="true">
-        <span class="fw-return-pulse" data-fw-pulse="1"></span>
-        <span class="fw-return-pulse" data-fw-pulse="2"></span>
-        <span class="fw-return-pulse" data-fw-pulse="3"></span>
-      </div>
-    </div>
-    <div class="fw-return-foot">
-      <p class="fw-return-line" data-fw-return-line aria-live="polite"></p>
-      <div class="fw-return-actions">
-        <button type="button" class="fw-chip" data-fw-return-restore hidden>Bring them back</button>
-        <a class="fw-link-quiet" data-fw-keep-mark download="three-sisters-mark.svg" href="#fw-keep-mark" hidden>Keep the mark</a>
+export function renderPlateII(): string {
+  return `<figure class="fw-plate fw-plate-ii" data-fw-plate="parallels" data-explode="0">
+  <div class="p2-runway" data-p2-runway>
+    <div class="p2-sticky">
+      <div class="p2-stage" data-p2-stage>
+        <div class="p2-layer p2-l-text" data-p2-layer="text">
+          <div class="p2-text-glass" aria-hidden="true">
+            <div class="p2-tg-body">
+              <div class="p2-tg-top"><span>CAPTION · 00:14.2</span><span>CHAPTER · HONEST VERDICT</span></div>
+              <p class="p2-tg-line">“Look — the noise cancelling is unreal, <mark>[0.4s pause]</mark> but if you chuck these in a backpack every day…”</p>
+              <div class="p2-tg-tokens">
+                <span>entity: over_ear_anc</span>
+                <span>cue: tactile_critique</span>
+                <span>sentiment: candid_mixed</span>
+              </div>
+            </div>
+          </div>
+          <span class="p2-caliper"><span class="p2-c-num">04</span><strong>Text</strong><small>transcript · chapters · tokens</small></span>
+        </div>
+        <div class="p2-layer p2-l-video" data-p2-layer="video">
+          <img src="/plates/p2-layer-video.webp" width="1200" height="675" alt="Optical-flow and temporal motion-vector plate tracking head tilt, eye gaze, and hand gestures across 1 FPS frames." loading="lazy" decoding="async">
+          <span class="p2-caliper"><span class="p2-c-num">03</span><strong>Video</strong><small>1 fps motion · gaze · gestures</small></span>
+        </div>
+        <div class="p2-layer p2-l-voice" data-p2-layer="voice">
+          <img src="/plates/p2-layer-voice.webp" width="1200" height="675" alt="Acoustic prosody engraving radiating from the speaker's mouth into the condenser microphone, capturing cadence and hesitation." loading="lazy" decoding="async">
+          <span class="p2-caliper"><span class="p2-c-num">02</span><strong>Voice</strong><small>32 tok/s · pitch · hesitation</small></span>
+        </div>
+        <div class="p2-layer p2-l-image" data-p2-layer="image">
+          <img src="/plates/p2-layer-image.webp" width="1200" height="675" alt="Technical horology extraction isolating the over-ear headphones, matte black smartphone, condenser mic, and facial expression." loading="lazy" decoding="async">
+          <span class="p2-caliper"><span class="p2-c-num">01</span><strong>Image</strong><small>70 tok/frame · objects · framing</small></span>
+        </div>
+        <div class="p2-layer p2-l-hero" data-p2-layer="hero">
+          <img src="/plates/thumbs/p2-hero-800.webp" srcset="/plates/thumbs/p2-hero-800.webp 800w, /plates/p2-hero-1200.webp 1200w" sizes="(max-width: 780px) 100vw, 740px" width="800" height="450" alt="16:9 still of a YouTube creator speaking directly to camera with matte charcoal headphones around their neck, holding an unbranded smartphone beside a studio microphone." loading="lazy" decoding="async">
+          <span class="p2-caliper p2-caliper-top"><span class="p2-c-num">00</span><strong>Unified 16:9 clip</strong><small>Scroll to pull apart</small></span>
+        </div>
       </div>
     </div>
   </div>
+  <div class="fw-controls fw-js-only">
+    <div class="fw-range-head">
+      <span>Assembled 16:9 clip</span>
+      <output class="fw-counter" data-p2-readout for="p2-scrub">Scroll through or drag to separate layers</output>
+      <span>Exploded 4 modalities</span>
+    </div>
+    <div class="fw-range-row">
+      <input id="p2-scrub" class="fw-range" type="range" min="0" max="100" step="1" value="0" aria-label="Manually separate video, image, voice, and text layers">
+    </div>
+  </div>
   <noscript>
     <div class="fw-noscript">
-      <p><strong>Return to the label:</strong> Played on the three etched sisters from Plate I — “Your table is booked.” If the figures were removed earlier, the three beats pass over blank paper first.</p>
+      <p><strong>Four parallel modalities extracted from one 16:9 creator clip:</strong> Text (transcript &amp; chapters) · Image (headphones, smartphone, facial expression) · Voice (prosody, hesitation, sarcasm) · Video (1 FPS motion &amp; gaze vectors).</p>
     </div>
   </noscript>
-  <script type="application/json" id="fw-sisters-data">${contoursJson}</script>
-</div>`;
+  <figcaption class="fw-cap"><strong>Scroll to pull the frame apart.</strong> One 16:9 creator clip, decomposed like a watch movement into the four parallel streams a multimodal model reads simultaneously: Text, Image, Voice, and Video.</figcaption>
+</figure>`;
+}
+
+export function renderPlateIII(): string {
+  return `<figure class="fw-plate fw-plate-iii" data-fw-plate="affinity" data-zoom="0">
+  <div class="p3-runway" data-p3-runway>
+    <div class="p3-sticky">
+      <div class="p3-viewport" data-p3-viewport>
+        <div class="p3-canvas" data-p3-canvas>
+          <img class="p3-wall-img" src="/plates/thumbs/p3-creator-wall-800.webp" srcset="/plates/thumbs/p3-creator-wall-800.webp 800w, /plates/p3-creator-wall-121.webp 1600w" sizes="(max-width: 780px) 100vw, 740px" width="1600" height="900" alt="Grid of 121 distinct YouTube creators speaking to camera with headphones and phones, with the single creator from Plate II centered inside the mosaic." loading="lazy" decoding="async">
+          <span class="p3-reticle" aria-hidden="true"></span>
+        </div>
+        <div class="p3-hud" aria-hidden="true">
+          <span class="p3-hud-badge" data-p3-badge>1 creator in frame</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fw-controls fw-js-only">
+    <div class="fw-range-head">
+      <span>1 voice (same 16:9 frame)</span>
+      <output class="fw-counter" data-p3-readout for="p3-scrub">Scroll to zoom out into 121 voices</output>
+      <span>121 voices in the room</span>
+    </div>
+    <div class="fw-range-row">
+      <input id="p3-scrub" class="fw-range" type="range" min="0" max="100" step="1" value="0" aria-label="Zoom out from one YouTube creator to a grid of 121 creators">
+    </div>
+  </div>
+  <noscript>
+    <div class="fw-noscript">
+      <p><strong>Zooming out:</strong> The exact 16:9 creator from Section II shrinks to one tile in an 11×11 grid of 121 independent YouTube creators shaping how AI models perceive the category.</p>
+    </div>
+  </noscript>
+  <figcaption class="fw-cap"><strong>Scroll to zoom out.</strong> The exact creator from Plate II is centered in vermilion — one voice inside a wall of 121 independent videos a model weighs before recommending your brand.</figcaption>
+</figure>`;
+}
+
+export function renderPlateIV(): string {
+  const first = PLATE4_REFRACTIONS[0];
+  const cats = PLATE4_REFRACTIONS.map(
+    (c, idx) =>
+      `<button type="button" class="fw-chip p4-cat-btn" data-p4-cat="${c.id}" aria-pressed="${idx === 0 ? "true" : "false"}">${esc(c.category)}</button>`,
+  ).join("");
+
+  const chips = first.emergentPhrases
+    .map(
+      (p, idx) =>
+        `<button type="button" class="p4-signal" data-p4-sig="${idx}" aria-pressed="${idx === 0 ? "true" : "false"}"><span class="p4-sig-phrase">“${esc(p.phrase)}”</span><span class="p4-sig-mod">${esc(p.sourceModality)}</span></button>`,
+    )
+    .join("");
+
+  return `<figure class="fw-plate fw-plate-iv" data-fw-plate="expression" data-cat="${first.id}">
+  <div class="p4-head">
+    <div class="p4-cats" role="group" aria-label="Select anonymised category refraction">${cats}</div>
+    <span class="p4-provenance" data-p4-prov>Gemini 4 · ${first.videoCount} YouTube videos · ${first.videoTokens.toLocaleString("en-US")} video tokens</span>
+  </div>
+  <div class="p4-body">
+    <div class="p4-compare">
+      <div class="p4-side p4-side-in">
+        <span class="p4-side-lbl">01 · What the brand wrote</span>
+        <p class="p4-quote" data-p4-in>“${esc(first.brandCopy)}”</p>
+      </div>
+      <div class="p4-side p4-side-out">
+        <span class="p4-side-lbl p4-side-lbl-accent">02 · What emerged through the membrane</span>
+        <p class="p4-refract" data-p4-out>${esc(first.refractionParagraph)}</p>
+      </div>
+    </div>
+
+    <div class="p4-membrane">
+      <div class="p4-bar-head">
+        <span>Language balance across the membrane</span>
+        <output class="p4-bar-nums" data-p4-nums>${first.retentionPct}% kept · ${first.smoothedPct}% smoothed · <strong>${first.emergentPct}% newly refracted</strong></output>
+      </div>
+      <div class="p4-bar" role="img" aria-label="Proportion of brand language kept, smoothed, and newly refracted">
+        <span class="p4-seg p4-seg-keep" data-p4-seg="keep"></span>
+        <span class="p4-seg p4-seg-smooth" data-p4-seg="smooth"></span>
+        <span class="p4-seg p4-seg-new" data-p4-seg="new"></span>
+      </div>
+    </div>
+
+    <div class="p4-signals-wrap">
+      <span class="p4-side-lbl">New, candid, or strange phrases the brand never wrote — click to inspect</span>
+      <div class="p4-signals" data-p4-signals role="group" aria-label="Inspect newly emerged model phrases">${chips}</div>
+      <div class="p4-inspect" data-p4-inspect aria-live="polite">
+        <strong data-p4-insp-title>“${esc(first.emergentPhrases[0].phrase)}”</strong>
+        <span class="p4-insp-mod" data-p4-insp-mod>${esc(first.emergentPhrases[0].sourceModality)}</span>
+        <p data-p4-insp-why>${esc(first.emergentPhrases[0].whyStrange)}</p>
+      </div>
+    </div>
+  </div>
+  <figcaption class="fw-cap"><strong>Closing the loop on Plate I.</strong> Plate I showed what models pare away. This live Gemini 4 pipeline over 8 real YouTube reviews (362k video tokens, anonymised by category) shows what models <em>invent</em> in its place.</figcaption>
+</figure>`;
 }

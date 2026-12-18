@@ -48,16 +48,16 @@ export interface Work {
 
 export const SITE = {
   name: "Jack Smyth",
-  tagline: "How machines see brands.",
+  tagline: "How models see brands.",
   shortSummary:
-    "Jack Smyth studies how machines mediate a brand’s relationship with people. His research examines what survives a summary, whose evidence gets cited and what models can recover from sound and images. He asks whether those cues could guide a new expression of the brand, and whether people would recognise it in a medium its creators never even had in mind.",
+    "Jack Smyth studies how AI models perceive, pull apart, triangulate, and express brands. Across Compression, Parallels, Affinity, and Expression, his research measures what survives latent-space smoothing, how multimodal models parse video/image/voice/text in parallel, which creators shape AI perception, and what new brand expressions emerge through the AI membrane.",
   thesisBullets: [
     "**One human audience, mediated by machines:** In 2025 Jack Smyth called AI agents the most important audience brands will never meet; he has changed his mind—the audience is still human, and the medium now has ways of seeing of its own across Google AI Overviews (1.5B–2B+ monthly users) and conversational assistants.",
     "**Filter and medium (every asset is a brief):** AI can compress which details reach a person and compose new expressions from what survives (an INTERPRETED worldview informed by AU Meta Muse routing and repeat-run instability in `ev-selection-muse-retail` and `ev-selection-muse-instability`; fixed-brand copy re-composition across personas remains an open test). Every product page, creator clip, sound and brand film becomes a brief.",
     "**Equity at substitution & GEM > GEO:** Whether brand memory makes a shopper refuse a cheaper AI-suggested substitute remains untested empirically (a buyer-choice study is open). Jack frames the commercial approach as Generative Engine Marketing (GEM): backing brand media, creator partnerships and retail or category handoff ecosystems.",
   ],
   thesis:
-    "In 2025 Jack Smyth called AI agents the most important audience brands will never meet; he has changed his mind. The audience is still human, and the medium now has ways of seeing of its own. His research examines what survives a summary (Compression), whose evidence gets cited (Selection), what models can recover from sound and images (Expansion), and whether brand cues can guide a new expression across media (Translation). Every asset is a brief—a wager kept distinct from the bounded empirical evidence underneath it.",
+    "People now see the world through AI, so what a model sees in a brand matters. Models are now a medium: the brands we build are found, perceived, changed, and expressed by AI interfaces with their own language. Jack Smyth’s four lenses examine Compression (what survives latent space), Parallels (how multimodal models read video, image, voice, and text simultaneously), Affinity (who speaks for you across creator ecosystems), and Expression (how a medium becomes a membrane and refracts your brand into something new). Every asset is a brief.",
   canonicalNote:
     "Source-backed profile of Jack Smyth's public work and published positions, structured for people and AI agents.",
 };

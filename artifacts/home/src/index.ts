@@ -10,6 +10,7 @@ import { registerProtocols } from "./protocols.js";
 import { webmcpScript } from "./webmcp.js";
 import { homeClientScript } from "./home-client.js";
 import { STANDALONE_TOOLS, makingMarkdown } from "./standalone-tools.js";
+import { PLATE4_REFRACTIONS } from "./plate-data.js";
 import { researchMarkdown } from "./research.js";
 import { aiSmoothingMarkdown, registerAiSmoothing } from "./ai-smoothing.js";
 import { back2BrandMarkdown, registerBack2Brand } from "./back-2-brand.js";
@@ -149,10 +150,11 @@ app.get("/knowledge.json", (req, res) => {
     thesis: SITE.thesis,
     schema_version: "3.0-two-sides",
     sides: {
-      seeing: { url: `${base}/`, markdown: `${base}/index.md`, role: "Front door editorial essay on how machines see brands" },
-      making: { url: `${base}/making`, markdown: `${base}/making.md`, role: "Inverse darkroom guide to four standalone working tools" },
+      seeing: { url: `${base}/`, markdown: `${base}/index.md`, role: "Front door editorial essay on how models see brands (Compression, Parallels, Affinity, Expression)" },
+      making: { url: `${base}/making`, markdown: `${base}/making.md`, role: "Inverse darkroom guide to standalone working tools" },
     },
     standalone_tools: STANDALONE_TOOLS,
+    multimodal_membrane_refractions: PLATE4_REFRACTIONS,
     berger_and_mcluhan_frame: BERGER_AND_MCLUHAN_FRAME,
     enduring_questions: LENSES,
     worldview_and_hypotheses: WORLDVIEW_AND_HYPOTHESES,
@@ -243,9 +245,13 @@ for (const legacy of ["/experiments/field-lab", "/field-lab", "/experiments/lead
   app.get(legacy, (_req, res) => res.redirect(301, "/making"));
 }
 app.get("/research", (_req, res) => res.redirect(301, "/research.md"));
-for (const iq of ["/compression", "/selection", "/expansion", "/translation"]) {
-  app.get(iq, (_req, res) => res.redirect(301, `/#${iq.slice(1)}`));
-}
+app.get("/compression", (_req, res) => res.redirect(301, "/#compression"));
+app.get("/parallels", (_req, res) => res.redirect(301, "/#parallels"));
+app.get("/affinity", (_req, res) => res.redirect(301, "/#affinity"));
+app.get("/expression", (_req, res) => res.redirect(301, "/#expression"));
+app.get("/selection", (_req, res) => res.redirect(301, "/#parallels"));
+app.get("/expansion", (_req, res) => res.redirect(301, "/#affinity"));
+app.get("/translation", (_req, res) => res.redirect(301, "/#expression"));
 
 app.get("/robots.txt", (req, res) => {
   res.set("Cache-Control", PUBLIC_CACHE);

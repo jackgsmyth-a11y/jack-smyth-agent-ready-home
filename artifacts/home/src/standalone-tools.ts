@@ -8,7 +8,7 @@ export interface StandaloneTool {
   slug: string;
   name: string;
   tagline: string;
-  lensId: "compression" | "selection" | "expansion" | "translation";
+  lensId: "compression" | "parallels" | "affinity" | "expression";
   lensLabel: string;
   explainer: string;
   url: string;
@@ -52,8 +52,8 @@ export const STANDALONE_TOOLS: readonly StandaloneTool[] = [
     slug: "myna",
     name: "Myna",
     tagline: "Annoyingly well-informed, inside Claude, ChatGPT & Gemini.",
-    lensId: "selection",
-    lensLabel: "II · Selection",
+    lensId: "parallels",
+    lensLabel: "II · Parallels",
     explainer:
       "Headless Australian competitive intelligence built as a remote MCP connector rather than another SaaS dashboard. Pull live Meta AU ad longevity, Google Search AUD CPCs, YouTube tactics, and AI shopping share inside your assistant in under 10 seconds.",
     url: "https://myna-ep4mbcxloq-ts.a.run.app/",
@@ -72,8 +72,8 @@ export const STANDALONE_TOOLS: readonly StandaloneTool[] = [
     slug: "invisibility",
     name: "Invisibility Audit",
     tagline: "Stop optimising into the category average.",
-    lensId: "expansion",
-    lensLabel: "III · Expansion",
+    lensId: "affinity",
+    lensLabel: "III · Affinity",
     explainer:
       "Autonomous, MCP-first monitoring that tracks whether your live website and ads are converging toward category competitors (Axis A, 65%) or drifting from your Brand Anchor (Axis B, 35%). Built on a strict derived-analytics-only legal posture.",
     url: "https://invisibility-insurance-ep4mbcxloq-ts.a.run.app/",
@@ -93,8 +93,8 @@ export const STANDALONE_TOOLS: readonly StandaloneTool[] = [
     slug: "agent-audit",
     name: "Australian Agent Audit",
     tagline: "Live map of AI agents meeting Australian brands.",
-    lensId: "translation",
-    lensLabel: "IV · Translation",
+    lensId: "expression",
+    lensLabel: "IV · Expression",
     explainer:
       "Ten ABS-grounded Australian consumer AI agents (Google Gemini and Meta Muse) attempt real, read-only customer-service tasks across 12 major Australian brands every month—surfacing exact friction points, WAF blocks, and satisfaction scores.",
     url: "https://agentaudit.com.au/",
@@ -117,9 +117,9 @@ export function makingMarkdown(base: string): string {
     "",
     "# Ways of Making — Curated Experiments · Jack Smyth",
     "",
-    "> Four working instruments built to test how machines compress, select, monitor, and act on brands. Each runs independently at its own URL with its own MCP surface.",
+    "> Working instruments built to test how models compress, read in parallel, triangulate, and express brands. Each runs independently at its own URL with its own MCP surface.",
     "",
-    "Each tool corresponds to one of the four ways machines see brands in the companion essay (`/`):",
+    "Each tool corresponds to one of the four lenses in the companion essay (`/` — Ways of Seeing: Compression, Parallels, Affinity, Expression):",
     "",
   ];
   for (const t of STANDALONE_TOOLS) {

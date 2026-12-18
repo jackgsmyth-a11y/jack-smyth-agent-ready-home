@@ -13,7 +13,7 @@ function ok(label, cond, detail = "") {
 
 // 1. Two-sided HTML + Markdown negotiation + unlisted empirical citation studies
 for (const [path, needle, mdNeedle] of [
-  ["/", "How machines see brands.", "# Jack Smyth"],
+  ["/", "How models see brands.", "# Jack Smyth"],
   ["/making", "Ways of making.", "# Ways of Making"],
   ["/ai-smoothing", "The AI Smoothing Test", "# The AI Smoothing Test"],
   ["/content-or-creator", "Content or creator", "# Content or creator"],

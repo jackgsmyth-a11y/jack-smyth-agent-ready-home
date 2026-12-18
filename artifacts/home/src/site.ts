@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { SITE, SOURCES, WORKS, sourceRefs } from "./knowledge.js";
+import { SITE, WORKS, sourceRefs } from "./knowledge.js";
 import { homeClientScript } from "./home-client.js";
-import { renderLabelReturn, renderPlateI, renderPlateII, renderPlateIII, renderPlateIV } from "./plates.js";
+import { renderPlateI, renderPlateII, renderPlateIII, renderPlateIV } from "./plates.js";
 import { STANDALONE_TOOLS } from "./standalone-tools.js";
 
 export const HOME_UI_VER = createHash("sha256").update(homeClientScript).digest("hex").slice(0, 8);
@@ -37,12 +37,11 @@ const CRITICAL_CSS = `
   --paper:#F5F0E6;--bg:#F5F0E6;--plate:#EBE4D5;--surface:#FDFBF7;
   --fg:#161513;--body-ink:#4B4740;--mut:#59544C;--line:#D4CCBD;
   --vermilion:#B82C15;--vermilion-plate:#C9351C;--vermilion-wash:rgba(201,53,28,.12);
-  --cobalt:#1D3A7A;--sage:#2C6B4F;
+  --cobalt:#1D3A7A;--cobalt-wash:rgba(29,58,122,.11);--sage:#2C6B4F;
   --inv-bg:#11100E;--inv-fg:#F5F0E6;--inv-vermilion:#FF6B52;
   --sans:"DM Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;
   --display:"Space Grotesk",var(--sans);
   --mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --text-body:1rem;--text-sm:0.875rem;
   --ease:cubic-bezier(0.22,1,0.36,1);
 }
 :root[data-side="making"]{
@@ -50,7 +49,7 @@ const CRITICAL_CSS = `
   --paper:#11100E;--bg:#11100E;--plate:#1A1815;--surface:#1F1D19;
   --fg:#F5F0E6;--body-ink:#CFC7B8;--mut:#A1998B;--line:#302C26;
   --vermilion:#FF6B52;--vermilion-plate:#FF6247;--vermilion-wash:rgba(255,98,71,.16);
-  --cobalt:#7BA4FF;--sage:#5CD69C;
+  --cobalt:#7BA4FF;--cobalt-wash:rgba(123,164,255,.16);--sage:#5CD69C;
   --inv-bg:#F5F0E6;--inv-fg:#161513;--inv-vermilion:#B82C15;
 }
 
@@ -67,7 +66,7 @@ a:hover{color:var(--vermilion)}
 .sk{position:absolute;left:-999px}.sk:focus{left:12px;top:12px;background:var(--cobalt);color:#FDFBF7;padding:8px 12px;z-index:9}
 
 /* Streamlined 3-element header — single row from 320px to 1440px */
-header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
 .primary-nav{max-width:1120px;margin:auto;padding:10px 20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 .brand-home{justify-self:start;font:700 1.15rem/1 var(--display);letter-spacing:-.04em;text-decoration:none;color:var(--fg);padding:8px 0;white-space:nowrap}
 .brand-home:hover{color:var(--vermilion)}
@@ -85,7 +84,7 @@ header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--b
   .nav-mcp{padding:6px 8px;font-size:0.75rem;min-height:38px}
 }
 @media (pointer:coarse){
-  .side-switch a,.nav-mcp,.btn,button,.sp-pill{min-block-size:44px}
+  .side-switch a,.nav-mcp,.btn,button,.sp-pill,.press-btn{min-block-size:44px}
 }
 
 main{max-width:1120px;margin:auto;padding:0 20px}
@@ -98,107 +97,223 @@ pre code{background:none;padding:0}
 .btn.ghost:hover,button.ghost:hover{border-color:var(--fg);background:var(--plate);color:var(--fg)}
 
 /* Side A: Ways of Seeing */
-.fw-essay{max-width:740px;margin:0 auto;padding:32px 0 64px}
+.fw-essay{max-width:860px;margin:0 auto;padding:32px 0 64px}
 .fw-open{padding-bottom:32px;border-bottom:1.5px solid var(--fg)}
-.fw-open h1{font-size:clamp(2.45rem,8vw,5rem);line-height:.96;letter-spacing:-.045em;margin:0 0 22px;color:var(--fg)}
+.fw-open h1{font-size:clamp(2.45rem,7.8vw,5rem);line-height:.96;letter-spacing:-.045em;margin:0 0 22px;color:var(--fg)}
 .fw-open p{font-size:1.1rem;line-height:1.66;color:var(--body-ink);margin:0 0 16px;max-width:60ch}
 .fw-open p.fw-hook{font-size:1.16rem;color:var(--fg);font-weight:500}
 .fw-open .fw-byline{font:400 .84rem/1.5 var(--mono);color:var(--mut);margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line);max-width:none}
 
-.fw-proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 26px}
+.fw-proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 26px;max-width:740px}
 .fw-proof a{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:var(--plate);border:1px solid var(--line)}
 .fw-proof img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s var(--ease)}
 .fw-proof a:hover img{transform:scale(1.05)}
 .fw-proof small{position:absolute;left:0;bottom:0;background:var(--paper);color:var(--fg);font:500 .78rem/1 var(--mono);padding:5px 7px}
 .fw-proof a:is(:hover,:focus-visible) small{background:var(--vermilion-plate);color:#FDFBF7}
 
-.fw-ch{padding:40px 0;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 760px}
+/* Note: omit content-visibility:auto on .fw-ch so sticky scroll-driven parallax runways work natively */
+.fw-ch{padding:44px 0;border-bottom:1px solid var(--line)}
 .fw-ch-num{display:block;font:600 0.8125rem var(--mono);color:var(--vermilion);letter-spacing:.04em;margin-bottom:6px}
-.fw-ch h2{font-size:clamp(1.65rem,3.6vw,2.35rem);line-height:1.1;letter-spacing:-.03em;margin:0 0 16px;color:var(--fg)}
-.fw-ch p{font-size:1.05rem;line-height:1.68;color:var(--body-ink);margin:0 0 16px;max-width:62ch}
+.fw-ch h2{font-size:clamp(1.7rem,3.6vw,2.4rem);line-height:1.1;letter-spacing:-.03em;margin:0 0 16px;color:var(--fg)}
+.fw-ch p{font-size:1.06rem;line-height:1.68;color:var(--body-ink);margin:0 0 16px;max-width:62ch}
 .fw-ch p strong{color:var(--fg)}
-.fw-ch blockquote{margin:22px 0;padding:15px 18px;border-left:3px solid var(--vermilion-plate);background:var(--plate);font-size:1.06rem;line-height:1.6;color:var(--fg)}
-.fw-ch blockquote p{margin:0;color:var(--fg)}
-.fw-ch .fw-wager{font-family:var(--display);font-size:clamp(1.5rem,4.2vw,2.35rem);line-height:1.08;font-weight:700;color:var(--fg);letter-spacing:-.02em;margin:22px 0 16px}
-.fw-onward{margin-top:16px;font:600 0.94rem var(--sans)}
+.fw-onward{margin-top:18px;font:600 0.95rem var(--sans)}
 .fw-onward a{text-decoration:none;border-bottom:1.5px solid var(--vermilion-plate);padding-bottom:2px;color:var(--fg)}
 .fw-onward a:hover{color:var(--vermilion)}
+.fw-onward-note{display:inline-block;margin-left:8px;font:400 0.8125rem var(--mono);color:var(--mut)}
 
+/* Section III: Subtle Press Coverage Buttons */
+.press-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.press-label{font:500 0.78rem var(--mono);color:var(--mut);margin-right:4px}
+.press-btn{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid var(--line);border-radius:2px;background:var(--surface);color:var(--fg);text-decoration:none;font:500 0.8125rem/1 var(--mono);transition:border-color 160ms var(--ease),background-color 160ms var(--ease)}
+.press-btn:hover{border-color:var(--fg);background:var(--plate);color:var(--fg)}
+.press-logo{display:block;height:15px;width:auto;fill:currentColor}
+.press-ext{color:var(--vermilion);font-size:0.85rem}
+
+/* Shared Plate Shell */
 .fw-js-only{display:none}
 html.fw-js .fw-js-only{display:block}
-html.fw-js .fw-zip-rail.fw-js-only{display:block}
-.fw-plate{margin:22px 0;border:1px solid var(--line);background:var(--surface)}
-.fw-stage{position:relative;overflow:hidden;background:var(--plate)}
-.fw-stage-bag,.fw-stage-fan{aspect-ratio:4/3}
-.fw-stage-door{aspect-ratio:16/9}
-.fw-stage-sisters{aspect-ratio:600/303}
-.fw-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.fw-layer-mark{transition:opacity 180ms ease}
-.fw-plate-i .fw-stage-wine{display:grid;grid-template-columns:1fr;background:var(--surface)}
-.fw-wine-detail{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--plate)}
-.fw-wine-copy-box{display:grid;align-items:center;padding:18px;border-top:1px solid var(--line);background:var(--surface)}
-.fw-wine-space{grid-area:1/1;visibility:hidden;pointer-events:none;font:500 1.08rem/1.5 var(--sans)}
-.fw-wine-copy{grid-area:1/1;margin:0!important;font:500 1.08rem/1.5 var(--sans);color:var(--fg)!important}
-@media (min-width:680px){
-  .fw-plate-i .fw-stage-wine{grid-template-columns:58% 42%}
-  .fw-wine-copy-box{border-top:0;border-left:1px solid var(--line);padding:22px}
-  .fw-wine-copy,.fw-wine-space{font-size:1.2rem}
-}
+.fw-plate{margin:24px 0;border:1px solid var(--line);background:var(--surface)}
 .fw-controls{padding:14px 18px;border-top:1px solid var(--line);background:var(--plate)}
-.fw-range-head,.fw-beat-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px;font:500 0.8125rem var(--mono);color:var(--mut)}
+.fw-range-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font:500 0.8125rem var(--mono);color:var(--mut)}
 .fw-counter{color:var(--fg);font-weight:600}
 .fw-range-row{display:flex;align-items:center;gap:10px}
-.fw-step-btn{min-width:36px;min-height:36px;padding:4px 10px!important;background:var(--surface)!important;color:var(--fg)!important;border:1px solid var(--line)!important}
-.fw-step-btn:hover{border-color:var(--fg)!important}
 .fw-range{flex:1;accent-color:var(--vermilion-plate);cursor:pointer;height:28px;touch-action:pan-y}
-.fw-action-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.fw-btn{padding:8px 14px!important;font-size:0.875rem!important}
-.fw-btn[aria-pressed="true"]{background:var(--vermilion-plate)!important;border-color:var(--vermilion-plate)!important;color:#FDFBF7!important}
-.fw-chip{background:var(--surface)!important;color:var(--fg)!important;border:1px solid var(--line)!important;padding:8px 12px!important;font-size:0.8125rem!important}
+.fw-chip{background:var(--surface)!important;color:var(--fg)!important;border:1px solid var(--line)!important;padding:7px 12px!important;font:600 0.8125rem/1 var(--mono)!important}
 .fw-chip:hover,.fw-chip[aria-pressed="true"]{border-color:var(--fg)!important;background:var(--fg)!important;color:var(--bg)!important}
-.fw-cap{padding:10px 18px;border-top:1px solid var(--line);font:400 0.8125rem/1.5 var(--mono);color:var(--mut);background:var(--surface)}
+.fw-cap{padding:11px 18px;border-top:1px solid var(--line);font:400 0.8125rem/1.55 var(--mono);color:var(--mut);background:var(--surface)}
 .fw-cap strong{color:var(--fg)}
 .fw-noscript{padding:12px 18px;border-top:1px solid var(--line);font-size:0.875rem;color:var(--body-ink)}
-.fw-mask-reveal{position:absolute;inset:0;clip-path:inset(0 100% 0 0);pointer-events:none}
-.fw-swing-tag{position:absolute;top:14px;left:16px;z-index:2;background:var(--paper);color:var(--fg);border:1px solid var(--fg);padding:4px 10px;font:600 0.8125rem var(--mono)}
-.fw-zip-rail{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-action:pan-y}
-.fw-rail-track{stroke:rgba(253,251,247,.38);stroke-width:3;stroke-linecap:round}
-.fw-rail-fill{stroke:var(--vermilion-plate);stroke-width:4;stroke-linecap:round}
-.fw-ring-handle{cursor:grab}.fw-ring-hit{fill:transparent;stroke:transparent;stroke-width:32px;vector-effect:non-scaling-stroke}
-.fw-ring-outer{fill:#C79A4B;stroke:#161513;stroke-width:3.5}.fw-ring-inner{fill:var(--paper);stroke:#161513;stroke-width:2}
-.fw-reveal-line{margin:0!important;font:600 0.94rem/1.45 var(--sans);color:var(--fg)!important;flex:1 1 200px}
-.fw-reveal-line:empty{display:none}
-.fw-door-threshold{position:absolute;left:41.5%;right:27.5%;bottom:22%;height:11%;overflow:hidden;pointer-events:none;z-index:3}
-.fw-door-shadow{position:absolute;left:0;bottom:0;width:48%;height:100%;background:radial-gradient(ellipse at center,rgba(15,13,12,.85) 0%,rgba(15,13,12,0) 72%);opacity:0}
-.fw-door-latch{position:absolute;right:29.4%;top:2.6%;width:5.8%;height:3.2%;border-radius:3px;background:linear-gradient(90deg,rgba(248,226,160,.55),rgba(32,26,18,.35));opacity:0;transform-origin:85% 50%;z-index:3}
-.fw-strip-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(22,21,19,.25);z-index:4}
-.fw-strip-bar{display:block;height:100%;width:0;background:var(--vermilion-plate)}
-.fw-status-note{font:500 0.8125rem var(--mono);color:var(--mut);margin-left:auto}
-.fw-sound-desc{margin:8px 0 0!important;font:400 0.8125rem/1.45 var(--mono);color:var(--mut)!important}
-.fw-tick-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-.fw-tick-ghost{fill:none;stroke:rgba(22,21,19,.12);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
-.fw-tick-stroke{fill:none;stroke:var(--fg);stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}
-.fw-tick-settle{fill:var(--vermilion-plate);transform-box:fill-box;transform-origin:center}
-.fw-beat-rail{position:relative;height:44px;margin:4px 12px 6px;cursor:pointer;touch-action:pan-y}
-.fw-beat-track{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--fg);transform:translateY(-50%)}
-.fw-beat-dot{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%}
-.fw-beat-fixed{width:14px;height:14px;background:var(--fg);border:2px solid var(--paper)}
-.fw-beat-start{left:0}.fw-beat-end{left:100%}
-.fw-beat-mid{left:27.27%;width:44px!important;height:44px!important;padding:0!important;background:transparent!important;border:0!important;cursor:ew-resize}
-.fw-beat-mid::after{content:"";display:block;width:22px;height:22px;margin:auto;border-radius:50%;background:var(--vermilion-plate);border:2px solid var(--paper);box-shadow:0 0 0 1.5px var(--fg)}
-.fw-return{margin:18px 0 22px;padding:16px 18px;border:1px solid var(--line);border-left:3px solid var(--vermilion-plate);background:var(--surface)}
-.fw-return-crop{margin-top:14px}.fw-return-crop[hidden]{display:none!important}
-.fw-sister-ink,.fw-sister-emboss{transition:opacity 180ms ease}
-.fw-sister-emboss{opacity:0;mix-blend-mode:multiply}
-.fw-beat-markers{position:absolute;left:10%;right:58%;bottom:10px;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
-.fw-return-pulse{width:9px;height:9px;border-radius:50%;background:rgba(22,21,19,.2);transition:transform 160ms ease,background-color 160ms ease}
-.fw-return-pulse.is-lit{background:var(--vermilion-plate);transform:scale(1.4)}
-.fw-return-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
-.fw-return-line{margin:0!important;font:600 1.05rem/1.4 var(--display);color:var(--fg)!important}
-.fw-return-actions{display:flex;gap:10px;align-items:center}
-.fw-link-quiet{font:500 0.875rem var(--mono);color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line);padding:6px 0}
-.fw-link-quiet[hidden]{display:none}
-.fw-close{padding:40px 0 28px}
+
+/* ---- Plate I · Compression: 3-Stage Side-by-Side Commercial Copy Scrubber ---- */
+.p1-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--plate)}
+.p1-cats{display:flex;flex-wrap:wrap;gap:6px}
+.p1-arch{font:500 0.78rem var(--mono);color:var(--mut)}
+.p1-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--line);gap:1px}
+.p1-col{display:flex;flex-direction:column;justify-content:space-between;padding:18px 16px;min-height:248px;transition:box-shadow 200ms var(--ease),background-color 200ms var(--ease)}
+.p1-col.is-active{box-shadow:inset 0 3px 0 var(--vermilion-plate)}
+.p1-col-brand{background:#FDFBF7;background-image:radial-gradient(rgba(22,21,19,.055) 1px,transparent 1px);background-size:14px 14px}
+.p1-col-latent{background:#EEF1F6;background-image:linear-gradient(rgba(29,58,122,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(29,58,122,.045) 1px,transparent 1px);background-size:18px 18px}
+.p1-col-answer{background:#EAE7E1}
+.p1-col-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(22,21,19,.12)}
+.p1-col-num{font:600 0.75rem var(--mono);color:#9E2410}
+.p1-col-head strong{font:600 0.94rem var(--display);color:var(--fg)}
+.p1-badge{margin-left:auto;font:500 0.6875rem var(--mono);color:#4A463F}
+.p1-copy{margin:0 0 14px!important;max-width:none!important}
+.p1-col-brand .p1-copy{font:500 1.02rem/1.55 Georgia,"Times New Roman",serif;color:#161513!important}
+.p1-col-latent .p1-copy{font:400 0.875rem/1.62 var(--mono);color:#1B2840!important}
+.p1-col-answer .p1-copy{font:400 0.94rem/1.58 var(--sans);color:#3B3832!important}
+.p1-tok{border-radius:2px;padding:0 2px;transition:background-color 180ms ease,color 180ms ease}
+.p1-tok-distinct{background:rgba(201,53,28,.13);color:#161513;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.p1-col-brand.is-crossed .p1-tok-distinct{text-decoration:line-through;text-decoration-color:var(--vermilion-plate);text-decoration-thickness:2px;background:rgba(201,53,28,.08);color:#4F4A43}
+.p1-tok-smoothed{background:rgba(29,58,122,.12);color:#1B356E;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.p1-col-latent.is-smoothed .p1-tok-smoothed{text-decoration:line-through;text-decoration-color:var(--cobalt);text-decoration-thickness:1.5px;color:#394B6B}
+.p1-tok-generic{background:rgba(22,21,19,.08);color:#2F2C27;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.p1-col-foot{font:400 0.75rem/1.4 var(--mono);color:#4A463F;padding-top:10px;border-top:1px solid rgba(22,21,19,.1)}
+.p1-stops{display:flex;flex-wrap:wrap;gap:6px}
+.p1-stop-btn{padding:5px 10px!important;font:500 0.75rem/1 var(--mono)!important;background:var(--surface)!important;color:var(--mut)!important;border:1px solid var(--line)!important}
+.p1-stop-btn[aria-pressed="true"]{background:var(--fg)!important;color:var(--bg)!important;border-color:var(--fg)!important}
+@media (max-width:740px){
+  .p1-grid{grid-template-columns:1fr}
+  .p1-col{min-height:auto}
+}
+
+/* ---- Plate II · Parallels: Swiss-Watch Horology Scroll-Parallax Teardown ---- */
+.fw-plate-ii{--p:0}
+.p2-runway{position:relative;height:155vh;min-height:900px;background:#E6DEC9;background-image:radial-gradient(rgba(22,21,19,.08) 1px,transparent 1px);background-size:18px 18px}
+.p2-sticky{position:sticky;top:68px;height:min(82vh,660px);min-height:540px;display:flex;align-items:center;justify-content:center;padding:28px 20px;overflow:hidden}
+.p2-stage{position:relative;width:100%;max-width:600px;aspect-ratio:16/9;perspective:1300px;transform-style:preserve-3d}
+.p2-layer{position:absolute;inset:0;border:1px solid rgba(22,21,19,.36);background:var(--surface);box-shadow:0 16px 32px rgba(22,21,19,.2);will-change:transform,opacity;transform-origin:center center}
+.p2-layer img{display:block;width:100%;height:100%;object-fit:cover}
+.p2-l-text{background:#FDFBF7;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 20px 44px}
+.p2-text-glass{width:100%}
+.p2-tg-top{display:flex;justify-content:space-between;font:600 0.72rem var(--mono);color:var(--vermilion);letter-spacing:.05em;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+.p2-tg-body{margin:0}
+.p2-tg-line{margin:0 0 10px!important;font:500 clamp(0.88rem,1.6vw,1.02rem)/1.4 var(--sans);color:var(--fg)!important;max-width:none!important}
+.p2-tg-line mark{background:var(--vermilion-wash);color:var(--vermilion);padding:1px 5px;font-family:var(--mono);font-size:.82em}
+.p2-tg-tokens{display:flex;flex-wrap:wrap;gap:6px}
+.p2-tg-tokens span{font:500 0.72rem var(--mono);padding:3px 7px;background:var(--plate);border:1px solid var(--line);color:var(--fg)}
+.p2-caliper{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:7px;padding:5px 10px;background:#161513;color:#F5F0E6;border:1px solid #F5F0E6;font:500 0.75rem/1.1 var(--mono);white-space:nowrap;box-shadow:0 4px 12px rgba(22,21,19,.28)}
+.p2-caliper strong{font-family:var(--display);font-weight:600;color:#FDFBF7}
+.p2-caliper small{color:#CFC7B8;font-size:0.68rem}
+.p2-c-num{color:#FF6B52;font-weight:600}
+.p2-caliper-top{bottom:12px;right:12px}
+
+/* Manual / JS-fallback driven transforms via --p (0..1) — all 4 modality plates stay opacity:1 for crisp contrast */
+.p2-l-hero{z-index:5;transform:translateY(calc(var(--p) * -44%)) scale(calc(1 - var(--p) * 0.14));opacity:calc(1 - min(1, var(--p) * 2.6))}
+.p2-l-image{z-index:4;transform:rotateX(calc(var(--p) * 34deg)) rotateZ(calc(var(--p) * -3deg)) translateY(calc(var(--p) * -154px)) scale(calc(1 - var(--p) * 0.34))}
+.p2-l-voice{z-index:3;transform:rotateX(calc(var(--p) * 34deg)) rotateZ(calc(var(--p) * -3deg)) translateY(calc(var(--p) * -52px)) scale(calc(1 - var(--p) * 0.34))}
+.p2-l-video{z-index:2;transform:rotateX(calc(var(--p) * 34deg)) rotateZ(calc(var(--p) * -3deg)) translateY(calc(var(--p) * 52px)) scale(calc(1 - var(--p) * 0.34))}
+.p2-l-text{z-index:1;transform:rotateX(calc(var(--p) * 34deg)) rotateZ(calc(var(--p) * -3deg)) translateY(calc(var(--p) * 154px)) scale(calc(1 - var(--p) * 0.34))}
+
+/* Native CSS Scroll-Driven Parallax (Baseline 2026) when not manually overridden */
+@supports ((animation-timeline:view()) and (animation-range:entry)){
+  @media (prefers-reduced-motion:no-preference){
+    .fw-plate-ii:not([data-manual="1"]) .p2-runway{view-timeline:--p2-watch block}
+    .fw-plate-ii:not([data-manual="1"]) .p2-l-hero{animation:p2-hero-out linear both;animation-timeline:--p2-watch;animation-range:contain 0% contain 42%}
+    .fw-plate-ii:not([data-manual="1"]) .p2-l-image{animation:p2-fan-1 linear both;animation-timeline:--p2-watch;animation-range:contain 5% contain 88%}
+    .fw-plate-ii:not([data-manual="1"]) .p2-l-voice{animation:p2-fan-2 linear both;animation-timeline:--p2-watch;animation-range:contain 5% contain 88%}
+    .fw-plate-ii:not([data-manual="1"]) .p2-l-video{animation:p2-fan-3 linear both;animation-timeline:--p2-watch;animation-range:contain 5% contain 88%}
+    .fw-plate-ii:not([data-manual="1"]) .p2-l-text{animation:p2-fan-4 linear both;animation-timeline:--p2-watch;animation-range:contain 5% contain 88%}
+  }
+}
+@keyframes p2-hero-out{
+  0%{transform:translateY(0) scale(1);opacity:1}
+  100%{transform:translateY(-36%) scale(.86);opacity:0}
+}
+@keyframes p2-fan-1{
+  0%{transform:rotateX(0deg) rotateZ(0deg) translateY(0) scale(1)}
+  100%{transform:rotateX(34deg) rotateZ(-3deg) translateY(-154px) scale(.66)}
+}
+@keyframes p2-fan-2{
+  0%{transform:rotateX(0deg) rotateZ(0deg) translateY(0) scale(1)}
+  100%{transform:rotateX(34deg) rotateZ(-3deg) translateY(-52px) scale(.66)}
+}
+@keyframes p2-fan-3{
+  0%{transform:rotateX(0deg) rotateZ(0deg) translateY(0) scale(1)}
+  100%{transform:rotateX(34deg) rotateZ(-3deg) translateY(52px) scale(.66)}
+}
+@keyframes p2-fan-4{
+  0%{transform:rotateX(0deg) rotateZ(0deg) translateY(0) scale(1)}
+  100%{transform:rotateX(34deg) rotateZ(-3deg) translateY(154px) scale(.66)}
+}
+@media (max-width:640px){
+  .p2-runway{height:130vh;min-height:680px}
+  .p2-sticky{min-height:460px;padding:16px 12px}
+  .p2-caliper{right:6px;bottom:6px;padding:4px 8px;font-size:0.68rem}
+  .p2-caliper small{display:none}
+  .p2-l-text{padding:10px 12px 34px}
+}
+
+/* ---- Plate III · Affinity: Scroll-Parallax Zoom-Out (1 creator -> 121 creators) ---- */
+.fw-plate-iii{--p:0}
+.p3-runway{position:relative;height:145vh;min-height:820px;background:#161513}
+.p3-sticky{position:sticky;top:76px;padding:18px;display:flex;align-items:center;justify-content:center;min-height:min(72vh,520px)}
+.p3-viewport{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #302C26;background:#161513}
+.p3-canvas{position:relative;width:100%;height:100%;transform-origin:50% 50%;will-change:transform;transform:scale(calc(5.2 - var(--p) * 4.2))}
+.p3-wall-img{display:block;width:100%;height:100%;object-fit:cover}
+.p3-reticle{position:absolute;left:45.35%;top:45.35%;width:9.3%;height:9.3%;border:2px solid #FF5A3F;box-shadow:0 0 0 2px rgba(22,21,19,.88);opacity:calc(var(--p));pointer-events:none}
+.p3-hud{position:absolute;left:12px;bottom:12px;z-index:2;pointer-events:none}
+.p3-hud-badge{display:inline-block;padding:5px 10px;background:rgba(17,16,14,.88);color:#F5F0E6;border:1px solid rgba(245,240,230,.35);font:600 0.75rem/1 var(--mono)}
+
+@supports ((animation-timeline:view()) and (animation-range:entry)){
+  @media (prefers-reduced-motion:no-preference){
+    .fw-plate-iii:not([data-manual="1"]) .p3-runway{view-timeline:--p3-zoom block}
+    .fw-plate-iii:not([data-manual="1"]) .p3-canvas{animation:p3-zoom-out linear both;animation-timeline:--p3-zoom;animation-range:contain 5% contain 88%}
+    .fw-plate-iii:not([data-manual="1"]) .p3-reticle{animation:p3-ret-in linear both;animation-timeline:--p3-zoom;animation-range:contain 25% contain 88%}
+  }
+}
+@keyframes p3-zoom-out{
+  0%{transform:scale(5.2)}
+  100%{transform:scale(1)}
+}
+@keyframes p3-ret-in{
+  0%{opacity:0}
+  100%{opacity:1}
+}
+@media (max-width:640px){
+  .p3-runway{height:120vh;min-height:600px}
+  .p3-sticky{padding:10px;min-height:300px}
+}
+
+/* ---- Plate IV · Expression: Real Gemini 4 Membrane / Refraction Explorer ---- */
+.p4-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--plate)}
+.p4-cats{display:flex;flex-wrap:wrap;gap:6px}
+.p4-provenance{font:500 0.75rem var(--mono);color:var(--mut)}
+.p4-body{padding:18px;display:grid;gap:18px}
+.p4-compare{display:grid;grid-template-columns:1fr 1.25fr;gap:14px}
+.p4-side{padding:16px;border:1px solid var(--line);background:var(--bg)}
+.p4-side-out{background:#161513;color:#F5F0E6;border-color:#161513}
+.p4-side-lbl{display:block;font:600 0.72rem var(--mono);color:var(--mut);letter-spacing:.04em;margin-bottom:8px;text-transform:uppercase}
+.p4-side-lbl-accent{color:#FF6B52}
+.p4-quote{margin:0!important;font:400 0.96rem/1.6 Georgia,"Times New Roman",serif;color:var(--fg)!important;max-width:none!important}
+.p4-refract{margin:0!important;font:400 0.96rem/1.6 var(--sans);color:#E8E1D3!important;max-width:none!important}
+.p4-membrane{padding:14px 16px;border:1px solid var(--line);background:var(--plate)}
+.p4-bar-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;font:500 0.78rem var(--mono);color:var(--mut)}
+.p4-bar-nums{color:var(--fg)}
+.p4-bar-nums strong{color:var(--vermilion)}
+.p4-bar{display:flex;height:10px;width:100%;overflow:hidden;background:var(--surface);border:1px solid var(--fg)}
+.p4-seg{display:block;height:100%;transition:width 260ms var(--ease)}
+.p4-seg-keep{width:32%;background:#161513}
+.p4-seg-smooth{width:24%;background:#B5ADA0}
+.p4-seg-new{width:44%;background:var(--vermilion-plate)}
+.p4-signals-wrap{display:grid;gap:10px}
+.p4-signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.p4-signal{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:11px 13px!important;text-align:left;background:var(--bg)!important;color:var(--fg)!important;border:1px solid var(--line)!important}
+.p4-signal:hover{border-color:var(--fg)!important;background:var(--plate)!important;color:var(--fg)!important}
+.p4-signal[aria-pressed="true"]{background:#161513!important;color:#F5F0E6!important;border-color:#161513!important}
+.p4-sig-phrase{font:600 0.92rem/1.3 var(--display)}
+.p4-sig-mod{font:500 0.72rem/1 var(--mono);color:var(--mut)}
+.p4-signal[aria-pressed="true"] .p4-sig-mod{color:#FF6B52}
+.p4-inspect{padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--vermilion-plate);background:var(--bg)}
+.p4-inspect strong{font:600 1rem var(--display);color:var(--fg);margin-right:8px}
+.p4-insp-mod{display:inline-block;padding:2px 7px;font:500 0.72rem var(--mono);background:var(--plate);color:var(--vermilion);border:1px solid var(--line)}
+.p4-inspect p{margin:8px 0 0!important;font:400 0.94rem/1.55 var(--sans);color:var(--body-ink)!important;max-width:none!important}
+@media (max-width:720px){
+  .p4-compare,.p4-signals{grid-template-columns:1fr}
+}
+
+.fw-close{padding:44px 0 28px}
 .fw-close h2{font-size:clamp(1.65rem,3.6vw,2.35rem);line-height:1.12;letter-spacing:-.03em;margin:0 0 12px}
 .fw-close p{font-size:1.06rem;color:var(--body-ink);margin:0}
 
@@ -246,7 +361,6 @@ html.fw-js .fw-zip-rail.fw-js-only{display:block}
 .sp-verdict strong{color:var(--vermilion)}
 .sp-venn-svg{display:block;width:100%;height:auto}
 .sp-v-ring{fill:none;stroke:var(--fg);stroke-opacity:.45;stroke-width:1.6}
-.sp-v-lens{fill:var(--fg);fill-opacity:.92}
 .sp-v-lbl{font:600 10px var(--mono);fill:var(--mut);letter-spacing:.06em}
 .sp-v-accent{fill:var(--vermilion)}
 .sp-v-word{font:500 11.5px var(--mono);fill:var(--mut)}
@@ -299,17 +413,24 @@ footer .ft-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px
 footer a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
 footer a:hover{border-bottom-color:var(--vermilion)}
 
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  .p2-runway,.p3-runway{height:auto!important;min-height:auto!important}
+  .p2-sticky,.p3-sticky{position:static!important;height:auto!important}
+}
 `.replace(/\n\s+/g, "\n");
+
+const DIGIDAY_WORDMARK = `<svg class="press-logo" viewBox="0 0 92 18" aria-hidden="true"><text x="0" y="14.5" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14.5" letter-spacing="1.4">DIGIDAY</text></svg>`;
+const ADAGE_WORDMARK = `<svg class="press-logo" viewBox="0 0 68 18" aria-hidden="true"><text x="0" y="14.5" font-family="Georgia, serif" font-weight="700" font-size="16" letter-spacing="-0.4">AdAge</text></svg>`;
 
 export function page(base: string, view?: PageView, nonce = "") {
   const side: "seeing" | "making" = view?.side || "seeing";
   const currentPath = view?.path || "/";
   const pageUrl = `${base}${currentPath}`;
-  const pageTitle = view?.title || "How machines see brands. · Jack Smyth";
+  const pageTitle = view?.title || "How models see brands. · Jack Smyth";
   const pageDesc =
     view?.description ||
-    "How machines see brands: four ways machines mediate a brand's relationship with people—Compression, Selection, Expansion and Translation. By Jack Smyth.";
+    "How models see brands: four ways AI models perceive, pull apart, triangulate, and express brands — Compression, Parallels, Affinity, and Expression. By Jack Smyth.";
   const ogImage = `${base}/og-image-v2.png`;
   const lastMod = "2026-12-18";
 
@@ -352,34 +473,34 @@ export function page(base: string, view?: PageView, nonce = "") {
             },
             {
               "@type": "ImageObject",
-              contentUrl: `${base}/plates/fw-wine-full.webp`,
-              width: 1200,
-              height: 900,
-              name: "Plate I · Compression — How to lose a vineyard",
+              contentUrl: `${base}/plates/thumbs/proof-1.webp`,
+              width: 360,
+              height: 270,
+              name: "Plate I · Compression — Brand to Latent Space to AI Answer",
               creator: { "@id": `${base}/#jack` },
             },
             {
               "@type": "ImageObject",
-              contentUrl: `${base}/plates/fw-bag-closed.webp`,
+              contentUrl: `${base}/plates/p2-hero-1200.webp`,
               width: 1200,
-              height: 900,
-              name: "Plate II · Selection — Would you buy 'easy to use'?",
+              height: 675,
+              name: "Plate II · Parallels — 16:9 YouTube creator multimodal teardown",
               creator: { "@id": `${base}/#jack` },
             },
             {
               "@type": "ImageObject",
-              contentUrl: `${base}/plates/fw-door-landing.webp`,
-              width: 1280,
-              height: 720,
-              name: "Plate III · Expansion — Is someone coming home?",
+              contentUrl: `${base}/plates/p3-creator-wall-121.webp`,
+              width: 1600,
+              height: 900,
+              name: "Plate III · Affinity — 121 YouTube creators shaping AI perception",
               creator: { "@id": `${base}/#jack` },
             },
             {
               "@type": "ImageObject",
-              contentUrl: `${base}/plates/fw-fan-leaves.webp`,
-              width: 1200,
-              height: 900,
-              name: "Plate IV · Translation — Can you see a sound?",
+              contentUrl: `${base}/plates/thumbs/proof-4.webp`,
+              width: 360,
+              height: 270,
+              name: "Plate IV · Expression — Optical membrane refracting brand language",
               creator: { "@id": `${base}/#jack` },
             },
           ]
@@ -457,79 +578,80 @@ export function page(base: string, view?: PageView, nonce = "") {
 
   const seeingBody = `<article class="fw-essay">
 <section class="fw-open">
-  <h1>How machines see brands.</h1>
+  <h1>How models see brands.</h1>
   <nav class="fw-proof" aria-label="Jump to an interactive plate">
     <a href="#compression" aria-label="I · Compression — What survives?">
       <img src="/plates/thumbs/proof-1.webp" width="360" height="270" alt="" fetchpriority="high" decoding="async">
       <small aria-hidden="true">I</small>
     </a>
-    <a href="#selection" aria-label="II · Selection — Who gets to describe you?">
+    <a href="#parallels" aria-label="II · Parallels — Pixels and pedants.">
       <img src="/plates/thumbs/proof-2.webp" width="360" height="270" alt="" fetchpriority="high" decoding="async">
       <small aria-hidden="true">II</small>
     </a>
-    <a href="#expansion" aria-label="III · Expansion — What did I leave out?">
+    <a href="#affinity" aria-label="III · Affinity — Who speaks for you?">
       <img src="/plates/thumbs/proof-3.webp" width="360" height="270" alt="" fetchpriority="high" decoding="async">
       <small aria-hidden="true">III</small>
     </a>
-    <a href="#translation" aria-label="IV · Translation — Can you see a sound?">
+    <a href="#expression" aria-label="IV · Expression — A medium is a membrane.">
       <img src="/plates/thumbs/proof-4.webp" width="360" height="270" alt="" fetchpriority="high" decoding="async">
       <small aria-hidden="true">IV</small>
     </a>
   </nav>
-  <p class="fw-hook">The bit of John Berger’s <em>Ways of Seeing</em> I keep coming back to is the music.</p>
-  <p>In 1972, Berger showed us how to change a Caravaggio. He changed the soundtrack. Italian opera, then a religious chorale.</p>
-  <p>In 2025 I called AI agents the most important audience you’ll never meet. I’ve changed my mind. The audience is still human. The medium now has ways of seeing of its own.</p>
-  <p>How much of your brand have you ever put into words?</p>
+  <p class="fw-hook">People now see the world through AI, so what a model sees in a brand matters.</p>
+  <p>In 1972, John Berger asked us to look again at the images around us. <em>Ways of Seeing</em> revealed how meaning changes through a medium.</p>
+  <p>Today, models are a medium. The brands we build are found, perceived, changed, and expressed by AI interfaces with their own language.</p>
+  <p>So what happens when models see your brand?</p>
   <p class="fw-byline">Jack Smyth · Country Lead, Australia · <a href="https://thebrandtechgroup.com" rel="noopener">The Brandtech Group</a></p>
 </section>
 
 <section class="fw-ch" id="compression">
   <span class="fw-ch-num">I · Compression</span>
   <h2>What survives?</h2>
-  <p>We took the 15 most distinctive words from each of 33 brands’ websites. Across 1,369 AI answers to category questions, 72% of those words never appeared.</p>
-  ${renderPlateI("home")}
-  <p>I can count the missing words. I can’t tell you how much of the brand went with them.</p>
-  <p>What if a machine got every fact right and left out the one thing I’d recognise you by?</p>
+  <p>Your brand exists in latent space. It’s been flattened, vectorized, reconstituted, and regurgitated in an answer. Don’t take it personally.</p>
+  ${renderPlateI()}
+  <p>As marketers rush to ensure models understand their brand they risk losing what made it meaningful in the first place.</p>
+  <p>I analysed thousands of AI answers to find exactly what was pared away by models speaking on your behalf.</p>
   <p class="fw-onward"><a href="/making#tool-smoothing">Test it live: The Brand Smoothing Test →</a></p>
 </section>
 
-<section class="fw-ch" id="selection">
-  <span class="fw-ch-num">II · Selection</span>
-  <h2>Who gets to describe you?</h2>
-  <p>The most useful thing a brand can say is something worth having someone else say.</p>
-  <p>You can write “easy to use” on a swing tag. I’d rather watch someone open the zip in ski gloves.</p>
-  ${renderPlateII("home")}
-  <p>Just eight of the 412 YouTube videos AI cited in our study came from official brand channels. Perhaps there were simply more independent reviews to choose from.</p>
-  <p class="fw-onward"><a href="/making#tool-myna">Pull live AU receipts inside your AI: Myna →</a></p>
+<section class="fw-ch" id="parallels">
+  <span class="fw-ch-num">II · Parallels</span>
+  <h2>Pixels and pedants.</h2>
+  <p>A picture’s worth a thousand words. For a multimodal model a video’s perceived as a thousand pictures.</p>
+  <p>Every asset is now a brief to someone else’s agent. Every pixel is a proofpoint.</p>
+  ${renderPlateII()}
+  <p>A machine can perceive your brand in parallel modalities. You’ve never had a more attentive audience for every asset. But do you know what they see?</p>
+  <p class="fw-onward"><a href="/making">Explore the working instruments in Ways of Making →</a> <span class="fw-onward-note">Layer Cake standalone teardown launching next</span></p>
 </section>
 
-<section class="fw-ch" id="expansion">
-  <span class="fw-ch-num">III · Expansion</span>
-  <h2>What did I leave out?</h2>
-  ${renderPlateIII("home")}
-  <p>Berger had a Caravaggio. I’ve got a bag on a landing.</p>
-  <p>Did you change your mind about who’s on the other side?</p>
-  <p>Gemini picked out a chart in my eleven-minute talk that I’d neglected to mention in the eleven-word description. Hardly a fair fight.</p>
-  <p>Give it the transcript, the titles and every word on screen. What would it still need eyes and ears for?</p>
-  <p class="fw-onward"><a href="/making#tool-invisibility">Monitor brand drift &amp; convergence: Invisibility Audit →</a></p>
+<section class="fw-ch" id="affinity">
+  <span class="fw-ch-num">III · Affinity</span>
+  <h2>Who speaks for you?</h2>
+  <p>Brand is what other people say about you when you’re not in the room.</p>
+  <p>But now every facial expression, intonation, hesitation, note of sarcasm or sincerity is context for a recommendation.</p>
+  ${renderPlateIII()}
+  <p>A trillion parameter model won’t take your word for it.</p>
+  <p>Who do machines look to when they want to be sure your brand is the right answer?</p>
+  <div class="press-row" aria-label="Press coverage of the Brandtech AI Influence Index">
+    <span class="press-label">Brandtech AI Influence Index:</span>
+    <a class="press-btn" href="https://digiday.com/marketing/agencies-race-to-stay-ahead-of-demand-for-ai-visibility-creator-marketing-fixes/" target="_blank" rel="noopener" aria-label="DIGIDAY — Brandtech AI Influence Index coverage">${DIGIDAY_WORDMARK}<span class="press-ext" aria-hidden="true">↗</span></a>
+    <a class="press-btn" href="https://adage.com/influencers-creators/aa-ai-search-strategies-marketing-tips-brandtech-group/" target="_blank" rel="noopener" aria-label="AdAge — Brandtech AI Influence Index coverage">${ADAGE_WORDMARK}<span class="press-ext" aria-hidden="true">↗</span></a>
+  </div>
 </section>
 
-<section class="fw-ch" id="translation">
-  <span class="fw-ch-num">IV · Translation</span>
-  <h2>Can you see a sound?</h2>
-  <p>There’s a small problem with my bank’s sonic identity.</p>
-  <p>My phone’s on silent.</p>
-  ${renderPlateIV("home")}
-  <blockquote><p>Take the three notes a bank plays when a payment clears. Use their rhythm to animate the tick on my screen.</p></blockquote>
-  <p>Would I recognise my bank by the way a tick moves?</p>
-  <p>That’s what excites me about multimodal branding. A composer could be writing the brief for an interface nobody’s invented yet.</p>
-  <p class="fw-wager">Every asset is a brief.</p>
-  ${renderLabelReturn("home")}
+<section class="fw-ch" id="expression">
+  <span class="fw-ch-num">IV · Expression</span>
+  <h2>A medium is a membrane.</h2>
+  <p>Every asset is a brief. Your brand is someone else’s training set.</p>
+  <p>So what happens when models refract your brand as something new? When a medium becomes a membrane and something new emerges.</p>
+  ${renderPlateIV()}
+  <p>This membrane surrounds your brand. Every customer is offered an expression of what you said through their agent.</p>
+  <p>What if a brand was simply a set of instructions. A starter kit for an experience. Could you be useful and unique?</p>
   <p class="fw-onward"><a href="/making#tool-agent-audit">Watch real agents meet Australian brands: agentaudit.com.au →</a></p>
 </section>
 
 <section class="fw-close" id="work-with-me">
-  <h2>What are your brand assets communicating <em>to and through</em> machines?</h2>
+  <h2>What are your assets communicating to and through models?</h2>
   <p>Pick one you’d hate to lose. <a href="https://linkedin.com/in/jtsmyth" target="_blank" rel="noopener">Write to me ↗</a></p>
   <a class="doorway doorway-to-making" href="/making">
     <div>
