@@ -1,7 +1,6 @@
-// Shared SSR plate renderers for Home (/) and the four permanent inquiry pages
-// (/compression, /selection, /expansion, /translation).
-// Zero inline style="..." attributes (strict nonce CSP).
-// Layered WebP artwork registered on a single pixel grid (artifacts/home/public/plates/fw-*.webp).
+// Shared SSR plate renderers for Ways of Seeing (/).
+// Optimised with responsive 800w/1200w srcset, lazy below-the-fold loading,
+// explicit dimensions (0.00 CLS), and zero inline styles (strict nonce CSP).
 
 import sistersContours from "./data/sisters-contours.json";
 
@@ -25,12 +24,7 @@ export const WINE_MARKS = [
 ] as const;
 
 export function renderPlateI(mode: PlateMode): string {
-  const eager = mode === "inquiry" || mode === "home";
-  const loadAttr = eager ? `loading="eager" fetchpriority="high"` : `loading="lazy" decoding="async"`;
-  const depthToggle =
-    mode === "inquiry"
-      ? `<button type="button" class="fw-chip" data-fw-keep-words aria-pressed="false">Keep the words</button>`
-      : "";
+  const loadAttr = `loading="lazy" decoding="async"`;
 
   return `<figure class="fw-plate fw-plate-i" data-fw-plate="compression" data-fw-mode="${mode}" data-step="0" data-keep-words="0">
   <div class="fw-stage fw-stage-wine" aria-live="polite">
@@ -57,7 +51,6 @@ export function renderPlateI(mode: PlateMode): string {
       <input id="smoothing-scrubber" class="fw-range" type="range" min="0" max="5" step="1" value="0" aria-label="Replace details on the wine label" aria-valuetext="0 of 5 details replaced">
       <button type="button" class="fw-step-btn" data-fw-step-dir="1" aria-label="Remove one detail">+</button>
     </div>
-    ${depthToggle ? `<div class="fw-action-row">${depthToggle}</div>` : ""}
   </div>
   <noscript>
     <div class="fw-noscript">
@@ -70,20 +63,13 @@ export function renderPlateI(mode: PlateMode): string {
 }
 
 export function renderPlateII(mode: PlateMode): string {
-  const loadAttr = mode === "inquiry" ? `loading="eager" fetchpriority="high"` : `loading="lazy" decoding="async"`;
-  const questionBar =
-    mode === "inquiry"
-      ? `<div class="fw-question-bar fw-js-only">
-      <span class="fw-q-active" data-fw-q-text>Can I open it in gloves?</span>
-      <button type="button" class="fw-chip" data-fw-q-toggle aria-pressed="false">Change the question</button>
-    </div>`
-      : "";
+  const loadAttr = `loading="lazy" decoding="async"`;
 
   return `<figure class="fw-plate fw-plate-ii" data-fw-plate="selection" data-fw-mode="${mode}" data-open="0" data-question="gloves">
   <div class="fw-stage fw-stage-bag" data-fw-bag-stage>
-    <img class="fw-layer fw-layer-base" src="/plates/fw-bag-closed.webp" width="1200" height="900" alt="Vermilion canvas overnight bag with a large brass ring zip." ${loadAttr}>
+    <img class="fw-layer fw-layer-base" src="/plates/thumbs/fw-bag-closed-800.webp" srcset="/plates/thumbs/fw-bag-closed-800.webp 800w, /plates/fw-bag-closed.webp 1200w" sizes="(max-width: 780px) 100vw, 740px" width="800" height="600" alt="Vermilion canvas overnight bag with a large brass ring zip." ${loadAttr}>
     <div class="fw-mask-reveal" data-fw-mask-reveal>
-      <img class="fw-layer fw-layer-reveal" src="/plates/fw-bag-open-glove.webp" width="1200" height="900" alt="A bulky charcoal ski glove gripping the brass ring zip and pulling the vermilion bag open." ${loadAttr}>
+      <img class="fw-layer fw-layer-reveal" src="/plates/thumbs/fw-bag-open-glove-800.webp" srcset="/plates/thumbs/fw-bag-open-glove-800.webp 800w, /plates/fw-bag-open-glove.webp 1200w" sizes="(max-width: 780px) 100vw, 740px" width="800" height="600" alt="A bulky charcoal ski glove gripping the brass ring zip and pulling the vermilion bag open." ${loadAttr}>
     </div>
     <span class="fw-swing-tag" aria-hidden="true">Easy to use</span>
     <svg class="fw-zip-rail fw-js-only" viewBox="0 0 1000 750" aria-label="Bag zipper track">
@@ -96,7 +82,6 @@ export function renderPlateII(mode: PlateMode): string {
       </g>
     </svg>
   </div>
-  ${questionBar}
   <div class="fw-controls fw-js-only">
     <div class="fw-action-row">
       <button type="button" class="fw-btn" data-fw-zip-btn aria-pressed="false">Pull the zip</button>
@@ -107,7 +92,6 @@ export function renderPlateII(mode: PlateMode): string {
     <div class="fw-noscript">
       <p><strong>Claim:</strong> Swing tag reads “Easy to use.”</p>
       <p><strong>Pulled open (gloves):</strong> The tag makes a claim. The glove gives you something to check.</p>
-      ${mode === "inquiry" ? `<p><strong>Alternate question (“Will it keep my gear dry?”):</strong> There’s no evidence of that here.</p>` : ""}
     </div>
   </noscript>
   <figcaption class="fw-cap">Illustration · fictional product.</figcaption>
@@ -115,11 +99,7 @@ export function renderPlateII(mode: PlateMode): string {
 }
 
 export function renderPlateIII(mode: PlateMode): string {
-  const loadAttr = mode === "inquiry" ? `loading="eager" fetchpriority="high"` : `loading="lazy" decoding="async"`;
-  const depthQuestion =
-    mode === "inquiry"
-      ? `<p class="fw-depth-q">Could the soundtrack change a model’s reading too?</p>`
-      : "";
+  const loadAttr = `loading="lazy" decoding="async"`;
 
   return `<figure class="fw-plate fw-plate-iii" data-fw-plate="expansion" data-fw-mode="${mode}" data-track="idle" data-playing="0">
   <div class="fw-stage fw-stage-door" data-fw-door-stage>
@@ -150,24 +130,15 @@ export function renderPlateIII(mode: PlateMode): string {
     </div>
   </noscript>
   <figcaption class="fw-cap"><strong>Is someone coming home?</strong> Same six seconds. Two soundtracks.</figcaption>
-  ${depthQuestion}
 </figure>`;
 }
 
 export function renderPlateIV(mode: PlateMode): string {
-  const loadAttr = mode === "inquiry" ? `loading="eager" fetchpriority="high"` : `loading="lazy" decoding="async"`;
-  const captionText =
-    mode === "inquiry"
-      ? "A thought experiment · Three notes and a tick composed for this page."
-      : "A thought experiment.";
-  const compareBtn =
-    mode === "inquiry"
-      ? `<button type="button" class="fw-chip" data-fw-fan-compare aria-pressed="false">Compare with the original</button>`
-      : "";
+  const loadAttr = `loading="lazy" decoding="async"`;
 
   return `<figure class="fw-plate fw-plate-iv" data-fw-plate="translation" data-fw-mode="${mode}" data-t2="180" data-played="0">
   <div class="fw-stage fw-stage-fan">
-    <img class="fw-layer fw-layer-base" src="/plates/fw-fan-leaves.webp" width="1200" height="900" alt="Three cut-paper embossed fan leaves with restrained vermilion edges radiating from one hinge." ${loadAttr}>
+    <img class="fw-layer fw-layer-base" src="/plates/thumbs/fw-fan-leaves-800.webp" srcset="/plates/thumbs/fw-fan-leaves-800.webp 800w, /plates/fw-fan-leaves.webp 1200w" sizes="(max-width: 780px) 100vw, 740px" width="800" height="600" alt="Three cut-paper embossed fan leaves with restrained vermilion edges radiating from one hinge." ${loadAttr}>
     <svg class="fw-tick-svg" viewBox="0 0 400 300" role="img" aria-label="Restrained two-stroke confirmation tick animated on three beats">
       <path class="fw-tick-ghost" d="M 132 162 L 176 204 L 268 106"></path>
       <path class="fw-tick-stroke fw-tick-down" data-fw-tick-1 d="M 132 162 L 176 204"></path>
@@ -190,7 +161,6 @@ export function renderPlateIV(mode: PlateMode): string {
       <button type="button" class="fw-btn" data-fw-fan-watch>Watch again</button>
       <button type="button" class="fw-chip" data-fw-fan-hear>Hear it</button>
       <button type="button" class="fw-chip" data-fw-fan-reset>Reset</button>
-      ${compareBtn}
     </div>
   </div>
   <noscript>
@@ -198,7 +168,7 @@ export function renderPlateIV(mode: PlateMode): string {
       <p><strong>Default rhythm:</strong> 0 ms (392 Hz downstroke) · 180 ms (494 Hz upstroke) · 660 ms (587 Hz settle).</p>
     </div>
   </noscript>
-  <figcaption class="fw-cap">${captionText}</figcaption>
+  <figcaption class="fw-cap">A thought experiment.</figcaption>
 </figure>`;
 }
 

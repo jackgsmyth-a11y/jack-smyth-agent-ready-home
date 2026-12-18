@@ -1,6 +1,6 @@
 {
   "name": "@workspace/home",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,14 +8,6 @@
     "build": "node ./build.mjs",
     "start": "node ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:mcp": "node ./scripts/mcp-test.mjs",
-    "test:protocols": "node ./scripts/protocol-test.mjs",
-    "test:browser": "node ./scripts/browser-test.mjs",
-    "test:experiments": "node ./scripts/experiments-test.mjs",
-    "test:wet-lab": "node ./scripts/wet-lab-test.mjs",
-    "test:experiment-ui": "node ./scripts/experiments-browser-test.mjs",
-    "test:editorial": "node ./scripts/editorial-lint.mjs",
-    "test:live-flair": "node ./scripts/live-flair-test.mjs",
     "verify": "node ./scripts/verify.mjs"
   },
   "dependencies": {

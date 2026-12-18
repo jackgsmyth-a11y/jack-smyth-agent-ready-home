@@ -1,47 +1,26 @@
-# jacksmyth.fyi — Dual-Audience Engineering & Design Contract
+# jacksmyth.fyi — Two-Sided Architecture Contract
 
-This repository powers **jacksmyth.fyi** (`artifacts/home/`), Jack Smyth's dual-audience home for humans and AI agents.
+This repository powers **jacksmyth.fyi** (`artifacts/home/`), structured as two inverse sides for humans paired with a unified read-only machine-readable authority layer for AI agents.
 
-## The Dual-Audience Rule of Thumb
+## Two-Sided Structure
 
-Never treat human design and agent design as a zero-sum trade-off on the visual layer:
-
-1. **Layout & visual rhythm — 100% human (single visual audience).**
-   - Marketing has one human audience, increasingly mediated by machines—not separate visual websites for humans and bots. Do not add a public Agent Lens / Agent X-Ray visual toggle, floating overlay button, or dark-mode split.
-   - Agents read the DOM, semantic HTML, JSON-LD, Markdown (`/llms.txt`, `/research.md`, `/<slug>.md`), `/knowledge.json`, and MCP (`/mcp`)—not CSS whitespace.
-   - Keep visual rhythm balanced across the full `1180px` container: avoid lopsided side-by-side columns where one side runs out early.
-   - Keep the warm archival editorial palette cohesive using CSS custom properties (`--paper`, `--plate`, `--surface`, `--fg`, `--vermilion`, `--cobalt`) rather than hardcoded `#fffefa`.
-
-2. **Semantics, schema & MCP — 100% machine-readable parity.**
-   - `artifacts/home/src/knowledge.ts`, `artifacts/home/src/evidence.ts`, and `artifacts/home/src/experiment-catalog.ts` are the single source of truth for HTML, Markdown (`/llms.txt`, `/index.md`, `/research.md`), JSON-LD, `/knowledge.json`, MCP (`/mcp`), OpenAPI (`/openapi.json`), A2A (`/.well-known/agent-card.json`), Poppy (`/.well-known/poppy.json`), and WebMCP.
-   - Keep the identity MCP (`/mcp`) strictly read-only, non-destructive, and idempotent. Never invoke transactional experiment actions (`/experiments/leaderbored/mcp`, `/experiments/field-lab/mcp`) from identity tools.
-   - Keep `Cache-Control: no-store` on transactional/experiment/POST/MCP routes; allow short public caching (`public, max-age=300, stale-while-revalidate=3600`) on public read-only pages and discovery endpoints.
-   - Never expose internal `s-owner` (`about:owner-brief`) URLs in public JSON, MCP, or HTML outputs.
-
-3. **Copy & provenance — where human clarity and machine verification meet.**
-   - Preserve strict epistemic hygiene (`SOURCED` vs `GENERATED SYNTHESIS`, accurate published bylines, `owner-reported` provenance).
-   - Separate crisp human editorial copy (`Work.humanSummary`) from forensic provenance metadata (`Work.summary`, `Work.relationship`, `Work.provenanceNote`, `Work.access`) so the human UI reads naturally while agent endpoints retain full explicit provenance.
-   - Keep voice consistent: natural first-person in the human CTA/framing, strict third-person + `notJackSpeaking: true` at the MCP/A2A boundary.
-
-## Editorial & Exhibit Style (Locked)
-
-All essays and thought-leadership pieces published on **jacksmyth.fyi** (and companion LinkedIn articles) must follow:
-- **House Stylebook:** [`EDITORIAL.md`](./EDITORIAL.md) — Jack's voice, prose rhythm, GEM > GEO commercial framing, instant-reject anti-patterns, and living Learned Corrections Log.
-- **Shared Essay Template:** `artifacts/home/src/essay.ts` — use `registerEssay(...)` for every essay route rather than duplicating inline CSS or Express boilerplate.
-- **Exhibit Spec:** `artifacts/home/scripts/exhibits/style.json` — warm archival paper (`#f6f4ee`), ink (`#171714`), lemon (`#f2f64a`), sage (`#3f6156`), olive (`#626800`). Never ship raw HBR crimson/white charts from `research-2027` onto `jacksmyth.fyi`.
-- **Mandatory EIC Gate:** Before presenting any new essay or major copy update to Jack, run the **`jacksmyth-eic`** skill (fresh-eyes Editor-in-Chief subagent inspecting prose, source stats, and rendered desktop/tablet/mobile screenshots) alongside `pnpm --filter @workspace/home run verify`.
-- **Mandatory Head of Design Gate:** Before deploying any navigation, layout, CSS, or new-page change, run the **`jacksmyth-design`** skill (deterministic `design-lint.mjs` across `1280px` / `768px` / `430px` / `393px` / `375px` / `320px` with zero fixed overlays and zero public Agent Lens controls, plus fresh-eyes visual QA).
-
-## Field Lab Video Style (Locked)
-
-Post-flight verdict videos and Field Lab explainers follow the locked specification in `artifacts/home/scripts/field-lab-video/style.json` (`1920x1080 @ 30fps`, warm archival paper/charcoal/lemon/sage palette, Ramp/Stripe 5-beat pacing with zero logo intro, cultured Australian narrator `voice_tein4x91i20l` with mandatory `"Smythe"` long-`eye` pronunciation QA + `"Jack's site"` fallback, subtle minimalist electronic-only synth music bed at `0.075` gain with zero harp/strings, mobile-safe burned-in captions at `bottom: 82px`, phone-legible stacked headline diffs, and solid-vs-dashed visual hierarchy for primary verdicts vs. directional signals). Run `node artifacts/home/scripts/field-lab-video/generate-verdict-video.mjs [cycleId]` whenever a cycle closes and publishes its verdict.
+1. **Side A — Ways of Seeing (`/`):**
+   - Warm archival paper (`#F5F0E6`), ink (`#161513`), signal vermilion (`#B82C15`), and acetate cobalt (`#1D3A7A`).
+   - Four interactive Berger-inspired plates (Compression, Selection, Expansion, Translation) with zero render-blocking CSS and responsive WebP thumbnails.
+2. **Side B — Ways of Making (`/making`):**
+   - Inverse darkroom obsidian palette (`#11100E`, `#1A1815`, `#F5F0E6`, `#FF6B52`).
+   - Curated guide to four live standalone experiments (`The Brand Smoothing Test`, `Myna`, `Invisibility Audit`, `Australian Agent Audit`), each rendered as a native zero-dependency interactive specimen preview (avoiding broken cross-origin iframes and cold-start latency) with explainer, launch link, and copyable MCP URL.
+3. **Unlisted Empirical Citation Pages (`/ai-smoothing`, `/content-or-creator`, `/back-2-brand`):**
+   - Kept live as zero-JS, zero-nav static HTML + Markdown citation targets for Google Search, Google AI Overviews, and inbound LinkedIn links.
+4. **Unified Agent & GEO Authority Layer:**
+   - Read-only Streamable HTTP MCP (`/mcp`, 10 tools including `list_standalone_tools` and `get_research_study`, 4 resources including `jack://tools/directory`).
+   - Native WebMCP (`document.modelContext.registerTool`, including `switch_site_side`).
+   - `/llms.txt`, `/llms-full.txt`, `/research.md`, `/making.md`, `/knowledge.json`, `Accept: text/markdown` negotiation, Poppy 1.0 (`/.well-known/poppy.json`), A2A 1.0 (`/.well-known/agent-card.json`), OpenAPI 3.1 (`/openapi.json`), and `Content-Signal` in `robots.txt`.
 
 ## Verification
 
 Always run before committing or deploying:
 
 ```sh
-pnpm --filter @workspace/home run verify
+node artifacts/home/scripts/verify.mjs
 ```
-
-See `artifacts/home/ARCHITECTURE.md` for full trust boundaries and `artifacts/home/TEST-EVIDENCE.md` for verification scope.
