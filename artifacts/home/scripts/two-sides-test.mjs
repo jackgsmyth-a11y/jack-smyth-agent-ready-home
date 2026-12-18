@@ -35,9 +35,9 @@ for (const [path, checkFn] of [
   ["/llms.txt", (t) => t.includes("Ways of Making") && t.includes("agentaudit.com.au")],
   ["/llms-full.txt", (t) => t.length > 40000 && t.includes("The AI Smoothing Test")],
   ["/research.md", (t) => t.includes("Evidence Index") && t.includes("ev-smoothing-vocab")],
-  ["/knowledge.json", (t) => JSON.parse(t).standalone_tools?.length === 4],
+  ["/knowledge.json", (t) => JSON.parse(t).standalone_tools?.length === 5],
   ["/.well-known/mcp.json", (t) => JSON.parse(t).tools?.includes("list_standalone_tools")],
-  ["/.well-known/poppy.json", (t) => JSON.parse(t).apis?.length === 6],
+  ["/.well-known/poppy.json", (t) => JSON.parse(t).apis?.length === 7],
   ["/.well-known/agent-card.json", (t) => JSON.parse(t).supportedInterfaces?.[0]?.protocolVersion === "1.0"],
   ["/openapi.json", (t) => JSON.parse(t).openapi === "3.1.0"],
   ["/robots.txt", (t) => t.includes("Content-Signal: search=yes, ai-input=yes, ai-train=yes")],
@@ -77,7 +77,7 @@ try {
 
   const toolsRes = await client.callTool({ name: "list_standalone_tools", arguments: {} });
   const toolsJson = JSON.parse(toolsRes.content[0].text);
-  ok("MCP list_standalone_tools returns 4 standalone experiments", toolsJson.tools?.length === 4);
+  ok("MCP list_standalone_tools returns 5 standalone experiments", toolsJson.tools?.length === 5);
 
   const studyRes = await client.callTool({ name: "get_research_study", arguments: { slug: "ai-smoothing" } });
   const studyJson = JSON.parse(studyRes.content[0].text);

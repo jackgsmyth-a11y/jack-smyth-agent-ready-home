@@ -4,7 +4,7 @@
 
 export interface StandaloneTool {
   id: string;
-  numeral: "01" | "02" | "03" | "04";
+  numeral: "01" | "02" | "03" | "04" | "05";
   slug: string;
   name: string;
   tagline: string;
@@ -47,13 +47,35 @@ export const STANDALONE_TOOLS: readonly StandaloneTool[] = [
     provenanceNote: "Grounded in n=1,369 live LLM answers across 33 brands and 44 competitor pairs.",
   },
   {
-    id: "myna",
+    id: "layer-cake",
     numeral: "02",
+    slug: "layer-cake",
+    name: "Layer Cake",
+    tagline: "Pull a video apart the way Gemini 4 does.",
+    lensId: "parallels",
+    lensLabel: "II · Parallels",
+    explainer:
+      "Separates any YouTube video or uploaded clip into Gemini 4’s four parallel modalities—Image (70 tok/frame), Voice (32 tok/sec), Video (1 FPS or Agentic timeline), and Text—estimating each layer’s share of a Google AI Mode recommendation and exposing what a text-only blindfold misses.",
+    url: "https://layer-cake-ep4mbcxloq-ts.a.run.app/",
+    displayHost: "layer-cake (Sydney Cloud Run)",
+    mcpUrl: "https://layer-cake-ep4mbcxloq-ts.a.run.app/mcp",
+    mcpAuth: "none",
+    llmsUrl: "https://layer-cake-ep4mbcxloq-ts.a.run.app/llms.txt",
+    agentCardUrl: "https://layer-cake-ep4mbcxloq-ts.a.run.app/.well-known/agent-card.json",
+    openApiUrl: "https://layer-cake-ep4mbcxloq-ts.a.run.app/openapi.json",
+    webmcp: true,
+    region: "australia-southeast1",
+    stackNote: "Gemini 4 Interactions API (Static 1 FPS + Agentic) · Live YouTube URL & clip teardown · Nano Banana horology layers",
+    provenanceNote: "3 real Gemini 4 teardowns (Headphones 65% non-text, Skincare 75% non-text, B2B SaaS 58% non-text) + live upload/URL runs.",
+  },
+  {
+    id: "myna",
+    numeral: "03",
     slug: "myna",
     name: "Myna",
     tagline: "Annoyingly well-informed, inside Claude, ChatGPT & Gemini.",
-    lensId: "parallels",
-    lensLabel: "II · Parallels",
+    lensId: "affinity",
+    lensLabel: "III · Affinity",
     explainer:
       "Headless Australian competitive intelligence built as a remote MCP connector rather than another SaaS dashboard. Pull live Meta AU ad longevity, Google Search AUD CPCs, YouTube tactics, and AI shopping share inside your assistant in under 10 seconds.",
     url: "https://myna-ep4mbcxloq-ts.a.run.app/",
@@ -68,12 +90,12 @@ export const STANDALONE_TOOLS: readonly StandaloneTool[] = [
   },
   {
     id: "invisibility-audit",
-    numeral: "03",
+    numeral: "04",
     slug: "invisibility",
     name: "Invisibility Audit",
     tagline: "Stop optimising into the category average.",
-    lensId: "affinity",
-    lensLabel: "III · Affinity",
+    lensId: "compression",
+    lensLabel: "I · Compression",
     explainer:
       "Autonomous, MCP-first monitoring that tracks whether your live website and ads are converging toward category competitors (Axis A, 65%) or drifting from your Brand Anchor (Axis B, 35%). Built on a strict derived-analytics-only legal posture.",
     url: "https://invisibility-insurance-ep4mbcxloq-ts.a.run.app/",
@@ -89,7 +111,7 @@ export const STANDALONE_TOOLS: readonly StandaloneTool[] = [
   },
   {
     id: "australian-agent-audit",
-    numeral: "04",
+    numeral: "05",
     slug: "agent-audit",
     name: "Australian Agent Audit",
     tagline: "Live map of AI agents meeting Australian brands.",

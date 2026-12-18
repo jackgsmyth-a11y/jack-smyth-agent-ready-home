@@ -621,7 +621,7 @@ export function page(base: string, view?: PageView, nonce = "") {
   <p>Every asset is now a brief to someone else’s agent. Every pixel is a proofpoint.</p>
   ${renderPlateII()}
   <p>A machine can perceive your brand in parallel modalities. You’ve never had a more attentive audience for every asset. But do you know what they see?</p>
-  <p class="fw-onward"><a href="/making">Explore the working instruments in Ways of Making →</a> <span class="fw-onward-note">Layer Cake standalone teardown launching next</span></p>
+  <p class="fw-onward"><a href="/making#tool-layer-cake">Pull a video apart live: Layer Cake →</a></p>
 </section>
 
 <section class="fw-ch" id="affinity">
@@ -657,7 +657,7 @@ export function page(base: string, view?: PageView, nonce = "") {
     <div>
       <span class="doorway-kicker">Step inside · Inverse darkroom</span>
       <strong>Ways of Making</strong>
-      <span>Curated guide to four standalone tools: Brand Smoothing Test, Myna, Invisibility Audit, and Australian Agent Audit.</span>
+      <span>Curated guide to five standalone tools: Brand Smoothing Test, Layer Cake, Myna, Invisibility Audit, and Australian Agent Audit.</span>
     </div>
     <span class="doorway-arrow" aria-hidden="true">→</span>
   </a>

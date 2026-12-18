@@ -163,8 +163,48 @@ function renderAgentAuditSpecimen(): string {
 </div>`;
 }
 
+function renderLayerCakeSpecimen(): string {
+  return `<div class="sp-frame" data-specimen="layer-cake">
+  <div class="sp-chrome">
+    <span class="sp-host">LAYER CAKE · GEMINI 4 MODALITIES</span>
+    <div class="sp-pills" role="group" aria-label="Layer Cake teardown preset">
+      <button type="button" class="sp-pill" data-lc-sp="headphones" aria-pressed="true">Headphones</button>
+      <button type="button" class="sp-pill" data-lc-sp="skincare" aria-pressed="false">Skincare</button>
+      <button type="button" class="sp-pill" data-lc-sp="workspace" aria-pressed="false">B2B SaaS</button>
+    </div>
+  </div>
+  <div class="sp-body">
+    <p class="sp-verdict" data-lc-sp-verdict><strong>65% non-text signal</strong> drives the AI Mode verdict.</p>
+    <div class="sp-bars">
+      <div class="sp-bar-row">
+        <span>01 Image (70 tok/frame)</span>
+        <output data-lc-sp-img>22%</output>
+        <div class="sp-track"><div class="sp-fill" data-lc-sp-img-bar></div></div>
+      </div>
+      <div class="sp-bar-row">
+        <span>02 Voice (32 tok/sec)</span>
+        <output data-lc-sp-voi>15%</output>
+        <div class="sp-track"><div class="sp-fill sp-fill-cobalt" data-lc-sp-voi-bar></div></div>
+      </div>
+      <div class="sp-bar-row">
+        <span>03 Video (1 FPS motion)</span>
+        <output data-lc-sp-vid>28%</output>
+        <div class="sp-track"><div class="sp-fill" data-lc-sp-vid-bar></div></div>
+      </div>
+      <div class="sp-bar-row">
+        <span>04 Text (transcript)</span>
+        <output data-lc-sp-txt>35%</output>
+        <div class="sp-track"><div class="sp-fill sp-fill-cobalt" data-lc-sp-txt-bar></div></div>
+      </div>
+    </div>
+    <p class="sp-legal" data-lc-sp-delta>Blindfold delta: Text misses two-handed control fumbling, squinting at an ambiguous LED, and magnetic cushion swaps.</p>
+  </div>
+</div>`;
+}
+
 function specimenFor(id: string): string {
   if (id === "brand-smoothing-test") return renderSmoothingSpecimen();
+  if (id === "layer-cake") return renderLayerCakeSpecimen();
   if (id === "myna") return renderMynaSpecimen();
   if (id === "invisibility-audit") return renderInvisibilitySpecimen();
   return renderAgentAuditSpecimen();

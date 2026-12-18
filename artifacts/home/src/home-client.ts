@@ -375,6 +375,43 @@ export const homeClientScript =
     });
   });
 
+  // ---- Side B · Specimen 02: Layer Cake Modality Attribution ----
+  const LC_DATA = {
+    headphones: {
+      verdict: '<strong>65% non-text signal</strong> drives the AI Mode verdict.',
+      img: 22, voi: 15, vid: 28, txt: 35,
+      delta: "Blindfold delta: Text misses two-handed control fumbling, squinting at an ambiguous LED, and magnetic cushion swaps.",
+    },
+    skincare: {
+      verdict: '<strong>75% non-text signal</strong> drives the AI Mode verdict.',
+      img: 25, voi: 20, vid: 30, txt: 25,
+      delta: "Blindfold delta: Text misses translucent amber gel viscosity, suspended pumice grit, creamy lather, and audible sniff relief.",
+    },
+    workspace: {
+      verdict: '<strong>58% non-text signal</strong> reveals zero live UI proof.',
+      img: 24, voi: 14, vid: 20, txt: 42,
+      delta: "Blindfold delta: Text assumes real testing occurred; visuals expose 100% vector illustrations with zero live software screens.",
+    },
+  };
+  document.querySelectorAll("[data-lc-sp]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-lc-sp");
+      const d = k && LC_DATA[k]; if (!d) return;
+      const root = btn.closest('[data-specimen="layer-cake"]'); if (!root) return;
+      root.querySelectorAll("[data-lc-sp]").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      const v = root.querySelector("[data-lc-sp-verdict]"); if (v) v.innerHTML = d.verdict;
+      const set = (sel, txt) => { const el = root.querySelector(sel); if (el) el.textContent = txt; };
+      const bar = (sel, w) => { const el = root.querySelector(sel); if (el) el.style.width = w + "%"; };
+      set("[data-lc-sp-img]", d.img + "%"); bar("[data-lc-sp-img-bar]", d.img);
+      set("[data-lc-sp-voi]", d.voi + "%"); bar("[data-lc-sp-voi-bar]", d.voi);
+      set("[data-lc-sp-vid]", d.vid + "%"); bar("[data-lc-sp-vid-bar]", d.vid);
+      set("[data-lc-sp-txt]", d.txt + "%"); bar("[data-lc-sp-txt-bar]", d.txt);
+      set("[data-lc-sp-delta]", d.delta);
+    });
+  });
+  // Initialize default bar widths cleanly without inline HTML style attributes
+  document.querySelectorAll('[data-specimen="layer-cake"] [data-lc-sp="headphones"]').forEach((b) => b.click());
+
   // ---- Copy MCP URL buttons ----
   document.querySelectorAll("[data-copy-url]").forEach((btn) => {
     btn.addEventListener("click", async () => {
