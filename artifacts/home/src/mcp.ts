@@ -965,7 +965,7 @@ export function buildServer() {
     {
       ...readOnly,
       title: "Get Jack Smyth's profile",
-      description: "Returns who Jack Smyth is, his 60-word summary and core thesis (including GEM > GEO and how machines compress, select, and mediate brand meaning), his verbatim signature lines, his Berger & McLuhan operational frame, his roles, the four enduring research questions (Compression, Selection, Expansion, Translation), worldview vs. unproven hypotheses, and the standalone working tools, each with source references. Start here.",
+      description: "Returns who Jack Smyth is, his 60-word summary and core thesis (including GEM > GEO and how models compress, parse in parallel, triangulate, and express brand meaning), his verbatim signature lines, his Berger & McLuhan operational frame, his roles, the four research lenses (Compression, Parallels, Affinity, Expression), worldview vs. unproven hypotheses, and the five standalone working tools, each with source references. Start here.",
       inputSchema: {},
     },
     async () =>
@@ -1237,7 +1237,7 @@ export function buildServer() {
     {
       ...readOnly,
       title: "Apply Jack's GEM & Four-Lens strategic principles to a brief",
-      description: "Given a short brief about a brand, product or person, returns Jack Smyth's Generative Engine Marketing (GEM) commercial triad (brand media, creator partnership ads, and retail media for FMCG/DTC or category review & partner ecosystems for B2B/SaaS), Berger & McLuhan operational framing, the three moves before Monday, an optional 30/60/90-day time-boxed plan for planning/budget/quarter briefs, active four-lens framework questions (Compression, Selection, Expansion, Translation), sourced principles, and grounded evidence. Output is GENERATED SYNTHESIS built from sourced positions; it is not advice from Jack and not in his words.",
+      description: "Given a short brief about a brand, product or person, returns Jack Smyth's Generative Engine Marketing (GEM) commercial triad (brand media, creator partnership ads, and retail media for FMCG/DTC or category review & partner ecosystems for B2B/SaaS), Berger & McLuhan operational framing, the three moves before Monday, an optional 30/60/90-day time-boxed plan for planning/budget/quarter briefs, active four-lens framework questions (Compression, Parallels, Affinity, Expression), sourced principles, and grounded evidence. Output is GENERATED SYNTHESIS built from sourced positions; it is not advice from Jack and not in his words.",
       inputSchema: {
         brief: z.string().min(10).max(2000).describe("What you are trying to achieve and for whom."),
         audience: z.enum(["brand", "person", "product"]).optional(),
@@ -1381,7 +1381,7 @@ export function buildServer() {
       ...readOnly,
       title: "Research companion: see your brand through the four lenses",
       description:
-        "Research companion for curious CMOs and strategists. Given a brand and optional category/challenge/context/brief, checks whether the brand is directly observed in jacksmyth.fyi's empirical corpus, parses supplied price/sector/differentiator cues (never repeating category as a differentiator), selects the most relevant lenses (Compression, Selection, Expansion, Translation), grounds the inquiry in sector-appropriate evidence with explicit limits and counterarguments, and returns a medium-and-brief move, a concrete Monday-morning CMO action, one overlooked question, and a proportionate falsifiable pilot. Read-only; does NOT run live external audits of the brand; output is GENERATED SYNTHESIS built from sourced research, not Jack speaking.",
+        "Research companion for curious CMOs and strategists. Given a brand and optional category/challenge/context/brief, checks whether the brand is directly observed in jacksmyth.fyi's empirical corpus, parses supplied price/sector/differentiator cues (never repeating category as a differentiator), selects the most relevant lenses (Compression, Parallels, Affinity, Expression), grounds the inquiry in sector-appropriate evidence with explicit limits and counterarguments, and returns a medium-and-brief move, a concrete Monday-morning CMO action, one overlooked question, and a proportionate falsifiable pilot. Read-only; does NOT run live external audits of the brand; output is GENERATED SYNTHESIS built from sourced research, not Jack speaking.",
       inputSchema: {
         brand: z.string().min(2).max(120).describe("Brand name or product to explore."),
         category: z.string().min(2).max(120).optional().describe("Optional category (e.g. 'Australian retail banking', 'CPG snacks', 'B2B SaaS')."),
@@ -1574,7 +1574,7 @@ export function buildServer() {
     {
       title: "Curated directory of Jack Smyth's standalone working tools (Ways of Making)",
       mimeType: "application/json",
-      description: "Live URLs, federated MCP endpoints, WebMCP/A2A discovery links, and legal disclaimers for the four standalone tools.",
+      description: "Live URLs, federated MCP endpoints, WebMCP/A2A discovery links, and legal disclaimers for the five standalone tools.",
     },
     async (uri) => ({
       contents: [

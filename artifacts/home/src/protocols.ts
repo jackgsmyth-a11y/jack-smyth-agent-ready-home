@@ -23,7 +23,7 @@ export async function withTools<T>(fn: (client: Client) => Promise<T>): Promise<
 export const PROTOCOL_MATRIX = [
   { protocol: "MCP", scope: "Stateless Streamable HTTP; 10 read-only tools (identity, empirical studies, see_your_brand, and federated tool directory)", endpoint: "/mcp", status: "implemented" },
   { protocol: "WebMCP", scope: "Feature-detected imperative browser tools (document.modelContext.registerTool) on / and /making including switch_site_side", endpoint: "/", status: "experimental-browser-dependent" },
-  { protocol: "Poppy 1.0", scope: "Signed-out discovery federating jacksmyth.fyi/mcp with all four standalone experiment MCP servers", endpoint: "/.well-known/poppy.json", status: "implemented" },
+  { protocol: "Poppy 1.0", scope: "Signed-out discovery federating jacksmyth.fyi/mcp with all five standalone experiment MCP servers", endpoint: "/.well-known/poppy.json", status: "implemented" },
   { protocol: "OpenAPI 3.1 / HTTP", scope: "List and call the same read-only MCP tools over HTTP JSON", endpoint: "/openapi.json", status: "implemented" },
   { protocol: "A2A 1.0", scope: "JSON-RPC message-only adapter for research retrieval and synthesis", endpoint: "/.well-known/agent-card.json", status: "implemented-limited-scope" },
   { protocol: "HTML / Markdown / JSON-LD", scope: "Two-sided HTML (/ and /making), Accept: text/markdown negotiation, llms.txt, llms-full.txt, canonical JSON, Schema.org @graph", endpoint: "/llms.txt", status: "implemented" },
@@ -113,7 +113,7 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
       info: {
         title: "Jack Smyth — Ways of Seeing & Ways of Making (Public Knowledge & Multimodal Branding MCP)",
         version: "2.0.0",
-        description: "Read-only research authority, empirical studies, and federated directory to four standalone working tools.",
+        description: "Read-only research authority, empirical studies, and federated directory to five standalone working tools.",
       },
       servers: [{ url: origin(req) }],
       paths: {
@@ -189,7 +189,7 @@ export function registerProtocols(app: Express, origin: (req: any) => string) {
         {
           id: "multimodal-branding-research",
           name: "Retrieve empirical multimodal branding research & tool directory",
-          description: "Query Compression, Selection, Expansion, Translation evidence, full empirical studies, see_your_brand synthesis, or standalone tool endpoints.",
+          description: "Query Compression, Parallels, Affinity, and Expression evidence, full empirical studies, see_your_brand synthesis, or standalone tool endpoints.",
           tags: ["multimodal-branding", "GEM", "ways-of-seeing", "ai-smoothing", "share-of-model", "agent-audit"],
           examples: ["What survives when AI summarises brand websites?", "Which standalone tool tests Australian AI customer service agents?"],
         },

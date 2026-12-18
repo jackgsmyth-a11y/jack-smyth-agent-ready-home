@@ -75,7 +75,7 @@ export const SIGNATURE_LINES: { quote: string; context: string; source_url: stri
   },
   {
     quote: "The most useful thing a brand can say is something worth having someone else say.",
-    context: "Why third-party proof sits at the heart of Selection and Generative Engine Marketing.",
+    context: "Why third-party proof sits at the heart of Affinity and Generative Engine Marketing.",
     source_url: "https://jacksmyth.fyi/",
   },
   {

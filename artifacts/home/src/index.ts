@@ -120,7 +120,7 @@ app.get("/.well-known/mcp.json", (req, res) => {
   res.json({
     name: "jack-smyth-multimodal-branding",
     description:
-      "Read-only MCP for jacksmyth.fyi (Ways of Seeing & Ways of Making): Jack Smyth's multimodal branding research, 16 empirical evidence records with nulls, full studies, see_your_brand companion, and federated directory to four standalone tools.",
+      "Read-only MCP for jacksmyth.fyi (Ways of Seeing & Ways of Making): Jack Smyth's multimodal branding research, 16 empirical evidence records with nulls, full studies, see_your_brand companion, and federated directory to five standalone tools.",
     transport: "streamable-http",
     url: `${origin(req)}/mcp`,
     authentication: "none",
@@ -185,7 +185,7 @@ function llmsIndex(base: string): string {
     "## Core Thesis (Generative Engine Marketing & Multimodal Branding)",
     ...SITE.thesisBullets.map((b) => `- ${b}`),
     "",
-    "## Ways of Making — Four Standalone Working Tools",
+    "## Ways of Making — Five Standalone Working Tools",
     ...STANDALONE_TOOLS.map(
       (t) => `- [${t.name}](${t.url}) (${t.lensLabel}): ${t.tagline} — MCP: ${t.mcpUrl} (auth: ${t.mcpAuth})${t.llmsUrl ? ` · llms.txt: ${t.llmsUrl}` : ""}`,
     ),
@@ -307,7 +307,7 @@ app.get("/making", (req, res) => {
     side: "making",
     agentHref: "/making.md",
     title: "Ways of making. · Jack Smyth",
-    description: "Curated guide to four standalone tools built by Jack Smyth: The Brand Smoothing Test, Myna, Invisibility Audit, and Australian Agent Audit.",
+    description: "Curated guide to five standalone tools built by Jack Smyth: The Brand Smoothing Test, Layer Cake, Myna, Invisibility Audit, and Australian Agent Audit.",
     body: renderMakingBody(),
   }, res.locals.nonce));
 });
