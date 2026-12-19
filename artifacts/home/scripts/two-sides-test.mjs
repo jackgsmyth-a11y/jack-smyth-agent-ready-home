@@ -24,6 +24,12 @@ for (const [path, needle, mdNeedle] of [
   ok(`GET ${path} returns 200 HTML`, htmlRes.status === 200 && html.includes(needle));
   ok(`GET ${path} has zero render-blocking /brand.css`, !html.includes('href="/brand.css"'));
   ok(`GET ${path} has zero /telemetry.js`, !html.includes("/telemetry.js"));
+  if (path === "/") {
+    ok("GET / includes CMO lifecycle loop framework & sticky wayfinder", html.includes('id="lifecycle"') && html.includes("data-fw-rail"));
+    ok("GET / includes Plate III Layer Cake citation clusters", html.includes('data-p3-cluster="text"') && html.includes('data-p3-cluster="voice"'));
+    ok("GET / includes Plate IV multimodal refraction scrubber & linked pairs", html.includes('id="expression-scrubber"') && html.includes("data-p4-pairs"));
+    ok("GET / has zero inline style= HTML attributes (strict nonce CSP)", !/\sstyle="/.test(html));
+  }
 
   const negRes = await fetch(`${base}${path}`, { headers: { Accept: "text/markdown" } });
   const md = await negRes.text();

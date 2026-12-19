@@ -1,16 +1,19 @@
 // Ultra-lean client-side interactive layer for jacksmyth.fyi (Two Sides: Seeing & Making).
 // Zero telemetry beacons, zero forced reflows, zero third-party requests.
 // Handles:
+//   0. Sticky Wayfinder Rail: persistent desktop & mobile lifecycle position + progress bar
 //   1. Plate I   · Compression: 3-stage commercial copy scrubber (B2B SaaS / Beauty / Finserv)
 //   2. Plate II  · Parallels:   Swiss-watch scroll-parallax modality teardown + manual scrub
-//   3. Plate III · Affinity:    Scroll-parallax zoom-out from 1 creator to 121 creators + manual scrub
-//   4. Plate IV  · Expression:  Real Gemini 4 YouTube multimodal membrane / refraction explorer
+//   3. Plate III · Affinity:    Zero-void responsive 121-creator mosaic + Layer Cake citation driver clusters
+//   4. Plate IV  · Expression:  Slider-driven multimodal refraction explorer with linked term pairs
 //   5. Ways of Making: Interactive standalone specimen previews + copy MCP URL
 
-import { PLATE1_CATEGORIES, PLATE4_REFRACTIONS } from "./plate-data.js";
+import { PLATE1_CATEGORIES, PLATE3_CLUSTERS, PLATE4_REFRACTIONS } from "./plate-data.js";
 
 export const homeClientScript =
-  `const P1_DATA=${JSON.stringify(PLATE1_CATEGORIES)};\nconst P4_DATA=${JSON.stringify(PLATE4_REFRACTIONS)};\n` +
+  `const P1_DATA=${JSON.stringify(PLATE1_CATEGORIES)};\n` +
+  `const P3_CLUSTERS=${JSON.stringify(PLATE3_CLUSTERS.map(({ id, layerNum, layerName, title, tileCount, stat, tactic, layerLink }) => ({ id, layerNum, layerName, title, tileCount, stat, tactic, layerLink })))};\n` +
+  `const P4_DATA=${JSON.stringify(PLATE4_REFRACTIONS)};\n` +
   String.raw`(() => {
   if (window.__fwClientInit) return;
   window.__fwClientInit = true;
@@ -20,6 +23,8 @@ export const homeClientScript =
     Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const supportsScrollTimeline = () =>
     Boolean(window.CSS && CSS.supports && CSS.supports("(animation-timeline: view()) and (animation-range: entry)"));
+  const isMobileLayout = () =>
+    Boolean(window.matchMedia && window.matchMedia("(max-width: 740px)").matches);
 
   const esc = (s) =>
     String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -28,6 +33,53 @@ export const homeClientScript =
     return tokens
       .map((t) => (t.kind ? '<span class="p1-tok p1-tok-' + t.kind + '">' + esc(t.text) + "</span>" : esc(t.text)))
       .join("");
+  }
+
+  function modGlyphSvg(mod) {
+    if (mod === "Image") return '<svg class="mod-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="3" width="12" height="10" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6.8" r="1.3" fill="currentColor"/><path d="M3 12L7 8.5L10 11L12 9.2L14 11.5" stroke="currentColor" stroke-width="1.2"/></svg>';
+    if (mod === "Voice") return '<svg class="mod-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true"><line x1="3" y1="6" x2="3" y2="10" stroke="currentColor" stroke-width="1.6"/><line x1="6.5" y1="3.5" x2="6.5" y2="12.5" stroke="currentColor" stroke-width="1.6"/><line x1="10" y1="5" x2="10" y2="11" stroke="currentColor" stroke-width="1.6"/><line x1="13.5" y1="6.5" x2="13.5" y2="9.5" stroke="currentColor" stroke-width="1.6"/></svg>';
+    if (mod === "Video") return '<svg class="mod-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="3" width="12" height="10" stroke="currentColor" stroke-width="1.4"/><polygon points="6.5,5.5 11.2,8 6.5,10.5" fill="currentColor"/></svg>';
+    return '<svg class="mod-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true"><line x1="2.5" y1="4.5" x2="13.5" y2="4.5" stroke="currentColor" stroke-width="1.5"/><line x1="2.5" y1="8" x2="11.5" y2="8" stroke="currentColor" stroke-width="1.5"/><line x1="2.5" y1="11.5" x2="8.5" y2="11.5" stroke="currentColor" stroke-width="1.5"/></svg>';
+  }
+
+  // ---- 0. Sticky Wayfinder Rail (persistent desktop & mobile orientation) ----
+  const rail = document.querySelector("[data-fw-rail]");
+  const lifecycleEl = document.getElementById("lifecycle");
+  const chapters = ["compression", "parallels", "affinity", "expression"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  if (rail && lifecycleEl && chapters.length) {
+    const wfLinks = Array.from(rail.querySelectorAll("[data-wf-step]"));
+    let wfRaf = 0;
+
+    function setActiveStage(id) {
+      wfLinks.forEach((a) => {
+        if (a.getAttribute("data-wf-step") === id) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
+      });
+    }
+
+    function updateWayfinder() {
+      wfRaf = 0;
+      const lcRect = lifecycleEl.getBoundingClientRect();
+      const pastFramework = lcRect.bottom < 72;
+      rail.setAttribute("data-visible", pastFramework ? "1" : "0");
+
+      const probeY = window.innerHeight * 0.34;
+      let currentId = chapters[0].id;
+      for (const ch of chapters) {
+        if (ch.getBoundingClientRect().top <= probeY) currentId = ch.id;
+      }
+      setActiveStage(currentId);
+    }
+
+    const onWfScroll = () => {
+      if (!wfRaf) wfRaf = window.requestAnimationFrame(updateWayfinder);
+    };
+    window.addEventListener("scroll", onWfScroll, { passive: true });
+    window.addEventListener("resize", onWfScroll, { passive: true });
+    updateWayfinder();
   }
 
   // ---- Side A · Plate I (Compression: 3-stage commercial copy scrubber) ----
@@ -77,7 +129,6 @@ export const homeClientScript =
 
       if (range && range.value !== String(val)) range.value = String(val);
 
-      // Interpolate distinctiveness score smoothly across Brand -> Latent -> AI Answer
       const bPct = c.metrics.brand.distinctPct;
       const lPct = c.metrics.latent.distinctPct;
       const aPct = c.metrics.answer.distinctPct;
@@ -112,10 +163,10 @@ export const homeClientScript =
   });
 
   // ---- Shared Scroll-Parallax helper (native CSS view-timeline + IO/scroll fallback + manual scrub) ----
-  function wireParallaxPlate(fig, runwaySel, rangeSel, onManualUpdate, onReadout) {
+  function wireParallaxPlate(fig, runwaySel, rangeSel, opts) {
     const runway = fig.querySelector(runwaySel);
     const range = fig.querySelector(rangeSel);
-    if (!runway) return;
+    if (!runway) return { setManual: () => {} };
 
     const nativeCss = supportsScrollTimeline() && !prefersReduced();
     let manualMode = false;
@@ -128,8 +179,7 @@ export const homeClientScript =
       const p = clamped / 100;
       fig.style.setProperty("--p", p.toFixed(4));
       if (range && range.value !== String(clamped)) range.value = String(clamped);
-      onManualUpdate(p);
-      onReadout(p);
+      opts.onUpdate(p);
     }
 
     function computeScrollProgress() {
@@ -142,17 +192,18 @@ export const homeClientScript =
     function syncFromScroll() {
       rafId = 0;
       if (manualMode) return;
+      if (opts.mobileStatic && isMobileLayout()) return;
       const p = computeScrollProgress();
       if (!nativeCss && !prefersReduced()) {
         fig.style.setProperty("--p", p.toFixed(4));
-        onManualUpdate(p);
       }
       if (range) range.value = String(Math.round(p * 100));
-      onReadout(p);
+      opts.onUpdate(p);
     }
 
     function onScroll() {
       if (manualMode) return;
+      if (opts.mobileStatic && isMobileLayout()) return;
       if (!rafId) rafId = window.requestAnimationFrame(syncFromScroll);
     }
 
@@ -161,7 +212,10 @@ export const homeClientScript =
       range.addEventListener("change", () => setManual(range.value));
     }
 
-    if (!prefersReduced()) {
+    if (opts.mobileStatic && isMobileLayout()) {
+      // Zero dead space on mobile: land cleanly zoomed-out on the 121-creator mosaic so clusters are immediately legible
+      setManual(opts.mobileDefaultPct ?? 100);
+    } else if (!prefersReduced()) {
       const io = new IntersectionObserver((entries) => {
         entries.forEach((en) => {
           if (en.isIntersecting) {
@@ -173,97 +227,228 @@ export const homeClientScript =
         });
       }, { threshold: 0 });
       io.observe(runway);
-      // Allow scroll to reclaim control cleanly if user scrolls significantly after manual scrub
       window.addEventListener("wheel", () => {
-        if (manualMode) {
+        if (manualMode && !(opts.lockWhileFiltered && opts.lockWhileFiltered())) {
           manualMode = false;
           fig.removeAttribute("data-manual");
           onScroll();
         }
       }, { passive: true });
     } else {
-      setManual(65);
+      setManual(opts.reducedPct ?? 100);
     }
+
+    return { setManual };
   }
 
   // ---- Side A · Plate II (Parallels: Swiss-watch modality teardown) ----
   document.querySelectorAll('[data-fw-plate="parallels"]').forEach((fig) => {
     const readout = fig.querySelector("[data-p2-readout]");
-    wireParallaxPlate(
-      fig,
-      "[data-p2-runway]",
-      "#p2-scrub",
-      () => {},
-      (p) => {
+    wireParallaxPlate(fig, "[data-p2-runway]", "#p2-scrub", {
+      reducedPct: 70,
+      onUpdate: (p) => {
         if (!readout) return;
         if (p < 0.15) readout.textContent = "Unified 16:9 clip · scroll to pull apart";
         else if (p < 0.55) readout.textContent = "Separating layers · " + Math.round(p * 100) + "% exploded";
-        else readout.textContent = "4 parallel streams · Text · Image · Voice · Video";
+        else readout.textContent = "4 parallel streams · Image · Voice · Video · Text";
       },
-    );
+    });
   });
 
-  // ---- Side A · Plate III (Affinity: 1 creator -> 121 creator wall) ----
+  // ---- Side A · Plate III (Affinity: 121-creator mosaic + Layer Cake citation driver clusters) ----
   document.querySelectorAll('[data-fw-plate="affinity"]').forEach((fig) => {
     const readout = fig.querySelector("[data-p3-readout]");
     const badge = fig.querySelector("[data-p3-badge]");
-    wireParallaxPlate(
-      fig,
-      "[data-p3-runway]",
-      "#p3-scrub",
-      () => {},
-      (p) => {
+    const clBtns = Array.from(fig.querySelectorAll("[data-p3-cluster]"));
+    const clTitle = fig.querySelector("[data-p3-cl-title]");
+    const clStat = fig.querySelector("[data-p3-cl-stat]");
+    const clTactic = fig.querySelector("[data-p3-cl-tactic]");
+    const clLink = fig.querySelector("[data-p3-cl-link]");
+
+    let activeCluster = "all";
+    let lastProgress = isMobileLayout() ? 1 : 0;
+
+    const ctrl = wireParallaxPlate(fig, "[data-p3-runway]", "#p3-scrub", {
+      mobileStatic: true,
+      mobileDefaultPct: 100,
+      reducedPct: 100,
+      lockWhileFiltered: () => activeCluster !== "all",
+      onUpdate: (p) => {
+        lastProgress = p;
         const count = Math.max(1, Math.round(1 + Math.pow(p, 1.55) * 120));
-        if (badge) badge.textContent = count === 1 ? "1 creator in frame" : "1 of " + count + " voices in frame";
+        if (badge) {
+          if (activeCluster !== "all") {
+            const cl = P3_CLUSTERS.find((x) => x.id === activeCluster);
+            badge.textContent = cl ? cl.layerName + " cluster · " + cl.title : "1 of 121 voices";
+          } else {
+            badge.textContent = count === 1 ? "1 creator in frame" : "1 of " + count + " voices in frame";
+          }
+        }
         if (readout) {
           readout.textContent =
             p < 0.15
               ? "1 voice · exact frame from Plate II"
               : p < 0.85
               ? "Zooming out · " + count + " YouTube voices visible"
-              : "1 of 121 YouTube voices shaping perception";
+              : "121 voices · tap a modality above";
         }
       },
-    );
+    });
+
+    function selectCluster(id) {
+      activeCluster = id;
+      fig.setAttribute("data-active-cluster", id);
+      clBtns.forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-p3-cluster") === id ? "true" : "false"));
+
+      if (id === "all") {
+        const count = Math.max(1, Math.round(1 + Math.pow(lastProgress, 1.55) * 120));
+        if (clTitle) clTitle.textContent = "121 independent voices · Four multimodal citation drivers";
+        if (clStat) clStat.textContent = "2,409 AI-cited Australian videos";
+        if (clTactic) clTactic.textContent = "Select any Plate II modality above — Text, Voice, Video, or Image — to isolate how different groups of creators earn AI citations through distinct on-camera tactics.";
+        if (clLink) clLink.textContent = "Center tile in vermilion combines all four parallel layers from Plate II.";
+        if (badge) badge.textContent = count === 1 ? "1 creator in frame" : "1 of " + count + " voices in frame";
+      } else {
+        const cl = P3_CLUSTERS.find((x) => x.id === id);
+        if (cl) {
+          ctrl.setManual(100);
+          if (clTitle) clTitle.textContent = "Layer " + cl.layerNum + " · " + cl.layerName + " — " + cl.title;
+          if (clStat) clStat.textContent = cl.stat;
+          if (clTactic) clTactic.textContent = cl.tactic;
+          if (clLink) clLink.textContent = cl.layerLink;
+          if (badge) badge.textContent = cl.layerName + " cluster · " + cl.title;
+        }
+      }
+    }
+
+    clBtns.forEach((b) => b.addEventListener("click", () => selectCluster(b.getAttribute("data-p3-cluster") || "all")));
   });
 
-  // ---- Side A · Plate IV (Expression: Real Gemini 4 YouTube refraction explorer) ----
+  // ---- Side A · Plate IV (Expression: Intuitive slider-driven multimodal refraction plate) ----
   document.querySelectorAll('[data-fw-plate="expression"]').forEach((fig) => {
     const catBtns = Array.from(fig.querySelectorAll("[data-p4-cat]"));
+    const jumpBtns = Array.from(fig.querySelectorAll("[data-p4-jump]"));
+    const range = fig.querySelector("#expression-scrubber");
+    const meter = fig.querySelector("[data-p4-meter]");
     const provEl = fig.querySelector("[data-p4-prov]");
-    const inEl = fig.querySelector("[data-p4-in]");
-    const outEl = fig.querySelector("[data-p4-out]");
+    const stageTag = fig.querySelector("[data-p4-stage-tag]");
+    const stageHint = fig.querySelector(".p4-stage-hint");
+    const liveEl = fig.querySelector("[data-p4-live]");
     const numsEl = fig.querySelector("[data-p4-nums]");
     const segKeep = fig.querySelector('[data-p4-seg="keep"]');
     const segSmooth = fig.querySelector('[data-p4-seg="smooth"]');
     const segNew = fig.querySelector('[data-p4-seg="new"]');
-    const sigWrap = fig.querySelector("[data-p4-signals]");
+    const pairsWrap = fig.querySelector("[data-p4-pairs]");
     const inspTitle = fig.querySelector("[data-p4-insp-title]");
     const inspMod = fig.querySelector("[data-p4-insp-mod]");
     const inspWhy = fig.querySelector("[data-p4-insp-why]");
 
     let current = P4_DATA[0];
+    let val = 100;
+    let activePairId = 1;
 
-    function showSignal(idx) {
-      const s = current.emergentPhrases[idx] || current.emergentPhrases[0];
-      if (!s) return;
-      if (sigWrap) {
-        sigWrap.querySelectorAll("[data-p4-sig]").forEach((b, i) => {
-          b.setAttribute("aria-pressed", i === idx ? "true" : "false");
+    function buildSentenceHtml(stage) {
+      const segs = stage === 0 ? current.originalSegments : stage === 1 ? current.membraneSegments : current.expressedSegments;
+      const cls = stage === 0 ? "p4-term-orig" : stage === 1 ? "p4-term-mem" : "p4-term-exp";
+      return segs
+        .map((seg) => {
+          if (typeof seg === "string") return esc(seg);
+          const pair = current.pairs.find((p) => p.id === seg.pair) || current.pairs[0];
+          const text = stage === 0 ? pair.original : stage === 1 ? seg.text : pair.expressed;
+          const focus = pair.id === activePairId ? " is-focus" : "";
+          return '<button type="button" class="p4-term ' + cls + focus + '" data-p4-pair="' + pair.id + '"><span class="p4-pin">' + pair.id + "</span>" + esc(text) + "</button>";
+        })
+        .join("");
+    }
+
+    function bindPairTriggers() {
+      fig.querySelectorAll("[data-p4-pair]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const nextPair = Number(el.getAttribute("data-p4-pair") || "1");
+          selectPair(nextPair);
+        });
+      });
+    }
+
+    function selectPair(pairId) {
+      activePairId = pairId;
+      fig.setAttribute("data-pair", String(pairId));
+      const p = current.pairs.find((x) => x.id === pairId) || current.pairs[0];
+      if (!p) return;
+
+      if (pairsWrap) {
+        pairsWrap.querySelectorAll(".p4-pair-row").forEach((row) => {
+          row.setAttribute("aria-pressed", Number(row.getAttribute("data-p4-pair")) === pairId ? "true" : "false");
         });
       }
-      if (inspTitle) inspTitle.textContent = "“" + s.phrase + "”";
-      if (inspMod) inspMod.textContent = s.sourceModality;
-      if (inspWhy) inspWhy.textContent = s.whyStrange;
+      if (liveEl) {
+        liveEl.querySelectorAll(".p4-term").forEach((btn) => {
+          btn.classList.toggle("is-focus", Number(btn.getAttribute("data-p4-pair")) === pairId);
+        });
+      }
+      if (inspTitle) inspTitle.textContent = p.id + " · “" + p.original + "” → “" + p.expressed + "”";
+      if (inspMod) inspMod.textContent = "Layer " + p.modalityNum + " · " + p.modality;
+      if (inspWhy) inspWhy.textContent = p.shiftNote;
+    }
+
+    function applyProgress(nextVal) {
+      val = Math.max(0, Math.min(100, Math.round(Number(nextVal) || 0)));
+      const stage = val < 34 ? 0 : val < 68 ? 1 : 2;
+      fig.setAttribute("data-stage", String(stage));
+      if (range && range.value !== String(val)) range.value = String(val);
+
+      if (meter) {
+        meter.textContent =
+          stage === 0
+            ? "Stage 1 of 3 · Original brand claim"
+            : stage === 1
+            ? "Stage 2 of 3 · Passing through modalities"
+            : "Stage 3 of 3 · " + current.emergentPct + "% newly refracted";
+      }
+      if (range) {
+        range.setAttribute(
+          "aria-valuetext",
+          stage === 0
+            ? "Stage 1 of 3, original brand claim"
+            : stage === 1
+            ? "Stage 2 of 3, passing through modalities"
+            : "Stage 3 of 3, " + current.emergentPct + " percent newly refracted",
+        );
+      }
+      if (stageTag) {
+        stageTag.textContent =
+          stage === 0
+            ? "01 · What the brand wrote"
+            : stage === 1
+            ? "02 · Passing through Image, Voice & Video"
+            : "03 · What emerges through the membrane";
+      }
+      if (stageHint) {
+        stageHint.textContent =
+          stage === 2
+            ? "Slide left to compare the original brand claim"
+            : "Slide right to see what emerges through the membrane";
+      }
+
+      jumpBtns.forEach((b) => {
+        const target = Number(b.getAttribute("data-p4-jump") || "0");
+        const isHit = (target === 0 && stage === 0) || (target === 50 && stage === 1) || (target === 100 && stage === 2);
+        b.setAttribute("aria-pressed", isHit ? "true" : "false");
+      });
+
+      if (liveEl) {
+        liveEl.innerHTML = buildSentenceHtml(stage);
+        liveEl.querySelectorAll("[data-p4-pair]").forEach((el) => {
+          el.addEventListener("click", () => selectPair(Number(el.getAttribute("data-p4-pair") || "1")));
+        });
+      }
     }
 
     function applyCat(id) {
       current = P4_DATA.find((x) => x.id === id) || P4_DATA[0];
+      activePairId = 1;
       fig.setAttribute("data-cat", current.id);
       catBtns.forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-p4-cat") === current.id ? "true" : "false"));
-      if (provEl) provEl.textContent = "Gemini 4 · " + current.videoCount + " YouTube videos · " + current.videoTokens.toLocaleString("en-US") + " video tokens";
-      if (inEl) inEl.textContent = "“" + current.brandCopy + "”";
-      if (outEl) outEl.textContent = current.refractionParagraph;
+      if (provEl) provEl.textContent = current.archetype + " · Multimodal analysis";
       if (numsEl) {
         numsEl.innerHTML =
           current.retentionPct + "% kept · " +
@@ -274,23 +459,28 @@ export const homeClientScript =
       if (segSmooth) segSmooth.style.width = current.smoothedPct + "%";
       if (segNew) segNew.style.width = current.emergentPct + "%";
 
-      if (sigWrap) {
-        sigWrap.innerHTML = current.emergentPhrases
+      if (pairsWrap) {
+        pairsWrap.innerHTML = current.pairs
           .map(
-            (p, i) =>
-              '<button type="button" class="p4-signal" data-p4-sig="' + i + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
-              '<span class="p4-sig-phrase">“' + esc(p.phrase) + '”</span>' +
-              '<span class="p4-sig-mod">' + esc(p.sourceModality) + "</span></button>",
+            (p, idx) =>
+              '<button type="button" class="p4-pair-row" data-p4-pair="' + p.id + '" aria-pressed="' + (idx === 0 ? "true" : "false") + '">' +
+              '<span class="p4-pair-left"><span class="p4-pin">' + p.id + '</span><span class="p4-orig-txt">“' + esc(p.original) + '”</span></span>' +
+              '<span class="p4-pair-bridge">' + modGlyphSvg(p.modality) + "<span>" + esc(p.modality) + '</span><span class="p4-bridge-arr" aria-hidden="true">→</span></span>' +
+              '<span class="p4-pair-right">“' + esc(p.expressed) + '”</span></button>',
           )
           .join("");
-        sigWrap.querySelectorAll("[data-p4-sig]").forEach((b) => {
-          b.addEventListener("click", () => showSignal(Number(b.getAttribute("data-p4-sig") || "0")));
-        });
       }
-      showSignal(0);
+      applyProgress(val);
+      bindPairTriggers();
+      selectPair(1);
     }
 
     catBtns.forEach((b) => b.addEventListener("click", () => applyCat(b.getAttribute("data-p4-cat") || P4_DATA[0].id)));
+    jumpBtns.forEach((b) => b.addEventListener("click", () => applyProgress(Number(b.getAttribute("data-p4-jump") || "0"))));
+    if (range) {
+      range.addEventListener("input", () => applyProgress(range.value));
+      range.addEventListener("change", () => applyProgress(range.value));
+    }
     applyCat(P4_DATA[0].id);
   });
 
@@ -409,7 +599,6 @@ export const homeClientScript =
       set("[data-lc-sp-delta]", d.delta);
     });
   });
-  // Initialize default bar widths cleanly without inline HTML style attributes
   document.querySelectorAll('[data-specimen="layer-cake"] [data-lc-sp="headphones"]').forEach((b) => b.click());
 
   // ---- Copy MCP URL buttons ----

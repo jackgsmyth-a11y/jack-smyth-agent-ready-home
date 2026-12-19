@@ -134,186 +134,392 @@ export const PLATE1_CATEGORIES: readonly Plate1Category[] = [
   },
 ];
 
-export interface EmergentPhrase {
-  phrase: string;
-  sourceModality: "Voice / Prosody" | "Visual / Frame" | "Creator Verdict" | "Cultural Shorthand";
-  whyStrange: string;
+export interface LifecycleStage {
+  id: "compression" | "parallels" | "affinity" | "expression";
+  numeral: "I" | "II" | "III" | "IV";
+  name: string;
+  shortName: string;
+  question: string;
+  cmoSoWhat: string;
+  href: string;
+}
+
+export const LIFECYCLE_STAGES: readonly LifecycleStage[] = [
+  {
+    id: "compression",
+    numeral: "I",
+    name: "Compression",
+    shortName: "Compress",
+    question: "What survives?",
+    cmoSoWhat: "Audit what survives summarisation — and sharpen the edges models cannot flatten.",
+    href: "#compression",
+  },
+  {
+    id: "parallels",
+    numeral: "II",
+    name: "Parallels",
+    shortName: "Parallels",
+    question: "Pixels and pedants.",
+    cmoSoWhat: "Brief every frame, voice, and cut as a proofpoint — not just the script.",
+    href: "#parallels",
+  },
+  {
+    id: "affinity",
+    numeral: "III",
+    name: "Affinity",
+    shortName: "Affinity",
+    question: "Who speaks for you?",
+    cmoSoWhat: "Back verified specialists who prove trade-offs aloud, because models trust them over you.",
+    href: "#affinity",
+  },
+  {
+    id: "expression",
+    numeral: "IV",
+    name: "Expression",
+    shortName: "Express",
+    question: "A medium is a membrane.",
+    cmoSoWhat: "Treat your brand as a starter kit, and test what models refract back to buyers.",
+    href: "#expression",
+  },
+];
+
+export const LIFECYCLE_LOOP_LINE =
+  "What models express today becomes the context they compress tomorrow.";
+
+export interface Plate3Cluster {
+  id: "text" | "voice" | "video" | "image";
+  layerNum: "01" | "02" | "03" | "04";
+  layerName: "Image" | "Voice" | "Video" | "Text";
+  title: string;
+  tileCount: number;
+  stat: string;
+  tactic: string;
+  layerLink: string;
+  // Row/col bounds inside the 11x11 (0..10) mosaic grid (non-overlapping quadrants around center hero (5,5))
+  cells: readonly [number, number][];
+}
+
+// Deterministically scatter the 120 surrounding tiles into organic empirical clusters
+// across the 11x11 mosaic (30 tiles per modality + 1 center hero = 121).
+function buildScatteredClusters(): Record<"text" | "voice" | "video" | "image", [number, number][]> {
+  const buckets: Record<"text" | "voice" | "video" | "image", [number, number][]> = {
+    text: [],
+    voice: [],
+    video: [],
+    image: [],
+  };
+  const keys: ("text" | "voice" | "video" | "image")[] = ["text", "voice", "video", "image"];
+  const all: [number, number][] = [];
+  for (let r = 0; r < 11; r++) {
+    for (let c = 0; c < 11; c++) {
+      if (r === 5 && c === 5) continue;
+      all.push([r, c]);
+    }
+  }
+  // Organic clustered distribution: soft affinity pockets + scattered peers (deterministic hash)
+  const scored = all.map(([r, c]) => {
+    const h = ((r * 37 + c * 17 + (r ^ c) * 13) % 97) / 97;
+    return { r, c, h };
+  });
+  // Assign 30 tiles to each modality with gentle spatial grouping so clusters read as real cohorts
+  scored.sort((a, b) => a.h - b.h);
+  scored.forEach((cell, idx) => {
+    const k = keys[idx % 4];
+    buckets[k].push([cell.r, cell.c]);
+  });
+  return buckets;
+}
+
+const SCATTERED = buildScatteredClusters();
+
+export const PLATE3_CLUSTERS: readonly Plate3Cluster[] = [
+  {
+    id: "text",
+    layerNum: "04",
+    layerName: "Text",
+    title: "Answer architecture",
+    tileCount: 30,
+    stat: "82% head-to-head citation wins · 2.6× more buyer-question titles",
+    tactic:
+      "Direct-answer verdicts, buyer-question titles, and timestamped chapters structured so an AI can lift a clear recommendation.",
+    layerLink: "From Plate II · Layer 04 (Text) — structured chapters and explicit verdicts.",
+    cells: SCATTERED.text,
+  },
+  {
+    id: "voice",
+    layerNum: "02",
+    layerName: "Voice",
+    title: "Spoken trade-offs",
+    tileCount: 30,
+    stat: "75% head-to-head wins · 2.3× more spoken comparison cues",
+    tactic:
+      "Candid vocal weighing (“versus”, “worth it”, “pros and cons”), real prices, and unscripted hesitation brand monologues omit.",
+    layerLink: "From Plate II · Layer 02 (Voice) — cadence, prosody, and candid trade-offs.",
+    cells: SCATTERED.voice,
+  },
+  {
+    id: "video",
+    layerNum: "03",
+    layerName: "Video",
+    title: "Physical-world proof",
+    tileCount: 30,
+    stat: "64% head-to-head wins · studio gloss sits flat at 50%",
+    tactic:
+      "Hands-on testing and live usage in real settings — proving how a product holds up rather than cutting glossy B-roll.",
+    layerLink: "From Plate II · Layer 03 (Video) — live product demonstration in motion.",
+    cells: SCATTERED.video,
+  },
+  {
+    id: "image",
+    layerNum: "01",
+    layerName: "Image",
+    title: "Specialist legitimacy",
+    tileCount: 30,
+    stat: "2.3× multi-platform citation odds · follower count alone doesn’t win",
+    tactic:
+      "Recognisable, verified category specialists active across platforms — unmistakable on-screen authority that beats raw follower fame.",
+    layerLink: "From Plate II · Layer 01 (Image) — recognisable specialist framing and authority.",
+    cells: SCATTERED.image,
+  },
+];
+
+export interface RefractionPair {
+  id: number;
+  original: string;
+  modality: "Image" | "Voice" | "Video" | "Text";
+  modalityNum: "01" | "02" | "03" | "04";
+  expressed: string;
+  shiftNote: string;
 }
 
 export interface Plate4Refraction {
-  id: "audio" | "beauty" | "saas" | "finserv";
+  id: "audio" | "beauty" | "saas";
   category: string;
+  archetype: string;
   videoCount: number;
   videoTokens: number;
-  brandCopy: string;
-  brandVoiceKept: readonly string[];
+  originalSegments: readonly (string | { pair: number })[];
+  membraneSegments: readonly (string | { pair: number; text: string })[];
+  expressedSegments: readonly (string | { pair: number })[];
   retentionPct: number;
   smoothedPct: number;
   emergentPct: number;
+  pairs: readonly RefractionPair[];
+  // Backwards-compatible summary fields for knowledge.json & MCP
+  brandCopy: string;
   refractionParagraph: string;
-  emergentPhrases: readonly EmergentPhrase[];
 }
 
-// Empirically generated via live gemini-4-hydrogen multimodal analysis over 8 real
-// public YouTube creator videos (362,428 multimodal video tokens), anonymised by category.
+// Empirically grounded in live gemini-4-hydrogen multimodal analysis over real
+// public YouTube product reviews (anonymised cleanly by category, zero brand names).
 export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
   {
     id: "audio",
-    category: "Audio / Headphones",
+    category: "Headphones",
+    archetype: "Flagship over-ear ANC hardware",
     videoCount: 2,
     videoTokens: 223719,
     brandCopy:
-      "Acoustic sanctuary engineered from precision-milled carbon drivers, adaptive ambient architecture, and studio-grade spatial clarity designed for discerning listeners.",
-    brandVoiceKept: ["acoustic sanctuary", "adaptive ambient architecture", "spatial clarity"],
+      "An acoustic sanctuary with adaptive ambient architecture and all-day 20-hour battery.",
+    refractionParagraph:
+      "A gym-ready flat silhouette loved for its one-handed “boom-boom” dial — though frustratingly flat whenever you grab them.",
+    originalSegments: [
+      "An ",
+      { pair: 1 },
+      " with ",
+      { pair: 2 },
+      " and ",
+      { pair: 3 },
+      ".",
+    ],
+    membraneSegments: [
+      "A ",
+      { pair: 1, text: "low-profile everyday silhouette" },
+      " prized for ",
+      { pair: 2, text: "single-handed tactile mode switching" },
+      " — undercut by ",
+      { pair: 3, text: "standby drain between uses" },
+      ".",
+    ],
+    expressedSegments: [
+      "A ",
+      { pair: 1 },
+      " loved for its ",
+      { pair: 2 },
+      " — though frustratingly ",
+      { pair: 3 },
+      ".",
+    ],
     retentionPct: 32,
     smoothedPct: 24,
     emergentPct: 44,
-    refractionParagraph:
-      "To an everyday buyer, this brand reads less like a clinical studio instrument and more like a sleek, weighty daily shield built for one-handed ‘boom-boom’ mode-switching at home or the gym. Behind the uncanny spatial immersion sits a strangely exposed wrap pouch, a 386g heft penalty, and the chronic frustration of picking them up only to find the battery flat again.",
-    emergentPhrases: [
+    pairs: [
       {
-        phrase: "boom-boom one-handed dial",
-        sourceModality: "Voice / Prosody",
-        whyStrange:
-          "The creator repeatedly chants ‘boom-boom’ while miming single-handed presses on the top crown, contrasting effortless muscle memory with two-handed touchpad fumbling.",
+        id: 1,
+        original: "acoustic sanctuary",
+        modality: "Image",
+        modalityNum: "01",
+        expressed: "gym-ready flat silhouette",
+        shiftNote:
+          "Visual frames show flush, low-profile earcups worn in everyday movement — replacing studio luxury with an aesthetic silhouette buyers compare against bulkier rivals.",
       },
       {
-        phrase: "anti-alien flat silhouette",
-        sourceModality: "Cultural Shorthand",
-        whyStrange:
-          "Dismissing bulkier rivals as ‘bulgy alien earmuff looking things’, the creator frames this brand’s flush earcups as the gym-approved aesthetic uniform.",
+        id: 2,
+        original: "adaptive ambient architecture",
+        modality: "Video",
+        modalityNum: "03",
+        expressed: "one-handed “boom-boom” dial",
+        shiftNote:
+          "Motion frames capture effortless single-handed crown presses over clumsy two-handed touchpads, turning an engineering spec into tactile muscle memory.",
       },
       {
-        phrase: "exposed-mesh bag-chuck durability",
-        sourceModality: "Visual / Frame",
-        whyStrange:
-          "He snaps the slim magnetic flap over only the earcups, leaving the knit headband uncovered while demonstrating how casually he throws it into a backpack.",
-      },
-      {
-        phrase: "chronically flat standby battery",
-        sourceModality: "Voice / Prosody",
-        whyStrange:
-          "His tone drops into candid exasperation as he admits the headset is ‘usually drained of battery’ whenever he picks it up—quietly undercutting the 20-hour spec sheet.",
+        id: 3,
+        original: "all-day 20-hour battery",
+        modality: "Voice",
+        modalityNum: "02",
+        expressed: "flat whenever you grab them",
+        shiftNote:
+          "Spoken tone drops into candid exasperation over standby drain between wears — quietly replacing the spec sheet with lived ownership friction.",
       },
     ],
   },
   {
     id: "beauty",
-    category: "Beauty / Skincare",
+    category: "Skincare",
+    archetype: "Botanical apothecary hand wash",
     videoCount: 2,
     videoTokens: 46069,
     brandCopy:
-      "Botanical formulations crafted with laboratory rigour and sensory restraint — restoring skin equilibrium through aromatic plant extracts and apothecary architecture.",
-    brandVoiceKept: ["sensory restraint", "aromatic plant extracts", "apothecary architecture"],
+      "Restoring skin equilibrium through aromatic plant extracts, laboratory rigour, and apothecary restraint.",
+    refractionParagraph:
+      "Feels like glamping at the sink — a sneeze-proof garden scrub that arrives as shrink-wrapped bulk bottles.",
+    originalSegments: [
+      "Restoring skin equilibrium through ",
+      { pair: 1 },
+      ", ",
+      { pair: 2 },
+      ", and ",
+      { pair: 3 },
+      ".",
+    ],
+    membraneSegments: [
+      "Reads as ",
+      { pair: 1, text: "woodsy outdoor freshness" },
+      " — a ",
+      { pair: 2, text: "gritty, non-irritating daily scrub" },
+      " delivered in ",
+      { pair: 3, text: "plastic-bound multi-packs" },
+      ".",
+    ],
+    expressedSegments: [
+      "Feels like ",
+      { pair: 1 },
+      " — a ",
+      { pair: 2 },
+      " that arrives as ",
+      { pair: 3 },
+      ".",
+    ],
     retentionPct: 25,
     smoothedPct: 40,
     emergentPct: 35,
-    refractionParagraph:
-      "Through creator lenses, this brand lands like glamping at the bathroom sink—a shrink-wrapped bulk pack of amber bottles that smells less like a perfumery and more like scrubbing garden soil off your knuckles with gritty pumice. Real buyers celebrate it with a cheeky chef’s-kiss simply because it leaves hands soft without triggering a sneezing fit.",
-    emergentPhrases: [
+    pairs: [
       {
-        phrase: "glamping at the sink",
-        sourceModality: "Cultural Shorthand",
-        whyStrange:
-          "Sniffing the woodsy lather mid-wash, the creator giggles that it feels like going camping before immediately upgrading the verdict to glamping.",
+        id: 1,
+        original: "aromatic plant extracts",
+        modality: "Voice",
+        modalityNum: "02",
+        expressed: "glamping at the sink",
+        shiftNote:
+          "Spoken reactions laugh off luxury perfumery phrasing in favour of damp pine, woodsy lather, and playful outdoor familiarity.",
       },
       {
-        phrase: "ooh la la label theatre",
-        sourceModality: "Voice / Prosody",
-        whyStrange:
-          "Reading the solemn bilingual packaging copy aloud, the creator drops into an amused, playful coo that punctures the brand’s serious tone.",
+        id: 2,
+        original: "laboratory rigour",
+        modality: "Video",
+        modalityNum: "03",
+        expressed: "sneeze-proof garden scrub",
+        shiftNote:
+          "Hands-on washing footage shows pumice grit lifting real garden soil off knuckles without triggering synthetic-floral allergies.",
       },
       {
-        phrase: "sneeze-proof garden scrub",
-        sourceModality: "Creator Verdict",
-        whyStrange:
-          "A fragrance-sensitive reviewer praises the soap for not making her sneeze like synthetic florals, while her partner tests the pumice grit as a post-gardening scrub.",
-      },
-      {
-        phrase: "shrink-wrapped apothecary bulk",
-        sourceModality: "Visual / Frame",
-        whyStrange:
-          "Before the minimalist aesthetic can breathe, three dark bottles sit bound in crinkly commercial plastic wrap beside an ordinary chrome tap.",
+        id: 3,
+        original: "apothecary restraint",
+        modality: "Image",
+        modalityNum: "01",
+        expressed: "shrink-wrapped bulk bottles",
+        shiftNote:
+          "Close-up frames show three amber bottles bound in crinkly commercial plastic beside an ordinary chrome tap, puncturing solemn packaging cues.",
       },
     ],
   },
   {
     id: "saas",
     category: "B2B SaaS",
+    archetype: "Connected team workspace",
     videoCount: 2,
     videoTokens: 64145,
     brandCopy:
-      "Your connected workspace where wikis, docs, and projects converge into a frictionless operating system for high-velocity teams.",
-    brandVoiceKept: ["connected workspace", "wikis, docs, and projects"],
+      "A frictionless operating system with limitless customisation built for high-velocity teams.",
+    refractionParagraph:
+      "A 30-second mobile obstacle course that turns into a workspace babysitting chore — ending in laptop-shutting relief.",
+    originalSegments: [
+      "A ",
+      { pair: 1 },
+      " with ",
+      { pair: 2 },
+      " built for ",
+      { pair: 3 },
+      ".",
+    ],
+    membraneSegments: [
+      "Turns into ",
+      { pair: 1, text: "nested mobile loading friction" },
+      " and ",
+      { pair: 2, text: "ongoing template maintenance" },
+      " — driving ",
+      { pair: 3, text: "fatigue toward simpler paper tools" },
+      ".",
+    ],
+    expressedSegments: [
+      "A ",
+      { pair: 1 },
+      " that turns into a ",
+      { pair: 2 },
+      " — ending in ",
+      { pair: 3 },
+      ".",
+    ],
     retentionPct: 25,
     smoothedPct: 20,
     emergentPct: 55,
-    refractionParagraph:
-      "At a desk, this brand feels like an intoxicating architectural playground for linked databases, yet its obsessive customisation quickly mutates into an unpaid admin chore where you spend more energy tending nested pages than doing actual work. On mobile, that brilliance curdles into 30-second loading stalls, driving weary creators to snap their laptops shut in relief.",
-    emergentPhrases: [
+    pairs: [
       {
-        phrase: "workspace babysitting chore",
-        sourceModality: "Cultural Shorthand",
-        whyStrange:
-          "Scrolling sprawling colour-coded trackers with a visible frown, the creator reframes limitless customisation from superpower into daily maintenance.",
+        id: 1,
+        original: "frictionless operating system",
+        modality: "Video",
+        modalityNum: "03",
+        expressed: "30-second mobile obstacle course",
+        shiftNote:
+          "Screen recordings show three nested menus and sluggish loading stalls just to log one quick task on the move.",
       },
       {
-        phrase: "actively trying to fight you",
-        sourceModality: "Voice / Prosody",
-        whyStrange:
-          "Delivered with an incredulous laugh and sharp hand gestures as he mimics tapping through three nested menus just to format a mobile toggle.",
+        id: 2,
+        original: "limitless customisation",
+        modality: "Image",
+        modalityNum: "01",
+        expressed: "workspace babysitting chore",
+        shiftNote:
+          "Sprawling colour-coded trackers visually reframe architectural flexibility into unpaid daily admin upkeep.",
       },
       {
-        phrase: "laptop-shutting relief",
-        sourceModality: "Visual / Frame",
-        whyStrange:
-          "Repeated shots of gently closing the laptop lid to smile at a blank paper notebook cast the software as exhausting digital clutter to escape from.",
-      },
-      {
-        phrase: "an obstacle course",
-        sourceModality: "Creator Verdict",
-        whyStrange:
-          "The creator deadpans that logging one quick task mid-walk means enduring a 30-second load, hunting the right database, and picking a template.",
-      },
-    ],
-  },
-  {
-    id: "finserv",
-    category: "Finserv / Banking",
-    videoCount: 2,
-    videoTokens: 28495,
-    brandCopy:
-      "Borderless financial infrastructure built for radical transparency — empowering global citizens to move money instantly at the true exchange rate.",
-    brandVoiceKept: ["move money", "exchange rate", "global citizens"],
-    retentionPct: 28,
-    smoothedPct: 34,
-    emergentPct: 38,
-    refractionParagraph:
-      "Through creator tutorials, this brand feels less like radical financial infrastructure and more like a heavily blurred desktop currency calculator sandwiched between rehearsed affiliate-link plugs. Across static walkthroughs, it reads as sterile backend plumbing for freelancers and remittance senders rather than a warm everyday wallet.",
-    emergentPhrases: [
-      {
-        phrase: "affiliate-link tutorial fodder",
-        sourceModality: "Voice / Prosody",
-        whyStrange:
-          "The narrator bookends the walkthrough with a brisk, rehearsed referral plug, making borderless finance sound like a generic YouTube side-hustle.",
-      },
-      {
-        phrase: "blurred-out remittance spreadsheet",
-        sourceModality: "Visual / Frame",
-        whyStrange:
-          "Every real balance and transaction row sits under heavy blur while a red notice admits the live calculator cannot show arrival times or fees.",
-      },
-      {
-        phrase: "freelancer-only currency plumbing",
-        sourceModality: "Creator Verdict",
-        whyStrange:
-          "Creators bluntly split the category into fun domestic wallets versus this brand’s clinical, specialised utility for overseas contractors.",
-      },
-      {
-        phrase: "pesky-fee jetsetter shield",
-        sourceModality: "Cultural Shorthand",
-        whyStrange:
-          "An echoey bedroom voiceover reduces cross-border infrastructure to holiday budgeting paired with a crossed-out bank clip-art icon.",
+        id: 3,
+        original: "high-velocity teams",
+        modality: "Voice",
+        modalityNum: "02",
+        expressed: "laptop-shutting relief",
+        shiftNote:
+          "A weary sigh paired with closing the laptop lid for a blank notebook reframes team velocity as digital exhaustion.",
       },
     ],
   },

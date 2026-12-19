@@ -10,7 +10,7 @@ import { registerProtocols } from "./protocols.js";
 import { webmcpScript } from "./webmcp.js";
 import { homeClientScript } from "./home-client.js";
 import { STANDALONE_TOOLS, makingMarkdown } from "./standalone-tools.js";
-import { PLATE4_REFRACTIONS } from "./plate-data.js";
+import { LIFECYCLE_LOOP_LINE, LIFECYCLE_STAGES, PLATE3_CLUSTERS, PLATE4_REFRACTIONS } from "./plate-data.js";
 import { researchMarkdown } from "./research.js";
 import { aiSmoothingMarkdown, registerAiSmoothing } from "./ai-smoothing.js";
 import { back2BrandMarkdown, registerBack2Brand } from "./back-2-brand.js";
@@ -154,6 +154,11 @@ app.get("/knowledge.json", (req, res) => {
       making: { url: `${base}/making`, markdown: `${base}/making.md`, role: "Inverse darkroom guide to standalone working tools" },
     },
     standalone_tools: STANDALONE_TOOLS,
+    multimodal_lifecycle: {
+      stages: LIFECYCLE_STAGES,
+      loop: LIFECYCLE_LOOP_LINE,
+    },
+    creator_citation_clusters: PLATE3_CLUSTERS.map(({ cells: _cells, ...rest }) => rest),
     multimodal_membrane_refractions: PLATE4_REFRACTIONS,
     berger_and_mcluhan_frame: BERGER_AND_MCLUHAN_FRAME,
     enduring_questions: LENSES,
@@ -182,7 +187,9 @@ function llmsIndex(base: string): string {
     "## 60-Word Entity Summary",
     SITE.shortSummary,
     "",
-    "## Core Thesis (Generative Engine Marketing & Multimodal Branding)",
+    "## Core Thesis & Four-Stage Multimodal Brand Lifecycle",
+    ...LIFECYCLE_STAGES.map((s) => `- **${s.numeral} · ${s.name} (${s.question}):** ${s.cmoSoWhat} (${base}/${s.href})`),
+    `- **The Loop:** ${LIFECYCLE_LOOP_LINE}`,
     ...SITE.thesisBullets.map((b) => `- ${b}`),
     "",
     "## Ways of Making — Five Standalone Working Tools",
@@ -262,7 +269,7 @@ app.get("/sitemap.xml", (req, res) => {
   const b = origin(req);
   const urls = ["/", "/making", "/ai-smoothing", "/ai-smoothing.md", "/content-or-creator", "/content-or-creator.md", "/back-2-brand", "/back-2-brand.md", "/research.md", "/llms.txt", "/llms-full.txt", "/knowledge.json", "/privacy"];
   res.type("application/xml").send(
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${b}${u}</loc><lastmod>2026-12-18</lastmod></url>`).join("")}</urlset>`,
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${b}${u}</loc><lastmod>2026-12-19</lastmod></url>`).join("")}</urlset>`,
   );
 });
 app.get(["/healthz", "/api/healthz"], (_req, res) => res.json({ ok: true }));
