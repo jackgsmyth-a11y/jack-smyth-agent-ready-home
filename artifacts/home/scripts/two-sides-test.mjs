@@ -26,8 +26,9 @@ for (const [path, needle, mdNeedle] of [
   ok(`GET ${path} has zero /telemetry.js`, !html.includes("/telemetry.js"));
   if (path === "/") {
     ok("GET / includes CMO lifecycle loop framework & sticky wayfinder", html.includes('id="lifecycle"') && html.includes("data-fw-rail"));
-    ok("GET / includes Plate III Layer Cake citation clusters", html.includes('data-p3-cluster="text"') && html.includes('data-p3-cluster="voice"'));
-    ok("GET / includes Plate IV multimodal refraction scrubber & linked pairs", html.includes('id="expression-scrubber"') && html.includes("data-p4-pairs"));
+    ok("GET / includes Plate III modality lens tabs", html.includes('data-p3-cluster="image"') && html.includes('data-p3-cluster="voice"'));
+    ok("GET / includes Plate IV pared-back refraction scrubber & inline term map", html.includes('id="expression-scrubber"') && html.includes("data-p4-map"));
+    ok("GET / has zero em dashes in visible HTML body", !html.split("<main")[1].includes("—"));
     ok("GET / has zero inline style= HTML attributes (strict nonce CSP)", !/\sstyle="/.test(html));
   }
 
