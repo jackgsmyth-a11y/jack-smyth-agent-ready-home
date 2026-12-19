@@ -261,43 +261,53 @@ export function renderPlateIII(): string {
     ),
   ].join("");
 
-  return `<figure class="fw-plate fw-plate-iii" data-fw-plate="affinity" data-zoom="0" data-active-cluster="all">
-  <div class="plate-bar fw-js-only">
-    <div class="plate-tabs" role="group" aria-label="Filter creators by Plate II modality">${tabs}</div>
-    <span class="plate-sub" data-p3-sub>All 121 voices</span>
-  </div>
+  return `<figure class="fw-plate fw-plate-iii" data-fw-plate="affinity" data-active-cluster="all">
   <div class="p3-runway" data-p3-runway>
-    <div class="p3-sticky">
-      <div class="p3-viewport" data-p3-viewport>
-        <div class="p3-canvas" data-p3-canvas>
-          <img class="p3-wall-img" src="/plates/thumbs/p3-creator-wall-800.webp" srcset="/plates/thumbs/p3-creator-wall-800.webp 800w, /plates/p3-creator-wall-121.webp 1600w" sizes="(max-width: 780px) 100vw, 740px" width="1600" height="900" alt="Grid of 121 distinct YouTube creators speaking to camera with headphones and phones, with the single creator from Plate II centered inside the mosaic." loading="lazy" decoding="async">
-          <div class="p3-cluster-grid" aria-hidden="true">${buildPlate3ClusterGrid()}</div>
-          <span class="p3-reticle" aria-hidden="true"></span>
-        </div>
-        <div class="p3-hud" aria-hidden="true">
-          <span class="p3-hud-badge" data-p3-badge>1 creator in frame</span>
-        </div>
+    <div class="p3-sticky-card">
+      <div class="plate-bar fw-js-only">
+        <div class="plate-tabs" role="group" aria-label="Jump to creator modality">${tabs}</div>
+        <span class="plate-sub" data-p3-sub>Scroll to step through 4 layers</span>
       </div>
+      <div class="p3-mosaic-box">
+        <div class="p3-viewport" data-p3-viewport>
+          <div class="p3-frame">
+            <div class="p3-canvas" data-p3-canvas>
+              <img class="p3-wall-img" src="/plates/thumbs/p3-creator-wall-800.webp" srcset="/plates/thumbs/p3-creator-wall-800.webp 800w, /plates/p3-creator-wall-121.webp 1600w" sizes="(max-width: 780px) 100vw, 740px" width="1600" height="900" alt="Grid of 121 distinct YouTube creators speaking to camera with headphones and phones, with the single creator from Plate II centered inside the mosaic." loading="lazy" decoding="async">
+              <div class="p3-cluster-grid" aria-hidden="true">${buildPlate3ClusterGrid()}</div>
+              <span class="p3-reticle" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="p3-overlay" data-p3-overlay aria-live="polite">
+            <div class="p3-ov-meta">
+              <span class="p3-ov-tag" data-p3-ov-tag>121 voices</span>
+              <span class="p3-ov-dots" aria-hidden="true">
+                <span class="p3-dot" data-p3-dot="image"></span>
+                <span class="p3-dot" data-p3-dot="voice"></span>
+                <span class="p3-dot" data-p3-dot="video"></span>
+                <span class="p3-dot" data-p3-dot="text"></span>
+              </span>
+            </div>
+            <strong class="p3-ov-head" data-p3-ov-head>Models do not take your word for it.</strong>
+            <p class="p3-ov-line" data-p3-ov-line>Scroll through the four layers creators signal before a recommendation.</p>
+          </div>
+        </div>
+        <div class="p3-scroll-track fw-js-only" aria-hidden="true"><span class="p3-scroll-fill" data-p3-fill></span></div>
+      </div>
+      <noscript>
+        <div class="fw-noscript">
+          <p><strong>Four multimodal creator signals:</strong> Image (brief the setting, not just the logo), Voice (listen for hesitation and sincerity), Video (fund proof in motion, not extra gloss), and Text (structure verdicts models can lift).</p>
+        </div>
+      </noscript>
+      <figcaption class="fw-cap"><strong>Scroll through the mosaic.</strong> One voice expands into 121 creators, stepping through the four multimodal layers models weigh before recommending your brand.</figcaption>
     </div>
   </div>
-  <p class="p3-lens-line fw-js-only" data-p3-line aria-live="polite">121 independent voices in the room. Select any Plate II layer above to see how creators signal trust beyond what they say.</p>
-  <div class="fw-controls fw-js-only">
-    <div class="fw-range-head">
-      <span>1 voice</span>
-      <output class="fw-counter" data-p3-readout for="p3-scrub">Scroll or slide to zoom into 121 voices</output>
-      <span>121 voices</span>
-    </div>
-    <div class="fw-range-row">
-      <input id="p3-scrub" class="fw-range" type="range" min="0" max="100" step="1" value="0" aria-label="Zoom out from one YouTube creator to a grid of 121 creators">
-    </div>
-  </div>
-  <noscript>
-    <div class="fw-noscript">
-      <p><strong>Zooming out:</strong> The creator from Plate II shrinks into one tile inside a wall of 121 independent voices, each signalling trust across Image, Voice, Video, and Text.</p>
-    </div>
-  </noscript>
-  <figcaption class="fw-cap"><strong>How creators act matters as much as what they say.</strong> The frame from Plate II zooms out into 121 voices, grouped by the four parallel layers a model weighs before recommending you.</figcaption>
 </figure>`;
+}
+
+function renderPinnedPhrase(id: number, text: string): string {
+  const sp = text.indexOf(" ");
+  if (sp === -1) return `<span class="p4-pin-lead"><span class="p4-pin">${id}</span>${esc(text)}</span>`;
+  return `<span class="p4-pin-lead"><span class="p4-pin">${id}</span>${esc(text.slice(0, sp))}</span>${esc(text.slice(sp))}`;
 }
 
 function renderPlate4Sentence(
@@ -309,7 +319,7 @@ function renderPlate4Sentence(
       .map((seg) => {
         if (typeof seg === "string") return esc(seg);
         const pair = item.pairs.find((p) => p.id === seg.pair)!;
-        return `<span class="p4-term p4-term-orig"><span class="p4-pin">${pair.id}</span>${esc(pair.original)}</span>`;
+        return `<span class="p4-term p4-term-orig" data-p4-term="${pair.id}">${renderPinnedPhrase(pair.id, pair.original)}</span>`;
       })
       .join("");
   }
@@ -318,7 +328,7 @@ function renderPlate4Sentence(
       .map((seg) => {
         if (typeof seg === "string") return esc(seg);
         const pair = item.pairs.find((p) => p.id === seg.pair)!;
-        return `<span class="p4-term p4-term-mem"><span class="p4-pin">${pair.id}</span>${esc(seg.text)}</span>`;
+        return `<span class="p4-term p4-term-mem" data-p4-term="${pair.id}">${renderPinnedPhrase(pair.id, seg.text)}</span>`;
       })
       .join("");
   }
@@ -326,7 +336,7 @@ function renderPlate4Sentence(
     .map((seg) => {
       if (typeof seg === "string") return esc(seg);
       const pair = item.pairs.find((p) => p.id === seg.pair)!;
-      return `<span class="p4-term p4-term-exp"><span class="p4-pin">${pair.id}</span>${esc(pair.expressed)}</span>`;
+      return `<span class="p4-term p4-term-exp" data-p4-term="${pair.id}">${renderPinnedPhrase(pair.id, pair.expressed)}</span>`;
     })
     .join("");
 }
@@ -340,7 +350,7 @@ export function renderPlateIV(): string {
 
   const legendRows = first.pairs
     .map(
-      (p) => `<li class="p4-map-row">
+      (p) => `<li class="p4-map-row" data-p4-row="${p.id}">
         <span class="p4-map-left"><span class="p4-pin">${p.id}</span><span class="p4-orig-txt">“${esc(p.original)}”</span></span>
         <span class="p4-map-mid"><span class="p4-map-mod">${esc(p.modality)}</span><span aria-hidden="true">→</span></span>
         <span class="p4-map-right">“${esc(p.expressed)}”</span>
@@ -348,41 +358,45 @@ export function renderPlateIV(): string {
     )
     .join("");
 
-  return `<figure class="fw-plate fw-plate-iv" data-fw-plate="expression" data-cat="${first.id}" data-stage="2">
-  <div class="plate-bar">
-    <div class="plate-tabs" role="group" aria-label="Select anonymised category example">${tabs}</div>
-    <span class="plate-sub" data-p4-prov>${esc(first.archetype)}</span>
+  return `<figure class="fw-plate fw-plate-iv" data-fw-plate="expression" data-cat="${first.id}" data-stage="0" data-focus="0">
+  <div class="p4-runway" data-p4-runway>
+    <div class="p4-sticky-card">
+      <div class="plate-bar">
+        <div class="plate-tabs" role="group" aria-label="Select anonymised category example">${tabs}</div>
+        <span class="plate-sub" data-p4-prov>${esc(first.archetype)}</span>
+      </div>
+
+      <div class="p4-stage" data-p4-stage>
+        <div class="p4-ind" aria-hidden="true">
+          <span class="p4-ind-step is-on" data-p4-ind="0">${stageIcon("compression", "p4-ind-icon")}<span>Brand claim</span></span>
+          <span class="p4-ind-sep">→</span>
+          <span class="p4-ind-step" data-p4-ind="1">${stageIcon("parallels", "p4-ind-icon")}<span>Modalities</span></span>
+          <span class="p4-ind-sep">→</span>
+          <span class="p4-ind-step" data-p4-ind="2">${stageIcon("expression", "p4-ind-icon")}<span>Refracted</span></span>
+        </div>
+
+        <p class="p4-live-copy" data-p4-live>${renderPlate4Sentence(first, "original")}</p>
+
+        <ol class="p4-map" data-p4-map aria-label="How each brand claim shifts through multimodal perception">${legendRows}</ol>
+      </div>
+
+      <div class="fw-controls fw-js-only">
+        <div class="fw-range-head">
+          <span>Brand claim</span>
+          <output class="fw-counter" data-p4-meter for="expression-scrubber">01 Brand claim</output>
+          <span>Refracted expression</span>
+        </div>
+        <div class="fw-range-row">
+          <input id="expression-scrubber" class="fw-range" type="range" min="0" max="100" step="1" value="0" aria-label="Slide from original brand claim through multimodal signals to refracted expression" aria-valuetext="01 Brand claim">
+        </div>
+      </div>
+      <noscript>
+        <div class="fw-noscript">
+          <p><strong>Brand claim to refracted expression (Headphones):</strong> “acoustic sanctuary” refracts into “sleek daily uniform” (Image), “adaptive ambient architecture” into “one touch silence dial” (Video), and “precision spatial engineering” into “noisy commutes into quiet focus” (Voice).</p>
+        </div>
+      </noscript>
+      <figcaption class="fw-cap"><strong>Scroll or drag to watch meaning refract.</strong> Plate I showed what models pare away. Here, a brand claim passes through Image, Voice, and Video to emerge as something new.</figcaption>
+    </div>
   </div>
-
-  <div class="p4-stage" data-p4-stage>
-    <div class="p4-ind" aria-hidden="true">
-      <span class="p4-ind-step" data-p4-ind="0">${stageIcon("compression", "p4-ind-icon")}<span>Brand claim</span></span>
-      <span class="p4-ind-sep">→</span>
-      <span class="p4-ind-step" data-p4-ind="1">${stageIcon("parallels", "p4-ind-icon")}<span>Modalities</span></span>
-      <span class="p4-ind-sep">→</span>
-      <span class="p4-ind-step is-on" data-p4-ind="2">${stageIcon("expression", "p4-ind-icon")}<span>Refracted</span></span>
-    </div>
-
-    <p class="p4-live-copy" data-p4-live>${renderPlate4Sentence(first, "expressed")}</p>
-
-    <ol class="p4-map" data-p4-map aria-label="How each brand claim shifts through multimodal perception">${legendRows}</ol>
-  </div>
-
-  <div class="fw-controls fw-js-only">
-    <div class="fw-range-head">
-      <span>Brand claim</span>
-      <output class="fw-counter" data-p4-meter for="expression-scrubber">03 Refracted expression</output>
-      <span>Refracted expression</span>
-    </div>
-    <div class="fw-range-row">
-      <input id="expression-scrubber" class="fw-range" type="range" min="0" max="100" step="1" value="100" aria-label="Slide from original brand claim through multimodal signals to refracted expression" aria-valuetext="Refracted expression">
-    </div>
-  </div>
-  <noscript>
-    <div class="fw-noscript">
-      <p><strong>Brand claim to refracted expression (Headphones):</strong> “acoustic sanctuary” refracts into “sleek gym silhouette” (Image), “adaptive ambient architecture” into “effortless boom-boom dial” (Video), and “all day battery” into “flat whenever you grab them” (Voice).</p>
-    </div>
-  </noscript>
-  <figcaption class="fw-cap"><strong>Slide across to watch meaning refract.</strong> Plate I showed what models pare away. This shows what multimodal perception invents in its place, and which layer drove each shift.</figcaption>
 </figure>`;
 }

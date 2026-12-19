@@ -189,8 +189,9 @@ export const LIFECYCLE_LOOP_LINE =
 
 export interface Plate3Cluster {
   id: "image" | "voice" | "video" | "text";
+  num: "01" | "02" | "03" | "04";
   layerName: "Image" | "Voice" | "Video" | "Text";
-  label: string;
+  headline: string;
   line: string;
   cells: readonly [number, number][];
 }
@@ -229,30 +230,34 @@ const SCATTERED = buildScatteredClusters();
 export const PLATE3_CLUSTERS: readonly Plate3Cluster[] = [
   {
     id: "image",
+    num: "01",
     layerName: "Image",
-    label: "Setting and stature",
-    line: "Setting, posture, and recognisable authority. Who holds the product frames trust before a word is spoken.",
+    headline: "Brief the setting, not just the logo.",
+    line: "Facial expression, posture, and ordinary surroundings signal conviction before a word is read.",
     cells: SCATTERED.image,
   },
   {
     id: "voice",
+    num: "02",
     layerName: "Voice",
-    label: "Tone and hesitation",
-    line: "Cadence, pause, and candid comparison. How a verdict sounds carries as much weight as the script.",
+    headline: "Listen for hesitation and sincerity.",
+    line: "Intonation, pace, and subtle sarcasm tell a model whether praise is earned or rehearsed.",
     cells: SCATTERED.voice,
   },
   {
     id: "video",
+    num: "03",
     layerName: "Video",
-    label: "Hands on proof",
-    line: "Testing the product in everyday life. Showing how something holds up beats glossy studio polish.",
+    headline: "Fund proof in motion, not extra gloss.",
+    line: "How a creator handles a product in real time carries context scripted polish never can.",
     cells: SCATTERED.video,
   },
   {
     id: "text",
+    num: "04",
     layerName: "Text",
-    label: "Answer structure",
-    line: "Clear buyer questions, chapters, and verdicts. Structured answers models can retrieve directly.",
+    headline: "Structure verdicts models can lift.",
+    line: "Direct buyer questions, chapters, and plain spoken comparisons turn video into an answer.",
     cells: SCATTERED.text,
   },
 ];
@@ -276,17 +281,17 @@ export interface Plate4Refraction {
   refractionParagraph: string;
 }
 
-// Empirically grounded in live multimodal analysis of real product reviews,
-// pared back to three unmistakable term shifts per category. Zero em dashes.
+// Balanced, nuanced examples showing how brand meaning refracts into fresh,
+// culturally resonant expression through multimodal perception. Zero em dashes.
 export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
   {
     id: "audio",
     category: "Headphones",
-    archetype: "Flagship noise cancelling headphones",
+    archetype: "Flagship noise cancelling audio",
     brandCopy:
-      "An acoustic sanctuary with adaptive ambient architecture and all day battery.",
+      "An acoustic sanctuary with adaptive ambient architecture and precision spatial engineering.",
     refractionParagraph:
-      "A sleek gym silhouette loved for its effortless “boom-boom” dial, though frustratingly flat whenever you grab them.",
+      "A sleek daily uniform loved for its one touch silence dial that turns noisy commutes into quiet focus.",
     originalSegments: [
       "An ",
       { pair: 1 },
@@ -297,12 +302,12 @@ export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
       ".",
     ],
     membraneSegments: [
-      "A ",
-      { pair: 1, text: "low profile silhouette" },
+      "An ",
+      { pair: 1, text: "everyday visual uniform" },
       " prized for ",
       { pair: 2, text: "single hand mode switching" },
-      ", undercut by ",
-      { pair: 3, text: "standby drain between uses" },
+      " and ",
+      { pair: 3, text: "effortless calm in loud spaces" },
       ".",
     ],
     expressedSegments: [
@@ -310,7 +315,7 @@ export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
       { pair: 1 },
       " loved for its ",
       { pair: 2 },
-      ", though frustratingly ",
+      " that turns ",
       { pair: 3 },
       ".",
     ],
@@ -319,19 +324,19 @@ export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
         id: 1,
         original: "acoustic sanctuary",
         modality: "Image",
-        expressed: "sleek gym silhouette",
+        expressed: "sleek daily uniform",
       },
       {
         id: 2,
         original: "adaptive ambient architecture",
         modality: "Video",
-        expressed: "effortless “boom-boom” dial",
+        expressed: "one touch silence dial",
       },
       {
         id: 3,
-        original: "all day battery",
+        original: "precision spatial engineering",
         modality: "Voice",
-        expressed: "flat whenever you grab them",
+        expressed: "noisy commutes into quiet focus",
       },
     ],
   },
@@ -342,7 +347,7 @@ export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
     brandCopy:
       "Restoring skin equilibrium through aromatic plant extracts, laboratory rigour, and apothecary restraint.",
     refractionParagraph:
-      "Feels like glamping at the sink, a garden scrub that never makes you sneeze, arriving as a bulk pack in plastic wrap.",
+      "Feels like glamping at the sink, a gentle scrub after gardening that brings quiet luxury for guests.",
     originalSegments: [
       "Restoring skin equilibrium through ",
       { pair: 1 },
@@ -355,10 +360,10 @@ export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
     membraneSegments: [
       "Reads as ",
       { pair: 1, text: "woodsy outdoor freshness" },
-      ", a ",
-      { pair: 2, text: "gritty daily scrub" },
-      " delivered in ",
-      { pair: 3, text: "plastic bound bottles" },
+      ", ",
+      { pair: 2, text: "gentle botanical grit" },
+      ", and ",
+      { pair: 3, text: "a subtle hospitality signal at the sink" },
       ".",
     ],
     expressedSegments: [
@@ -366,7 +371,7 @@ export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
       { pair: 1 },
       ", a ",
       { pair: 2 },
-      ", arriving as ",
+      " that brings ",
       { pair: 3 },
       ".",
     ],
@@ -381,13 +386,13 @@ export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
         id: 2,
         original: "laboratory rigour",
         modality: "Video",
-        expressed: "garden scrub that never makes you sneeze",
+        expressed: "gentle scrub after gardening",
       },
       {
         id: 3,
         original: "apothecary restraint",
         modality: "Image",
-        expressed: "a bulk pack in plastic wrap",
+        expressed: "quiet luxury for guests",
       },
     ],
   },
@@ -396,9 +401,9 @@ export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
     category: "B2B SaaS",
     archetype: "Connected team workspace",
     brandCopy:
-      "A frictionless operating system with limitless customisation built for high velocity teams.",
+      "A connected enterprise workspace with modular database architecture built for cross functional velocity.",
     refractionParagraph:
-      "A slow mobile obstacle course that turns into a workspace babysitting chore, ending in relief when you shut the laptop.",
+      "A calm creative cockpit built like digital Lego for thinkers that replaces messy slide decks.",
     originalSegments: [
       "A ",
       { pair: 1 },
@@ -409,41 +414,41 @@ export const PLATE4_REFRACTIONS: readonly Plate4Refraction[] = [
       ".",
     ],
     membraneSegments: [
-      "Turns into ",
-      { pair: 1, text: "nested mobile loading friction" },
-      " and ",
-      { pair: 2, text: "ongoing template upkeep" },
-      ", driving ",
-      { pair: 3, text: "fatigue toward simpler tools" },
+      "Used as ",
+      { pair: 1, text: "a personal creative studio" },
+      " with ",
+      { pair: 2, text: "shareable building blocks" },
+      " that keep ",
+      { pair: 3, text: "small teams aligned without meetings" },
       ".",
     ],
     expressedSegments: [
       "A ",
       { pair: 1 },
-      " that turns into ",
+      " built like ",
       { pair: 2 },
-      ", ending in ",
+      " that ",
       { pair: 3 },
       ".",
     ],
     pairs: [
       {
         id: 1,
-        original: "frictionless operating system",
-        modality: "Video",
-        expressed: "slow mobile obstacle course",
+        original: "connected enterprise workspace",
+        modality: "Image",
+        expressed: "calm creative cockpit",
       },
       {
         id: 2,
-        original: "limitless customisation",
-        modality: "Image",
-        expressed: "a workspace babysitting chore",
+        original: "modular database architecture",
+        modality: "Video",
+        expressed: "digital Lego for thinkers",
       },
       {
         id: 3,
-        original: "high velocity teams",
+        original: "cross functional velocity",
         modality: "Voice",
-        expressed: "relief when you shut the laptop",
+        expressed: "replaces messy slide decks",
       },
     ],
   },

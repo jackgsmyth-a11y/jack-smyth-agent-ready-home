@@ -12,7 +12,7 @@ import { PLATE1_CATEGORIES, PLATE3_CLUSTERS, PLATE4_REFRACTIONS } from "./plate-
 
 export const homeClientScript =
   `const P1_DATA=${JSON.stringify(PLATE1_CATEGORIES)};\n` +
-  `const P3_CLUSTERS=${JSON.stringify(PLATE3_CLUSTERS.map(({ id, layerName, label, line }) => ({ id, layerName, label, line })))};\n` +
+  `const P3_CLUSTERS=${JSON.stringify(PLATE3_CLUSTERS.map(({ id, num, layerName, headline, line }) => ({ id, num, layerName, headline, line })))};\n` +
   `const P4_DATA=${JSON.stringify(PLATE4_REFRACTIONS)};\n` +
   String.raw`(() => {
   if (window.__fwClientInit) return;
@@ -227,70 +227,112 @@ export const homeClientScript =
     });
   });
 
-  // ---- Side A · Plate III (Affinity: 121-voice mosaic + quiet Plate II modality tabs) ----
+  // ---- Side A · Plate III (Affinity: scroll-driven zoom-out + 4 modality CMO callout overlay) ----
   document.querySelectorAll('[data-fw-plate="affinity"]').forEach((fig) => {
-    const readout = fig.querySelector("[data-p3-readout]");
-    const badge = fig.querySelector("[data-p3-badge]");
+    const runway = fig.querySelector("[data-p3-runway]");
+    const stickyCard = fig.querySelector(".p3-sticky-card");
     const subEl = fig.querySelector("[data-p3-sub]");
-    const lineEl = fig.querySelector("[data-p3-line]");
+    const ovTag = fig.querySelector("[data-p3-ov-tag]");
+    const ovHead = fig.querySelector("[data-p3-ov-head]");
+    const ovLine = fig.querySelector("[data-p3-ov-line]");
+    const fillEl = fig.querySelector("[data-p3-fill]");
     const clBtns = Array.from(fig.querySelectorAll("[data-p3-cluster]"));
+    const dots = Array.from(fig.querySelectorAll("[data-p3-dot]"));
+    if (!runway || !stickyCard) return;
 
-    let activeCluster = "all";
-    let lastProgress = isMobileLayout() ? 1 : 0;
+    let manualCluster = null;
+    let currentCluster = "all";
+    let rafId = 0;
 
-    const ctrl = wireParallaxPlate(fig, "[data-p3-runway]", "#p3-scrub", {
-      mobileStatic: true,
-      mobileDefaultPct: 100,
-      reducedPct: 100,
-      lockWhileFiltered: () => activeCluster !== "all",
-      onUpdate: (p) => {
-        lastProgress = p;
-        const count = Math.max(1, Math.round(1 + Math.pow(p, 1.55) * 120));
-        if (badge) {
-          if (activeCluster !== "all") {
-            const cl = P3_CLUSTERS.find((x) => x.id === activeCluster);
-            badge.textContent = cl ? cl.layerName + " · " + cl.label : "1 of 121 voices";
-          } else {
-            badge.textContent = count === 1 ? "1 creator in frame" : "1 of " + count + " voices";
-          }
-        }
-        if (readout) {
-          readout.textContent =
-            p < 0.15
-              ? "1 voice · exact frame from Plate II"
-              : p < 0.85
-              ? count + " voices in view"
-              : "121 voices in the room";
-        }
-      },
-    });
-
-    function selectCluster(id) {
-      activeCluster = id;
+    function applyClusterUI(id) {
+      if (currentCluster === id && !manualCluster) return;
+      currentCluster = id;
       fig.setAttribute("data-active-cluster", id);
       clBtns.forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-p3-cluster") === id ? "true" : "false"));
+      dots.forEach((d) => d.classList.toggle("is-on", d.getAttribute("data-p3-dot") === id));
 
       if (id === "all") {
-        const count = Math.max(1, Math.round(1 + Math.pow(lastProgress, 1.55) * 120));
-        if (subEl) subEl.textContent = "All 121 voices";
-        if (lineEl) lineEl.textContent = "121 independent voices in the room. Select any Plate II layer above to see how creators signal trust beyond what they say.";
-        if (badge) badge.textContent = count === 1 ? "1 creator in frame" : "1 of " + count + " voices";
+        if (subEl) subEl.textContent = "Scroll to step through 4 layers";
+        if (ovTag) ovTag.textContent = "121 voices";
+        if (ovHead) ovHead.textContent = "Models do not take your word for it.";
+        if (ovLine) ovLine.textContent = "Scroll through the four layers creators signal before a recommendation.";
       } else {
         const cl = P3_CLUSTERS.find((x) => x.id === id);
         if (cl) {
-          ctrl.setManual(100);
-          if (subEl) subEl.textContent = cl.layerName + " · " + cl.label;
-          if (lineEl) lineEl.textContent = cl.line;
-          if (badge) badge.textContent = cl.layerName + " · " + cl.label;
+          if (subEl) subEl.textContent = cl.num + " · " + cl.layerName;
+          if (ovTag) ovTag.textContent = cl.num + " · " + cl.layerName;
+          if (ovHead) ovHead.textContent = cl.headline;
+          if (ovLine) ovLine.textContent = cl.line;
         }
       }
     }
 
-    clBtns.forEach((b) => b.addEventListener("click", () => selectCluster(b.getAttribute("data-p3-cluster") || "all")));
+    function syncFromScroll() {
+      rafId = 0;
+      const rect = runway.getBoundingClientRect();
+      const cardH = stickyCard.getBoundingClientRect().height || 460;
+      const travel = Math.max(1, rect.height - cardH);
+      const p = Math.max(0, Math.min(1, (108 - rect.top) / travel));
+
+      if (fillEl) fillEl.style.width = (p * 100).toFixed(1) + "%";
+
+      if (manualCluster) {
+        fig.style.setProperty("--p3-zoom", "1");
+        return;
+      }
+
+      // 0.00..0.22: smooth zoom-out from 1 frame into 121 voices
+      const zoomP = Math.max(0, Math.min(1, p / 0.22));
+      fig.style.setProperty("--p3-zoom", zoomP.toFixed(4));
+
+      // 0.22..1.00: step cleanly through Image -> Voice -> Video -> Text
+      let nextId = "all";
+      if (p >= 0.80) nextId = "text";
+      else if (p >= 0.60) nextId = "video";
+      else if (p >= 0.40) nextId = "voice";
+      else if (p >= 0.22) nextId = "image";
+
+      if (nextId !== currentCluster) applyClusterUI(nextId);
+    }
+
+    function onScroll() {
+      if (!rafId) rafId = window.requestAnimationFrame(syncFromScroll);
+    }
+
+    clBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        const id = b.getAttribute("data-p3-cluster") || "all";
+        manualCluster = id;
+        fig.style.setProperty("--p3-zoom", "1");
+        applyClusterUI(id);
+      });
+    });
+
+    if (prefersReduced()) {
+      manualCluster = "image";
+      fig.style.setProperty("--p3-zoom", "1");
+      applyClusterUI("image");
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            window.addEventListener("scroll", onScroll, { passive: true });
+            syncFromScroll();
+          } else {
+            window.removeEventListener("scroll", onScroll);
+            manualCluster = null;
+          }
+        });
+      }, { threshold: 0 });
+      io.observe(runway);
+      syncFromScroll();
+    }
   });
 
-  // ---- Side A · Plate IV (Expression: 3 category tabs + 1 slider) ----
+  // ---- Side A · Plate IV (Expression: scroll-driven progression + element spotlight + manual slider/category takeover) ----
   document.querySelectorAll('[data-fw-plate="expression"]').forEach((fig) => {
+    const runway = fig.querySelector("[data-p4-runway]");
+    const stickyCard = fig.querySelector(".p4-sticky-card");
     const catBtns = Array.from(fig.querySelectorAll("[data-p4-cat]"));
     const indSteps = Array.from(fig.querySelectorAll("[data-p4-ind]"));
     const range = fig.querySelector("#expression-scrubber");
@@ -300,7 +342,11 @@ export const homeClientScript =
     const mapEl = fig.querySelector("[data-p4-map]");
 
     let current = P4_DATA[0];
-    let val = 100;
+    let val = 0;
+    let lastStage = -1;
+    let lastFocus = "";
+    let manualMode = false;
+    let rafId = 0;
 
     function buildSentenceHtml(stage) {
       const segs = stage === 0 ? current.originalSegments : stage === 1 ? current.membraneSegments : current.expressedSegments;
@@ -310,25 +356,54 @@ export const homeClientScript =
           if (typeof seg === "string") return esc(seg);
           const pair = current.pairs.find((p) => p.id === seg.pair) || current.pairs[0];
           const text = stage === 0 ? pair.original : stage === 1 ? seg.text : pair.expressed;
-          return '<span class="p4-term ' + cls + '"><span class="p4-pin">' + pair.id + "</span>" + esc(text) + "</span>";
+          const sp = text.indexOf(" ");
+          const pinned =
+            sp === -1
+              ? '<span class="p4-pin-lead"><span class="p4-pin">' + pair.id + "</span>" + esc(text) + "</span>"
+              : '<span class="p4-pin-lead"><span class="p4-pin">' + pair.id + "</span>" + esc(text.slice(0, sp)) + "</span>" + esc(text.slice(sp));
+          return '<span class="p4-term ' + cls + '" data-p4-term="' + pair.id + '">' + pinned + "</span>";
         })
         .join("");
     }
 
-    function applyProgress(nextVal) {
+    function applyProgress(nextVal, forceRender) {
       val = Math.max(0, Math.min(100, Math.round(Number(nextVal) || 0)));
-      const stage = val < 34 ? 0 : val < 68 ? 1 : 2;
-      fig.setAttribute("data-stage", String(stage));
+      const stage = val < 22 ? 0 : val < 48 ? 1 : 2;
+
+      // Highlight each element 1 -> 2 -> 3 sequentially as you move through modalities and refracted expression
+      let focus = "0";
+      if (stage === 1) {
+        focus = val < 31 ? "1" : val < 40 ? "2" : "3";
+      } else if (stage === 2) {
+        focus = val < 65 ? "1" : val < 81 ? "2" : val < 94 ? "3" : "all";
+      }
+
       if (range && range.value !== String(val)) range.value = String(val);
 
-      const label = stage === 0 ? "01 Brand claim" : stage === 1 ? "02 Through modalities" : "03 Refracted expression";
-      if (meter) meter.textContent = label;
-      if (range) range.setAttribute("aria-valuetext", label);
-      indSteps.forEach((n, i) => n.classList.toggle("is-on", i === stage));
-      if (liveEl) liveEl.innerHTML = buildSentenceHtml(stage);
+      if (stage !== lastStage || forceRender) {
+        lastStage = stage;
+        fig.setAttribute("data-stage", String(stage));
+        indSteps.forEach((n, i) => n.classList.toggle("is-on", i === stage));
+        if (liveEl) liveEl.innerHTML = buildSentenceHtml(stage);
+      }
+
+      if (focus !== lastFocus || forceRender) {
+        lastFocus = focus;
+        fig.setAttribute("data-focus", focus);
+        const label =
+          stage === 0
+            ? "01 Brand claim"
+            : stage === 1
+            ? "02 Modality " + focus + " of 3"
+            : focus === "all"
+            ? "03 Refracted expression"
+            : "03 Refracted · shift " + focus + " of 3";
+        if (meter) meter.textContent = label;
+        if (range) range.setAttribute("aria-valuetext", label);
+      }
     }
 
-    function applyCat(id) {
+    function applyCat(id, fromUser) {
       current = P4_DATA.find((x) => x.id === id) || P4_DATA[0];
       fig.setAttribute("data-cat", current.id);
       catBtns.forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-p4-cat") === current.id ? "true" : "false"));
@@ -337,22 +412,65 @@ export const homeClientScript =
         mapEl.innerHTML = current.pairs
           .map(
             (p) =>
-              '<li class="p4-map-row">' +
+              '<li class="p4-map-row" data-p4-row="' + p.id + '">' +
               '<span class="p4-map-left"><span class="p4-pin">' + p.id + '</span><span class="p4-orig-txt">“' + esc(p.original) + '”</span></span>' +
               '<span class="p4-map-mid"><span class="p4-map-mod">' + esc(p.modality) + '</span><span aria-hidden="true">→</span></span>' +
               '<span class="p4-map-right">“' + esc(p.expressed) + '”</span></li>',
           )
           .join("");
       }
-      applyProgress(val);
+      if (fromUser) {
+        manualMode = true;
+        if (val < 48) val = 100;
+      }
+      applyProgress(val, true);
     }
 
-    catBtns.forEach((b) => b.addEventListener("click", () => applyCat(b.getAttribute("data-p4-cat") || P4_DATA[0].id)));
-    if (range) {
-      range.addEventListener("input", () => applyProgress(range.value));
-      range.addEventListener("change", () => applyProgress(range.value));
+    function syncFromScroll() {
+      rafId = 0;
+      if (manualMode || !runway || !stickyCard) return;
+      const rect = runway.getBoundingClientRect();
+      const cardH = stickyCard.getBoundingClientRect().height || 460;
+      const travel = Math.max(1, rect.height - cardH);
+      const p = Math.max(0, Math.min(1, (108 - rect.top) / travel));
+      applyProgress(Math.round(p * 100), false);
     }
-    applyCat(P4_DATA[0].id);
+
+    function onScroll() {
+      if (manualMode) return;
+      if (!rafId) rafId = window.requestAnimationFrame(syncFromScroll);
+    }
+
+    catBtns.forEach((b) => b.addEventListener("click", () => applyCat(b.getAttribute("data-p4-cat") || P4_DATA[0].id, true)));
+    if (range) {
+      const onManual = () => {
+        manualMode = true;
+        applyProgress(range.value, false);
+      };
+      range.addEventListener("input", onManual);
+      range.addEventListener("change", onManual);
+    }
+
+    if (prefersReduced()) {
+      manualMode = true;
+      val = 100;
+      applyCat(P4_DATA[0].id, false);
+    } else {
+      applyCat(P4_DATA[0].id, false);
+      if (runway) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              window.addEventListener("scroll", onScroll, { passive: true });
+              syncFromScroll();
+            } else {
+              window.removeEventListener("scroll", onScroll);
+            }
+          });
+        }, { threshold: 0 });
+        io.observe(runway);
+      }
+    }
   });
 
   // ---- Side B · Specimen 01: Brand Smoothing Test ----
